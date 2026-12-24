@@ -607,3 +607,18 @@ if(window.JW_BANK)window.JW_BANK.price=window.JW_PRICES;
     seenA[x.a] = 1; return true;
   });
 })();
+
+/* مراجعة أسعار لمّة fix43 (بنود 14-23) 2026-12-24: ترقية لمصدر رسمي حيث أمكن والتحقق منه،
+ * وتصحيح تسمية مصدر/وصف ضريبة لا يطابقان الرابط، بلا اختراع مصادر. التفاصيل في docs/agent-reports/fix43-content.md */
+(function () {
+  var B = window.JW_BANK; if (!B || !B.price) return;
+  var metro = { src: 'صفحة التذاكر والأسعار — الأسعار الرسمية المعلنة من هيئة النقل العام بالرياض', url: 'https://riyadhmetro.org/altadhakir-walasear/', ck: '2026-12-24' };
+  var passport = { src: 'المديرية العامة للجوازات — الرسوم', url: 'https://gdp.gov.sa/Ar/ServicesAndProcedures/Pages/Fees.aspx', ck: '2026-12-24' };
+  B.price.forEach(function (p) {
+    if (['p1', 'p2', 'p3', 'p4'].indexOf(p.id) >= 0) { p.src = metro.src; p.url = metro.url; p.ck = metro.ck; }
+    if (p.id === 'p5' || p.id === 'p6') { p.src = passport.src; p.url = passport.url; p.ck = passport.ck; p.spec = p.spec + ' — بدون توصيل'; }
+    if (p.id === 'p9') { p.src = 'دليل التأشيرة السياحية — أسعار بوابة Visit Saudi (ديسمبر 2026)'; }
+    if (p.id === 'p33') { p.spec = 'الدرجة الاقتصادية — السعر الأساسي قبل الضريبة والرسوم، ويتغير حسب التاريخ والمقاعد'; p.src = 'ويجو رحّال نقلاً عن صفحة أسعار قطار الحرمين الرسمية (محدّث أكتوبر 2026)'; }
+  });
+  window.JW_PRICES = B.price;
+})();

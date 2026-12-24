@@ -28,9 +28,11 @@
       var d = document.createElement("div");
       d.id = "alaab-bank-warning"; d.setAttribute("role", "alert");
       d.style.cssText = "position:fixed;inset:auto 12px 12px 12px;z-index:9999;background:#7a1f1f;" +
-        "color:#fff;padding:14px 16px;border-radius:14px;font-family:sans-serif;text-align:center;line-height:1.7";
-      d.textContent = "⚠️ " + ((w && w.reason) || "بنك هذه اللعبة فارغ بعد ترشيح لوحة التحكم.") +
-        " افتحوا admin.html لاسترجاع العناصر أو تغيير وضع الحساسية.";
+        "color:#fff;padding:14px 16px;border-radius:14px;font-family:'Thmanyah Sans','Segoe UI',Tahoma,sans-serif;text-align:center;line-height:1.7";
+      var adv = false; try { adv = localStorage.getItem("majlis_dev") === "1"; } catch (e) {}
+      d.textContent = "⚠️ " + ((w && w.reason) || "بنك هذه اللعبة فارغ بعد ترشيح إعدادات المحتوى.") +
+        (adv ? " افتحوا admin.html لاسترجاع العناصر أو تغيير وضع الحساسية."
+             : " راجعوا إعدادات المحتوى المتقدمة لاسترجاع العناصر.");
       document.body.appendChild(d);
     });
   }

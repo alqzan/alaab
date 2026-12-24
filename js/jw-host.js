@@ -35,7 +35,7 @@
   var YEAR = 365 * 864e5;
   function stale(x) { var t = Date.parse(x && x.ck); return !t || Date.now() - t > YEAR; }
   /* كل عناصر النوع مع حالتها: _b أصلي، _ed معدّل، _st منشور/مسودة، _hid مخفي */
-  /* (1.18) «رتّبها» تاخذ أسئلتها من بنك «رتّب وفوز» (RT_QUESTIONS) — ٤–٦ بطاقات */
+  /* (1.18) «رتّبها» تاخذ أسئلتها من بنك «رتّبها» (RT_QUESTIONS) — ٤–٦ بطاقات */
   if (window.JW_BANK && window.RT_QUESTIONS && !window.JW_BANK.order) window.JW_BANK.order = window.RT_QUESTIONS.filter(function (q) { return q.items && q.items.length >= 4 && q.items.length <= 6; }).map(function (q) {
     return { id: "o" + q.id, l: q.lvl, c: q.cat, t: q.title, r: q.rule, top: q.top, bot: q.bottom, it: q.items, ex: q.ex };
   });

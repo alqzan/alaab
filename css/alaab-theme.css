@@ -129,3 +129,26 @@ html[data-mode="dark"] body[data-hub] .grp-t{color:var(--al-gold) !important}
 .wh-vbox{background:var(--al-night) !important}
 .fd-photo,.jw-yph,.wh-vbox{box-shadow:0 0 0 2px var(--al-gold),0 10px 28px rgba(11,42,50,.35)}
 .fd-card figure{background:var(--al-night)}
+
+/* بنود 31–34 (fix43) — صفحات الألعاب فقط: body[class] يستثني Couples (بلا class)
+   و:not([data-hub]) يستثني الرئيسية، فلا تتغير واجهتاهما من هذا الملف المشترك. */
+/* لمس: أهداف ≥44px على الشاشات اللمسية فقط (الريموت/الماوس لا يتأثران،
+   فلا تنكسر الشاشات القصيرة المصممة بأزرار أصغر). التخصيص هنا يتغلب على
+   .btn.small/.chip وأمثالها في ملفات الألعاب. */
+@media (pointer:coarse){
+  html body[class]:not([data-hub]) :is(button,.btn,.chip,.pill,.tab,a[role="button"],input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+    min-height:44px;
+  }
+  html body[class]:not([data-hub]) :is(button,.btn,.chip,.pill,.tab,a[role="button"]){
+    min-width:44px;
+  }
+}
+/* تركيز/ريموت: العنصر المركّز لا يلتصق بحافة الشاشة عند التمرير بالأسهم */
+html body[class]:not([data-hub]) :focus-visible{scroll-margin-block:12vh;scroll-margin-inline:6vw}
+/* ثمانية: لا تباعد حروف على العناوين العربية (يكسر اتصال الحروف)،
+   والنص الإرشادي يرث خط الحقل بدل خط النظام */
+html body[class]:not([data-hub]) :is(h1,h2,h3,h4,h5,h6){letter-spacing:0}
+html body[class]:not([data-hub]) :is(input,textarea)::placeholder{
+  font-family:inherit;color:var(--al-muted);opacity:1;
+}
+html[data-mode="dark"] body[class]:not([data-hub]) :is(input,textarea)::placeholder{color:#cfe4e2}

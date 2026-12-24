@@ -111,13 +111,134 @@
     return function () { stopped = true; clearInterval(iv); };
   }
 
+  /* — التعادل والنقاط (بنود ٩–١١): مراكز متساوية، لا فائز/لقب عند تعادل
+     الكل أو صفر الكل، جولة فاصلة اختيارية أو حسم بالإحصاء أو فوز مشترك — */
+  /* ترتيب تنافسي: المتعادلون نفس المركز والمركز التالي يقفز (١،١،٣) */
+  function rankRows(rows) {
+    var sorted = (rows || []).slice().sort(function (a, b) { return b.score - a.score; });
+    var rank = 0, prev = null;
+    return sorted.map(function (r, i) {
+      if (prev === null || r.score !== prev) { rank = i + 1; prev = r.score; }
+      return { name: r.name, score: r.score, badge: r.badge, rank: rank };
+    });
+  }
+  function tieInfo(rows) {
+    rows = rows || [];
+    var best = rows.length ? Math.max.apply(null, rows.map(function (r) { return r.score; })) : 0;
+    var leaders = rows.filter(function (r) { return r.score === best; });
+    return { best: best, leaders: leaders, tied: leaders.length > 1,
+      allTied: rows.length > 1 && leaders.length === rows.length,
+      allZero: rows.length > 0 && rows.every(function (r) { return !(r.score > 0); }) };
+  }
+  /* جائزة إحصائية: الأعلى قيمةً (المتعادلون يتقاسمونها)، ولا جائزة إن
+     القيمة صفر/أقل من الحد أو الكل متعادل فيها (لقب بلا معنى) */
+  function topAward(items, nameOf, valOf, min) {
+    var best = null, who = [];
+    (items || []).forEach(function (x) {
+      var v = valOf(x); if (v == null || isNaN(v)) return;
+      if (best === null || v > best) { best = v; who = [nameOf(x)]; }
+      else if (v === best) who.push(nameOf(x));
+    });
+    if (best === null || best <= (min || 0)) return null;
+    if (items.length > 1 && who.length === items.length) return null;
+    return { who: who.join(" و "), names: who, v: best };
+  }
+  /* حسم بالإحصاء: معايير مرتبة، أول معيار يفرّق يحدد الفائز؛
+     crit: [{label, get, fmt?}] — fmt تعرض القيمة (للمعايير العكسية) */
+  function decideTie(items, nameOf, crit) {
+    var pool = (items || []).slice();
+    for (var i = 0; i < (crit || []).length; i++) {
+      var vals = pool.map(function (x) { return +crit[i].get(x) || 0; });
+      var best = Math.max.apply(null, vals);
+      var top = pool.filter(function (x, k) { return vals[k] === best; });
+      if (top.length === 1) {
+        var rest = vals.filter(function (v) { return v !== best; });
+        var second = rest.length ? Math.max.apply(null, rest) : best;
+        var fmt = crit[i].fmt || function (v) { return arNum(v); };
+        return { winner: top[0], note: "🏅 كسر التعادل لصالح " + nameOf(top[0]) + ": " +
+          crit[i].label + " (" + fmt(best) + " مقابل " + fmt(second) + ")" };
+      }
+      pool = top;
+    }
+    return { winner: null, note: "🤝 حتى الإحصاء متعادل — الفوز مشترك" };
+  }
+  /* لوحة لحظة الحسم: جولة فاصلة (اختيارية) / بالإحصاء / نخليها تعادل.
+     الأزرار data-a: tie-round · tie-stat · tie-share */
+  function tiePanelHTML(names, opts) {
+    opts = opts || {};
+    return '<div class="ng-card" role="group" aria-label="تعادل على الصدارة">' +
+      '<p class="ng-verdict" style="color:#17323a">⚔️ تعادل بين ' +
+      names.map(esc).join(" و ") + '!</p><p class="ng-sub" style="color:#17323a">كيف تحسمونها؟</p>' +
+      '<div class="ng-row">' +
+      (opts.round ? '<button type="button" class="ng-btn big" data-a="tie-round">⚡ ' +
+        esc(opts.roundLabel || "جولة فاصلة") + "</button>" : "") +
+      (opts.stat ? '<button type="button" class="ng-btn ghost" data-a="tie-stat">🏅 بالإحصاء: ' +
+        esc(opts.stat) + "</button>" : "") +
+      '<button type="button" class="ng-btn ghost" data-a="tie-share">🤝 نخليها تعادل</button>' +
+      "</div></div>";
+  }
+  function tieNoteHTML(note) {
+    return note ? '<p class="ng-sub" role="status">' + esc(note) + "</p>" : "";
+  }
+
+  /* — حماية النقر المزدوج/السريع —
+     once(): معرف إجراء يُطالب به مرة واحدة (idempotent) ضد إعادة الإرسال
+     وسباق المؤقت مع النقر. transitionGuard(): درع شفاف ٣٠٠ms بعد كل
+     إجراء يغيّر الشاشة فيصدّ النقرة الثانية الواقعة على الزر الجديد تحت
+     الإصبع (كشف سر اللاعب التالي/تخطي شاشة)، وقفل زمني للنقرات
+     الاصطناعية (Enter/ريموت: detail=0) اللي تتجاوز الدرع. */
+  function once() {
+    var seen = {};
+    return {
+      claim: function (id) { if (seen[id]) return false; seen[id] = 1; return true; },
+      has: function (id) { return !!seen[id]; }
+    };
+  }
+  function transitionGuard(app, ms) {
+    ms = ms || 300;
+    var last = 0, shieldEl = null, shieldT = null;
+    return {
+      /* قبل تنفيذ إجراء تقدّم: يرجّع false إن نقرة اصطناعية سريعة مكررة */
+      tryAdvance: function (e) {
+        var now = Date.now();
+        if (e && e.detail === 0 && now - last < ms) return false;
+        last = now; return true;
+      },
+      /* كتابة اللاعب = قصد واضح، تلغي قفل النقرات الاصطناعية */
+      reset: function () { last = 0; },
+      /* بعد تغيير الشاشة: درع يبتلع النقرة الثانية لنفس الموضع */
+      shield: function () {
+        if (!app || !document.body) return;
+        if (!shieldEl) {
+          shieldEl = document.createElement("div");
+          shieldEl.setAttribute("aria-hidden", "true");
+          shieldEl.style.cssText = "position:fixed;inset:0;z-index:9999;background:transparent";
+        }
+        if (!shieldEl.parentNode) document.body.appendChild(shieldEl);
+        if (shieldT) clearTimeout(shieldT);
+        shieldT = setTimeout(function () {
+          if (shieldEl && shieldEl.parentNode) shieldEl.parentNode.removeChild(shieldEl);
+          shieldT = null;
+        }, ms);
+      }
+    };
+  }
+
   function record(game, uidv, standings, opts) {
     opts = opts || {};
+    /* صفر الكل أو تعادل الكل: لا فائز ولا لقب ولا تسجيل في شيخ الجلسة
+       (الكل مركز أول يلوّث الإحصاء ويُحسب فوزًا للجميع) — مهما طلبت
+       اللعبة allowZero. الصدارة المشتركة الجزئية تُسجَّل فوزًا مشتركًا. */
+    var info = tieInfo(standings || []);
+    if (!standings || standings.length < 2 || info.best <= 0 || info.allTied) return "";
     if (!window.MAJLIS_HONOR) return "";
+    var winner = opts.winner || null;
+    if (winner && !info.leaders.some(function (r) { return r.name === winner; })) winner = null;
+    var awards = (opts.awards || []).filter(function (a) { return a && a.who; });
     MAJLIS_HONOR.record({ game: game, uid: uidv, team: !!opts.team,
-      winner: opts.winner || null, allowZero: !!opts.allowZero,
-      standings: standings, awards: opts.awards || [] });
-    return MAJLIS_HONOR.awardsHTML(opts.awards || []);
+      winner: winner, allowZero: !!opts.allowZero,
+      standings: standings, awards: awards });
+    return MAJLIS_HONOR.awardsHTML(awards);
   }
 
   /* شاشة تمرير الجهاز: لا يُعرض السر إلا بعد ضغطة صاحب الدور */
@@ -173,13 +294,20 @@
   }
 
   function standingsHTML(rows, unit) {
-    var sorted = rows.slice().sort(function (a, b) { return b.score - a.score; });
-    var max = Math.max(1, sorted.length ? sorted[0].score : 1);
-    return '<ol class="ng-stand">' + sorted.map(function (r, i) {
-      var medal = ["🥇", "🥈", "🥉"][i] || arNum(i + 1) + ".";
-      return '<li class="' + (i === 0 ? "top" : "") + '"><span class="ng-medal" aria-hidden="true">' + medal + "</span>" +
+    /* ميداليات بالمركز لا بالترتيب: المتعادلون نفس الميدالية والمركز
+       (١،١،٣)، وصفر الكل بلا ميداليات ولا تمييز متصدر */
+    var ranked = rankRows(rows);
+    var max = ranked.length ? ranked[0].score : 0;
+    var counts = {};
+    ranked.forEach(function (r) { counts[r.rank] = (counts[r.rank] || 0) + 1; });
+    return '<ol class="ng-stand">' + ranked.map(function (r) {
+      var medal = r.score > 0 && r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : arNum(r.rank) + ".";
+      return '<li class="' + (r.rank === 1 && r.score > 0 ? "top" : "") +
+        (counts[r.rank] > 1 ? " tied" : "") + '" data-rank="' + r.rank +
+        '" aria-label="المركز ' + arNum(r.rank) + (counts[r.rank] > 1 ? " (متعادل)" : "") + ": " + esc(r.name) + '">' +
+        '<span class="ng-medal" aria-hidden="true">' + medal + "</span>" +
         '<span class="ng-stand-name">' + esc(r.name) + (r.badge ? ' <span class="ng-badge">' + esc(r.badge) + "</span>" : "") + "</span>" +
-        '<span class="ng-bar"><i style="width:' + Math.round(100 * Math.max(0, r.score) / max) + '%"></i></span>' +
+        '<span class="ng-bar"><i style="width:' + (max > 0 ? Math.round(100 * Math.max(0, r.score) / max) : 0) + '%"></i></span>' +
         '<b class="ng-stand-score">' + arNum(r.score) + (unit ? " " + esc(unit) : "") + "</b></li>";
     }).join("") + "</ol>";
   }
@@ -201,7 +329,9 @@
     deck: deck, savedNames: savedNames, saveNames: saveNames, SFX: SFX, timer: timer,
     record: record, passHTML: passHTML, namesHTML: namesHTML, readNames: readNames,
     namesAction: namesAction, validateNames: validateNames, chipsHTML: chipsHTML,
-    standingsHTML: standingsHTML,
+    standingsHTML: standingsHTML, rankRows: rankRows, tieInfo: tieInfo,
+    topAward: topAward, decideTie: decideTie, tiePanelHTML: tiePanelHTML,
+    tieNoteHTML: tieNoteHTML, once: once, transitionGuard: transitionGuard,
     saveState: saveState, loadState: loadState, clearState: clearState, resumeHTML: resumeHTML,
     setSound: function (on) { soundOn = !!on; },
     focusFirst: function (root) {

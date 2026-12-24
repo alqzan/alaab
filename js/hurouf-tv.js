@@ -495,6 +495,6 @@
   window.__hu = { get M() { return M; }, settings: settings, get roster() { return roster; }, get room() { return room; }, startMatch: startMatch, act: act };
 
   // العودة: لو فيه مباراة محفوظة نعرض زر «كمّل»
-  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { window.MAJLIS_PASS.sets("hu", 772, 772); } catch (e) {}
+  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { var huTotal = window.MAJLIS_PASS.bankTotal ? window.MAJLIS_PASS.bankTotal("hu") : 0; if (huTotal) window.MAJLIS_PASS.sets("hu", huTotal, huTotal); } catch (e) {}
   render();
 })();

@@ -67,7 +67,7 @@
   try { sadu = localStorage.getItem("majlis_theme") === "sadu"; } catch (e) {}
   if (sadu) {
     root.setAttribute("data-theme", "sadu");
-    /* زخرفة منطقة لكل لعبة مع السدو فقط: نجد للرئيسية، عسير للخبطة حروف، حجاز لخمّن، الأحساء لرتّب وفوز، حائل لمن أنا؟، العلا لبرا السالفة */
+    /* زخرفة منطقة لكل لعبة مع السدو فقط: نجد للرئيسية، عسير لفك الحروف، حجاز لخمّن، الأحساء لرتّبها، حائل لمن أنا؟، العلا لبرا السالفة */
     var PAT = { "index.html": "ula", "": "ula", "huruf.html": "asir", "khammen.html": "hijaz", "rattebha.html": "ahsa", "min-akoon.html": "hail", "bara.html": "ula", "seenjeem.html": "tihama", "hurouf.html": "najran", "hurouf-lab.html": "najran", "wsh.html": "jazan", "suwar.html": "ahsa", "codenames.html": "jouf", "jawlat.html": "jazan", "mafia.html": "ula" };
     var pg = location.pathname.split("/").pop();
     if (PAT[pg]) root.setAttribute("data-pat", PAT[pg]);

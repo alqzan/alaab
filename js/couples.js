@@ -11,14 +11,26 @@
   var statusEl = document.querySelector("[data-alaab-status]");
   var MODES = {
     guess: { ic: "💘", name: "من يعرف الثاني أكثر؟", desc: "واحد يجاوب عن نفسه سرًّا، والثاني يخمّن إجابته. كل تخمين صح يقربكم أكثر." },
-    either: { ic: "⚖️", name: "هذا ولا ذاك؟", desc: "كل واحد يختار سرًّا بين خيارين… إذا تطابقتوا، نقطة توافق وقلب." },
-    more: { ic: "👉", name: "مين أكثر؟", desc: "عبارة وحدة، وكل واحد يشير سرًّا لمين تنطبق عليه أكثر. التطابق يعني تعرفون بعض زين." },
+    either: { ic: "⚖️", name: "هذا ولا ذاك؟", desc: "كل واحد يختار سرًّا بين خيارين… إذا تطابقتوا: قلبا توافق (+٢) ونقطة لكل واحد، وإذا اختلفتوا: بلا قلوب." },
+    more: { ic: "👉", name: "مين أكثر؟", desc: "عبارة وحدة، وكل واحد يشير سرًّا لمين تنطبق عليه أكثر. إذا اتفقتوا على نفس الشخص: قلبا توافق (+٢) ونقطة لكل واحد." },
     talk: { ic: "💬", name: "ذكريات وحوار", desc: "أسئلة قرب وذكريات وامتنان. اكتبوا سرًّا أو قولها بصوت، ثم اكشفوا وقارنوا." },
     challenge: { ic: "🎭", name: "تحديات الثنائي", desc: "تحديات مرحة بمؤقت: تقليد، تمثيل، ضحك، وذكريات سريعة." },
     mix: { ic: "🌙", name: "ليلة كاملة", desc: "مزيج من كل الألعاب الخمس بالتناوب — سهرة ثنائية متكاملة من أولها لآخرها." }
   };
   var LEVELS = { light: "🌤️ خفيف", romantic: "🌹 رومانسي", bold: "🔥 جريء" };
   var S = null; // حالة الجلسة
+  /* قفل انتقال بمعرّف شاشة: كل رسم شاشة يولّد معرّفاً جديداً ويفك القفل، وأول
+     نقرة انتقالية على الشاشة تحجز المعرّف وتقفلها — النقرة الثانية (أو نقرة
+     على زر قديم منفصل بعد إعادة الرسم، أو ضغطة مفتاح مكررة) تُرفض دائماً،
+     فلا تتضاعف القلوب ولا تُتخطى جولة. أزرار غير انتقالية (مؤقت/نسخ) لا تحجز. */
+  var screenSeq = 0, transitionLock = false;
+  function newScreen() { screenSeq++; transitionLock = false; return screenSeq; }
+  function claim(tok) {
+    if (tok !== screenSeq || transitionLock) return false;
+    transitionLock = true;
+    app.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+    return true;
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
@@ -101,8 +113,8 @@
   }
   document.addEventListener("click", function (e) {
     if (!S || !e.target) return;
-    if (e.target.id === "cpSkipRound") { stopTimer(); skipCurrent(); }
-    if (e.target.id === "cpEndSession") { stopTimer(); home(); }
+    if (e.target.id === "cpSkipRound") { if (!claim(screenSeq)) return; stopTimer(); skipCurrent(); }
+    if (e.target.id === "cpEndSession") { if (!claim(screenSeq)) return; stopTimer(); home(); }
   });
   /* أزرار الخيارات بالمفاتيح ١–٤ (ريموت/لوحة مفاتيح) — مو أثناء الكتابة */
   document.addEventListener("keydown", function (e) {
@@ -130,11 +142,16 @@
     Object.keys(b).forEach(function (k) { t += b[k].length; });
     return t;
   }
-  function home() {
+  function home(note, presetLevel) {
     S = null; renderScore(); stopTimer();
+    var tok = newScreen();
     var n = savedNames(), best = bestHearts(), prefs = store("couples_prefs") || {};
     var len0 = [6, 10, 16, 24].indexOf(prefs.len) >= 0 ? prefs.len : 10;
-    var level0 = LEVELS[prefs.level] ? prefs.level : "light";
+    /* الجريء لا يُحفظ افتراضياً للجلسة التالية أبداً: أي تفضيل قديم محفوظ
+       بمستوى جريء يُرحَّل لرومانسي ويُعاد كتابته، والاختيار الجريء يلزم كل مرة. */
+    if (prefs.level === "bold") { prefs.level = "romantic"; store("couples_prefs", prefs); }
+    var level0 = LEVELS[presetLevel] && presetLevel !== "bold" ? presetLevel
+               : (LEVELS[prefs.level] && prefs.level !== "bold" ? prefs.level : "light");
     var modes = Object.keys(MODES).map(function (k) {
       var m = MODES[k];
       return '<button type="button" class="cp-mode' + (k === "mix" ? " mix" : "") + '" data-mode="' + k + '">' +
@@ -146,6 +163,7 @@
       '<h1>ألعاب <span class="en">Couples</span></h1>' +
       "<p>سهرة لاثنين بس: تخمين وذكريات وضحك وقرب. جهاز واحد يتنقل بينكم، وكل جولة تقرّبكم خطوة.</p></div>" +
       '<div class="cp-card"><h2 data-focus>مين يلعب الليلة؟</h2>' +
+      (note ? '<p class="cp-sub" role="status">' + esc(note) + '</p>' : '') +
       '<div class="cp-names">' +
       '<div><label for="cpN1">الاسم الأول</label><input id="cpN1" maxlength="20" autocomplete="off" placeholder="مثال: عبدالرحمن" value="' + esc(n[0]) + '"></div>' +
       '<button type="button" class="cp-swap" id="cpSwap" aria-label="تبديل الاسمين" title="تبديل الاسمين">⇄</button>' +
@@ -169,7 +187,7 @@
     var len = len0, level = level0;
     function levelNote() {
       document.getElementById("cpLevelNote").textContent =
-        (level === "bold" ? "🔥 المستوى الجريء: أسئلة وتحديات قرب للبالغين بتلميح ذكي وذوق راقٍ، مع حدود وموافقة وإشارة إيقاف. تقدرون تتخطون أي بطاقة، وحدودكم دايمًا محترمة." :
+        (level === "bold" ? "🔥 المستوى الجريء: أسئلة وتحديات قرب للبالغين بتلميح ذكي وذوق راقٍ. قبل البدء بنطلب موافقة كل طرف لوحده (شاشة لكل واحد مع تمرير الجهاز)، وما ينحفظ الجريء كمستوى افتراضي للجلسة الجاية. تقدرون تتخطون أي بطاقة، وحدودكم دايمًا محترمة." :
          level === "romantic" ? "🌹 المستوى الرومانسي: كلام حلو وذكريات وقرب أكثر، مع أساس الخفيف." :
          "🌤️ الخفيف: ضحك وذكريات وقرب هادي.") +
         " بنك هالمستوى: " + bankTotal(level) + " بطاقة.";
@@ -195,14 +213,61 @@
     });
     app.querySelectorAll("[data-mode]").forEach(function (b) {
       b.onclick = function () {
+        if (!claim(tok)) return;
         var a = document.getElementById("cpN1").value.trim() || "الأول";
         var c = document.getElementById("cpN2").value.trim() || "الثاني";
         if (a === c) c = c + " ٢";
-        store("couples_names", [a, c]); store("couples_prefs", { len: len, level: level });
-        start(b.dataset.mode, len, [a, c], level);
+        store("couples_names", [a, c]);
+        /* يُحفظ طول الجلسة فقط مع مستوى غير جريء — الجريء اختيار كل جلسة. */
+        store("couples_prefs", { len: len, level: level === "bold" ? "romantic" : level });
+        if (level === "bold") boldConsent(b.dataset.mode, len, [a, c], function () { start(b.dataset.mode, len, [a, c], "bold"); });
+        else start(b.dataset.mode, len, [a, c], level);
       };
     });
     announce("ألعاب Couples: اختاروا الأسماء والمستوى واللعبة");
+  }
+
+  /* موافقة مستقلة من الطرفين قبل الجريء (جهاز واحد): شاشة تمرير ثم شاشة
+     موافقة لكل طرف لوحده. تُسأل الجهتين دائماً حتى لو رفض الأول، فلا يُعرف
+     مَن رفض؛ والرفض من أي طرف يوقف البدء بالجريء برسالة محايدة. الموافقة
+     لا تُحفظ — تُطلب من جديد كل جلسة وكل «العبوا مرة ثانية». */
+  function boldConsent(mode, len, names, onBothAgree) {
+    var answers = [null, null];
+    function ask(who) {
+      var ptok = newScreen();
+      app.innerHTML =
+        '<div class="cp-card cp-pass"><div class="big" aria-hidden="true">📱🔥</div>' +
+        "<h2 data-focus>مرّروا الجهاز إلى " + esc(names[who]) + "</h2>" +
+        '<p class="cp-sub">قبل المستوى الجريء، كل واحد يقرر لوحده. الشاشة الجاية خاصة بـ' + esc(names[who]) + " بس.</p>" +
+        '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpConsentReady">أنا ' +
+        esc(names[who]) + "، جاهز/ة</button></div></div>";
+      focusHead();
+      var rb = document.getElementById("cpConsentReady");
+      rb.disabled = true; setTimeout(function () { rb.disabled = false; }, 650);
+      rb.onclick = function () {
+        if (!claim(ptok)) return;
+        var ctok = newScreen();
+        app.innerHTML =
+          '<div class="cp-card"><span class="cp-tag">🔥 موافقة — ' + esc(names[who]) + " بس</span>" +
+          '<h2 class="cp-q" data-focus>توافق على المستوى الجريء الليلة؟</h2>' +
+          '<p class="cp-sub">أسئلة وتحديات قرب للبالغين بتلميح ذكي. تقدر تتخطى أي بطاقة بدون ما تنقص نسبتكم، ' +
+          "وتقدر توقف الجلسة بأي وقت، وحدودك محترمة دايمًا. قرارك ما يظهر لشريكك: بنسأله لوحده بعدك، " +
+          "والجريء ما يبدأ إلا بموافقتكم الاثنين.</p>" +
+          '<div class="cp-row"><button type="button" class="cp-btn" id="cpConsentYes">✅ أوافق على الجريء</button>' +
+          '<button type="button" class="cp-btn ghost" id="cpConsentNo">لا، أفضّل مستوى ثاني</button></div></div>';
+        focusHead();
+        function decide(v) {
+          if (!claim(ctok)) return;
+          answers[who] = v;
+          if (who === 0) ask(1);
+          else if (answers[0] && answers[1]) onBothAgree();
+          else home("ما اكتملت موافقة الطرفين على الجريء، فما بدأنا به — اختاروا مستوى ثاني وكمّلوا سهرتكم. 💗", "romantic");
+        }
+        document.getElementById("cpConsentYes").onclick = function () { decide(true); };
+        document.getElementById("cpConsentNo").onclick = function () { decide(false); };
+      };
+    }
+    ask(0);
   }
 
   /* تركيبة المستويات موحّدة مع couples-online.js حرفياً (نفس البنوك لكل نوع):
@@ -279,6 +344,7 @@
 
   function passScreen(toIdx, note, cb) {
     S.secret = false;
+    var tok = newScreen();
     app.innerHTML = progress() +
       '<div class="cp-card cp-pass"><div class="big" aria-hidden="true">📱💗</div>' +
       "<h2 data-focus>مرّروا الجهاز إلى " + esc(S.names[toIdx]) + "</h2>" +
@@ -286,10 +352,12 @@
       '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpReady">أنا ' +
       esc(S.names[toIdx]) + "، جاهز/ة</button></div></div>";
     focusHead();
-    var rb = document.getElementById("cpReady"); rb.disabled = true; setTimeout(function () { rb.disabled = false; }, 650); rb.onclick = cb;
+    var rb = document.getElementById("cpReady"); rb.disabled = true; setTimeout(function () { rb.disabled = false; }, 650);
+    rb.onclick = function () { if (claim(tok)) cb(); };
   }
   function secretCard(tag, inner) {
     S.secret = true;
+    newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">' + esc(tag) + "</span>" + inner + "</div>";
     focusHead();
   }
@@ -301,7 +369,11 @@
   function nextRow() {
     return '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpNext">الجولة اللي بعدها ←</button></div>';
   }
-  function wireNext() { document.getElementById("cpNext").onclick = advance; focusHead(); }
+  function wireNext() {
+    var tok = newScreen(); // شاشة كشف جديدة بمعرّف جديد: زر «التالي» يُحجز مرة واحدة
+    document.getElementById("cpNext").onclick = function () { if (claim(tok)) advance(); };
+    focusHead();
+  }
 
   /* ---------- من يعرف الثاني أكثر؟ ---------- */
   function guessSecret(r) {
@@ -309,8 +381,9 @@
     passScreen(me, "بتجاوب عن نفسك سرًّا، و" + S.names[other] + " بيخمّن إجابتك.", function () {
       secretCard("💘 سرّي — " + S.names[me] + " بس",
         '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><p class="cp-sub">اختر إجابتك الحقيقية، ولا تخلي ' + esc(S.names[other]) + " يشوف.</p>" + optButtons(r.opts));
+      var tok = screenSeq;
       app.querySelectorAll(".cp-opt").forEach(function (b) {
-        b.onclick = function () { guessGuess(r, +b.dataset.i); };
+        b.onclick = function () { if (claim(tok)) guessGuess(r, +b.dataset.i); };
       });
     });
   }
@@ -319,8 +392,10 @@
     passScreen(other, "خمّن إجابة " + S.names[me] + "… تعرفه زين؟", function () {
       secretCard("💘 دور " + S.names[other] + " يخمّن",
         '<h2 class="cp-q" data-focus>وش إجابة ' + esc(S.names[me]) + "؟<br>" + esc(r.q) + "</h2>" + optButtons(r.opts));
+      var tok = screenSeq;
       app.querySelectorAll(".cp-opt").forEach(function (b) {
         b.onclick = function () {
+          if (!claim(tok)) return;
           var pickI = +b.dataset.i, ok = pickI === secret; S.resolved = true; S.secret = false;
           if (ok) { S.pts[other] += 2; addHearts(1); S.streak++; } else S.streak = 0;
           renderScore();
@@ -351,8 +426,10 @@
           opts.map(function (o, i) {
             return '<button type="button" class="cp-opt" data-i="' + i + '"><span class="cp-key" aria-hidden="true">' + (i + 1) + "</span>" + esc(o) + "</button>";
           }).join("") + "</div>");
+        var tok = screenSeq;
         app.querySelectorAll(".cp-opt").forEach(function (b) {
           b.onclick = function () {
+            if (!claim(tok)) return;
             picks[who] = +b.dataset.i;
             if (who === first) ask(second); else reveal(picks);
           };
@@ -371,7 +448,8 @@
       '<div class="cp-reveal">' +
       "<div><b>" + esc(S.names[0]) + "</b><p>" + esc(labels[picks[0]]) + "</p></div>" +
       "<div><b>" + esc(S.names[1]) + "</b><p>" + esc(labels[picks[1]]) + "</p></div></div>" +
-      '<p class="cp-sub" style="text-align:center;margin-top:12px">' + (match ? hintMatch : hintDiff) + "</p>" + nextRow() + "</div>";
+      '<p class="cp-sub" style="text-align:center;margin-top:12px">' + (match ? hintMatch : hintDiff) + "</p>" +
+      '<p class="cp-sub" style="text-align:center">' + (match ? "التطابق = قلبا توافق (+٢) ونقطة لكل واحد." : "الاختلاف = بلا قلوب هالجولة، وبلا خصم من نسبتكم غير هالجولة نفسها.") + "</p>" + nextRow() + "</div>";
     wireNext();
   }
   function eitherSecret(r) {
@@ -399,13 +477,16 @@
           '<p class="cp-sub cp-count"><span id="cpCount">0</span>/400</p>' +
           '<div class="cp-row"><button type="button" class="cp-btn" id="cpDone">خلصت، مرّر الجهاز</button>' +
           '<button type="button" class="cp-btn ghost" id="cpVoice">🎙️ بقولها بصوت</button></div>');
+        var tok = screenSeq;
         var ta = document.getElementById("cpWrite"); ta.focus();
         ta.oninput = function () { document.getElementById("cpCount").textContent = ta.value.length; };
         document.getElementById("cpDone").onclick = function () {
+          if (!claim(tok)) return;
           answers[who] = ta.value.trim() || "🎙️ (بيقولها بصوت)";
           if (who === first) ask(second); else talkReveal(r, answers);
         };
         document.getElementById("cpVoice").onclick = function () {
+          if (!claim(tok)) return;
           answers[who] = "🎙️ (بيقولها بصوت)";
           if (who === first) ask(second); else talkReveal(r, answers);
         };
@@ -415,6 +496,7 @@
   }
   function talkReveal(r, answers) {
     S.secret = false;
+    var tok = newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">💬 ' + esc(r.tag) + "</span>" +
       '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><div class="cp-reveal">' +
       "<div><b>" + esc(S.names[0]) + "</b><p>" + esc(answers[0]) + "</p></div>" +
@@ -426,13 +508,14 @@
       '<button type="button" class="cp-btn ghost" data-rate="0">🌗 مختلفين تمامًا</button></div></div>';
     focusHead();
     app.querySelectorAll("[data-rate]").forEach(function (b) {
-      b.onclick = function () { S.resolved = true; addHearts(+b.dataset.rate); advance(); };
+      b.onclick = function () { if (!claim(tok)) return; S.resolved = true; addHearts(+b.dataset.rate); advance(); };
     });
   }
 
   /* ---------- تحديات ---------- */
   function challengeCard(r) {
     S.secret = false;
+    var tok = newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">🎭 تحدي الثنائي</span>' +
       '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><div class="cp-timer" id="cpTimer" role="timer" aria-label="الوقت المتبقي بالثواني">' + r.secs + "</div>" +
       '<div class="cp-row" style="justify-content:center">' +
@@ -468,14 +551,16 @@
     };
     document.getElementById("cpPlus").onclick = function () { left += 15; paint(); };
     document.getElementById("cpDid").onclick = function () {
+      if (!claim(tok)) return;
       S.resolved = true; addHearts(1); S.pts[0] += 1; S.pts[1] += 1; advance();
     };
-    document.getElementById("cpSkip").onclick = skipCurrent; // تخطي التحدي يخرج من المقام مثل تخطي الجولة
+    document.getElementById("cpSkip").onclick = function () { if (claim(tok)) skipCurrent(); }; // تخطي التحدي يخرج من المقام مثل تخطي الجولة
   }
 
   /* ---------- النهاية ---------- */
   function end() {
     stopTimer(); S.secret = false;
+    var tok = newScreen();
     var maxHearts = S.maxHearts;
     var pct = maxHearts ? Math.round((S.hearts / maxHearts) * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة أصلاً
     var title = pct == null ? "🌙 سهرة خفيفة" :
@@ -484,17 +569,20 @@
                 pct >= 30 ? "🌤️ بداية حلوة لمعرفة أعمق" : "🌱 كل اختلاف سالفة تنتظركم";
     var best = bestHearts();
     if (pct != null && pct > best) { try { localStorage.setItem("couples_best", pct); } catch (e) {} best = pct; }
-    var heartsRow = "💗".repeat(Math.max(1, Math.min(10, Math.round((pct || 0) / 10))));
+    /* تخطي الكل: لا قلب ولا نسبة ولا «أعلى توافق» يُحتسب من جلسة بلا جولة محسوبة */
+    var heartsRow = pct == null ? "🌙" : "💗".repeat(Math.max(1, Math.min(10, Math.round(pct / 10))));
     var breakdown = Object.keys(S.stats).filter(function (k) { return S.stats[k].max > 0; }).map(function (k) {
       return "<span>" + MODES[k].ic + " " + MODES[k].name + ": " + S.stats[k].hearts + "/" + S.stats[k].max + " 💗</span>";
     }).join("");
     app.innerHTML =
       '<div class="cp-hero"><p class="cp-kicker">خلصت السهرة</p><h1 data-focus>' + esc(title) + "</h1></div>" +
       '<div class="cp-card cp-end"><div class="hearts" aria-hidden="true">' + heartsRow + "</div>" +
-      '<p class="cp-q">توافقكم الليلة: ' + S.hearts + " قلب" + (pct == null ? " (ما انلعبت جولة محسوبة)" : " (" + pct + "٪)") + "</p>" +
+      (pct == null
+        ? '<p class="cp-q">ما انلعبت جولة محسوبة الليلة — تخطيتوا الكل، فما فيه قلوب ولا نسبة توافق.</p>'
+        : '<p class="cp-q">توافقكم الليلة: ' + S.hearts + " قلب (" + pct + "٪)</p>") +
       '<div class="cp-stats"><span>' + esc(S.names[0]) + ": " + S.pts[0] + " نقطة</span>" +
       "<span>" + esc(S.names[1]) + ": " + S.pts[1] + " نقطة</span>" +
-      "<span>🏆 أعلى توافق: " + best + "٪</span></div>" +
+      (pct == null ? "" : "<span>🏆 أعلى توافق: " + best + "٪</span>") + "</div>" +
       (breakdown ? '<div class="cp-stats cp-breakdown">' + breakdown + "</div>" : "") +
       '<p class="cp-sub">النقاط للضحك، والقلوب للذكرى. أهم نتيجة: السوالف اللي فتحتها اللعبة.</p>' +
       '<div class="cp-row" style="justify-content:center">' +
@@ -509,8 +597,12 @@
       MODES[mode].ic + " " + MODES[mode].name + " · " + LEVELS[level] + " · " + len + " جولة\n" +
       title + " — توافق " + S.hearts + " قلب" + (pct == null ? "" : " (" + pct + "٪)") +
       "\nالنقاط: " + names[0] + " " + S.pts[0] + " · " + names[1] + " " + S.pts[1];
-    document.getElementById("cpAgain").onclick = function () { start(mode, len, names, level); };
-    document.getElementById("cpHome").onclick = home;
+    document.getElementById("cpAgain").onclick = function () {
+      if (!claim(tok)) return;
+      if (level === "bold") boldConsent(mode, len, names, function () { start(mode, len, names, "bold"); });
+      else start(mode, len, names, level);
+    };
+    document.getElementById("cpHome").onclick = function () { if (claim(tok)) home(); };
     document.getElementById("cpCopy").onclick = function () {
       var done = function () { document.getElementById("cpCopied").textContent = "✅ اننسخت النتيجة — الصقوها وين ما تحبون."; };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -535,7 +627,7 @@
       };
     });
   }
-  if (backEl) backEl.onclick = function () { stopTimer(); home(); };
+  if (backEl) backEl.onclick = function () { if (transitionLock) return; stopTimer(); home(); };
   wireHomeLinks();
   home();
 })();

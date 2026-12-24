@@ -12,6 +12,9 @@
   NG.setSound(settings.sound);
   var names = NG.savedNames(5, DEFAULTS);
   var game = null, stopTimer = null, err = "";
+  var guard = NG.transitionGuard(app), once = NG.once();
+  var ADV = ["pass-ok", "ans-ok", "ans-skip", "approve", "next", "start", "again",
+    "resume", "discard", "home", "how", "tie-round", "tie-stat", "tie-share"];
   var STATE_KEY = "aq_state_v1", saved = NG.loadState(STATE_KEY);
 
   function saveSettings() { NG.Store.set(SKEY, settings); }
@@ -35,7 +38,7 @@
     return '<div class="ng-scorebar">' + game.players.map(function (p, i) {
       return '<span class="ng-score-pill' + (game.phase === "answer" && game.at === i ? " turn" : "") + '">' +
         NG.esc(p.name) + (p.odd ? " 🌀" : "") + " <b>" + NG.arNum(p.score) + "</b></span>";
-    }).join("") + '<span class="ng-score-pill">جولة ' + NG.arNum(game.round) + "/" + NG.arNum(settings.rounds) + "</span></div>";
+    }).join("") + '<span class="ng-score-pill">جولة ' + NG.arNum(game.round) + "/" + NG.arNum(game.totalRounds || settings.rounds) + "</span></div>";
   }
 
   function renderHome() {
@@ -44,7 +47,7 @@
       '<div class="ng-hero-ic" aria-hidden="true">🧠</div>' +
       '<h1 class="ng-title">عقلية <span class="acc">المجلس</span></h1>' +
       '<p class="ng-sub">لا تجاوب الصح… جاوب اللي بيجاوبه الأغلب! من يقرأ ذوق الجماعة يكسب.</p>' +
-      (saved && saved.phase !== "over" ? NG.resumeHTML("جولة " + NG.arNum(saved.round) + " من " + NG.arNum(settings.rounds)) : "") +
+      (saved && saved.phase !== "over" ? NG.resumeHTML("جولة " + NG.arNum(saved.round) + " من " + NG.arNum(saved.totalRounds || settings.rounds)) : "") +
       '<div class="ng-card"><div class="ng-field"><span class="ng-label">اللاعبون (٣–١٠)</span>' +
       NG.namesHTML(names, 3, 10) + "</div>" +
       NG.chipsHTML("فئة الأسئلة", "cat", CATS.map(function (c) { return [c.id, c.name]; }), settings.cat) +
@@ -73,7 +76,8 @@
   function save() {
     if (!game || game.phase === "over") return;
     NG.saveState(STATE_KEY, { uid: game.uid, players: game.players, round: game.round, q: game.q,
-      answers: game.answers, at: game.at, groups: game.groups, phase: game.phase, roundNote: game.roundNote });
+      answers: game.answers, at: game.at, groups: game.groups, phase: game.phase, roundNote: game.roundNote,
+      totalRounds: game.totalRounds, tbr: game.tbr || 0 });
   }
   function render() {
     if (!game) return renderHome();
@@ -114,11 +118,19 @@
         }).join("") + "</div>" +
         (game.roundNote ? '<p class="ng-sub">' + NG.esc(game.roundNote) + "</p>" : "") +
         '<button type="button" class="ng-btn big" data-a="next" data-remote-first>' +
-        (game.round >= settings.rounds ? "🏁 النتيجة النهائية" : "الجولة الجاية ←") + "</button></section>";
+        (game.round >= (game.totalRounds || settings.rounds) ? "🏁 النتيجة النهائية" : "الجولة الجاية ←") + "</button></section>";
     } else if (game.phase === "over") {
       var rows = game.players.map(function (p) { return { name: p.name, score: p.score, badge: p.odd ? "🌀 غريب" : "" }; });
-      h += '<section class="ng-screen"><div class="ng-hero-ic" aria-hidden="true">🏆</div>' +
-        '<p class="ng-verdict">' + NG.esc(game.winnerNote) + "</p>" + NG.standingsHTML(rows, "نقطة") +
+      var ei = endInfo();
+      h += '<section class="ng-screen"><div class="ng-hero-ic" aria-hidden="true">' +
+        (ei.best > 0 ? "🏆" : "🤷") + '</div>' +
+        '<p class="ng-verdict">' + NG.esc(game.winnerNote) + "</p>" +
+        (game.tiePending
+          ? NG.tiePanelHTML(ei.leaders.map(function (x) { return x.name; }),
+              { round: (game.tbr || 0) < 3, roundLabel: "جولة فاصلة",
+                stat: "أكبر مجموعات أغلبية طابقها" })
+          : NG.tieNoteHTML(game.tieNote)) +
+        NG.standingsHTML(rows, "نقطة") +
         '<div id="honor">' + (game.honorHTML || "") + "</div>" +
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="again" data-remote-first>🔁 لعبة ثانية</button>' +
         '<button type="button" class="ng-btn ghost" data-a="home">الإعدادات</button></div></section>';
@@ -129,14 +141,16 @@
       if (settings.timer) stopTimer = NG.timer(settings.timer, function (left) {
         var el = document.getElementById("timer");
         if (el) { el.textContent = NG.arNum(left); el.classList.toggle("low", left <= 10); }
-      }, function () { if (game && game.phase === "answer") submitAnswer(true); });
+      }, function () { if (game && game.phase === "answer") { submitAnswer(true); guard.shield(); } });
     }
     NG.focusFirst(app);
   }
   function submitAnswer(timedOut) {
+    if (!game || game.phase !== "answer") return; /* سباق مؤقت/نقر مكرر */
     var inp = document.getElementById("ans");
     var text = inp ? inp.value.trim() : "";
     if (!text && !timedOut) { err = "اكتب إجابة — أو خمّن وش بيقول الأغلب"; render(); return; }
+    if (!once.claim("ans:" + game.uid + ":" + game.round + ":" + game.at)) return;
     err = "";
     game.answers.push({ player: game.at, text: text });
     game.at++;
@@ -156,6 +170,7 @@
     render();
   }
   function approve() {
+    if (!once.claim("approve:" + game.uid + ":" + game.round)) return;
     var groups = game.groups;
     var max = groups.length ? groups[0].members.length : 0;
     var notes = [];
@@ -163,6 +178,7 @@
       groups.forEach(function (g) {
         if (g.members.length === max) g.members.forEach(function (m) {
           game.players[m].score++; game.players[m].majority = (game.players[m].majority || 0) + 1;
+          game.players[m].majoritySize = (game.players[m].majoritySize || 0) + g.members.length;
           if (game.players[m].odd) { game.players[m].odd = false; notes.push(game.players[m].name + " تخلّص من علامة الغريب 🌀"); }
         });
       });
@@ -170,6 +186,8 @@
     } else { notes.push("ما فيه أغلبية هالجولة — كل واحد برأيه!"); NG.SFX.bad(); }
     /* المنفرد الوحيد: مجموعة وحيدة من لاعب واحد وباقي المجموعات ≥٢ */
     var singles = groups.filter(function (g) { return g.members.length === 1; });
+    singles.forEach(function (g) { var m = g.members[0];
+      game.players[m].lone = (game.players[m].lone || 0) + 1; });
     if (singles.length === 1 && max >= 2) {
       var lone = singles[0].members[0];
       if (!game.players[lone].odd) { game.players[lone].odd = true; game.players[lone].oddTimes = (game.players[lone].oddTimes || 0) + 1; notes.push(game.players[lone].name + " صار الغريب 🌀 — لازم يطابق الأغلبية عشان يتخلص منها"); }
@@ -177,26 +195,66 @@
     game.roundNote = notes.join(" · ");
     game.phase = "reveal"; render();
   }
-  function endGame() {
-    NG.clearState(STATE_KEY); saved = null;
-    var eligible = game.players.filter(function (p) { return !p.odd; });
+  /* الصدارة بين المؤهلين (بدون علامة الغريب) — التعادل/الصفر بلا فائز فردي */
+  function endInfo() {
+    var eligible = game.players.filter(function (x) { return !x.odd; });
     var poolW = eligible.length ? eligible : game.players;
-    var best = Math.max.apply(null, poolW.map(function (p) { return p.score; }));
-    var winners = poolW.filter(function (p) { return p.score === best; });
-    var topAll = Math.max.apply(null, game.players.map(function (p) { return p.score; }));
-    game.winnerNote = winners.length > 1
-      ? "تعادل: " + winners.map(function (p) { return p.name; }).join(" و ") + " — عقلية وحدة!"
-      : winners[0].name + " يقرأ عقلية المجلس وفاز!" +
-        (topAll > best ? " (الأعلى نقاطًا حامل علامة الغريب 🌀 فما يُتوَّج)" : "");
-    game.phase = "over";
-    game.honorHTML = NG.record("aq", game.uid,
-      game.players.map(function (p) { return { name: p.name, score: p.score }; }),
-      { winner: winners.length === 1 ? winners[0].name : null,
-        awards: [{ icon: "🧠", title: "قارئ عقلية المجلس", who: winners.map(function (p) { return p.name; }).join(" و "), note: NG.arNum(best) + " نقطة" }]
-          .concat(game.players.some(function (p) { return p.oddTimes > 0; })
-            ? [{ icon: "🌀", title: "روح المغامرة", who: game.players.slice().sort(function (x, y) { return (y.oddTimes || 0) - (x.oddTimes || 0); })[0].name,
-                 note: "حمل علامة الغريب ورجع" }] : []) });
-    NG.SFX.fanfare(); render();
+    var best = Math.max.apply(null, poolW.map(function (x) { return x.score; }));
+    var leaders = poolW.filter(function (x) { return x.score === best; });
+    return { eligible: eligible, best: best, leaders: leaders,
+      topAll: Math.max.apply(null, game.players.map(function (x) { return x.score; })),
+      allTied: leaders.length === game.players.length };
+  }
+  function doRecord(winner) {
+    var ei = endInfo(), awards = [];
+    if (ei.best > 0 && !ei.allTied) {
+      awards.push({ icon: "🧠", title: "قارئ عقلية المجلس",
+        who: winner ? winner.name : ei.leaders.map(function (x) { return x.name; }).join(" و "),
+        note: NG.arNum(ei.best) + " نقطة" });
+      var adv = NG.topAward(game.players, function (x) { return x.name; },
+        function (x) { return x.oddTimes || 0; }, 0);
+      if (adv) awards.push({ icon: "🌀", title: "روح المغامرة", who: adv.who,
+        note: "حمل علامة الغريب " + NG.arNum(adv.v) + (adv.v === 1 ? " مرة" : " مرات") + " ورجع" });
+    }
+    return NG.record("aq", game.uid,
+      game.players.map(function (x) { return { name: x.name, score: x.score }; }),
+      { winner: winner ? winner.name : null, awards: awards });
+  }
+  function finalize(winner, note, keepNote) {
+    game.tiePending = false; game.tieNote = note || "";
+    if (winner && !keepNote) game.winnerNote = winner.name + " حسمها — يقرأ عقلية المجلس وفاز!";
+    NG.clearState(STATE_KEY); saved = null;
+    game.honorHTML = doRecord(winner); /* نفس uid: يحدّث التسجيل المؤقت عند الحسم */
+    if (endInfo().best > 0) NG.SFX.fanfare();
+  }
+  function settleTieShare() {
+    if (game && game.phase === "over" && game.tiePending)
+      finalize(null, "🤝 تعادل — الفوز مشترك بين " +
+        endInfo().leaders.map(function (x) { return x.name; }).join(" و "));
+  }
+  function endGame() {
+    if (!once.claim("end:" + game.uid + ":" + game.round)) return;
+    game.phase = "over"; game.tieNote = "";
+    var ei = endInfo();
+    if (ei.best <= 0) {
+      game.winnerNote = "صفر الكل… ما فيه فائز هالمرة — عقلية المجلس ما انقرأت!" +
+        (ei.topAll > ei.best ? " (الأعلى نقاطًا حامل علامة الغريب 🌀 فما يُتوَّج)" : "");
+      finalize(null, "");
+    } else if (ei.leaders.length === 1) {
+      game.winnerNote = ei.leaders[0].name + " يقرأ عقلية المجلس وفاز!" +
+        (ei.topAll > ei.best ? " (الأعلى نقاطًا حامل علامة الغريب 🌀 فما يُتوَّج)" : "");
+      finalize(ei.leaders[0], "", true);
+    } else if (ei.allTied) {
+      game.winnerNote = "تعادل الكل بـ" + NG.arNum(ei.best) + " نقطة — عقلية وحدة، ما فيه فائز فردي!";
+      finalize(null, "");
+    } else {
+      game.winnerNote = "تعادل على الصدارة: " +
+        ei.leaders.map(function (x) { return x.name; }).join(" و ") + " — عقلية وحدة!";
+      game.tiePending = true;
+      game.honorHTML = doRecord(null); /* مؤقت مشترك، يُحدَّث عند الحسم */
+      NG.SFX.good();
+    }
+    render();
   }
   function startGame() {
     names = NG.readNames(app);
@@ -205,12 +263,13 @@
     names = names.map(function (n) { return n.trim(); });
     NG.saveNames(names);
     game = { uid: NG.uid("aq"), deck: NG.deck("aq_used_v1", pool(), function (x) { return x.id; }),
-      players: names.map(function (n) { return { name: n, score: 0, odd: false, majority: 0, oddTimes: 0 }; }),
-      round: 1, phase: "pass" };
+      players: names.map(function (n) { return { name: n, score: 0, odd: false, majority: 0,
+        oddTimes: 0, majoritySize: 0, lone: 0 }; }),
+      round: 1, totalRounds: settings.rounds, tbr: 0, tiePending: false, phase: "pass" };
     newRound();
   }
 
-  app.addEventListener("click", function (e) {
+  function onClick(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
     /* idempotent: تعطيل زر الإرسال فورًا — الضغطة المكررة على نفس الزر لا تكرر الأثر،
@@ -229,18 +288,36 @@
     var na = NG.namesAction(a, v, names, app, DEFAULTS);
     if (na) { names = na; renderHome(); return; }
     if (a === "resume" && saved) {
-      game = Object.assign({}, saved, { deck: NG.deck("aq_used_v1", pool(), function (x) { return x.id; }), mergeSel: -1 });
+      game = Object.assign({}, saved, { deck: NG.deck("aq_used_v1", pool(), function (x) { return x.id; }),
+        mergeSel: -1, totalRounds: saved.totalRounds || settings.rounds, tbr: saved.tbr || 0,
+        tiePending: false });
       err = ""; render(); return;
     }
     if (a === "discard") { NG.clearState(STATE_KEY); saved = null; renderHome(); return; }
     if (a === "how") return renderHow();
-    if (a === "home") return renderHome();
+    if (a === "home") { settleTieShare(); return renderHome(); }
     if (a === "start" || a === "again") {
+      if (a === "again") settleTieShare();
       if (a === "again") { names = game.players.map(function (p) { return p.name; }); renderHome(); }
       return startGame();
     }
     if (!game) return;
-    if (a === "pass-ok") { game.phase = "answer"; err = ""; render(); }
+    if (a === "tie-round" && game.phase === "over" && game.tiePending && (game.tbr || 0) < 3) {
+      game.tbr = (game.tbr || 0) + 1; game.totalRounds = (game.totalRounds || settings.rounds) + 1;
+      game.tiePending = false; game.round++; newRound();
+    }
+    else if (a === "tie-stat" && game.phase === "over" && game.tiePending) {
+      var d = NG.decideTie(endInfo().leaders, function (x) { return x.name; }, [
+        { label: "مجموع أحجام مجموعات الأغلبية اللي طابقها",
+          get: function (x) { return x.majoritySize || 0; } },
+        { label: "أقل انفرادًا بإجابته", get: function (x) { return 1000 - (x.lone || 0); },
+          fmt: function (v) { return NG.arNum(1000 - v); } }]);
+      finalize(d.winner, d.note); render();
+    }
+    else if (a === "tie-share" && game.phase === "over" && game.tiePending) {
+      settleTieShare(); render();
+    }
+    else if (a === "pass-ok" && game.phase === "pass") { game.phase = "answer"; err = ""; render(); }
     else if (a === "ans-ok") submitAnswer(false);
     else if (a === "ans-skip") { var inp = document.getElementById("ans"); if (inp) inp.value = ""; submitAnswer(true); }
     else if (a === "merge") {
@@ -257,12 +334,21 @@
       }
       render();
     }
-    else if (a === "approve") approve();
-    else if (a === "next") {
-      if (game.round >= settings.rounds) endGame();
+    else if (a === "approve" && game.phase === "merge") approve();
+    else if (a === "next" && game.phase === "reveal") {
+      if (!once.claim("next:" + game.uid + ":" + game.round)) return;
+      if (game.round >= (game.totalRounds || settings.rounds)) endGame();
       else { game.round++; newRound(); }
     }
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    var adv = b && ADV.indexOf(b.getAttribute("data-a")) >= 0;
+    if (adv && !guard.tryAdvance(e)) return;
+    onClick(e);
+    if (adv) guard.shield();
   });
+  app.addEventListener("input", function () { guard.reset(); });
   app.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.id === "ans") {
       e.preventDefault();
@@ -270,5 +356,6 @@
     }
   });
   renderHome();
-  window.__aql = { groupAnswers: groupAnswers, game: function () { return game; } };
+  window.__aql = { groupAnswers: groupAnswers, endInfo: endInfo,
+    game: function () { return game; } };
 })();

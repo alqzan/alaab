@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<title>لخبطة حروف</title>
+<title>فك الحروف</title>
 <meta name="theme-color" content="#0b2a32">
 <link rel="icon" href="img/alaab-logo.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -305,7 +305,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
-/* ---------- الرئيسية وطريقة اللعب (نفس ترتيب «رتّب وفوز») ---------- */
+/* ---------- الرئيسية وطريقة اللعب (نفس ترتيب «رتّبها») ---------- */
 [hidden]{display:none!important}
 .home{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,30px);text-align:center;padding:16px;overflow:hidden}
 .home .logo{display:flex;gap:clamp(6px,1vw,14px);direction:rtl}
@@ -363,11 +363,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <body class="g-hf" data-home-label="ألعاب" data-back="go:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>
 <div class="app" id="app">
-  <!-- ========== الرئيسية (نفس ترتيب «رتّب وفوز») ========== -->
+  <!-- ========== الرئيسية (نفس ترتيب «رتّبها») ========== -->
   <!-- «بيت اللعبة» الموحّد (نسخة 0.96 — MAJLIS_HOME في majlis.js) -->
   <section class="home mj-home" id="view-home" data-mjhome="hf" hidden aria-label="الرئيسية">
     <div class="logo mj-emb" aria-hidden="true"><span>ل</span><span>خ</span><span>ب</span><span>ط</span><span>ة</span></div>
-    <h1 class="title mj-title">لخبطة <em>حروف</em></h1>
+    <h1 class="title mj-title">فك <em>الحروف</em></h1>
     <p class="subtitle mj-sub">حروف مبعثرة على الشاشة… أول واحد يرتّبها ويقول الكلمة بصوت عالي ياخذ النقطة!</p>
     <div class="home-stack mj-acts">
       <button class="btn big mj-cta mj-resume" id="h-resume" type="button" hidden data-nav-first>▶ كمّل المسابقة</button>
@@ -379,7 +379,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   <!-- ========== شاشة العرض ========== -->
   <section class="display" id="view-display" hidden aria-label="شاشة العرض">
     <header class="d-top">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">ل</span><h1>لخبطة حروف</h1></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">ف</span><h1>فك الحروف</h1></div>
       <div class="round-pill" id="d-round">الجولة <b>0</b></div>
     </header>
     <div class="d-body" id="d-body">
@@ -861,7 +861,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
         st.innerHTML = `<div class="results">
           <p class="kicker rise">النتائج النهائية</p>
           ${pend ? tieHtml : champs.length ? `<div class="champ pop">${ICON.crown.replace('<svg', '<svg class="crown"')}
-            <p class="title">${champs.length > 1 ? 'أبطال لخبطة حروف' : 'بطل لخبطة حروف'}</p>
+            <p class="title">${champs.length > 1 ? 'أبطال فك الحروف' : 'بطل فك الحروف'}</p>
             <p class="names">${champs.map((c) => esc(c.name)).join(' و')}</p>
             <span class="pts">${champs[0].score} ${ptsWord(champs[0].score)}</span></div>` : '<p class="big-msg">لم يسجّل أحد نقاطًا</p>'}
           <ol class="rank">${board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.rank === 1 && p.score > 0 ? 'first' : ''} rise"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></li>`).join('')}</ol>
@@ -924,7 +924,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add('hf', {
-    name: 'لخبطة حروف', icon: '🔤', color: '#2f5d46', btn: 'كيف نفك اللخبطة؟', peek: ['🔤', '🗣️', '🏆'], start: '#h-start',
+    name: (window.ALAAB_NAME ? ALAAB_NAME('hf') : 'فك الحروف'), icon: '🔤', color: '#2f5d46', btn: 'كيف نفك الحروف؟', peek: ['🔤', '🗣️', '🏆'], start: '#h-start',
     slides: function () {
       var h = MAJLIS_HOWTO.h, T = function (w, m, d0) { return w.split('').map(function (c, i) { return h.t(c, m, d0 + i * 0.15); }).join(''); };
       return [
@@ -956,7 +956,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     else if (view === 'display' && g.nav) { g.nav = false; if (stop()) A.pause(); else persist(); }
     VIEWS.forEach((v) => { $('#view-' + v).hidden = view !== v; });
     stageKey = ''; firstPaint = true; fxKey = '';
-    document.title = view === 'control' ? 'لخبطة حروف · المنظّم' : 'لخبطة حروف';
+    document.title = view === 'control' ? 'فك الحروف · المنظّم' : 'فك الحروف';
     render();
     if (view === 'display') wake();
   }

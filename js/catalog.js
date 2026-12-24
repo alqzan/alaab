@@ -96,7 +96,7 @@
     var vis = visibleCards();
     if (!vis.length) return filter === "fav" ? "المفضلة فاضية — القلب على البطاقة يحفظها هنا." : "";
     var pick = vis.filter(function (a) { return favs.indexOf(a.getAttribute("data-g")) >= 0; })[0] ||
-      vis.filter(function (a) { return a.querySelector(".top-pick"); })[0] || vis[0];
+      vis.filter(function (a) { return a.querySelector(".rec-pick"); })[0] || vis[0];
     var nm = pick.querySelector("h2").textContent.trim();
     var who = { "1": "لشخص واحد", "2": "لشخصين", many: "لأكثر من اثنين / فرق", fav: "من مفضلتكم", all: "لليوم" }[filter] || "";
     return "اقتراحنا " + who + ": <b>" + nm + "</b> · " + vis.length + " لعبة ظاهرة";

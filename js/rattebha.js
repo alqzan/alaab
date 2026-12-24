@@ -1,4 +1,4 @@
-/* «رتّب وفوز» — محرك اللعبة: لوحة أرقام مخفية، ترتيب بالسحب أو الأزرار أو لوحة المفاتيح، جولات خاصة، مضيف أو تلقائي. */
+/* «رتّبها» — محرك اللعبة: لوحة أرقام مخفية، ترتيب بالسحب أو الأزرار أو لوحة المفاتيح، جولات خاصة، مضيف أو تلقائي. */
 (function () {
   "use strict";
 
@@ -589,7 +589,7 @@
 
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("rt", {
-    name: "رتّب وفوز", icon: "🔢", color: "#8a5a14", btn: "كيف نرتّب ونفوز؟", peek: ["🔢", "🃏", "🏆"], start: '[data-ui="homestart"]',
+    name: (window.ALAAB_NAME ? ALAAB_NAME("rt") : "رتّبها"), icon: "🔢", color: "#8a5a14", btn: "كيف نرتّبها؟", peek: ["🔢", "🃏", "🏆"], start: '[data-ui="homestart"]',
     slides: function () {
       var h = MAJLIS_HOWTO.h;
       return [

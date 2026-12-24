@@ -809,6 +809,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 }
 }
 </style>
+<script>/* وضع التلفزيون: ?tv=1 يفعّله، ?tv=0 يلغيه، ويُحفظ الاختيار */(function(){try{var q=new URLSearchParams(location.search);if(q.get("tv")==="1")localStorage.setItem("alaab_tv","1");else if(q.get("tv")==="0")localStorage.removeItem("alaab_tv");if(localStorage.getItem("alaab_tv")==="1")document.documentElement.setAttribute("data-tv","1");}catch(e){if(/[?&]tv=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-tv","1");}})();</script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
@@ -839,6 +840,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.03:</b> إصلاحات مراجعة مستقلة: موافقة طرفين للجريء، منع النقر المزدوج، استعادة مضيف Couples، تعادل بلا فائز وهمي، أغلفة أصلية للـ28، منظّم جلسة، وضع تلفزيون، وإيقاف الجلب المسبق الواسع.</li>
     <li><b>نسخة 2.02:</b> 🌑 <b>لعبتان جديدتان والكتالوج صار ٢٨</b>: <b>السوق الأسود</b> (تفاوض وتبادل بعملات افتراضية ومعلومات سرية وكشف قيم — بلا مال حقيقي) و<b>النصف الآخر</b> (كلمتان وكلمة رابطة، أول محاولة بثلاث نقاط وسرقة وتطبيع إملائي). و<b>🔨 المزاد</b> ما صار بطاقة جديدة لأنه نفس قلب «ورّط خويك» (مزايدة على عدد إجابات فئة بوقت) فدخل <b>وضعًا داخل بطاقتها</b>: أنت تسمّي بنفسك وتزايد على الوقت أيضًا. ومعها <b>🛠️ لوحة تحكم محلية</b>: إدارة محتوى (مسودة/مراجعة/اعتماد من ٨٥/تعطيل/بلاغ وحساسية وتقييم من ١٠٠)، تعطيل أو حذف لعبة من الكتالوج، وإحصائيات متعة اجتماعية على الجهاز (زمن أول لعب، إكمال الجولة، طلب جولة أخرى، تخطي، استئناف بعد انقطاع، تنوع الفائزين).</li>
     <li><b>نسخة 2.01:</b> 🎲 <b>أربع ألعاب جديدة</b> والكتالوج صار ٢٦ لعبة: <b>📻 على نفس الموجة</b> (فريقان وقرص بين ضدين وهدف سري وتلميح قصير)، <b>🧠 عقلية المجلس</b> (طابقوا الأغلبية)، <b>💡 تلميح ما يتكرر</b> (تعاونية: المكرر يتلغي)، <b>🎨 رسمة تتناقل</b> (عبارة تترسم وتتحول). كلها بجهاز واحد يتنقّل، وتدخل المفضلة والفلترة وبطولة ألعاب.</li>
     <li><b>نسخة 2.00:</b> 🎲 <b>«ألعاب»</b> بهوية جديدة وخط ثمانية بعوائله الثلاث، وكل الألعاب مفتوحة بدون رموز ولا اشتراك. «وش الصح؟» صار بنكها ٥٥٦ سؤالًا وفيها اختيار فئة الجولة بالتناوب من الجوالات. وقسم جديد <b>💞 ألعاب Couples</b>: من يعرف الثاني أكثر؟ هذا ولا ذاك؟ ذكريات وحوار وتحديات — على جهاز واحد أو كل واحد من جهازه بغرفة ورمز، وبمستويات قرب اختيارية (خفيف/رومانسي/جريء).</li>
@@ -866,9 +868,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     <li><b>نسخة 1.60:</b> الرئيسية على الجوال: زرّا «⛶ شاشة كاملة» و«🏠 الرئيسية» كانا يتداخلان لما تضيق الشاشة (جوال ٣٢٠، أو تكبير ١١٥٪+ على جوال ≤٤١٢) — «الرئيسية» تغطي «شاشة كاملة» وما تنضغط. الحين الصفحة تقيس التداخل الفعلي: إذا تداخلا تصير «شاشة كاملة» أيقونة ⛶ بس (✕ وقت الشاشة الكاملة)، وإذا لسا ما كفى تصير «الرئيسية» 🏠 بس، والاسم يبقى لقارئ الشاشة. ينعاد القياس مع تغيير المقاس أو ضغط A+/A−. على الشاشات اللي يكفيها المكان (تلفزيون، لابتوب، جوال ٣٦٠+ بدون تكبير) النص كامل وما تغيّر شي. اختبار requests-160 (٧٤ فحص؛ بالكود القديم زر ⛶ ما ينضغط لأن «الرئيسية» فوقه).</li>
     <li><b>نسخة 1.59:</b> إصلاحات من فحص الجربوع الكامل — مع تكبير الشاشة (A+ ١٣٠٪) على الجوال والتابلت: (١) حوار «✍️ سجّلوا أسماءكم»: الصندوق كان <code>max-height: 92vh</code> و<code>width: 94vw</code>، والـvh/vw ما تتقلّص مع تكبير الصفحة (٩٢vh × ١٫٣ = ١٢٠٪ من الشاشة)، فعلى جوال ٣٦٠×٦٤٠ و٣٩٠×٨٤٤ زر «يلا ✔» يطلع تحت الشاشة وما يتضغط، وعلى ١٠٢٤×٧٦٨ الصندوق مقصوص ٢٤٨px من اليسار. الحين الصندوق داخل الشاشة ويتمرر لو المحتوى ما كفى، ونفس العلاج لحوار «شيخ الجلسة» (كان مقصوص على الجوال). (٢) الرئيسية للضيف: سطر «🎁 مجاناً لكم…» كان <code>94vw</code> فتنزاح الصفحة أفقياً على الجوال. (٣) موسوعة الأسئلة: عرض حقل البحث الطبيعي كان يصير الحد الأدنى لشريط البحث، فتفيض الصفحة بمجرد ظهور زر ✕. على شاشة التلفزيون واللابتوب بدون تكبير ما تغيّر شي (قيس قبل وبعد). والجربوع: مفتّش التقلّب يكتب العنصر المسبّب للتمرير الأفقي، وما يحسب «تداخل/خارج الشاشة» لأزرار شفافة (شاشة البداية وهي تطلع) ولا لشرائح داخل شريط تمرير (إيجابيات كاذبة)، وله اختبار (sweep-invariants) واختبار requests-159 (١٤٠ فحص، يفشل ٣٣ منها بالكود القديم).</li>
     <li><b>نسخة 1.58:</b> إصلاح من فحص الجربوع الكامل: «خمّن وش هو؟» بالوضع الداكن — أي ضغطة على مساحة فاضية بشاشة الإعدادات (عنوان حقل، تلميح، خلفية اللوحة، زر «إضافة») كانت تخرّب «نمط اللعب» (فردي/فرق/مواجهة): ينفك الاختيار ويطلع «undefined» تحت الأزرار، لأن وسم الوضع الداكن على <code>&lt;html data-mode="dark"&gt;</code> كان يلتقطه معالج الضغط كأنه زر نمط. الحين يتجاهل عنصر الصفحة الجذر. والجربوع نفسه صار يكتب وين صار الخطأ فعلاً (الصفحة والمقاس وآخر القفزات) وفيه خيار <code>--hops</code> وملف نتائج كامل <code>PROBLEMS_OUT</code>.</li>
-    <li><b>نسخة 1.57:</b> إصلاحات من فحص الجربوع الكامل: (١) فتح سين جيم أو كود نيمز مباشرة بدون رمز المطورين يرجّع للرئيسية بدون أي خطأ بالكونسول، (٢) الوضع الداكن: شارة «⭐ الأكثر اختياراً» بالرئيسية وسطر «طريقة اللعب» وشارات الشرح المصوّر في «لمّة» (✅ الجواب، ⚡ الأسرع، رقم السنة) كانت شبه مخفية (تباين ١٫٤ من ٤٫٥) وصارت مقروءة، (٣) الجربوع نفسه: اختبارات الإعدادات والدخول من الرئيسية تعرف إن اللعبتين للمطورين، وفحص التقلّب ما يعدّ الأزرار البنية بالداكن «سودا» ولا الزر المقصوص داخل منطقة تمرير «متداخل».</li>
+    <li><b>نسخة 1.57:</b> إصلاحات من فحص الجربوع الكامل: (١) فتح سين جيم أو كود نيمز مباشرة بدون رمز المطورين يرجّع للرئيسية بدون أي خطأ بالكونسول، (٢) الوضع الداكن: شارة «⭐ نرشّحها لكم» بالرئيسية وسطر «طريقة اللعب» وشارات الشرح المصوّر في «لمّة» (✅ الجواب، ⚡ الأسرع، رقم السنة) كانت شبه مخفية (تباين ١٫٤ من ٤٫٥) وصارت مقروءة، (٣) الجربوع نفسه: اختبارات الإعدادات والدخول من الرئيسية تعرف إن اللعبتين للمطورين، وفحص التقلّب ما يعدّ الأزرار البنية بالداكن «سودا» ولا الزر المقصوص داخل منطقة تمرير «متداخل».</li>
     <li><b>نسخة 1.56:</b> ردهة «لمّة» أهدأ: شلنا رابط الغرفة وجملة «صوّروا الرمز» وجملة «القائد يرسل جواب فريقه»، وزر «الألعاب» صار داخل ⚙️ الإعدادات، وخانة «لاعب بدون جوال» سطر واحد (وتفرغ بعد الإضافة)، والتنبيه صار فوق ما يغطي الأزرار. الرئيسية: شارة «قريباً/للمطورين» صارت فوق يسار مثل «جديدة»، وسين جيم وكود نيمز آخر ألعاب «شاشة وحدة» ورا بعض، وزر «🏆 بطولة ألعاب» رجع ظاهر جنب «اشترك»، وجملة «مجاناً لكم» نزلت عن العنوان. وسين جيم وكود نيمز صفحاتهم نفسها تقفل: بدون رمز المطورين ترجع للرئيسية (جوالات اللاعبين بـ?room= تدخل).</li>
-    <li><b>نسخة 1.55:</b> (١) سين جيم وكود نيمز صارت للمطورين: مقفلة بالرئيسية وتنفتح برمز ⚙️ (1234 ثم 1122) — الاشتراك ما يفتحها وشارة «للمشتركين» انشالت من سين جيم، وبالرمز تدخل البطولة. (٢) وش الصح؟: شلنا أزرار «وضع العائلة» و«تحدي سريع» (والأربعة فوق)؛ بالإعدادات صار «السرعة» ⚡ سريع · ⚖️ متوسط · 🎉 ممتع (يضبط الجولات ووقت الكتابة والتصويت) و«نظام اللعب» (كل واحد لنفسه / فرق). الردهة: شلنا الرابط وجملة «امسح الرمز…»، وزر «🔑 غرفة جديدة» جنب الباركود، وتحت شريط «ابدأ · الإعدادات · كيف نخدع» مثل باقي الألعاب. (٣) شارة «⭐ الأكثر اختياراً» على خمّن وش هو؟ ولخبطة حروف. (٤) زر الشيخ تحت الرئيسية يختفي لين يكون فيه شيخ، ونص «لسا» انشال.</li>
+    <li><b>نسخة 1.55:</b> (١) سين جيم وكود نيمز صارت للمطورين: مقفلة بالرئيسية وتنفتح برمز ⚙️ (1234 ثم 1122) — الاشتراك ما يفتحها وشارة «للمشتركين» انشالت من سين جيم، وبالرمز تدخل البطولة. (٢) وش الصح؟: شلنا أزرار «وضع العائلة» و«تحدي سريع» (والأربعة فوق)؛ بالإعدادات صار «السرعة» ⚡ سريع · ⚖️ متوسط · 🎉 ممتع (يضبط الجولات ووقت الكتابة والتصويت) و«نظام اللعب» (كل واحد لنفسه / فرق). الردهة: شلنا الرابط وجملة «امسح الرمز…»، وزر «🔑 غرفة جديدة» جنب الباركود، وتحت شريط «ابدأ · الإعدادات · كيف نخدع» مثل باقي الألعاب. (٣) شارة «⭐ نرشّحها لكم» على خمّن وش هو؟ ولخبطة حروف. (٤) زر الشيخ تحت الرئيسية يختفي لين يكون فيه شيخ، ونص «لسا» انشال.</li>
     <li><b>نسخة 1.54:</b> لمّة — «وش سنة الصورة؟»: كل دور على التلفزيون له وقته الكامل (يبدأ جديد بعد تأكيد اللي قبله أو لما ينتهي وقته وتظهر «⌛ خلص وقته»)، والجوالات تتشارك المؤقت الأول بس وتنقفل بعده. (بوقت المباراة الكاملة ما تغيّر شي.)</li>
     <li><b>نسخة 1.53:</b> لمّة — (١) شريط المقدّم تحت صار «⏸ إيقاف» و«⏭ التالي» بس، وفوق يسار زر «⚙️ إعدادات» فيه: ✏️ تعديل النقاط، 🔁 إعادة الجولة، ✕ إنهاء اللعبة، الباركود ورمز الغرفة (لاعب جديد يمسحه ويدخل وسط اللعب)، وتعديل الفرق: ✕ إخراج لاعب، ⇄ نقله لفريق ثاني، ➕ إدخال لاعب جديد بدون جوال بالفريق اللي تختاره (آخر لاعب بالفريق ما ينشال — ضيفوا البديل أول). (٢) «من وين هالطبق؟» صارت «وين هذا الطبق؟». (٣) نقاط الجولة بسرعة البديهة وعين الصقر ورتّبها صارت جوّا رأس عمود كل فريق بدل صف مكرر تحت — «رتّبها» على شاشة ١٣٦٦×٧٦٨ كان الصف يركب على الأزرار. (٤) اسم اللاعب اللي تكتبه ما يتمسح لو تحدّثت الشاشة وقت الكتابة. ما انلمس: توقيت «وش سنة الصورة؟» (بانتظار توضيح).</li>
     <li><b>نسخة 1.52:</b> لمّة — شرح اللعبة قبل البداية صار فكرة + «مثال» متحرّك من بنك اللعبة نفسه: جملة تشرح اللعبة (مثلاً «رتّبها»: نعرض عدة أشياء من نفس الفئة وتطلبون ترتيبها) ثم مثال صغير بـ٣ خطوات (السؤال ← تجاوبون ← نكشف) كأشهر هجرية تترتب، وبيج ماك تكتبون سعره، وأهرامات الجيزة تثبّتون دبوسها، وصورة طيارة قديمة تخمّنون سنتها، وطبق كبّة تخمّنون دولته. الصور والخرائط والأسعار حقيقية من اللعبة.</li>
@@ -1024,10 +1026,13 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   </div>
 </div></div>
 <main>
-  <h1>ألعاب<span>!</span></h1>
-  <p class="cat-sub">كل الألعاب في مكان واحد — اختاروا حسب عددكم، أو سوّوا بطولة أو قائمة لعب</p>
+  <header class="home-head">
+    <h1>ألعاب<span>!</span></h1>
+    <p class="cat-sub">٢٨ لعبة للمجلس — اختاروا وابدأوا على طول</p>
+    <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">📺 وضع التلفزيون</button>
+  </header>
   <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وأوضاع اللعب">
-    <div class="cat-row">
+    <div class="cat-row cat-filters">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
       <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">🙋 شخص واحد</button>
@@ -1036,175 +1041,222 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false">❤️ المفضلة</button>
       <button type="button" class="cat-btn" id="suggestbtn">🎲 اقترحوا لي</button>
     </div>
-    <div class="cat-row">
+    <div class="cat-row cat-actions">
+      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox">🧭 منظّم الجلسة</button>
       <button type="button" class="cat-btn mode" id="fambtn">🏆 بطولة ألعاب</button>
       <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false">🎮 لعب حر: قائمة متتابعة</button>
-      <button type="button" class="cat-btn mode" id="whobtn">✍️ سجّلوا أسماءكم</button>
-      <a class="cat-btn mode" href="encyclopedia.html" id="enclink">📚 ابحث في الأسئلة</a>
-      <a class="cat-btn mode" href="admin.html" id="adminlink">🛠️ لوحة التحكم</a>
+      <details class="more-menu" id="moremenu">
+        <summary class="cat-btn mode">المزيد ▾</summary>
+        <div class="more-panel">
+          <button type="button" class="cat-btn mode" id="whobtn">✍️ سجّلوا أسماءكم</button>
+          <a class="cat-btn mode" href="encyclopedia.html" id="enclink">📚 ابحث في الأسئلة</a>
+          <a class="cat-btn mode" href="admin.html" id="adminlink">🛠️ لوحة التحكم</a>
+        </div>
+      </details>
     </div>
     <p class="cat-note" id="catnote" aria-live="polite"></p>
   </div>
+  <section class="session-box" id="sessionbox" hidden aria-label="منظّم الجلسة">
+    <div class="session-head">
+      <h2>🧭 منظّم الجلسة</h2>
+      <p>قولوا لنا عددكم ووقتكم وأجهزتكم والجو اللي تبغونه، ونرتّب لكم جلسة جاهزة — عدّلوها ثم ابدأوا.</p>
+      <button type="button" class="cat-btn" id="sessionclose">إغلاق ✕</button>
+    </div>
+    <div class="session-opts">
+      <fieldset data-opt="people"><legend>كم شخص؟</legend>
+        <button type="button" data-v="1" aria-pressed="false">شخص واحد</button>
+        <button type="button" data-v="2" aria-pressed="false">شخصان</button>
+        <button type="button" data-v="4" aria-pressed="true">٣–٤</button>
+        <button type="button" data-v="6" aria-pressed="false">٥–٨</button>
+        <button type="button" data-v="10" aria-pressed="false">٩ فأكثر</button>
+      </fieldset>
+      <fieldset data-opt="time"><legend>كم عندكم وقت؟</legend>
+        <button type="button" data-v="15" aria-pressed="false">١٥ دقيقة</button>
+        <button type="button" data-v="30" aria-pressed="false">نصف ساعة</button>
+        <button type="button" data-v="60" aria-pressed="true">ساعة</button>
+        <button type="button" data-v="90" aria-pressed="false">ساعة ونصف+</button>
+      </fieldset>
+      <fieldset data-opt="devices"><legend>وش الأجهزة؟</legend>
+        <button type="button" data-v="s" aria-pressed="false">📺 شاشة وحدة</button>
+        <button type="button" data-v="b" aria-pressed="true">📺+📱 شاشة وجوالات</button>
+        <button type="button" data-v="p" aria-pressed="false">📱 جوال يتنقّل</button>
+        <button type="button" data-v="t" aria-pressed="false">📱📱 جهازان</button>
+      </fieldset>
+      <fieldset data-opt="mood"><legend>وش الجو؟</legend>
+        <button type="button" data-v="l" aria-pressed="true">😄 ضحك وخفة</button>
+        <button type="button" data-v="c" aria-pressed="false">🔥 منافسة وحماس</button>
+        <button type="button" data-v="h" aria-pressed="false">🌙 هدوء وحوار</button>
+        <button type="button" data-v="f" aria-pressed="false">👨‍👩‍👧 عائلي مختلط</button>
+      </fieldset>
+    </div>
+    <div class="session-actions">
+      <button type="button" class="cat-btn session-cta" id="sessionplan">اقترحوا الترتيب</button>
+      <button type="button" class="cat-btn session-start" id="sessionstart" disabled>▶ ابدأوا الجلسة</button>
+      <span class="session-total" id="sessiontotal" aria-live="polite"></span>
+    </div>
+    <ol class="session-list" id="sessionlist"></ol>
+  </section>
+  <div class="session-bar" id="sessionbar" hidden aria-live="polite"></div>
   <div class="queue-bar" id="queuebar" aria-live="polite"></div>
   <div class="mode-dlg" id="modedlg" hidden role="dialog" aria-label="اختيار نمط اللعبة"></div>
   <nav class="games" aria-label="كتالوج الألعاب">
     <a class="game g1" href="min-akoon.html" data-g="mak" data-nav-first data-modes="💡 تلميحات متدرجة|min-akoon.html;🔔 جرس سريع (مين ذا؟)|makrak.html?game=who&amp;rounds=3">
-      <div class="art"><span class="qmark" aria-hidden="true">؟</span><span class="dev-tag">📺 شاشة</span></div>
+      <div class="art"><img class="cover" src="img/covers/mak.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-a" hidden>محفوظة</span>
       <h2>من أنا؟</h2>
       <p>خمّنوا الشخصية: تلميحات متدرجة أو جرس سريع</p>
     </a>
     <a class="game g2" href="khammen.html" data-g="kh">
-      <span class="top-pick">⭐ الأكثر اختياراً</span>
-      <div class="art"><span class="emo" aria-hidden="true">🐪☕🎲</span><span class="dev-tag">📺📱 أي جهاز</span></div>
+      <span class="rec-pick">⭐ نرشّحها لكم</span>
+      <div class="art"><img class="cover" src="img/covers/kh.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-b" hidden>محفوظة</span>
       <h2>خمّن وش هو؟</h2>
       <p>اسأل «إيه أو لا» وخمّن الشيء</p>
     </a>
     <a class="game g3" href="huruf.html" data-g="hf">
-      <span class="top-pick">⭐ الأكثر اختياراً</span>
-      <div class="art"><div class="tiles letters" aria-hidden="true"><i>ل</i><i>خ</i><i>ب</i></div><span class="dev-tag">📺 شاشة</span></div>
+      <span class="rec-pick">⭐ نرشّحها لكم</span>
+      <div class="art"><img class="cover" src="img/covers/hf.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-d" hidden>جارية</span>
       <h2>فكّ الحروف</h2>
       <p>رتّب الحروف وقل الكلمة أول</p>
     </a>
     <a class="game g7" href="hurouf.html" data-g="hu">
-      <div class="art"><div class="hexgrid" aria-hidden="true"><div class="hr"><b class="b0">ف</b><b class="bf">ح</b><b class="b1">ك</b><b class="bf">ب</b><b class="b0">ت</b></div><div class="hr off"><b class="bf">و</b><b class="b1">ج</b><b class="b0">ق</b><b class="bf">ي</b><b class="b1">ب</b></div><div class="hr"><b class="b0">ه</b><b class="b1">ر</b><b class="bf">ب</b><b class="b1">ت</b><b class="b0">ل</b></div><div class="hr off"><b class="bf">ل</b><b class="b0">ت</b><b class="bf">س</b><b class="b1">ت</b><b class="bf">و</b></div><div class="hr"><b class="b1">ل</b><b class="bf">ب</b><b class="b0">ي</b><b class="bf">ج</b><b class="b1">س</b></div></div><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><img class="cover" src="img/covers/hu.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
     <a class="game g9" href="suwar.html" data-g="sw">
-      <div class="art"><span class="emo" aria-hidden="true">🌻➕☀️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><img class="cover" src="img/covers/sw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
     <a class="game g8" href="seenjeem.html" data-g="sj">
-      <div class="art"><span class="emo" aria-hidden="true">❓🏆⏱️</span><span class="dev-tag">📺 شاشة + جوال اختياري</span></div>
+      <div class="art"><img class="cover" src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
     <a class="game g10" href="codenames.html" data-g="cn" data-modes="🧭 اللوحة (25 كلمة)|codenames.html;🔐 الخانات (5 كلمات)|makrak.html?game=shafra&amp;rounds=3">
-      <div class="art"><span class="emo" aria-hidden="true">🧭🗝️✖️</span><span class="dev-tag">📺+📱 جوالات، أو شاشة وحدة</span></div>
+      <div class="art"><img class="cover" src="img/covers/cn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>الشفرة</h2>
       <p>لمّحوا بكلمة وخمّنوا الكلمات: لوحة أو خانات</p>
     </a>
     <a class="game g5" href="wsh.html" data-g="wsh">
-      <div class="art"><span class="emo" aria-hidden="true">📱🤥📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
+      <div class="art"><img class="cover" src="img/covers/wsh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span><span class="new" id="new-e">جديدة</span><span class="live" id="resume-e" hidden>جارية</span>
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
     </a>
     <a class="game g6" href="bara.html" data-g="br">
-      <div class="art"><span class="emo" aria-hidden="true">🤫🕵️🎭</span><span class="dev-tag">📱 جوال واحد</span></div>
+      <div class="art"><img class="cover" src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>برا السالفة</h2>
       <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
     </a>
     <a class="game g11" href="jawlat.html" data-g="jw" data-norandom="1">
-      <div class="art"><span class="emo" aria-hidden="true">📱🎪📺</span><span class="dev-tag">📺+📱 شاشة وجوالات</span></div>
+      <div class="art"><img class="cover" src="img/covers/jw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
       <h2>لمّة</h2>
       <p>١٤ لعبة بجلسة وحدة — فيها «فوق ولا تحت؟» و«رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
     </a>
     <a class="game g12" href="mafia.html" data-g="maf" data-nofam>
-      <div class="art"><span class="emo" aria-hidden="true">🎩🌙🏮</span><span class="dev-tag">📱 جوالات + شاشة اختيارية</span></div>
+      <div class="art"><img class="cover" src="img/covers/maf.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>المافيا</h2>
       <p>واحد بينكم يتخفّى… اكشفوه بالنقاش والتصويت</p>
     </a>
     <a class="game g9" href="makrak.html?game=reveal&amp;rounds=3" data-g="mk-reveal">
-      <div class="art"><span class="emo" aria-hidden="true">🔍</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-reveal.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>اكشف واخسر</h2>
       <p>مزايدة سرية على التلميحات: الأقل يجيب — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=warret&amp;rounds=3" data-g="mk-warret" data-modes="🪤 ورّط خويك (زميلك يسمّي)|makrak.html?game=warret&amp;rounds=3;🔨 المزاد (أنت تسمّي وتزايد على الوقت)|mzad.html">
-      <div class="art"><span class="emo" aria-hidden="true">🪤</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-warret.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ورّط خويك</h2>
       <p>مزايدة على عدد إجابات فئة: ورّط خويك يسمّي، أو المزاد أنت تسمّي وتختار الوقت</p>
     </a>
     <a class="game g9" href="makrak.html?game=impossible&amp;rounds=3" data-g="mk-impossible">
-      <div class="art"><span class="emo" aria-hidden="true">🧩</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-impossible.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>الجواب المستحيل</h2>
       <p>ألغاز خداعية وإجابات سرية تنكشف معاً — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=telepathy&amp;rounds=3" data-g="mk-telepathy">
-      <div class="art"><span class="emo" aria-hidden="true">🧠</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-telepathy.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>التخاطر</h2>
       <p>اكتبوا نفس الكلمة بنفس الوقت — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=distribute&amp;rounds=3" data-g="mk-distribute">
-      <div class="art"><span class="emo" aria-hidden="true">🪙</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-distribute.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>وزّع يا الحبيب</h2>
       <p>وزّعوا التوكنات وتوقّعوا توزيع الخصم — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=trust&amp;rounds=3" data-g="mk-trust">
-      <div class="art"><span class="emo" aria-hidden="true">🤝</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-trust.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>عون ولا فرعون</h2>
       <p>ثقة ولا تخريب؟ معضلة الفريقين — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=izhalni&amp;rounds=3" data-g="mk-izhalni">
-      <div class="art"><span class="emo" aria-hidden="true">💘</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-izhalni.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ازهلني</h2>
       <p>جاوب عن نفسك وشريكك يتوقّع إجابتك — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=silent&amp;rounds=3" data-g="mk-silent" data-modes="🎭 عادي (الأوسكاري)|makrak.html?game=oskari&amp;rounds=3;🤐 مركّب (بدون كلام)|makrak.html?game=silent&amp;rounds=3">
-      <div class="art"><span class="emo" aria-hidden="true">🤐</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-silent.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>بدون كلام</h2>
       <p>تمثيل صامت بمستويين: عادي ومركّب</p>
     </a>
     <a class="game g11" href="makrak.html" data-g="mk-full" data-norandom="1">
-      <div class="art"><span class="emo" aria-hidden="true">🏟️🔔🎭</span></div>
+      <div class="art"><img class="cover" src="img/covers/mk-full.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>مباراة كاملة</h2>
       <p>فريقان على طريق ١١ لعبة: جرس ومزايدات وشفرة وتمثيل وتخاطر</p>
     </a>
     <a class="game g13" href="couples.html" data-g="cp" data-nofam data-modes="📱 جهاز واحد|couples.html;📱📱 جهازان|couples-online.html">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">💘💬🎭</span><span class="dev-tag">📱 جهاز / جهازان</span></div>
+      <div class="art"><img class="cover" src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ألعاب Couples</h2>
       <p>للزوجين: ذكريات وحوار وتحديات — جهاز أو جهازان، بأنماط ومستويات قرب</p>
     </a>
     <a class="game g4" href="rattebha.html" data-g="rt">
-      <div class="art"><span class="emo" aria-hidden="true">🔢🃏🏆</span></div>
+      <div class="art"><img class="cover" src="img/covers/rt.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>رتّبها</h2>
       <p>رتّبوا البطاقات المبعثرة حسب القاعدة قبل الوقت</p>
     </a>
     <a class="game g7" href="wave.html" data-g="wv">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">📻🎯</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/wv.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>على نفس الموجة</h2>
       <p>هدف سري على قرص بين ضدين: لمّحوا وحرّكوا الإبرة لنفس الموجة</p>
     </a>
     <a class="game g8" href="aql.html" data-g="aq">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">🧠👥</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/aq.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>عقلية المجلس</h2>
       <p>لا تجاوب الصح، جاوب اللي بيجاوبه الأغلب</p>
     </a>
     <a class="game g9" href="hint1.html" data-g="hn">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">💡🤫</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/hn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>تلميح ما يتكرر</h2>
       <p>تعاونية صافية: الكل يفوز معًا — لمّحوا بكلمة واحدة والمكرر يتلغي</p>
     </a>
     <a class="game g10" href="drawchain.html" data-g="dc" data-norandom="1">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">🎨🔗</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/dc.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>رسمة تتناقل</h2>
       <p>عبارة تترسم وتتخمّن وتتحول حتى ترجع لك</p>
     </a>
     <a class="game g12" href="souq.html" data-g="bm">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">🌑🪙🤝</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/bm.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>السوق الأسود</h2>
       <p>معلومات سرية وتفاوض وتبادل بعملات افتراضية — والقيم تنكشف آخر السوق</p>
     </a>
     <a class="game g11" href="nisf.html" data-g="nh">
       <span class="new">جديدة</span>
-      <div class="art"><span class="emo" aria-hidden="true">🧩💡</span><span class="dev-tag">📱 جهاز واحد يتنقّل</span></div>
+      <div class="art"><img class="cover" src="img/covers/nh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>النصف الآخر</h2>
       <p>كلمتان وكلمة رابطة تجمعهما: أول محاولة بأعلى النقاط</p>
     </a>
@@ -2746,26 +2798,42 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
   });
-  /* تسخين الألعاب: بعد ما تستقر الرئيسية نجلب ملفات كل لعبة بالخلفية (وأول ما يقرّب اللاعب من بطاقة)، عشان تفتح بدون انتظار */
+  /* تسخين محدود بنيّة واضحة فقط: تركيز/لمس/وقوف مقصود على بطاقة، وبحد أقصى
+     ٦ ألعاب في الجلسة — لا جلب مسبق واسع لكل الألعاب عند فتح الرئيسية. */
   (function () {
-    var done = {}, queue = [], running = false;
+    var MAX_WARM = 6, warmed = 0, done = {}, intent = null, intentHref = null;
     function link(url, as) { var l = document.createElement("link"); l.rel = "prefetch"; l.href = url; if (as) l.as = as; document.head.appendChild(l); }
     function warm(href) {
-      var base = href.split("?")[0]; if (done[base]) return; done[base] = 1; href = base;
+      var base = String(href || "").split("?")[0];
+      if (!base || done[base] || warmed >= MAX_WARM) return;
       try {
-        var c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
-        fetch(href, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-          link(href, "document");
-          var re = /(?:src|href)="((?:js|css)\/[^"]+\.(?:js|css))"/g, m, n = 0;
-          while ((m = re.exec(t)) && n < 20) { if (!done[m[1]]) { done[m[1]] = 1; link(m[1], /\.css$/.test(m[1]) ? "style" : "script"); n++; } }
-        }).catch(function () {});
+        var c = navigator.connection;
+        if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
       } catch (e) {}
+      done[base] = 1; warmed++;
+      fetch(base, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        link(base, "document");
+        var re = /(?:src|href)="((?:js|css)\/[^"]+\.(?:js|css))"/g, m, n = 0;
+        while ((m = re.exec(t)) && n < 12) { if (!done[m[1]]) { done[m[1]] = 1; link(m[1], /\.css$/.test(m[1]) ? "style" : "script"); n++; } }
+      }).catch(function () {});
     }
-    function pump() { if (!queue.length) { running = false; return; } running = true; warm(queue.shift()); setTimeout(pump, 350); }
-    function all() { [].forEach.call(document.querySelectorAll("a.game[href]"), function (a) { if (!a.classList.contains("locked")) queue.push(a.getAttribute("href")); }); pump(); }
-    (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(all, { timeout: 3000 });
-    document.querySelector(".games").addEventListener("pointerover", function (e) { var a = e.target.closest && e.target.closest("a.game[href]"); if (a) warm(a.getAttribute("href")); });
-    document.querySelector(".games").addEventListener("touchstart", function (e) { var a = e.target.closest && e.target.closest("a.game[href]"); if (a) warm(a.getAttribute("href")); }, { passive: true });
+    var grid = document.querySelector(".games");
+    if (!grid) return;
+    function cardOf(e) { return e.target.closest && e.target.closest("a.game[href]"); }
+    grid.addEventListener("focusin", function (e) { var a = cardOf(e); if (a) warm(a.getAttribute("href")); });
+    grid.addEventListener("touchstart", function (e) { var a = cardOf(e); if (a) warm(a.getAttribute("href")); }, { passive: true });
+    grid.addEventListener("pointerover", function (e) {
+      var a = cardOf(e); if (!a || e.pointerType === "touch") return;
+      var href = a.getAttribute("href");
+      if (href === intentHref) return;
+      clearTimeout(intent); intentHref = href;
+      intent = setTimeout(function () { warm(href); }, 160);
+    });
+    grid.addEventListener("pointerout", function (e) {
+      var a = cardOf(e);
+      if (a && a.getAttribute("href") === intentHref && !(e.relatedTarget && a.contains(e.relatedTarget))) { clearTimeout(intent); intentHref = null; }
+    });
+    window.__alaabWarm = { warmed: function () { return warmed; }, max: MAX_WARM };
   })();
   window.addEventListener("message", function (e) {
     if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.majlis) return;
@@ -2809,5 +2877,205 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 </script>
 <script src="js/alaab-stats.js"></script>
 <script src="js/catalog.js"></script>
+<script>
+/* منظّم الجلسة + زر وضع التلفزيون (fix43): اقتراح ترتيب حسب العدد/الوقت/الأجهزة/الجو،
+   قابل للتعديل (تقديم/تأخير/تبديل/حذف) والبدء، ويكمل بعد كل لعبة. لا يمسّ البطولة/اللعب الحر. */
+(function () {
+  "use strict";
+  /* --- وضع التلفزيون --- */
+  var tvBtn = document.getElementById("tvbtn");
+  function paintTv() { if (tvBtn) tvBtn.setAttribute("aria-pressed", String(document.documentElement.getAttribute("data-tv") === "1")); }
+  if (tvBtn) tvBtn.addEventListener("click", function () {
+    var on = document.documentElement.getAttribute("data-tv") !== "1";
+    if (on) document.documentElement.setAttribute("data-tv", "1"); else document.documentElement.removeAttribute("data-tv");
+    try { if (on) localStorage.setItem("alaab_tv", "1"); else localStorage.removeItem("alaab_tv"); } catch (e) {}
+    try {
+      var u = new URL(location.href);
+      if (on) u.searchParams.set("tv", "1"); else u.searchParams.delete("tv");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+    paintTv();
+  });
+  paintTv();
+
+  /* --- منظّم الجلسة --- */
+  var box = document.getElementById("sessionbox"), openBtn = document.getElementById("sessionbtn");
+  if (!box || !openBtn) return;
+  /* [أقل عدد، أكبر عدد، دقائق تقريبية، أجهزة s/b/p/t، جو l/c/h/f، دور ٠ افتتاحية ١ أساسية ٢ ختامية] */
+  var META = {
+    mak:[1,12,10,"sb","lfc",0], kh:[2,16,12,"sbp","lf",0], hf:[1,12,8,"s","cf",0],
+    hu:[4,12,20,"b","cf",1], sw:[4,12,15,"bs","cf",1], sj:[4,16,25,"bs","cf",1],
+    cn:[2,12,15,"bsp","chf",1], wsh:[3,12,15,"b","lf",1], br:[3,10,12,"p","lf",1],
+    jw:[2,16,30,"b","lfc",1], maf:[5,16,25,"bp","ch",2],
+    "mk-reveal":[4,8,10,"bp","lc",1], "mk-warret":[4,8,10,"bp","lc",1],
+    "mk-impossible":[4,8,10,"bp","lf",1], "mk-telepathy":[4,8,10,"bp","lhf",1],
+    "mk-distribute":[4,8,10,"bp","c",1], "mk-trust":[4,8,10,"bp","ch",1],
+    "mk-izhalni":[4,8,10,"bp","hf",1], "mk-silent":[4,8,10,"bp","lf",1],
+    "mk-full":[4,8,45,"bp","lcf",2], cp:[2,2,20,"pt","h",1],
+    rt:[1,12,10,"s","cf",0], wv:[4,10,12,"p","lhf",1], aq:[3,10,12,"p","lf",0],
+    hn:[3,8,12,"p","hf",1], dc:[4,8,15,"p","lf",1], bm:[3,8,20,"p","c",2],
+    nh:[2,8,10,"p","hf",0]
+  };
+  var cards = [].slice.call(document.querySelectorAll("a.game[data-g]"));
+  function cardByHref(href) { return cards.filter(function (a) { return a.getAttribute("href") === href; })[0] || null; }
+  function nameOf(href) { var a = cardByHref(href); return a ? a.querySelector("h2").textContent.trim() : href; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
+  var DEV = { s:"شاشة وحدة", b:"شاشة وجوالات", p:"جوال يتنقّل", t:"جهازان" };
+  var MOOD = { l:"ضحك وخفة", c:"منافسة وحماس", h:"هدوء وحوار", f:"عائلي مختلط" };
+  var sel = { people:4, time:60, devices:"b", mood:"l" };
+  box.querySelectorAll("fieldset[data-opt]").forEach(function (fs) {
+    fs.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-v]"); if (!b) return;
+      var k = fs.getAttribute("data-opt");
+      sel[k] = (k === "people" || k === "time") ? +b.getAttribute("data-v") : b.getAttribute("data-v");
+      fs.querySelectorAll("button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  function deviceOk(m, d) {
+    if (m[3].indexOf(d) >= 0) return 3;
+    if (d === "b") return 1;                    /* شاشة+جوالات تشغّل الكل تقريبًا */
+    if (d === "t" && m[3].indexOf("p") >= 0) return 1;
+    return 0;
+  }
+  function candidates() {
+    return cards.map(function (a) {
+      var id = a.getAttribute("data-g"), m = META[id];
+      if (!m) return null;
+      if (sel.people < m[0] || sel.people > m[1]) return null;
+      var dv = deviceOk(m, sel.devices); if (!dv) return null;
+      var score = dv * 2 + (m[4].indexOf(sel.mood) >= 0 ? 4 : (sel.mood === "f" ? 1 : 0));
+      if (sel.time <= 30 && m[2] > 20) score -= 3;
+      if (sel.time >= 90 && m[5] === 2) score += 2;
+      var why = [];
+      why.push(dv === 3 ? "تناسب أجهزتكم (" + DEV[sel.devices] + ")" : "تشتغل بأجهزتكم");
+      if (m[4].indexOf(sel.mood) >= 0) why.push("جوّها " + MOOD[sel.mood]);
+      why.push("~" + m[2] + " دقيقة");
+      return { id:id, href:a.getAttribute("href"), m:m, score:score, why:why };
+    }).filter(Boolean).sort(function (x, y) { return y.score - x.score || x.m[2] - y.m[2]; });
+  }
+  var plan = []; /* hrefs بالترتيب */
+  var listEl = document.getElementById("sessionlist"), totalEl = document.getElementById("sessiontotal"),
+      startBtn = document.getElementById("sessionstart");
+  function metaOfHref(href) { var a = cardByHref(href); return a ? META[a.getAttribute("data-g")] : null; }
+  function paintPlan() {
+    var mins = plan.reduce(function (t, h) { var m = metaOfHref(h); return t + (m ? m[2] : 0); }, 0);
+    totalEl.textContent = plan.length ? plan.length + " ألعاب · ~" + mins + " دقيقة" : "";
+    startBtn.disabled = !plan.length;
+    listEl.innerHTML = plan.map(function (href, i) {
+      var a = cardByHref(href), m = metaOfHref(href), id = a ? a.getAttribute("data-g") : "";
+      var cand = candidates().filter(function (c) { return c.href === href; })[0];
+      var why = cand ? cand.why.join(" · ") : (m ? "~" + m[2] + " دقيقة" : "");
+      return '<li><img class="session-cover" src="img/covers/' + esc(id) + '.svg" alt="" width="800" height="500" loading="lazy" decoding="async">' +
+        '<span class="session-txt"><b>' + (i + 1) + ". " + esc(nameOf(href)) + "</b><small>" + esc(why) + "</small></span>" +
+        '<span class="session-ctl">' +
+        '<button type="button" data-act="up" data-i="' + i + '" aria-label="تقديم ' + esc(nameOf(href)) + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button type="button" data-act="down" data-i="' + i + '" aria-label="تأخير ' + esc(nameOf(href)) + '"' + (i === plan.length - 1 ? " disabled" : "") + ">↓</button>" +
+        '<button type="button" data-act="swap" data-i="' + i + '" aria-label="تبديل ' + esc(nameOf(href)) + '">بدّل</button>' +
+        '<button type="button" data-act="del" data-i="' + i + '" aria-label="حذف ' + esc(nameOf(href)) + '">✕</button>' +
+        "</span></li>";
+    }).join("");
+  }
+  function propose() {
+    var cands = candidates();
+    var want = sel.time <= 15 ? 2 : sel.time <= 30 ? 3 : sel.time <= 60 ? 4 : 6;
+    var picked = [], mk = 0, mkCap = want >= 6 ? 2 : 1;
+    cands.forEach(function (c) {
+      if (picked.length >= want) return;
+      if (c.id.indexOf("mk-") === 0 && mk >= mkCap) return;
+      picked.push(c); if (c.id.indexOf("mk-") === 0) mk++;
+    });
+    /* ختامية قوية للجلسات الطويلة إن ما انختارت وما تجاوزت الوقت المطلوب بهامش بسيط */
+    if (sel.time >= 60 && !picked.some(function (c) { return c.m[5] === 2; })) {
+      var fin = cands.filter(function (c) { return c.m[5] === 2 && picked.indexOf(c) < 0; })[0];
+      if (fin) {
+        var rest = picked.slice(0, want - 1);
+        var total = rest.reduce(function (t, c) { return t + c.m[2]; }, 0) + fin.m[2];
+        if (total <= sel.time + 15) { picked = rest; picked.push(fin); }
+      }
+    }
+    /* افتتاحية خفيفة أولًا، ختامية أخيرًا، والباقي بترتيب النقاط */
+    picked.sort(function (x, y) { return x.m[5] - y.m[5] || y.score - x.score; });
+    plan = picked.map(function (c) { return c.href; });
+    if (!plan.length) totalEl.textContent = "ما لقينا ألعاب تناسب هالاختيارات — جرّبوا تغيير الأجهزة أو العدد.";
+    paintPlan();
+    if (plan.length) listEl.scrollIntoView({ block:"nearest", behavior:"smooth" });
+  }
+  document.getElementById("sessionplan").addEventListener("click", propose);
+  listEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
+    var i = +b.getAttribute("data-i"), act = b.getAttribute("data-act");
+    if (act === "up" && i > 0) { plan.splice(i - 1, 0, plan.splice(i, 1)[0]); }
+    else if (act === "down" && i < plan.length - 1) { plan.splice(i + 1, 0, plan.splice(i, 1)[0]); }
+    else if (act === "del") { plan.splice(i, 1); }
+    else if (act === "swap") {
+      var alt = candidates().filter(function (c) { return plan.indexOf(c.href) < 0; })[0];
+      if (alt) plan[i] = alt.href; else { totalEl.textContent = "ما فيه بديل آخر يناسب اختياراتكم."; return; }
+    }
+    paintPlan();
+  });
+  function toggleBox(force) {
+    var show = typeof force === "boolean" ? force : box.hidden;
+    box.hidden = !show;
+    openBtn.setAttribute("aria-expanded", String(show));
+    if (show) { if (!plan.length) propose(); box.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
+  }
+  openBtn.addEventListener("click", function () { toggleBox(); });
+  document.getElementById("sessionclose").addEventListener("click", function () { toggleBox(false); openBtn.focus(); });
+
+  /* تشغيل الجلسة: نفتح اللعبة، وبعد إغلاقها نعرض التالية. الحالة محفوظة لو أُعيد التحميل. */
+  var bar = document.getElementById("sessionbar"), state = null;
+  function saveState() { try { if (state) localStorage.setItem("alaab_session", JSON.stringify(state)); else localStorage.removeItem("alaab_session"); } catch (e) {} }
+  function loadState() {
+    try { var v = JSON.parse(localStorage.getItem("alaab_session") || "null");
+      if (v && Array.isArray(v.plan) && v.plan.length && v.idx >= 0 && v.idx < v.plan.length &&
+          v.plan.every(function (h) { return !!cardByHref(h); })) return v;
+    } catch (e) {}
+    return null;
+  }
+  function openGame(href) {
+    if (window.__alaabOpenGame) window.__alaabOpenGame(href);
+    else { var a = cardByHref(href); if (a) a.click(); }
+  }
+  function paintBar(doneName) {
+    if (!state) { bar.hidden = true; bar.innerHTML = ""; return; }
+    var next = state.plan[state.idx];
+    bar.hidden = false;
+    bar.innerHTML = "<span>" + (doneName ? "✅ خلصتوا «" + esc(doneName) + "» — " : "🧭 جلستكم جاهزة — ") +
+      "التالي (" + (state.idx + 1) + "/" + state.plan.length + "): <b>" + esc(nameOf(next)) + "</b></span>" +
+      '<button type="button" class="cat-btn session-cta" data-snext="1">▶ العبوا التالية</button>' +
+      '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
+  }
+  bar.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || !state) return;
+    if (b.hasAttribute("data-send")) { state = null; saveState(); paintBar(); return; }
+    if (b.hasAttribute("data-snext")) { var href = state.plan[state.idx]; bar.hidden = true; openGame(href); }
+  });
+  startBtn.addEventListener("click", function () {
+    if (!plan.length) return;
+    state = { plan: plan.slice(), idx: 0 }; saveState();
+    toggleBox(false); bar.hidden = true;
+    openGame(state.plan[0]);
+  });
+  var play = document.getElementById("play");
+  if (play && window.MutationObserver) new MutationObserver(function () {
+    if (!play.hidden || !state) return;
+    var doneName = nameOf(state.plan[state.idx]);
+    state.idx++;
+    if (state.idx >= state.plan.length) {
+      state = null; saveState();
+      bar.hidden = false;
+      bar.innerHTML = "<span>🏁 خلصت الجلسة! يعطيكم العافية — تبغون جلسة جديدة؟</span>" +
+        '<button type="button" class="cat-btn session-cta" data-sagain="1">🧭 منظّم الجلسة</button>' +
+        '<button type="button" class="cat-btn" data-sclose="1">إغلاق</button>';
+      bar.querySelector("[data-sagain]").addEventListener("click", function () { bar.hidden = true; toggleBox(true); });
+      bar.querySelector("[data-sclose]").addEventListener("click", function () { bar.hidden = true; });
+    } else { saveState(); paintBar(doneName); }
+  }).observe(play, { attributes:true, attributeFilter:["hidden"] });
+  state = loadState();
+  if (state) paintBar();
+  window.__alaabSession = { propose:propose, plan:function () { return plan.slice(); },
+    sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
+})();
+</script>
 </body>
 </html>

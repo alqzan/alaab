@@ -84,3 +84,133 @@ a.cat-btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:640px){.games{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .card-wrap .art{height:72px!important}}
 @media (min-width:1600px){.games{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important}}
+
+/* ===== fix43: رئيسية أبسط، أغلفة SVG، منظّم جلسة، وضع تلفزيون ===== */
+/* الألعاب تأخذ أول شاشة: رأس مضغوط في سطر، شريط أنحف، ثانويات تحت «المزيد» */
+main{gap:10px;padding-top:52px}
+.home-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.home-head h1{font-size:clamp(34px,min(4.6vw,7vh),58px);line-height:1;margin:0}
+.home-head .cat-sub{flex:1;min-width:180px;text-align:start;font-size:clamp(13px,1.15vw,18px)}
+.tv-btn{margin-inline-start:auto;flex:none}
+.cat-bar{padding:8px clamp(8px,1.2vw,14px);gap:6px}
+.cat-row{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-row::-webkit-scrollbar{display:none}
+.cat-row .cat-btn{flex:none;min-height:44px}
+.cat-actions{flex-wrap:wrap;overflow:visible}
+.cat-note{min-height:0;font-size:13.5px;text-align:start}
+.cat-note:empty{display:none}
+.more-menu{position:relative;flex:none}
+.more-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
+.more-menu summary::-webkit-details-marker{display:none}
+.more-panel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:20;display:grid;gap:8px;
+  min-width:230px;padding:10px;border-radius:16px;background:rgba(11,42,50,.97);
+  border:2px solid rgba(255,246,233,.3);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.more-panel .cat-btn{justify-content:flex-start;text-align:start}
+.session-cta{background:var(--al-gold,#f2b33d)!important;color:#4a3203!important;border-color:var(--al-gold,#f2b33d)!important}
+/* أغلفة أصلية لكل بطاقة تعكس آلية اللعبة */
+.card-wrap .art{height:clamp(100px,16vh,160px)!important;padding:0!important;overflow:hidden}
+.card-wrap .art .cover{width:100%;height:100%;display:block;object-fit:cover}
+.games .card-wrap .game p{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.game .rec-pick{z-index:4}
+/* منظّم الجلسة */
+.session-box{display:grid;gap:12px;padding:16px clamp(12px,2vw,22px);border-radius:20px;
+  background:rgba(11,42,50,.94);border:2px solid var(--al-gold,#f2b33d);color:var(--al-cream,#fff6e9);
+  box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.session-box[hidden]{display:none}
+.session-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.session-head h2{margin:0;font-size:clamp(20px,2.6vh,30px)}
+.session-head p{flex:1;min-width:220px;margin:0;color:#d9ecec;font-weight:700}
+.session-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.session-opts fieldset{border:2px solid rgba(255,246,233,.25);border-radius:16px;padding:10px;margin:0;
+  display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.session-opts legend{font-weight:900;color:var(--al-gold,#f2b33d);padding:0 6px}
+.session-opts button{min-height:44px;padding:.4em .95em;border-radius:999px;cursor:pointer;
+  font:900 15px/1.2 var(--body);color:var(--al-cream,#fff6e9);
+  background:rgba(255,246,233,.1);border:2px solid rgba(255,246,233,.4)}
+.session-opts button[aria-pressed="true"]{background:var(--al-gold,#f2b33d);color:#4a3203;border-color:var(--al-gold,#f2b33d)}
+.session-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.session-start{background:#0b8a5f!important;color:#fff!important;border-color:#0b8a5f!important}
+.session-start:disabled{opacity:.45;cursor:not-allowed}
+.session-total{font-weight:900;color:#d9ecec}
+.session-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.session-list li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;
+  background:rgba(255,246,233,.08);border:1px solid rgba(255,246,233,.18)}
+.session-cover{width:104px;height:65px;object-fit:cover;border-radius:10px;flex:none}
+.session-txt{flex:1;min-width:0;display:grid;gap:2px}
+.session-txt b{font-size:17px}
+.session-txt small{color:#cfe4e2;font-weight:700}
+.session-ctl{display:flex;gap:6px;flex:none}
+.session-ctl button{min-width:44px;min-height:44px;padding:.3em .7em;border-radius:999px;cursor:pointer;
+  font:900 15px/1 var(--body);color:var(--al-cream,#fff6e9);
+  background:rgba(255,246,233,.12);border:2px solid rgba(255,246,233,.4)}
+.session-ctl button:disabled{opacity:.35;cursor:not-allowed}
+.session-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  padding:12px 14px;border-radius:18px;background:rgba(11,42,50,.95);
+  border:2px solid var(--al-gold,#f2b33d);color:var(--al-cream,#fff6e9);font-weight:900}
+.session-bar[hidden]{display:none}
+/* جوال: أول شاشة للألعاب — سطرا أزرار فقط وبطاقات مدمجة */
+@media (max-width:640px){
+  main{padding-top:50px;gap:8px}
+  .home-head{gap:8px;flex-wrap:nowrap}
+  .home-head h1{font-size:32px}
+  .home-head .cat-sub{display:none}
+  .tv-btn{font-size:13px;padding:.4em .8em}
+  .cat-bar{padding:6px 8px}
+  .cat-actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .cat-actions::-webkit-scrollbar{display:none}
+  .cat-note{display:none}
+  .games{gap:10px!important}
+  .card-wrap .game{padding:10px!important;gap:6px!important}
+  .card-wrap .art{height:78px!important}
+  .card-wrap .game h2{font-size:19px!important}
+  .card-wrap .game p{font-size:12.5px!important;line-height:1.35}
+  .card-meta span{font-size:11.5px}
+  .play-pill{font-size:14px;padding:.28em 1.15em}
+  .session-cover{width:72px;height:45px}
+  .session-list li{flex-wrap:wrap}
+}
+/* وضع التلفزيون (?tv=1 أو الزر): بطاقات وخط أكبر من بعيد، تركيز ريموت واضح */
+html[data-tv="1"] main{max-width:none;padding-inline:3.5vw;padding-top:72px;gap:18px}
+html[data-tv="1"] .home-head h1{font-size:76px}
+html[data-tv="1"] .home-head .cat-sub{font-size:27px}
+html[data-tv="1"] .cat-btn{font-size:24px;min-height:64px;padding:.5em 1.2em}
+html[data-tv="1"] .cat-lab{font-size:24px}
+html[data-tv="1"] .cat-note{font-size:21px;display:block}
+html[data-tv="1"] .more-menu{display:none}
+html[data-tv="1"] .games{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))!important;gap:28px!important}
+html[data-tv="1"] .card-wrap .art{height:250px!important}
+html[data-tv="1"] .card-wrap .game h2{font-size:42px!important}
+html[data-tv="1"] .card-wrap .game p{font-size:25px!important}
+html[data-tv="1"] .card-meta span{font-size:21px}
+html[data-tv="1"] .play-pill{font-size:26px;padding:.4em 1.5em}
+html[data-tv="1"] .fav-btn{width:60px;height:60px;font-size:30px}
+html[data-tv="1"] .game:focus-visible,html[data-tv="1"] .cat-btn:focus-visible,
+html[data-tv="1"] button:focus-visible{outline:6px solid var(--al-gold,#f2b33d)!important;outline-offset:4px}
+html[data-tv="1"] .session-box{font-size:22px}
+html[data-tv="1"] .session-opts button{font-size:21px;min-height:60px}
+html[data-tv="1"] .session-txt b{font-size:24px}
+html[data-tv="1"] .session-cover{width:160px;height:100px}
+@media (prefers-reduced-motion:reduce){.session-list li,.session-box{transition:none}}
+/* fix43b: بعد لقطات 390/1920 — غلاف بلا قصّ، رأس بسطر واحد، شارة داخل البطاقة */
+.home-head{flex-wrap:nowrap}
+.home-head .cat-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-wrap .art{height:auto!important;aspect-ratio:8/5}
+.card-meta{gap:4px}
+.card-meta span{white-space:nowrap;font-size:clamp(11.5px,.85vw,14px);padding:.12em .6em}
+.game .rec-pick{top:12px;left:12px;transform:rotate(-3deg)}
+@media (min-width:1100px){
+  .cat-bar{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .cat-note{grid-column:1/-1}
+  .cat-actions{flex-wrap:nowrap}
+}
+@media (max-width:640px){
+  .card-wrap .art{height:auto!important}
+  .card-meta span{font-size:11px}
+}
+html[data-tv="1"] .games{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))!important}
+html[data-tv="1"] .card-wrap .art{height:auto!important}
+html[data-tv="1"] .card-meta span{font-size:20px}
+/* fix43c: شريط تلفزيون بسطرين واضحين، ومنظّم لا يختفي تحت الشريط اللاصق */
+.session-box,.card-wrap{scroll-margin-top:124px}
+html[data-tv="1"] .cat-bar{grid-template-columns:1fr}
+html[data-tv="1"] .cat-row{flex-wrap:wrap;justify-content:center;overflow:visible}

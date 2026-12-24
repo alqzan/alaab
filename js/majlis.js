@@ -543,7 +543,7 @@
 (function () {
   "use strict";
   var KEY = "majlis_honor";
-  var TEAM_GAMES = { cn: 1, hu: 1, sj: 1, sw: 1, mak: 1, rt: 1, jw: 1 }; // فرق (من أنا؟ ورتّبها يرسلون team لأن فيهم وضع لاعبين)؛ برا السالفة ووش الصح وخبطة حروف وخمّن بدون team = لاعبين
+  var TEAM_GAMES = { cn: 1, hu: 1, sj: 1, sw: 1, mak: 1, rt: 1, jw: 1 }; // فرق (من أنا؟ ورتّبها يرسلون team لأن فيهم وضع لاعبين)؛ برا السالفة ووش الصح وفك الحروف وخمّن بدون team = لاعبين
   function isTeam(o) { return o.team != null ? !!o.team : !!TEAM_GAMES[o.game]; }
   /* (1.10) داخل بطولة ألعاب: البطولة هي اللي تحدد فرق ولا لاعبين (خمّن مثلاً تاخذ الفرق كأنهم لاعبين فكانت تنحفظ «لاعبين») */
   function famTeam(rows) {
@@ -553,7 +553,7 @@
       return JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind !== "players";
     } catch (e) { return null; }
   }
-  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "لخبطة حروف", rt: "رتّب وفوز", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "كود نيمز", jw: "لمّة", wv: "على نفس الموجة", aq: "عقلية المجلس", hn: "تلميح ما يتكرر", dc: "رسمة تتناقل", mz: "المزاد", bm: "السوق الأسود", nh: "النصف الآخر" };
+  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "فك الحروف", rt: "رتّبها", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "الشفرة", jw: "لمّة", wv: "على نفس الموجة", aq: "عقلية المجلس", hn: "تلميح ما يتكرر", dc: "رسمة تتناقل", mz: "المزاد", bm: "السوق الأسود", nh: "النصف الآخر" };
   function load() { try { var h = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function ranked(rows) {
     var s = rows.slice().sort(function (a, b) { return b.s - a.s; }), out = [], r = 0, prev = null;
@@ -580,7 +580,7 @@
         if (!uid && e.sig === sig && Date.now() - new Date(e.date).getTime() < 180000) { lastSaved = true; return e; }
       }
       var win = rk.filter(function (x) { return x.r === 1; }).map(function (x) { return x.n; });
-      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: o.game === "cn" && window.SHAFRA_CFG ? SHAFRA_CFG.label : NAMES[o.game] || o.game, uid: uid, sig: sig, team: isTeam(o), winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
+      var rec = { date: new Date().toISOString(), kind: "game", game: o.game, gname: o.game === "cn" && window.SHAFRA_CFG ? SHAFRA_CFG.label : (window.ALAAB_NAME ? ALAAB_NAME(o.game) : NAMES[o.game] || o.game), uid: uid, sig: sig, team: isTeam(o), winner: win.join(" و "), rows: rk, awards: (o.awards || []).slice(0, 6) };
       h.push(rec); localStorage.setItem(KEY, JSON.stringify(h.slice(-400)));
       lastSaved = true; return rec;
     } catch (e) { return null; }

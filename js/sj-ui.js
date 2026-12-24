@@ -388,7 +388,7 @@
   }, 200);
   addEventListener("resize", function () { clearTimeout(fitAll.t); fitAll.t = setTimeout(fitAll, 80); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
-  if (window.MAJLIS_PASS && MAJLIS_PASS.sets) try { MAJLIS_PASS.sets("sj", 354, 354); } catch (e) {}
+  if (window.MAJLIS_PASS && MAJLIS_PASS.sets) try { var sjTotal = MAJLIS_PASS.bankTotal ? MAJLIS_PASS.bankTotal("sj") : 0; if (sjTotal) MAJLIS_PASS.sets("sj", sjTotal, sjTotal); } catch (e) {}
   window.SJ2 = { get G() { return G; }, get T() { return T; }, get view() { return view; }, set: set, start: start, resume: resume, paint: paint, go: go, state: state, make: function (S) { make(S); view = "play"; paint(); } };
   // تحديث الصفحة: النتيجة ترجع نتيجة، والإعداد/الفئات ترجع لنفس الشاشة، وغيرها «نكمل اللعبة؟»
   var m0 = saved(), v0 = ""; try { v0 = sessionStorage.getItem("sj2_view") || ""; } catch (e) {}

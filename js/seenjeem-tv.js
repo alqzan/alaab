@@ -545,7 +545,7 @@
   try { if (Store.get(K.room, null) && Net) startNet(); } catch (e) {}
   // فتح رابط حزمة أسئلة: نعرض نافذة الإضافة مباشرة
   if (/^#pack=/.test(location.hash)) { pendingPack = location.hash; packMsg = ""; view = "editor"; modal = "import"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
-  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { window.MAJLIS_PASS.sets("sj", 354, 354); } catch (e) {}
+  if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { var sjTotal = MAJLIS_PASS.bankTotal ? MAJLIS_PASS.bankTotal("sj") : 0; if (sjTotal) MAJLIS_PASS.sets("sj", sjTotal, sjTotal); } catch (e) {}
   if (qs.get("start") === "1") { startNew(); } else render();
   window.SJ_TV = { get G() { return G; }, startNew: startNew, T: function () { return T; } };
 })();
