@@ -19,14 +19,23 @@
   };
   var LEVELS = { light: "🌤️ خفيف", romantic: "🌹 رومانسي", bold: "🔥 جريء" };
   var S = null; // حالة الجلسة
-  /* قفل انتقال بمعرّف شاشة: كل رسم شاشة يولّد معرّفاً جديداً ويفك القفل، وأول
-     نقرة انتقالية على الشاشة تحجز المعرّف وتقفلها — النقرة الثانية (أو نقرة
-     على زر قديم منفصل بعد إعادة الرسم، أو ضغطة مفتاح مكررة) تُرفض دائماً،
-     فلا تتضاعف القلوب ولا تُتخطى جولة. أزرار غير انتقالية (مؤقت/نسخ) لا تحجز. */
-  var screenSeq = 0, transitionLock = false;
+  /* قفل انتقال بمعرّف شاشة + درع زمني عبر الشاشات (2.05): كل رسم شاشة يولّد
+     معرّفاً جديداً ويفك قفل الشاشة، لكنه لا يفك الدرع الزمني. أول نقرة
+     انتقالية (تخطي/تأكيد/جوائز/إجابة/انتقال) تحجز شاشتها وتختم وقتها؛
+     النقرة الثانية بعد ٤٠ms — ولو وقعت على زر الشاشة الجديدة الظاهر تحت
+     الإصبع نفسه (مثلاً «سويناها» ثم «سويناها» بالتحدي التالي) — تُرفض ولا
+     تحجز الشاشة الجديدة، فالنقرة المقصودة بعد الدرع (٣٠٠ms) تشتغل عادي.
+     نقرة على زر قديم منفصل بعد إعادة الرسم تُرفض بالمعرّف دائماً، وضغطة
+     مفتاح/ريموت مكررة يصدّها الدرع نفسه. أزرار غير انتقالية (مؤقت/نسخ)
+     لا تحجز ولا تختم. */
+  var screenSeq = 0, transitionLock = false, lastClaimAt = 0;
+  var TRANSITION_GUARD_MS = 300;
   function newScreen() { screenSeq++; transitionLock = false; return screenSeq; }
   function claim(tok) {
     if (tok !== screenSeq || transitionLock) return false;
+    var now = Date.now();
+    if (now - lastClaimAt < TRANSITION_GUARD_MS) return false;
+    lastClaimAt = now;
     transitionLock = true;
     app.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
     return true;
@@ -112,10 +121,20 @@
     advance();
   }
   document.addEventListener("click", function (e) {
-    if (!S || !e.target) return;
+    if (!e.target) return;
+    /* روابط الانتقال (كل الألعاب/جهازان) تحت درع الانتقال نفسه: نقرة ثانية
+       من مزدوجة «التالي» لا تقع على رابط شاشة النهاية وتنقّل بعيداً. */
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (a) {
+      var now = Date.now();
+      if (now - lastClaimAt < TRANSITION_GUARD_MS) { e.preventDefault(); e.stopPropagation(); return; }
+      lastClaimAt = now;
+      return;
+    }
+    if (!S) return;
     if (e.target.id === "cpSkipRound") { if (!claim(screenSeq)) return; stopTimer(); skipCurrent(); }
     if (e.target.id === "cpEndSession") { if (!claim(screenSeq)) return; stopTimer(); home(); }
-  });
+  }, true);
   /* أزرار الخيارات بالمفاتيح ١–٤ (ريموت/لوحة مفاتيح) — مو أثناء الكتابة */
   document.addEventListener("keydown", function (e) {
     if (!S || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
@@ -132,7 +151,12 @@
       c.innerHTML = '<div><div class="big" aria-hidden="true">🔒</div><p>الشاشة السرية مخفية</p>' +
         '<button type="button" class="cp-btn" id="cpUncover">أنا صاحب الدور، أظهرها</button></div>';
       document.body.appendChild(c);
-      document.getElementById("cpUncover").onclick = function () { c.remove(); };
+      /* إزالة الغطاء انتقال أيضاً: نقرة ثانية سريعة لا تقع على خيار سري تحته */
+      document.getElementById("cpUncover").onclick = function () {
+        var now = Date.now();
+        if (now - lastClaimAt < TRANSITION_GUARD_MS) return;
+        lastClaimAt = now; c.remove();
+      };
     }
   });
 
@@ -197,7 +221,7 @@
       var a = document.getElementById("cpN1"), b = document.getElementById("cpN2"), t = a.value; a.value = b.value; b.value = t;
     };
     var rs = document.getElementById("cpResetSeen");
-    if (rs) rs.onclick = function () { try { localStorage.removeItem("couples_seen_v1"); } catch (e) {} home(); };
+    if (rs) rs.onclick = function () { if (!claim(tok)) return; try { localStorage.removeItem("couples_seen_v1"); } catch (e) {} home(); };
     app.querySelectorAll("[data-level]").forEach(function (b) {
       b.onclick = function () {
         level = b.dataset.level;
@@ -630,7 +654,11 @@
       };
     });
   }
-  if (backEl) backEl.onclick = function () { if (transitionLock) return; stopTimer(); home(); };
+  if (backEl) backEl.onclick = function () {
+    var now = Date.now();
+    if (transitionLock || now - lastClaimAt < TRANSITION_GUARD_MS) return;
+    lastClaimAt = now; stopTimer(); home();
+  };
   wireHomeLinks();
   home();
 })();

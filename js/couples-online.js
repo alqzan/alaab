@@ -36,7 +36,24 @@
   var hostAway = false;     // عند الضيف: المضيف غادر مؤقتاً وينتظر استكماله
   var partnerLeftNote = ""; // عند المضيف: الشريك غادر (المقعد محرَّر بموافقة للبديل)
   var pendingAct = null;    // آخر فعل للضيف لم تؤكده حالة بعد — يُعاد إرساله بنفس rid (المضيف idempotent)
+  var guestSeatToken = null; // عند الضيف: سر مقعده الحالي (يُرفق بالمغادرة الصريحة ليثبتها قبل استعادة مقعده عند المضيف)
+  var farewellGuestPid = null; // عند المضيف: آخر معرّف ضيف معروف لرسالة الوداع فقط — لا حضور ولا حالة قبل استعادة المقعد بسرّه
+  var endingRoom = false;   // إنهاء للجميع جارٍ: لقطة الاستكمال أُبطلت فوراً ولا تُكتب من جديد أثناء الوداع
+  var leavingMsg = null;    // رسالة الوداع الجارية: أي منضم أثناءها يتلقاها بدل حالة غرفة تنتهي/تُترك
+  var hostEpoch = 0;        // جيل استضافة المضيف: مؤقتات جيل سابق (تدوير مفتاح) لا تمس غرفة مستعادة/جديدة
+  var lastLocalTransitionAt = 0; // درع نقر مزدوج عبر الشاشات على هذا الجهاز (٣٠٠ms)
+  var lastActAt = [0, 0];   // عند المضيف: آخر فعل مطبّق لكل لاعب (درع عبر الشاشات ولو تجاوز العميل درعه)
+  var lastReadyNow = null;  // آخر قيمة guestReadyNow رُسمت بالردهة (لإعادة الرسم عند عبور الحضور)
   var homeNote = "";        // رسالة بعد مغادرة/إنهاء تظهر بشاشة الدخول
+  /* درع انتقال محلي: أول نقرة حساسة تختم وقتها، والثانية بعد ٤٠ms ولو على
+     زر الشاشة الجديدة تحت الإصبع تُرفض ولا تستهلك الشاشة — المقصودة بعد
+     ٣٠٠ms تشتغل. يشمل الإجابة/التخطي/الجوائز/التأكيد/الانتقال والبدء. */
+  function claimLocalTransition() {
+    var now = Date.now();
+    if (now - lastLocalTransitionAt < 300) return false;
+    lastLocalTransitionAt = now;
+    return true;
+  }
   var RESUME_KEY = "cp_host_resume_v1"; // لقطة استكمال المضيف (sessionStorage: تبويب واحد، لا دائمة)
   function encText() {
     if (!roomKey) return "⚠️ غير مشفرة — دخلت بالرمز فقط بلا رابط الدعوة، فالوسيط يقدر يشوف الرسائل؛ وإذا كانت غرفة شريكك مشفّرة فلن تصله رسائلك: افتح رابط الدعوة كاملاً أو امسح QR";
@@ -124,6 +141,16 @@
     }
     var r = document.getElementById("cpReject");
     if (r) { r.textContent = rejectNote; r.hidden = !rejectNote; }
+    /* حضور الضيف الفعلي يحكم زر البدء لحظة بلحظة: انقطاعه بعد الجاهزية
+       يعطّل البدء، ورجوع نبضه يعيد تفعيله — بإعادة رسم الردهة مرة واحدة
+       عند عبور العتبة فقط (لا كل ثانية). */
+    if (me === 0 && S && S.phase === "lobby") {
+      var readyNow = guestReadyNow();
+      var stBtn = document.getElementById("coStart");
+      if (stBtn) stBtn.disabled = !readyNow;
+      if (lastReadyNow !== null && readyNow !== lastReadyNow) { lastReadyNow = readyNow; render(); return; }
+      lastReadyNow = readyNow;
+    }
     bindConnActions();
   }
   setInterval(paintConn, 1000); // عدّاد «آخر ظهور» يمشي حتى لو ما وصلت رسائل
@@ -200,12 +227,24 @@
      إطلاقاً، فالإجابات الخاصة لا تُحفظ plaintext لا دائماً ولا مؤقتاً.
      عند الاستكمال: جولة لم تُحسم تُعاد من أولها (إدخالات جديدة)، وجولة
      محسومة (reveal/rated) تبقى محسومة بلا عرض إجاباتها — لا ازدواج نقاط. */
+  /* جولات اللقطة بحقول البطاقة فقط: أي حقل إجابة/اختيار يلتصق بجولة مستقبلاً
+     لا يدخل اللقطة أصلاً — الإجابات الخاصة لا تُحفظ ولو تغيّر شكل الجولة. */
+  function sanitizeRounds(rounds) {
+    return (rounds || []).map(function (r) {
+      var out = { kind: r.kind };
+      if (r.q != null) out.q = r.q;
+      if (r.opts != null) out.opts = r.opts.slice();
+      if (r.tag != null) out.tag = r.tag;
+      if (r.secs != null) out.secs = r.secs;
+      return out;
+    });
+  }
   function persistHost() {
-    if (me !== 0 || !S || !roomKey) return;
+    if (me !== 0 || !S || !roomKey || endingRoom) return;
     try {
-      var snap = { v: 1, at: Date.now(), code: S.code, key: roomKey, seat: seatToken, myName: myName,
+      var snap = { v: 1, at: Date.now(), code: S.code, key: roomKey, seat: seatToken, guestPid: guestPid || farewellGuestPid, myName: myName,
         S: { code: S.code, names: S.names, phase: S.phase, mode: S.mode, len: S.len, level: S.level,
-             rounds: S.rounds, idx: S.idx, hearts: S.hearts, pts: S.pts, subject: S.subject, step: S.step,
+             rounds: sanitizeRounds(S.rounds), idx: S.idx, hearts: S.hearts, pts: S.pts, subject: S.subject, step: S.step,
              kindCount: S.kindCount || {}, maxHearts: S.maxHearts || 0, chalDone: !!S.chalDone,
              settingsVer: S.settingsVer || 1, guestReadyVer: S.guestReadyVer || 0,
              gameSeq: S.gameSeq || 0, ridEpoch: S.ridEpoch || 0, seatEverFilled: !!S.seatEverFilled,
@@ -237,6 +276,7 @@
     roomKey = null; hostFp = null; guestPid = null; pendingGuest = null; seatToken = null;
     S = null; V = null; me = null; joined = false; lastStateJson = ""; currentCode = "";
     guestSeenAt = 0; hostSeenAt = 0; joinPhase = ""; hostAway = false; pendingAct = null; rejectNote = ""; guestHelloFn = null; partnerLeftNote = "";
+    guestSeatToken = null; farewellGuestPid = null; endingRoom = false; leavingMsg = null; lastActAt = [0, 0]; lastReadyNow = null;
     scoreEl.hidden = true;
   }
   function destroyNet() {
@@ -272,21 +312,23 @@
       '<p class="cp-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط — لا تشاركه إلا مع شريكك." : room ? "⚠️ هذا الرابط بلا مفتاح تشفير (رمز فقط): الغرفة بتكون غير مشفرة، وإذا أنشأ شريكك غرفة مشفّرة فلن تصله رسائلك — اطلب رابط الدعوة كاملاً أو QR." : "🔒 الغرفة الجديدة مشفّرة طرف-لطرف افتراضياً: المفتاح في رابط الدعوة/QR فقط ولا يصل الوسيط أبداً. الدخول بالرمز وحده بلا رابط يعني غرفة غير مشفرة (للغرف القديمة فقط).") + "</p></div>";
     homeNote = "";
     var resBtn = document.getElementById("coResume");
-    if (resBtn) resBtn.onclick = function () { resBtn.disabled = true; resumeRoom(resume); };
+    if (resBtn) resBtn.onclick = function () { if (!claimLocalTransition()) return; resBtn.disabled = true; resumeRoom(resume); };
     var disBtn = document.getElementById("coDiscardResume");
     if (disBtn) disBtn.onclick = function () {
       if (!confirm("إبطال دعوة الغرفة السابقة وحذف استكمالها من هذا التبويب؟ رابط الدعوة ما عاد يشتغل.")) return;
       clearResume(); homeNote = "أُبطلت دعوة الغرفة السابقة وحُذف استكمالها."; home();
     };
     document.getElementById("coCreate").onclick = function () {
+      if (!claimLocalTransition()) return; // نقرة ثانية لا تنشئ غرفة ثانية فوق الأولى
       myName = document.getElementById("coName").value.trim() || "الأول";
       createRoom(code5());
     };
     document.getElementById("coJoin").onclick = function () {
+      if (!claimLocalTransition()) return; // ولا انضمامين بمعرّفين من نقرة مزدوجة
       myName = document.getElementById("coName").value.trim() || "الثاني";
       if (roomKey) { joinRoom(params.get("room") || ""); return; }
       var inv = window.WshNet.parseInvite(document.getElementById("coLink").value);
-      if (!inv) { alert("الصق رابط الدعوة كاملاً مثل ما وصلك (فيه #k=…) — الرمز وحده ما يكفي لغرفة مشفّرة"); return; }
+      if (!inv) { lastLocalTransitionAt = 0; alert("الصق رابط الدعوة كاملاً مثل ما وصلك (فيه #k=…) — الرمز وحده ما يكفي لغرفة مشفّرة"); return; }
       roomKey = inv.key; hostFp = inv.fp; joinRoom(inv.code);
     };
   }
@@ -308,6 +350,7 @@
     if (!snap) return;
     myName = snap.myName || myName || "الأول";
     var st = snap.S;
+    st.rounds = sanitizeRounds(st.rounds); // لقطة ملعوب بها لا تزرع إجابات بالجولات
     st.picks = [null, null]; st.answers = [null, null]; st.chalEndsAt = 0;
     st.settingsVer = st.settingsVer || 1; st.guestReadyVer = st.guestReadyVer || 0;
     st.ridEpoch = (st.ridEpoch || 0) + 1; // أفعال ما قبل التحديث تصير بمعرّف قديم فتُرفض
@@ -320,10 +363,10 @@
         if (r.kind === "challenge") st.chalEndsAt = Date.now() + r.secs * 1000;
       }
     }
-    hostRoom(snap.code, snap.key, st, snap.seat || window.WshNet.rid());
+    hostRoom(snap.code, snap.key, st, snap.seat || window.WshNet.rid(), snap.guestPid || null);
   }
-  function hostRoom(code, key, restored, seat) {
-    roomKey = key; currentCode = code;
+  function hostRoom(code, key, restored, seat, knownGuestPid) {
+    roomKey = key; currentCode = code; hostEpoch++; endingRoom = false; lastReadyNow = null; farewellGuestPid = knownGuestPid || null; // وداع ممكن قبل رجوع الضيف، بلا افتراض حضوره
     me = 0; guestSeenAt = 0; joinPhase = ""; guestPid = null; pendingGuest = null; partnerLeftNote = "";
     seatToken = seat;
     S = restored || { code: code, names: [myName, ""], phase: "lobby", mode: "mix", len: 10, level: "light",
@@ -335,6 +378,15 @@
       key: roomKey, onReject: onReject,
       onMsg: function (pid, m) {
         if (!m) return;
+        /* سباق مغادرة/إنهاء المضيف: من يصل أثناء نافذة الوداع (خصوصاً بعد
+           استعادة المضيف وقبل أن يستعيد الضيف مقعده) لا يُقبل ولا تُكتب له
+           لقطة — يتلقى رسالة الوداع نفسها فيعرف أن الدعوة انتهت/المضيف غادر. */
+        if (leaving) {
+          if (leavingMsg && net && (m.t === "join" || m.t === "act" || m.t === "leave")) {
+            try { net.send(pid, leavingMsg); } catch (e) {}
+          }
+          return;
+        }
         if (pid === guestPid) guestSeenAt = Date.now();
         if (m.t === "join") {
           var nm = guestDisplayName(String(m.name || "الثاني").slice(0, 20));
@@ -345,13 +397,13 @@
           if (m.seat && seatToken && window.WshNet.secretEq(String(m.seat), seatToken) && S.seatEverFilled) {
             // صاحب المقعد نفسه بعد تحديث صفحة/معرّف جديد: سر المقعد يثبته،
             // ويُدوَّر السر فوراً حتى لا يُعاد استعمال النسخة القديمة.
-            guestPid = pid; guestSeenAt = Date.now(); seatToken = window.WshNet.rid();
+            guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); seatToken = window.WshNet.rid();
             if (!S.names[1]) S.names[1] = nm;
             if (pendingGuest && pendingGuest.pid === pid) pendingGuest = null;
             persistHost(); sendGuest(); render(); return;
           }
           if (!guestPid && !S.seatEverFilled) { // أول انضمام: المقعد يُقفل على هذا المعرّف/الجهاز
-            guestPid = pid; guestSeenAt = Date.now(); S.names[1] = nm; S.guestReadyVer = 0; S.seatEverFilled = true;
+            guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = nm; S.guestReadyVer = 0; S.seatEverFilled = true;
             persistHost(); sendGuest(); render(); return;
           }
           /* مقعد سبق شغله ثم تحرّر (مغادرة/استكمال مضيف): الرجوع بسر المقعد
@@ -368,7 +420,11 @@
           else if (pendingGuest.pid === pid) pendingGuest.name = nm;
           net.send(pid, { t: "pending" });
         } else if (m.t === "act" && pid === guestPid) act(1, m.act, m.v, m.rid);
-        else if (m.t === "leave" && pid === guestPid) guestLeft();
+        else if (m.t === "leave" && (pid === guestPid ||
+            /* مغادرة بعد استعادة المضيف قبل نبض استعادة المقعد: guestPid لسه
+               فارغاً، لكن سر المقعد المرفق يثبت أن المغادر هو صاحب المقعد —
+               فتُقبل مغادرته وتُبطل الدعوة بتدوير المفتاح بدل تجاهلها. */
+            (S.seatEverFilled && m.seat && seatToken && window.WshNet.secretEq(String(m.seat), seatToken)))) guestLeft();
       },
       onLeave: function (pid) { if (pid === guestPid) paintConn(); }, // مؤشر الحضور يبيّن الانقطاع وآخر ظهور، بلا إعادة رسم تمسح كتابة المضيف
       onStatus: function (st) { connState = st; paintConn(); if (S && S.phase === "lobby") render(); }
@@ -378,8 +434,9 @@
   /* مغادرة الضيف: المقعد يتحرّر وسرّه يُدوَّر (جلسته القديمة ما ترجع)،
      واللعبة الجارية ترجع للردهة بلا نقاط — بديل جديد يحتاج موافقة المضيف. */
   function guestLeft() {
+    if (leaving || !S) return;
     var nm = S.names[1];
-    guestPid = null; guestSeenAt = 0; seatToken = window.WshNet.rid();
+    guestPid = null; farewellGuestPid = null; guestSeenAt = 0; seatToken = window.WshNet.rid();
     S.names[1] = ""; S.guestReadyVer = 0; pendingGuest = null;
     if (S.phase !== "lobby") {
       S.phase = "lobby"; S.step = ""; S.rounds = []; S.idx = 0; S.hearts = 0; S.pts = [0, 0];
@@ -400,16 +457,26 @@
      - إنهاء للجميع (المضيف): يخبر الضيف، يبطل الدعوة والمفتاح والاستكمال والمقعد. */
   var leaving = false;
   /* رسالة الوداع (مغادرة/مضيف غادر/إنهاء) تُشفَّر وتُرسل غير متزامنة:
-     إتلاف الشبكة فوراً يفقدها، فننتظر مهلة قصيرة قبل التنظيف/الانتقال. */
+     إتلاف الشبكة فوراً يفقدها، فننتظر مهلة قصيرة قبل التنظيف/الانتقال.
+     تُعاد مرتين داخل النافذة: الطرف الآخر قد يكون لسه يفتح قناته بعد
+     استعادة مضيف/تحديث صفحة، فلا تضيع مغادرة صريحة ولا إبطال دعوة.
+     التكرار آمن: مغادرة مكررة بسر مقعد قديم تُرفض بعد التدوير، و«انتهت»
+     مكررة تصل جهازاً نظّف جلسته أصلاً. */
   function farewell(msg, toPid, then) {
-    if (leaving) return; leaving = true;
+    if (leaving) return; leaving = true; leavingMsg = msg || null;
     var sent = false;
-    try { if (net && msg) { if (toPid) net.send(toPid, msg); else net.send(msg); sent = true; } } catch (e) {}
-    setTimeout(function () { leaving = false; then(); }, sent ? 450 : 0);
+    var sendOnce = function () {
+      /* مضيف بلا guestPid بعد (استعادة قبل رجوع الضيف): ما فيه مستلم حالي،
+         لكن نافذة الوداع تبقى مفتوحة ومن يصل فيها يتلقى leavingMsg. */
+      try { if (net && msg) { if (me === 0) { if (toPid) net.send(toPid, msg); } else net.send(msg); sent = true; } } catch (e) {}
+    };
+    sendOnce();
+    if (msg) { setTimeout(sendOnce, 140); setTimeout(sendOnce, 280); }
+    setTimeout(function () { leaving = false; leavingMsg = null; then(); }, sent ? 450 : 0);
   }
   function leaveRoom(dest) {
     if (me === 1) {
-      farewell({ t: "leave" }, null, function () {
+      farewell({ t: "leave", seat: guestSeatToken || undefined }, null, function () {
         destroyNet(); cleanLocalSession();
         if (dest) { location.href = dest; return; }
         homeNote = "غادرت الغرفة ونظّفنا رابط الدعوة ومقعدك من هذا الجهاز. شريكك باقٍ بغرفته.";
@@ -419,7 +486,7 @@
     }
     if (me === 0) {
       persistHost();
-      farewell(guestPid ? { t: "hostaway" } : null, guestPid, function () {
+      farewell({ t: "hostaway" }, guestPid || farewellGuestPid, function () {
         destroyNet(); cleanLocalSession();
         if (dest) { location.href = dest; return; }
         homeNote = "غادرت مؤقتاً — غرفتك ودعوتك محفوظتان بهذا التبويب، واستكملها متى ما رجعت.";
@@ -431,7 +498,10 @@
   }
   function endForAll() {
     if (me !== 0) { leaveRoom(); return; }
-    farewell(guestPid ? { t: "ended" } : null, guestPid, function () {
+    /* إبطال فوري لا بعد نافذة الوداع: لقطة الاستكمال تموت الآن، وأي رسم/
+       انضمام أثناء النافذة لا يكتبها من جديد (endingRoom + حارس leaving). */
+    endingRoom = true; clearResume();
+    farewell({ t: "ended" }, guestPid || farewellGuestPid, function () {
       destroyNet(); clearResume(); cleanLocalSession();
       homeNote = "أُنهيت الغرفة للجميع وأُبطلت الدعوة والمفتاح — الرابط القديم ما عاد يشتغل.";
       home();
@@ -460,11 +530,18 @@
   /* معرّف جولة/خطوة: كل فعل يحمل rid الشاشة اللي انضغط منها، والمضيف يرفض
      أي فعل بمعرّف قديم — نقرة مزدوجة أو فعل متأخر ما يطبق على الجولة التالية. */
   function currentRid() { return (S.gameSeq || 0) + "." + (S.ridEpoch || 0) + ":" + S.idx + ":" + S.step; }
-  function guestReadyNow() { return !!S.names[1] && (S.guestReadyVer || 0) > 0 && (S.guestReadyVer || 0) === (S.settingsVer || 1); }
+  /* حضور فعلي لا جاهزية تاريخية: الضيف حاضر فقط إذا مقعده مربوط ووصل منه
+     نبض/فعل خلال عتبة الصمت نفسها (١٢ث؛ نبضه كل ٥ث). جاهز ثم انقطع/أغلق
+     الصفحة = لا بدء حتى يرجع نبضه، ولو بقيت جاهزيته مسجلة. */
+  function guestPresentNow() { return !!(guestPid && guestSeenAt && Date.now() - guestSeenAt <= 12000); }
+  function guestReadyNow() {
+    return !!S && guestPresentNow() && !!S.names[1] &&
+      (S.guestReadyVer || 0) > 0 && (S.guestReadyVer || 0) === (S.settingsVer || 1);
+  }
   function bumpSettings() { S.settingsVer = (S.settingsVer || 1) + 1; /* الجاهزية القديمة تصير لإصدار سابق فلا تُقبل */ }
 
   function startGame() {
-    if (!S || S.phase !== "lobby" || !guestReadyNow()) return; // بدء مزدوج/بلا جاهزية الإصدار الحالي مستحيل
+    if (!S || S.phase !== "lobby" || leaving || !guestReadyNow()) return; // بدء مزدوج/بلا جاهزية حاضرة للإصدار الحالي مستحيل
     S.gameSeq = (S.gameSeq || 0) + 1;
     S.rounds = buildRounds(S.mode, S.len, S.level);
     S.idx = 0; S.hearts = 0; S.pts = [0, 0]; S.phase = "play"; S.kindCount = {}; S.maxHearts = S.rounds.reduce(function (a, r) { return a + roundWeight(r); }, 0);
@@ -520,12 +597,19 @@
       S.guestReadyVer = S.settingsVer || 1; sync(); return;
     }
     if (rid != null && rid !== currentRid()) return; // فعل من شاشة/جولة سابقة (نقر مزدوج/تأخر شبكة)
-    /* لا حارس زمني: rid وحده يرفض النقرة المزدوجة/القديمة، والتخطي السريع المشروع يمر */
+    /* درع زمني لكل لاعب عبر الشاشات (2.05): rid وحده لا يصدّ نقرة ثانية
+       وقعت على زر الشاشة الجديدة بمعرّفها الجديد (done ثم next، rate ثم
+       next، next ثم skip/done). فعل ثانٍ من اللاعب نفسه خلال ٣٠٠ms من فعل
+       مطبّق يُرفض؛ فعل الشريك الآخر لا يتأثر، والمقصود بعد الدرع يمر
+       (وإعادة إرسال الضيف المعلّقة بعد ١.٥ث تطبّقه لو كان مقصوداً). */
+    var nowAct = Date.now();
+    if (nowAct - lastActAt[player] < 300) return;
     var r = S.rounds[S.idx]; if (!r) return;
     if (a === "skipround") { // تخطي جولة قبل حسمها يخرجها من مقام التوافق — ما يعاقب النسبة
+      lastActAt[player] = nowAct;
       S.maxHearts = Math.max(0, (S.maxHearts || 0) - roundWeight(r)); advance(); return;
     }
-    if (a === "next") { advance(); return; }
+    if (a === "next") { lastActAt[player] = nowAct; advance(); return; }
     if (r.kind === "guess") {
       if (S.step === "secret" && a === "pick" && player === S.subject && Number.isInteger(+v) && +v >= 0 && +v < r.opts.length) { S.picks[S.subject] = +v; S.step = "guess"; }
       else if (S.step === "guess" && a === "pick" && player === 1 - S.subject && Number.isInteger(+v) && +v >= 0 && +v < r.opts.length) {
@@ -552,6 +636,7 @@
       else if (a === "skip" && S.step === "do") { S.chalDone = false; S.maxHearts = Math.max(0, (S.maxHearts || 0) - 1); S.step = "reveal"; }
       else return;
     }
+    lastActAt[player] = nowAct; // الختم عند التطبيق فقط: فعل مرفوض لا يقفل اللي بعده
     sync();
   }
 
@@ -572,7 +657,7 @@
        يصير الرجوع طلب استبدال مقعد يوافق عليه المضيف، والحالة تُستعاد. */
     myPid = window.WshNet.newPid("cp");
     var seatKey = "cp_seat_" + code;
-    var mySeat = null; try { mySeat = sessionStorage.getItem(seatKey); } catch (e) {}
+    var mySeat = null; try { mySeat = sessionStorage.getItem(seatKey); } catch (e) {} guestSeatToken = mySeat;
     app.innerHTML = '<div class="cp-card cp-pass"><div class="big">💗</div><h2>جاري الدخول للغرفة ' + esc(code) + "…</h2>" +
       '<p class="cp-sub">إذا طوّلت، تأكد من الرمز وإن شريكك فاتح الغرفة' + (roomKey ? "." : " — وإن غرفته مشفّرة فلازم تفتح رابط الدعوة كاملاً.") + "</p>" + connLine() + "</div>";
     net = window.WshNet.ns("couples").join(code, myPid, {
@@ -583,7 +668,7 @@
           /* استبدال مقعد وافق عليه المضيف ودوّر المفتاح: ننتقل للمفتاح الجديد
              بسر المقعد المسلَّم، والدعوة القديمة تبطل عند الطرفين */
           roomKey = m.key;
-          if (m.seat) { mySeat = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
+          if (m.seat) { mySeat = m.seat; guestSeatToken = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
           joinTimers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); joinTimers = [];
           destroyNet(); joinRoom(code); return;
         }
@@ -606,7 +691,7 @@
              المسجل تعني أن المضيف طبّقه (أو تجاوزه) فلا يُعاد إرساله. */
           if (pendingAct && m.v && (m.v.rid !== pendingAct.rid || m.v.iPicked || m.v.iAnswered ||
               (pendingAct.a === "ready" && m.v.guestReady))) pendingAct = null;
-          if (m.seat) { mySeat = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
+          if (m.seat) { mySeat = m.seat; guestSeatToken = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
           var vj = Object.assign({}, m.v); delete vj.chalRemain; // المتبقي يتغيّر مع كل نبض: ما يعيد رسم شاشة التحدي ويمسح ضغطة
           var j = JSON.stringify(vj); if (j === lastStateJson) { joined = true; paintConn(); return; } lastStateJson = j; V = m.v; joined = true; render(); }
       },
@@ -616,7 +701,10 @@
     guestHelloFn = hello;
     hello();
     joinTimers.push(setInterval(function () { if (!joined) hello(); }, 2500));
-    joinTimers.push(setInterval(function () { hello(); if (partnerStale()) resendPendingAct(); }, 5000)); // نبض حضور/إعادة اتصال + إعادة فعل معلّق بنفس rid
+    /* فعل معلّق غير مؤكد يُعاد بنفس rid ولو الشريك حاضر: قد يكون رُفض بدرع
+       ٣٠٠ms عند المضيف لانضغاط زمن الوصول، أو ضاع بالطريق — rid يجعل
+       الإعادة آمنة (المطبّق يُرفض كقديم، وغير المطبّق يمر بعد الدرع). */
+    joinTimers.push(setInterval(function () { hello(); resendPendingAct(); }, 5000)); // نبض حضور/إعادة اتصال + إعادة فعل معلّق بنفس rid
     /* تصعيد «جاري الدخول»: بعد ٢٠ ثانية بلا رد من المضيف ما نترك الشاشة معلّقة
        بصمت — رسالة واضحة بأسباب محتملة، والمحاولة تكمل بالخلفية. */
     joinTimers.push(setTimeout(function () {
@@ -633,11 +721,13 @@
     }, 20000));
   }
   function sendAct(a, v, rid) {
-    if (me === 0) { act(0, a, v, rid != null ? rid : currentRid()); return; }
-    if (!net) return;
+    if (!claimLocalTransition()) return false; // نقرة ثانية على شاشة جديدة لا تُرسل أصلاً
+    if (me === 0) { act(0, a, v, rid != null ? rid : currentRid()); return true; }
+    if (!net) return false;
     var r = rid != null ? rid : (V ? V.rid : null);
     pendingAct = { a: a, v: v, rid: r, at: Date.now() };
     net.send({ t: "act", act: a, v: v, rid: r });
+    return true;
   }
 
   /* ---------- العرض (مشترك) ---------- */
@@ -658,10 +748,10 @@
   function bindPending() {
     var ac = document.getElementById("coAcceptGuest"), rj = document.getElementById("coRejectGuest");
     if (ac) ac.onclick = function () {
-      if (!pendingGuest) return;
+      if (!pendingGuest || !claimLocalTransition()) return;
       ac.disabled = true;
-      var pid = pendingGuest.pid;
-      guestPid = pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
+      var pid = pendingGuest.pid, epoch = hostEpoch;
+      guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
       S.guestReadyVer = 0; S.seatEverFilled = true; pendingGuest = null; partnerLeftNote = "";
       seatToken = window.WshNet.rid(); // سر جديد: جلسة الضيف السابق لا تستعيد المقعد
       /* الاستبدال يدوّر مفتاح الغرفة أيضاً: المستبدَل يحتفظ بالدعوة القديمة،
@@ -672,12 +762,15 @@
         try { net.send(pid, { t: "rekey", key: nk, seat: seatToken }); } catch (e) {}
         persistHost(); render();
         setTimeout(function () {
-          if (me !== 0 || !S) return;
+          /* مغادرة/استعادة خلال نصف الثانية: مؤقت جيل الاستضافة القديم لا
+             يدمّر شبكة الغرفة المستعادة ولا يفرض مفتاحاً لم يعد معلناً. */
+          if (me !== 0 || !S || leaving || epoch !== hostEpoch || guestPid !== pid) return;
           destroyNet(); hostRoom(S.code, nk, S, seatToken); persistHost(); render();
         }, 500);
       } else { persistHost(); sendGuest(); render(); }
     };
     if (rj) rj.onclick = function () {
+      if (!claimLocalTransition()) return;
       if (pendingGuest) { deniedPids[pendingGuest.pid] = Date.now(); if (net) net.send(pendingGuest.pid, { t: "full" }); }
       pendingGuest = null; render();
     };
@@ -809,13 +902,13 @@
     var send = document.getElementById("coSend");
     if (send) send.onclick = function () {
       if (send.disabled) return; send.disabled = true;
-      sendAct("write", document.getElementById("coWrite").value.trim(), v.rid);
+      if (!sendAct("write", document.getElementById("coWrite").value.trim(), v.rid)) { send.disabled = false; return; }
       setTimeout(function () { if (document.contains(send)) send.disabled = false; }, 3000);
     };
     var voice = document.getElementById("coVoice");
     if (voice) voice.onclick = function () {
       if (voice.disabled) return; voice.disabled = true;
-      sendAct("write", "🎙️ (بيقولها بصوت)", v.rid);
+      if (!sendAct("write", "🎙️ (بيقولها بصوت)", v.rid)) { voice.disabled = false; return; }
       setTimeout(function () { if (document.contains(voice)) voice.disabled = false; }, 3000);
     };
   }
@@ -829,7 +922,9 @@
       b.onclick = function () {
         if (b.disabled) return;
         app.querySelectorAll("[data-act]").forEach(function (x) { x.disabled = true; });
-        sendAct(b.dataset.act, b.dataset.v != null ? +b.dataset.v : null, rid);
+        if (!sendAct(b.dataset.act, b.dataset.v != null ? +b.dataset.v : null, rid)) {
+          app.querySelectorAll("[data-act]").forEach(function (x) { x.disabled = false; }); return;
+        }
         /* لو ما وصلت حالة جديدة (انقطاع) ترجع الأزرار بعد مهلة للمحاولة —
            وإعادة الإرسال بنفس rid آمنة لأن المضيف يرفض القديم/المكرر. */
         setTimeout(function () {
@@ -852,7 +947,7 @@
             '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="coReady">✅ أوافق، جاهز نبدأ</button></div>') +
         connLine() + '<div class="cp-row" style="justify-content:center">' + leaveButtonsHtml() + "</div></div>";
       var rb = document.getElementById("coReady");
-      if (rb) rb.onclick = function () { if (rb.disabled) return; rb.disabled = true; sendAct("ready", v.settingsVer); };
+      if (rb) rb.onclick = function () { if (rb.disabled) return; rb.disabled = true; if (!sendAct("ready", v.settingsVer)) rb.disabled = false; };
       bindLeaveButtons();
       return;
     }
@@ -875,7 +970,8 @@
       '<div class="cp-len"><span>الطول:</span>' +
       [6, 10, 16].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (S.len === n) + '">' + n + " جولات</button>"; }).join("") + "</div>" +
       '<div class="cp-row"><button type="button" class="cp-btn" id="coStart" ' + (guestReadyNow() ? "" : "disabled") + ">▶ ابدأ السهرة</button></div>" +
-      (S.names[1] && !guestReadyNow() ? '<p class="cp-sub">ننتظر شريكك يضغط «جاهز» على هالإعدادات بالذات بعد ما يشوف اللعبة والمستوى.</p>' : "") +
+      (S.names[1] && !guestPresentNow() ? '<p class="cp-sub">شريكك غير حاضر الآن (انقطع أو أغلق الصفحة) — البدء معطّل حتى يرجع نبضه، ولو كان ضاغط «جاهز» قبل انقطاعه.</p>' :
+       S.names[1] && !guestReadyNow() ? '<p class="cp-sub">ننتظر شريكك يضغط «جاهز» على هالإعدادات بالذات بعد ما يشوف اللعبة والمستوى.</p>' : "") +
       (S.names[1] && guestReadyNow() ? '<p class="cp-sub">✅ شريكك جاهز على هالإعدادات.</p>' : "") +
       '<div class="cp-row">' + leaveButtonsHtml() + "</div></div>";
     /* أي تغيير إعدادات يرفع إصدارها: جاهزية الشريك السابقة (أو المتأخرة بالشبكة)
@@ -884,7 +980,7 @@
     app.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { if (S.level === b.dataset.l) return; S.level = b.dataset.l; bumpSettings(); sync(); }; });
     app.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { if (S.len === +b.dataset.n) return; S.len = +b.dataset.n; bumpSettings(); sync(); }; });
     var st = document.getElementById("coStart");
-    if (st) st.onclick = function () { if (st.disabled) return; st.disabled = true; startGame(); };
+    if (st) st.onclick = function () { if (st.disabled || !claimLocalTransition()) return; st.disabled = true; startGame(); };
     bindPending(); bindLeaveButtons();
   }
   var finishSent = false;
@@ -904,7 +1000,7 @@
       leaveButtonsHtml() + "</div></div>";
     var ag = document.getElementById("coAgain");
     if (ag) ag.onclick = function () {
-      if (ag.disabled || S.phase !== "end") return; ag.disabled = true;
+      if (ag.disabled || S.phase !== "end" || !claimLocalTransition()) return; ag.disabled = true;
       S.phase = "lobby"; S.step = ""; S.guestReadyVer = 0; bumpSettings(); sync(); // سهرة ثانية = إصدار إعدادات وجاهزية جديدان
     };
     bindLeaveButtons();
@@ -914,6 +1010,7 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href="couples.html"]') : null;
     if (!a || me == null) return;
     e.preventDefault();
+    if (Date.now() - lastLocalTransitionAt < 300) return; // نقرة ثانية من مزدوجة لا تفتح مغادرة
     if (confirm(me === 0 ? "مغادرة مؤقتة لقسم Couples؟ غرفتك تستكملها من هذا التبويب لاحقاً."
                          : "مغادرة الغرفة لقسم Couples؟ بننظّف رابط الدعوة ومقعدك من جهازك."))
       leaveRoom("couples.html");

@@ -60,8 +60,11 @@
       phase: "lobby", gi: 0, paused: false, deadline: null, timerTotal: 0, timerLabel: "",
       teams: [0, 1].map(function (i) { return { name: (opts.teamNames || [])[i] || (i ? "الفريق الثاني" : "الفريق الأول"), pts: 0, players: [] }; }),
       results: PLAYLIST.map(function () { return null; }), only: onlyGame ? onlyGame.id : null, total: PLAYLIST.length, roundsTarget: onlyGame ? roundsTarget : null,
-      g: null, msg: "", suddenWinner: null
+      g: null, msg: "", suddenWinner: null,
+      adjustLog: [] // سجل تعديلات الحكم على النقاط (آخرها قابل للتراجع) — 2.05
     };
+    var adjustSeen = {}; // معرّفات نقرات تعديل انحسبت: إعادة إرسال نفس النقرة لا تكرّرها
+    var adjustSeq = 0;
     var used = {}; // مفاتيح محتوى مستخدمة حتى لا يتكرر داخل المباراة
     function fresh(list, key, n) {
       var pool = list.filter(function (x, i) { return !used[key + i]; });
@@ -461,7 +464,35 @@
       }
       if (isHost && a.t === "adjust" && (a.team === 0 || a.team === 1)) {
         if (S.phase === "end" || S.phase === "sudden") return no("انتهت المباراة/الحسم جارٍ — ما عاد فيه تعديل نقاط");
-        S.teams[a.team].pts = Math.max(0, S.teams[a.team].pts + (a.delta > 0 ? 1 : -1)); return done();
+        if (a.delta !== 1 && a.delta !== -1) return no("تعديل الحكم نقطة وحدة: +١ أو −١");
+        /* منع التكرار (2.05): نفس معرّف النقرة أبداً، أو نفس الفريق والاتجاه خلال ٧٠٠ms
+           (نقر مزدوج يقع على زر أعيد رسمه بمعرّف جديد) — النقرة الثانية لا تصنع نقطة ثانية */
+        var adjNow = nowFn(), adjId = typeof a.adjId === "string" && a.adjId ? a.adjId.slice(0, 64) : null;
+        if (adjId && adjustSeen[adjId]) return no("انحسبت هالنقرة خلاص — ما تكرّرت");
+        var lastAdj = S.adjustLog[S.adjustLog.length - 1];
+        if (lastAdj && !lastAdj.undone && lastAdj.team === a.team && lastAdj.delta === a.delta && adjNow - lastAdj.at < 700)
+          return no("انحسبت مرة وحدة — النقر المزدوج ما يضيف نقطة ثانية");
+        var before = S.teams[a.team].pts, after = Math.max(0, before + a.delta);
+        if (after === before) return no("النقاط صفر أصلاً — ما فيه شي ينخصم");
+        S.teams[a.team].pts = after;
+        var entry = { id: "adj" + (++adjustSeq), team: a.team, delta: after - before, before: before, after: after, at: adjNow, gi: S.gi, phase: S.phase, undone: false };
+        S.adjustLog.push(entry); if (S.adjustLog.length > 30) S.adjustLog = S.adjustLog.slice(-30);
+        if (adjId) adjustSeen[adjId] = entry.id;
+        say("🎙️ الحكم: " + (entry.delta > 0 ? "+١" : "−١") + " لـ«" + S.teams[a.team].name + "» (" + before + " ← " + after + ")");
+        return done();
+      }
+      if (isHost && a.t === "adjustUndo") { // تراجع عن آخر تعديل حكم لم يُتراجع عنه
+        if (S.phase === "end" || S.phase === "sudden") return no("انتهت المباراة/الحسم جارٍ — ما عاد فيه تراجع عن تعديل");
+        var top = null;
+        for (var ai = S.adjustLog.length - 1; ai >= 0; ai--) if (!S.adjustLog[ai].undone) { top = S.adjustLog[ai]; break; }
+        if (!top) return no("ما فيه تعديل حكم يتراجع عنه");
+        /* زر التراجع يحمل معرّف التعديل المقصود: نقر مزدوج ثانيته تحمل معرّفاً قديماً فتُرفض
+           بدل ما تتراجع عن التعديل اللي قبله */
+        if (a.adjId && a.adjId !== top.id) return no("انتراجع عن هالتعديل خلاص");
+        var cur = S.teams[top.team].pts, back = Math.max(0, cur - top.delta);
+        S.teams[top.team].pts = back; top.undone = true; top.undoneAt = nowFn();
+        say("↩️ تراجع الحكم عن تعديله: «" + S.teams[top.team].name + "» (" + cur + " ← " + back + ")");
+        return done();
       }
       if (isHost && a.t === "skipGame" && (S.phase === "play" || S.phase === "countdown")) {
         if (S.phase === "countdown") { // تخطي قبل بدء اللعب لا يمنح تعادلاً تلقائياً: قرار حكم صريح
@@ -474,6 +505,7 @@
       if (isHost && a.t === "nextRound" && g && g.step === "roundEnd") { clearTimer(); advanceRound(); return done(); }
       if (isHost && a.t === "rematch") {
         S.teams.forEach(function (tm) { tm.pts = 0; }); S.results = PLAYLIST.map(function () { return null; });
+        S.adjustLog = []; adjustSeen = {};
         S.gi = 0; S.phase = "lobby"; S.g = null; S.suddenWinner = null; clearTimer(); return done();
       }
       if (!g || (S.phase !== "play" && S.phase !== "sudden")) return no("لا لعبة جارية");
@@ -703,6 +735,8 @@
       v.gameMeta = PLAYLIST[Math.min(S.gi, PLAYLIST.length - 1)]; // gi بعد النهاية: آخر لعبة هي سياق الحسم، وnull كان يكسر الرسم
       v.road = PLAYLIST.map(function (gm, i) { return { icon: gm.icon, name: gm.name, result: S.results[i] }; });
       v.leftMs = S.deadline ? Math.max(0, S.deadline - nowFn()) : (S._left != null && S.timerTotal ? S._left : null);
+      v.adjustLog = isHost ? (S.adjustLog || []).slice(-8) : []; // سجل الحكم للمضيف بس
+      v.adjustCount = (S.adjustLog || []).filter(function (x) { return !x.undone; }).length;
       var g = v.g; if (!g || isHost) return v;
       if (g.id !== "warret") delete g.items; // عناصر التسمية في ورّط خويك علنية، وحذفها كان يكسر رسم اللاعب عند نهاية الجولة
       delete g.lists; delete g.prompts; delete g.themes; delete g.scenes;

@@ -12,6 +12,7 @@
   var PRIMARY = ["[data-remote-first]", ".cp-opt", ".mk-opt", ".mk-buzz", ".cp-mode",
     ".cp-btn:not(.ghost)", ".mk-btn:not(.ghost):not(.small)", "#coCreate", "#mkCreate"];
   var hadFocus = false, lastSig = "", lastHead = "", timer = null;
+  var lastOutside = null, dlgWasOpen = false; /* v205: تركيز بعد النوافذ */
 
   function visible(el) {
     if (!el || !el.getClientRects().length || el.closest("[inert],[hidden]")) return false;
@@ -79,6 +80,9 @@
   }
   document.addEventListener("focusin", function (e) {
     hadFocus = true; lastSig = sigOf(e.target);
+    if (e.target && e.target !== document.body &&
+        !e.target.closest('dialog[open], [aria-modal="true"], [role="dialog"]'))
+      lastOutside = e.target;
   });
 
   /* إعادة الرسم بـ innerHTML تُفقد التركيز: نعيده لنفس العنصر إن وُجد
@@ -86,12 +90,19 @@
      لا نسرق التركيز إن كان باقيًا، ولا نتدخّل قبل أول تركيز/تفاعل بالريموت. */
   function restore() {
     var cur = document.activeElement;
-    if (cur && cur !== document.body && document.contains(cur)) {
+    /* v205: تركيز داخل نافذة أُغلقت (مخفي) تركيز ضايع فعليًا لا باقٍ */
+    if (cur && cur !== document.body && document.contains(cur) && visible(cur)) {
       /* كنا على عنوان المرحلة لأن الإجراء كان معطّلًا (زر «جاهز»): انتقل له عند تفعيله */
       if (/^H[1-6]$/.test(cur.tagName) && primary()) focusEl(primary());
       announce(); return;
     }
     if (!hadFocus) return;
+    /* v205: نافذة أُغلقت وضاع التركيز: ارجع للي فتحها قبل أي تخمين آخر */
+    var sc = scope();
+    if (sc === document && lastOutside && document.contains(lastOutside) &&
+        visible(lastOutside) && !lastOutside.disabled && focusEl(lastOutside)) {
+      announce(); return;
+    }
     var match = null;
     if (lastSig) {
       match = candidates().filter(function (el) { return sigOf(el) === lastSig; })[0] || null;
@@ -110,12 +121,35 @@
   }
 
   window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" || e.key === "XF86Back")
+      dlgWasOpen = scope() !== document;
+  }, true);
+  window.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target;
     var typing = t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) &&
       !/^(checkbox|radio|button|submit)$/.test(t.type || "")) || t.isContentEditable);
 
     if (e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" || e.key === "XF86Back") {
+      /* majlis-nav قد يشاركنا الصفحة: معالجة وحدة للضغطة الوحدة */
+      if (window.__alaabBackAt && Date.now() - window.__alaabBackAt < 80) return;
+      /* v205: نافذة مفتوحة: رجوع يغلقها بزرها (كان ينقل التركيز لزر الرئيسية
+         وراها)، وبعد الإغلاق يرجع التركيز للي فتحها. */
+      var sc = scope();
+      if (sc !== document) {
+        e.preventDefault(); window.__alaabBackAt = Date.now();
+        var cb = sc.querySelector("[data-mode-close],[data-close],[data-remote-close]") ||
+          [].slice.call(sc.querySelectorAll("button, a[href]")).filter(visible).filter(function (el) {
+            return /^(رجوع|إغلاق|تخطي|✕|×|🎮 ألعاب)/.test((el.textContent || "").trim()) ||
+              el.classList.contains("f-home");
+          })[0];
+        if (cb) cb.click();
+        else if (sc.tagName === "DIALOG" && sc.close) sc.close();
+        else sc.hidden = true;
+        setTimeout(restore, 60);
+        return;
+      }
+      if (dlgWasOpen) return; /* الصفحة أغلقت نافذتها بنفس الضغطة */
       if (typing) { e.preventDefault(); focusEl(primary() || heading()); return; }
       var back = document.querySelector("[data-remote-back], .cp-home, .mk-home");
       if (back && visible(back) && document.activeElement !== back) { e.preventDefault(); focusEl(back); }
@@ -139,6 +173,11 @@
     var list = candidates();
     if (!list.length) return;
     var cur = document.activeElement;
+    /* v205: أزرار الزوايا الثابتة (.fs) لا تخطف الأسهم من المحتوى؛
+       تُقصد فقط من الشريط العلوي أو من زر ثابت آخر (نفس قاعدة majlis-nav) */
+    var topZone = cur && cur !== document.body && (cur.classList.contains("fs") ||
+      cur.closest(".cat-bar,.home-head,.mj-topnav,header"));
+    if (!topZone) list = list.filter(function (el) { return !el.classList.contains("fs"); });
     if (!cur || cur === document.body || (list.indexOf(cur) < 0 && !/^H[1-6]$/.test(cur.tagName) && !leave)) {
       e.preventDefault(); focusFirst(); return;
     }

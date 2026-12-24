@@ -30,6 +30,12 @@
     var list = [].slice.call(scope().querySelectorAll(SEL)).filter(visible);
     if (!list.length) return;
     var cur = document.activeElement;
+    /* v205: أزرار الزوايا الثابتة (.fs شاشة كاملة/رئيسية/إعدادات) كانت تخطف
+       ▲ من بطاقات TV فيختفي التركيز خلف الشريط اللاصق؛ لا تُقصد بالأسهم إلا
+       من الشريط العلوي نفسه (رأس/شريط تصنيف/شريط لعبة) أو من زر ثابت آخر. */
+    var topZone = cur && cur !== document.body && (cur.classList.contains("fs") ||
+      cur.closest(".cat-bar,.home-head,.mj-topnav,header"));
+    if (!topZone) list = list.filter(function (el) { return !el.classList.contains("fs"); });
     // التركيز ضايع (الشاشة انرسمت من جديد): نرجع لآخر زر كان عليه بدل أول زر بالشاشة (غالباً «→ رجوع»)
     // وأول ضغطة بدون تركيز: العنصر المعلّم data-nav-first (الرئيسية: أول لعبة بدل «شاشة كاملة» بالزاوية)
     if (!cur || cur === document.body || (list.indexOf(cur) < 0 && !leave)) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); document.activeElement.scrollIntoView({ block: "nearest", inline: "nearest" }); return; }
@@ -55,6 +61,125 @@
     // داخل لشريط تبويبات من برا (▲ من الإعدادات): نوقف على التبويب المفتوح، مو أقرب زر له — السهم يفتح التبويب اللي يوقف عليه
     if (best && best.getAttribute("role") === "tab") { var tl = best.closest('[role="tablist"]'), on = tl && !tl.contains(cur) && tl.querySelector('[role="tab"][aria-selected="true"]'); if (on && visible(on)) best = on; }
     if (best) { e.preventDefault(); best.focus(); best.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  });
+
+  /* ===== v205: ريموت النوافذ — رجوع/تأكيد/تركيز بعد الإغلاق =====
+     قبل: Escape بنافذة اختيار النمط ما يسوي شي، وبعد «رجوع» أو إغلاق
+     البطولة بالريموت يضيع التركيز على BODY، وEnter بلا تركيز ما يسوي شي.
+     الحين: رجوع يضغط زر إغلاق النافذة نفسها (منطق الصفحة يبقى هو المسؤول)،
+     وإن أغلقتها الصفحة بنفسها ما نتدخل؛ وبعد أي إغلاق يرجع التركيز للعنصر
+     اللي فتح النافذة إن ضاع؛ وتأكيد بلا تركيز ينقل لأول إجراء. */
+  var DLG = 'dialog[open], [aria-modal="true"], [role="dialog"]';
+  var lastOutside = null, kbUsed = false, dlgWasOpen = false, openSet = [], dlgTimer = null;
+  function dialogEl() {
+    return [].slice.call(document.querySelectorAll(DLG))
+      .filter(function (el) { return el.getClientRects().length && !el.closest("[hidden]"); }).pop() || null;
+  }
+  function focusTo(el) {
+    if (!el || !visible(el)) return false;
+    el.focus();
+    try { el.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+    return document.activeElement === el;
+  }
+  function firstIn(root) {
+    var list = [].slice.call(root.querySelectorAll(SEL)).filter(visible);
+    return list.filter(function (el) { return el.hasAttribute("data-nav-first") || el.hasAttribute("autofocus"); })[0] ||
+      list.filter(function (el) { return !el.classList.contains("fs"); })[0] || list[0] || null;
+  }
+  function restoreFocus() {
+    var cur = document.activeElement;
+    if (cur && cur !== document.body && document.contains(cur) && !cur.closest("[hidden]")) return;
+    if (focusTo(lastOutside)) return;
+    focusTo(document.querySelector("[data-nav-first]") || firstIn(document));
+  }
+  document.addEventListener("focusin", function (e) {
+    if (e.target && e.target !== document.body && !e.target.closest(DLG)) lastOutside = e.target;
+  });
+  function watchDialogs() {
+    var now = [].slice.call(document.querySelectorAll(DLG))
+      .filter(function (el) { return el.getClientRects().length && !el.closest("[hidden]"); });
+    var opened = now.filter(function (el) { return openSet.indexOf(el) < 0; });
+    var closed = openSet.filter(function (el) { return now.indexOf(el) < 0; });
+    openSet = now;
+    /* نافذة فتحت والتركيز براها ضايع: أول إجراء فيها (بس بعد استخدام ريموت/كيبورد،
+       حتى ما نسرق تركيز لمس/كتابة). إن الصفحة ركّزت بنفسها ما نلمس شي. */
+    if (opened.length && kbUsed) {
+      var d = opened[opened.length - 1], cur = document.activeElement;
+      if (!cur || cur === document.body || !d.contains(cur)) focusTo(firstIn(d));
+    }
+    if (closed.length) setTimeout(restoreFocus, 30);
+  }
+  function startWatch() {
+    if (!window.MutationObserver || !document.body) return;
+    new MutationObserver(function () {
+      clearTimeout(dlgTimer); dlgTimer = setTimeout(watchDialogs, 30);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "open"] });
+    watchDialogs();
+  }
+  if (document.body) startWatch();
+  else document.addEventListener("DOMContentLoaded", startWatch);
+
+  function closeBtnIn(d) {
+    var b = d.querySelector("[data-mode-close],[data-close],[data-remote-close]");
+    if (b && visible(b)) return b;
+    var list = [].slice.call(d.querySelectorAll("button, a[href]")).filter(visible);
+    return list.filter(function (el) {
+      return /^(رجوع|إغلاق|تخطي|✕|×|🎮 ألعاب)/.test((el.textContent || "").trim()) ||
+        el.classList.contains("f-home");
+    })[0] || null;
+  }
+  window.addEventListener("keydown", function (e) {
+    kbUsed = true;
+    if (e.key === "Escape" || e.key === "GoBack" || e.key === "BrowserBack" || e.key === "XF86Back")
+      dlgWasOpen = !!dialogEl();
+  }, true);
+  window.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var back = e.key === "Escape" || e.key === "GoBack" || e.key === "BrowserBack" || e.key === "XF86Back";
+    if (back) {
+      /* alaab-remote قد يشاركنا الصفحة: معالجة وحدة للضغطة الوحدة */
+      if (window.__alaabBackAt && Date.now() - window.__alaabBackAt < 80) return;
+      var d = dialogEl();
+      if (d) {
+        e.preventDefault(); window.__alaabBackAt = Date.now();
+        var b = closeBtnIn(d);
+        if (b) b.click();
+        else if (d.tagName === "DIALOG" && d.close) d.close();
+        else d.hidden = true;
+        setTimeout(restoreFocus, 60);
+        return;
+      }
+      if (dlgWasOpen) return; /* الصفحة أغلقت نافذتها بنفس الضغطة: تركيزها هي يكفي */
+      /* الطبقة اللي عليها التركيز أولًا: لوحة مفتوحة (منظّم) قبل قائمة مفتوحة وراها */
+      var tog = document.querySelector('[aria-expanded="true"][aria-controls]');
+      var panel = tog && document.getElementById(tog.getAttribute("aria-controls"));
+      if (tog && panel && !panel.hidden &&
+          (panel.contains(document.activeElement) || document.activeElement === tog)) {
+        e.preventDefault(); window.__alaabBackAt = Date.now();
+        tog.click(); focusTo(tog); return;
+      }
+      var det = document.querySelector("details[open]");
+      if (det) {
+        e.preventDefault(); window.__alaabBackAt = Date.now();
+        det.open = false; focusTo(det.querySelector("summary")); return;
+      }
+      /* لا نافذة: رجوع ينقل التركيز لزر الرجوع/أول بطاقة (تأكيد بعده يفعّله) */
+      var home = document.querySelector("[data-remote-back], .mj-topnav a[href], .cp-home, .mk-home, [data-nav-first]");
+      if (home && visible(home) && document.activeElement !== home) {
+        e.preventDefault(); window.__alaabBackAt = Date.now(); focusTo(home);
+      }
+      return;
+    }
+    /* تأكيد والتركيز ضايع/على عنوان: أول إجراء بالنافذة أو الشاشة.
+       على زر/رابط التأكيد طبيعي من المتصفح وما نلمسه. */
+    if (e.key === "Enter" || e.key === " ") {
+      var cur = document.activeElement;
+      if (!cur || cur === document.body || /^H[1-6]$/.test(cur.tagName)) {
+        var target = firstIn(dialogEl() || document) ||
+          document.querySelector("[data-nav-first]");
+        if (target) { e.preventDefault(); focusTo(target); }
+      }
+    }
   });
 })();
 

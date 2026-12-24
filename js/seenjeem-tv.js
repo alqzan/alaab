@@ -13,6 +13,31 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var K = { settings: "sj_settings_v1", match: "sj_match_v1", used: "sj_used_v1", custom: "sj_custom_v1", room: "sj_room_v1" };
+  /*RESULTS-2.05-BEGIN قواعد نتائج موحّدة (مكرك/لمّة/وش الصح/سين جيم):
+     صفر الكل أو لا جولة محسوبة = لا فائز ولا ميدالية؛ تعادل إيجابي = فوز مشترك أو حسم؛
+     مراكز تنافسية: المتساوون نفس المركز والميدالية والتالي يتخطى (١،١،٣ / ١،٢،٢،٤)؛
+     ميدالية لمركز ≤٣ وبنقاط موجبة فقط؛ فائز كسر التعادل أول والمتعادلون معه ثانٍ. */
+  function resPlaces(rows, val, winKey, key) {
+    return rows.map(function (x) {
+      var better = 0, xw = winKey != null && key(x) === winKey;
+      rows.forEach(function (y) {
+        if (y === x) return;
+        var yw = winKey != null && key(y) === winKey;
+        if (yw && !xw) better++;
+        else if (yw === xw && val(y) > val(x)) better++;
+      });
+      return better + 1;
+    });
+  }
+  function resMedal(rank, val) { return val > 0 && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : ""; }
+  function resKind(topVal, leaders, counted) { if (!counted || !(topVal > 0)) return "none"; return leaders > 1 ? "tie" : "win"; }
+  /*RESULTS-2.05-END*/
+  function endKind() { // none|tie|win بحالة المباراة الحالية
+    if (!G) return "none";
+    var L = G.leaders(), top = L.length ? G.state.teams[L[0]].score : 0;
+    return resKind(top, L.length, (G.state.log || []).length > 0);
+  }
+
   var TCOL = ["#3B82F6", "#F97316", "#16A34A", "#A855F7"];
   var TNAMES = ["فريق إبراهيم", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"]; // الأسماء الافتراضية (من 2 إلى 4 فرق)
   var TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّع"], ["easy", "أسهل"], ["hard", "أصعب"]];
@@ -100,7 +125,7 @@
     if (id) markUsed(id);
     if (team >= 0) { gain = { team: team, pts: r.pts }; A.play(r.dbl ? "dbl" : "correct"); setTimeout(function () { A.play("score"); }, 260); } else A.play("none");
     T.running = false; T.call = false; fi = firstOpen(); persist();
-    if (G.state.phase === "end") { var wn = G.winner(); setTimeout(function () { A.play("win"); celebrate(); }, 500); clearMatch(); }
+    if (G.state.phase === "end") { if (endKind() === "win") setTimeout(function () { A.play("win"); celebrate(); }, 500); clearMatch(); } // صفر/تعادل معلّق: لا احتفال فائز
     render();
   }
   function clearMatch() { Store.set(K.match, null); }
@@ -116,7 +141,7 @@
   function doWrong() { if (!G || !G.wrongAttempt().ok) return; T.left = G.state.time * 1000; T.running = true; lastSec = -1; A.play("wrong"); persist(); render(); }
   function doPause() { if (!G || G.state.phase !== "q" || G.state.cur.revealed) return; if (T.call) return; if (T.left <= 0) return; T.running = !T.running; A.play("tap"); persist(); render(); }
   function doCancel() { if (!G || !G.cancel().ok) return; T.running = false; fi = firstOpen(); A.play("tap"); persist(); render(); }
-  function doEnd() { if (!G) return; G.end(); clearMatch(); modal = null; A.play("win"); celebrate(); render(); }
+  function doEnd() { if (!G) return; G.end(); clearMatch(); modal = null; if (endKind() === "win") { A.play("win"); celebrate(); } render(); }
 
   /* ---------- المؤقت ---------- */
   setInterval(function () {
@@ -260,26 +285,35 @@
       (T.call ? '<div class="callban">📞 اتصال بصديق — <span id="callsec">' + Math.ceil(T.callLeft / 1000) + '</span> ثانية <button class="btn sm" data-a="callend">إنهاء الاتصال</button></div>' : "") + "</div>" + foot + "</div>";
   }
   function vEnd() {
-    var S = G.state, st = G.stats(), w = st.winner, tn = function (t) { return esc(S.teams[t].name); };
+    var S = G.state, st = G.stats(), tn = function (t) { return esc(S.teams[t].name); };
     var ids = S.teams.map(function (x, i) { return i; });
     var best = ids.map(function (t) { var b = st.best[t]; return b ? tn(t) + ": أعلى سؤال فاز به «" + esc(catOf(b.c).name) + "» بـ " + b.pts + " نقطة" + (b.dblWon ? " (دبل)" : "") : null; }).filter(Boolean);
     var hl = best.concat(ids.map(function (t) { return st.streak[t] > 1 ? tn(t) + ": أطول سلسلة إجابات صحيحة متتالية " + st.streak[t] : null; }).filter(Boolean),
       ids.map(function (t) { return st.dblWins[t] ? tn(t) + ": كسب الدبل " + st.dblWins[t] + " مرة" : null; }).filter(Boolean),
-      [ids.map(function (t) { return tn(t) + " استخدم " + st.lifeUsed[t] + " من وسيلتين"; }).join("، ")]);
+      st.lifeUsed.some(function (x) { return x > 0; }) ? [ids.map(function (t) { return tn(t) + " استخدم " + st.lifeUsed[t] + " من وسيلتين"; }).join("، ")] : []);
+    var counted = (S.log || []).length > 0, L = G.leaders(), top = L.length ? st.scores[L[0]] : 0;
+    var kind = resKind(top, L.length, counted), tied = kind === "tie", TR = S.tieRes;
+    var w = tied && TR && TR.win >= 0 ? TR.win : kind === "win" ? L[0] : -1;
     var H = window.MAJLIS_HONOR, aw = [];
-    if (H) {
+    if (H && counted) {
       var rows = ids.map(function (t) { return { name: S.teams[t].name, c: st.correct[t], streak: st.streak[t] || 0, dbl: st.dblWins[t] || 0, big: st.best[t] ? st.best[t].pts : 0 }; });
       var a1 = H.top(rows, function (x) { return x.name; }, function (x) { return x.c; }, 0), a2 = H.top(rows, function (x) { return x.name; }, function (x) { return x.streak; }, 1), a3 = H.top(rows, function (x) { return x.name; }, function (x) { return x.big; }, 0), a4 = H.top(rows, function (x) { return x.name; }, function (x) { return x.dbl; }, 0);
       aw = [a1 && { icon: "⭐", title: "أكثر إجابات", who: a1.who, note: a1.v + " صح" }, a2 && { icon: "🔥", title: "أطول سلسلة", who: a2.who, note: a2.v + " ورا بعض" }, a3 && { icon: "💰", title: "أعلى سؤال", who: a3.who, note: a3.v + " نقطة" }, a4 && { icon: "🎰", title: "ملك الدبل", who: a4.who, note: a4.v + (a4.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
-      H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, winner: S.tieRes && S.tieRes.win >= 0 ? S.teams[S.tieRes.win].name : null, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
+      if (kind !== "none") H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, winner: w >= 0 && tied ? S.teams[w].name : null, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
     }
-    var L = G.leaders(), tied = w < 0 && L.length > 1 && st.scores[L[0]] > 0, TR = S.tieRes;
-    if (TR && TR.win >= 0) w = TR.win;
-    var title = w >= 0 ? "الفائز: " + tn(w) + " 🏆" : tied && !TR ? "⚔️ تعادل بين " + L.map(tn).join(" و ") + "!" : "تعادل! 🤝 " + L.map(tn).join(" و ");
+    var title = kind === "none" ? (counted ? "لا فائز — صفر للكل" : "لا فائز — ما انحسب سؤال")
+      : w >= 0 ? "الفائز: " + tn(w) + " 🏆"
+      : tied && !TR ? "⚔️ تعادل بين " + L.map(tn).join(" و ") + "!"
+      : "🤝 فوز مشترك: " + L.map(tn).join(" و ");
     var tieHtml = !tied ? "" : TR ? MAJLIS_TIE.note(TR.note) : S.tb ? tbCard(L) : MAJLIS_TIE.panel({ names: L.map(function (t) { return S.teams[t].name; }), attr: "data-a", round: true, roundLabel: "سؤال الحسم", stat: "أكثر إجابات صحيحة", cls: { go: "btn big go", ghost: "btn big" } });
-    return '<div class="win"><div class="trophy" aria-hidden="true">' + (w < 0 ? (tied && !TR ? "⚔️" : "🤝") : "🏆") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" + tieHtml +
-      '<div class="stat"><span class="h">الفريق</span><span class="h">النقاط</span><span class="h">إجابات صحيحة</span>' + ids.map(function (t) { return "<span>" + tn(t) + "</span><b>" + st.scores[t] + "</b><b>" + st.correct[t] + "</b>"; }).join("") + "</div>" +
-      '<p style="font-weight:900">أسئلة لم يُجب عنها أحد: ' + st.unanswered + ' من 36</p><div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" + (H ? H.awardsHTML(aw) : "") +
+    var order = ids.slice().sort(function (a, b) { return (w >= 0 && b === w) - (w >= 0 && a === w) || st.scores[b] - st.scores[a] || st.correct[b] - st.correct[a]; });
+    var places = resPlaces(order, function (t) { return st.scores[t]; }, w >= 0 && tied ? w : null, function (t) { return t; });
+    var played = (S.log || []).length, noWin = (S.log || []).filter(function (e) { return e.team < 0; }).length, left = S.cells.filter(function (c) { return !c.st; }).length;
+    var statLine = !counted ? "ما انلعب ولا سؤال"
+      : "انلعب " + played + " سؤال · بلا فائز " + noWin + (left ? " · باقي " + left + " ما انلعب" : " من 36");
+    return '<div class="win"><div class="trophy" aria-hidden="true">' + (kind === "none" ? "🏁" : w >= 0 ? "🏆" : tied && !TR ? "⚔️" : "🤝") + '</div><div class="txt"><h2 style="' + (w >= 0 ? "color:" + TCOL[w] + ";text-shadow:2px 2px 0 var(--ink)" : "") + '">' + title + "</h2>" + tieHtml +
+      '<div class="stat"><span class="h">المركز والفريق</span><span class="h">النقاط</span><span class="h">إجابات صحيحة</span>' + order.map(function (t, i) { var m = kind === "none" ? "" : resMedal(places[i], st.scores[t]); return "<span>" + (m || places[i] + ".") + " " + tn(t) + "</span><b>" + st.scores[t] + "</b><b>" + st.correct[t] + "</b>"; }).join("") + "</div>" +
+      '<p style="font-weight:900">' + statLine + '</p>' + (hl.length ? '<div class="hl"><b>أبرز لحظات المباراة</b>' + hl.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" : "") + (H && counted ? H.awardsHTML(aw) : "") +
       '<div class="btns"><button class="btn huge go" data-a="rematch">إعادة المباراة بأسئلة جديدة</button><button class="btn big" data-a="home">الصفحة الأولى</button></div></div></div>';
   }
   /* سؤال الحسم: سؤال ما انسأل، للفرق المتعادلة بس — أول فريق يجاوب صح يفوز */
@@ -395,7 +429,7 @@
     v.cells = S.cells.map(function (c) { return { p: c.p, st: c.st, by: c.by }; });
     v.life = S.teams.map(function (x, t) { return E.LIFE.map(function (k) { return S.teams[t].life[k] ? 1 : 0; }); });
     if (S.cur) { var c = S.cells[S.cur.i]; v.cur = { i: S.cur.i, q: c.q, a: S.cur.revealed ? c.a : null, p: c.p, revealed: S.cur.revealed, attempt: S.cur.attempt, two: S.cur.twoBy >= 0, dbl: S.cur.dblBy >= 0, call: T.call, can: { two: G.canUse("two"), call: G.canUse("call"), dbl: G.canUse("dbl") }, left: T.call ? T.callLeft : T.left, running: T.running }; }
-    if (S.phase === "end") v.win = G.winner();
+    if (S.phase === "end") { var ek = endKind(); v.win = ek === "win" ? G.leaders()[0] : ek === "tie" && S.tieRes && S.tieRes.win >= 0 ? S.tieRes.win : -1; v.noWinner = ek === "none"; }
     return v;
   }
   function broadcast() { if (!net) return; var v = viewFor(); Object.keys(roster).forEach(function (pid) { try { net.send(pid, v); } catch (e) {} }); }
@@ -443,11 +477,11 @@
       case "life": doLife(v); break;
       case "wrong": doWrong(); break;
       case "pause": doPause(); break;
-      case "tie-round": if (G) { G.state.tb = tbPick(); render(); } break;
+      case "tie-round": if (G && endKind() === "tie") { G.state.tb = tbPick(); render(); } break;
       case "tb-reveal": if (G && G.state.tb) { G.state.tb.revealed = true; render(); } break;
       case "tb-next": if (G) { G.state.tb = tbPick(); render(); } break;
-      case "tb-win": if (G && G.state.tb) { var wt = +v; markUsed(G.state.tb.id); G.state.tb = null; G.state.tieRes = { win: wt, note: "⚔️ " + G.state.teams[wt].name + " جاوب سؤال الحسم صح" }; A.play("win"); celebrate(); render(); } break;
-      case "tie-stat": case "tie-share": if (G) { var SS = G.state, LL = G.leaders();
+      case "tb-win": if (G && G.state.tb && endKind() === "tie" && G.leaders().indexOf(+v) >= 0) { var wt = +v; markUsed(G.state.tb.id); G.state.tb = null; G.state.tieRes = { win: wt, note: "⚔️ " + G.state.teams[wt].name + " جاوب سؤال الحسم صح" }; A.play("win"); celebrate(); render(); } break;
+      case "tie-stat": case "tie-share": if (G && endKind() === "tie") { var SS = G.state, LL = G.leaders();
         if (a === "tie-share") SS.tieRes = { win: -1, note: "🤝 تعادل — الفوز مشترك" };
         else { var stt = G.stats(), d = MAJLIS_TIE.decide(LL, function (t) { return SS.teams[t].name; }, [{ label: "أكثر إجابات صحيحة", get: function (t) { return stt.correct[t]; } }, { label: "أطول سلسلة", get: function (t) { return stt.streak[t] || 0; } }]);
           SS.tieRes = { win: d.winner == null ? -1 : d.winner, note: d.note }; if (d.winner != null) { A.play("win"); celebrate(); } }

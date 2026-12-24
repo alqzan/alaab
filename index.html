@@ -840,6 +840,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.05:</b> إصلاح نقر Couples والحكم عبر الشاشات، فائز صفر موحّد، منع بدء بعد انقطاع وسباق مغادرة، لعب حر بحدث انتهاء حقيقي، محتوى وأسعار موثقة، وتصميم جوال/تلفزيون.</li>
     <li><b>نسخة 2.04:</b> إغلاق فجوات جودة: منظّم جلسة لا يحتسب الخروج إكمالًا، أولوية اتصال Couples، نقر سريع ولعب الـ28 حتى الفائز، بطولة ولعب حر وغرفتان معزولتان، إبطال دعوات، محتوى وأسعار بمصادر أرسم، ومراجعة وسائط.</li>
     <li><b>نسخة 2.03:</b> إصلاحات مراجعة مستقلة: موافقة طرفين للجريء، منع النقر المزدوج، استعادة مضيف Couples، تعادل بلا فائز وهمي، أغلفة أصلية للـ28، منظّم جلسة، وضع تلفزيون، وإيقاف الجلب المسبق الواسع.</li>
     <li><b>نسخة 2.02:</b> 🌑 <b>لعبتان جديدتان والكتالوج صار ٢٨</b>: <b>السوق الأسود</b> (تفاوض وتبادل بعملات افتراضية ومعلومات سرية وكشف قيم — بلا مال حقيقي) و<b>النصف الآخر</b> (كلمتان وكلمة رابطة، أول محاولة بثلاث نقاط وسرقة وتطبيع إملائي). و<b>🔨 المزاد</b> ما صار بطاقة جديدة لأنه نفس قلب «ورّط خويك» (مزايدة على عدد إجابات فئة بوقت) فدخل <b>وضعًا داخل بطاقتها</b>: أنت تسمّي بنفسك وتزايد على الوقت أيضًا. ومعها <b>🛠️ لوحة تحكم محلية</b>: إدارة محتوى (مسودة/مراجعة/اعتماد من ٨٥/تعطيل/بلاغ وحساسية وتقييم من ١٠٠)، تعطيل أو حذف لعبة من الكتالوج، وإحصائيات متعة اجتماعية على الجهاز (زمن أول لعب، إكمال الجولة، طلب جولة أخرى، تخطي، استئناف بعد انقطاع، تنوع الفائزين).</li>
@@ -2475,8 +2476,31 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     famBar.textContent = "🏆 " + T_NAME + " · " + (f.idx >= f.nReg ? "⚡ لعبة فاصلة" : "اللعبة " + (f.idx + 1) + " من " + f.nReg) + " · " + (famHid(f) ? "🙈 الترتيب مخفي" : famStanding(f).map(function (s) { return f.teams[s.i].name + " " + s.pts; }).join(" · "));
   }
   function famReadTeams() { [].forEach.call(famBox.querySelectorAll("[data-ft]"), function (inp) { famDraft.teams[+inp.getAttribute("data-ft")] = inp.value; }); var dc = famBox.querySelector("[data-f-dbl]"); if (dc) famDraft.dbl = dc.checked; var pc = famBox.querySelector("[data-f-pick]"); if (pc) famDraft.pick = pc.checked; var jc = famBox.querySelector("[data-f-jk]"); if (jc) famDraft.joker = jc.checked; var ec = famBox.querySelector("[data-f-ev]"); if (ec) famDraft.cards = ec.checked; }
-  function famNew(kind, names, games, dbl, pick, joker, cards, hide) { hide = hide === "last" || hide === "all" ? hide : ""; return { kind: kind, teams: names.map(function (n) { return { name: n, pts: 0 }; }), games: games, nReg: games.length, idx: 0, waiting: false, started: Date.now(), dbl: !!dbl, pick: !!pick && hide !== "all", joker: !!joker, cards: !!cards, hide: hide, ev: {}, results: [] }; }
+  function famNew(kind, names, games, dbl, pick, joker, cards, hide) { hide = hide === "last" || hide === "all" ? hide : ""; return { kind: kind, teams: names.map(function (n) { return { name: n, pts: 0 }; }), games: games, nReg: games.length, idx: 0, waiting: false, finished: false, started: Date.now(), dbl: !!dbl, pick: !!pick && hide !== "all", joker: !!joker, cards: !!cards, hide: hide, ev: {}, results: [] }; }
   function famClearPick() { famOrder = []; famTie = false; famScores = null; famSugg = false; }
+  /* انتهاء فعلي موحّد (2.05): نفس مراقب المنظّم/اللعب الحر (__alaabFinish).
+     f.finished محفوظة مع البطولة فلا يضيع انتهاء وصل قبل إعادة تحميل،
+     والخروج قبل النهاية يعرض خيارات بدل شاشة نتيجة توحي بالإكمال. */
+  var famWatch = null;
+  function famArmWatch(f) {
+    if (famWatch) famWatch.stop();
+    var href = f.games[f.idx], idx = f.idx;
+    famWatch = watchFinish(href, function () {
+      var g = famGet();
+      if (g && g.waiting && g.idx === idx && g.games[idx] === href && !g.finished) { g.finished = true; famSet(g); }
+    });
+  }
+  function famEarly(f) { /* خرجوا قبل نهاية لعبة البطولة: ما انحسبت نتيجة */
+    var po = f.idx >= f.nReg;
+    famPaint({ view: "early", prog: famProg(f), mcls: "f-center",
+      main: '<h2>↩️ خرجتوا من «' + fesc(gameName(f.games[f.idx])) + '» قبل ما تخلص</h2>' +
+        '<p class="f-muted">ما احتسبناها ولا سجّلنا نتيجة — لسّا دورها' + (po ? " (اللعبة الفاصلة ⚡)" : " (اللعبة " + (f.idx + 1) + " من " + f.nReg + ")") + '.</p>',
+      side: famSide(f, "📊 الترتيب", false),
+      foot: '<div class="f-row"><button type="button" class="f-go" data-f="replay">▶ أكملوها</button>' +
+        '<button type="button" data-f="earlyresult">🏁 خلصناها — سجّلوا النتيجة</button></div>' +
+        '<div class="f-row f-links">' + (po ? "" : '<button type="button" class="f-link" data-f="skipgame">⏭ تخطّوها</button>') +
+        '<button type="button" class="f-link" data-f="quit">إنهاء البطولة</button></div>' });
+  }
   famBox.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var f = famGet();
@@ -2516,7 +2540,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
           var mult = famMult(f, f.idx), pts = famGamePts(f, eff, mult), jk = []; f.teams.forEach(function (t, i) { if (t.jk === f.idx) jk.push(i); }); pts.forEach(function (p, i) { f.teams[i].pts += p; }); f.results[f.idx] = { order: eff, pts: pts, mult: mult }; if (jk.length) f.results[f.idx].jk = jk;
           var ce = famEv(f, f.idx); if (ce) { var base = famGamePts(f, eff, ce.c === "dbl" ? 1 : mult, f.idx, true); f.results[f.idx].ev = ce.c; f.results[f.idx].evx = pts.map(function (p, i) { return p - base[i]; }); } // كم أعطت البطاقة كل واحد (للجوائز)
         }
-        famClearPick(); var kd = f.idx; f.idx++; f.waiting = false; famSet(f);
+        famClearPick(); var kd = f.idx; f.idx++; f.waiting = false; f.finished = false; famSet(f);
         // بعد الاعتماد: نتيجة اللعبة ثم ترتيب البطولة — إلا آخر لعبة مع الإخفاء: على طول للتتويج
         if (kd < f.nReg && f.results[kd].pts && !(f.idx >= f.nReg && f.hide)) { famView = { k: kd, v: "round" }; famRound(f, kd); }
         else { famView = null; famStage(); }
@@ -2539,8 +2563,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
         if (ur.pts) ur.pts.forEach(function (p, i) { f.teams[i].pts -= p; });
         if (ur.po) { f.tb = [].concat.apply([], ur.order); }
         f.results.length = u; f.idx = u; if (f.goOn != null && f.goOn > u) delete f.goOn;
-        if (ur.skipped) { f.waiting = false; famSet(f); famStage(); }
-        else { f.waiting = true; famSet(f); famResult(); }
+        if (ur.skipped) { f.waiting = false; f.finished = false; famSet(f); famStage(); }
+        else { f.waiting = true; f.finished = true; famSet(f); famResult(); } /* نتيجة كانت معتمدة: انتهاؤها ثابت */
         break;
       case "nextstep": famReadTeams(); famDraft.err = famStepErr(famDraft.step); if (famDraft.err) { famSetup(); var ei = famDraft.step === 1 && [].filter.call(famBox.querySelectorAll("[data-ft]"), function (x, i, l) { return !x.value.trim() || [].some.call(l, function (y, j) { return j < i && y.value.trim() === x.value.trim(); }); })[0]; if (ei) ei.focus(); break; } famStepTo(famDraft.step + 1); break;
       case "prevstep": famReadTeams(); famStepTo(Math.max(1, famDraft.step - 1)); break;
@@ -2568,20 +2592,20 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "etdel": famEditRead(); if (famEdit && famEdit.rows.length > 2) famEdit.rows.splice(+b.getAttribute("data-v"), 1); famEditTeams(); break;
       case "etsave": famEditSave(); break;
       case "backstage": famEdit = null; famSwapIdx = null; famStage(); break;
-      case "play": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
-      case "replay": if (!f) break; famClearPick(); f.waiting = true; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; open(f.games[f.idx], true); break;
+      case "play": case "replay": if (!f) break; famClearPick(); f.waiting = true; f.finished = false; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; famArmWatch(f); open(f.games[f.idx], true); break;
+      case "earlyresult": if (!f) break; famResult(); break; /* إقرار صريح بالإكمال من المستخدم (لعبة ما بثّت حدثها) */
       case "crownnow": // (1.10) اللقب انحسم: نتوّج على طول والباقي ما ينلعب (التراجع يرجّعها كلها)
         if (!f || !famClinched(f)) break;
         for (var ck = f.idx; ck < f.nReg; ck++) { f.teams.forEach(function (t) { if (t.jk === ck) delete t.jk; }); f.results[ck] = { skipped: true, early: true }; }
         f.idx = f.nReg; famView = null; famSet(f); famStage(); var cr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (cr) cr.focus(); break;
       case "endask": if (!f) break; famClearPick(); famEndAsk(f); var eb = famBox.querySelector("[data-f=endcrown], [data-f=endback]"); if (eb) eb.focus(); break;
-      case "endback": if (!f) break; famView = null; if (f.waiting) famResult(); else famStage(); break;
+      case "endback": if (!f) break; famView = null; if (f.waiting && f.finished) famResult(); else if (f.waiting) famEarly(f); else famStage(); break;
       case "endcrown": // (1.37) إنهاء البطولة بالترتيب الحالي: الباقي «early» مثل «نتوّج الحين» (التراجع يرجّعها كلها)
         if (!f || f.idx >= f.nReg || !f.results.some(function (r) { return r && r.pts; })) break;
         for (var ec = f.idx; ec < f.nReg; ec++) { f.teams.forEach(function (t) { if (t.jk === ec) delete t.jk; }); f.results[ec] = { skipped: true, early: true }; }
         f.idx = f.nReg; f.waiting = false; famView = null; famSet(f); famStage(); var ecr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (ecr) ecr.focus(); break;
       case "goon": if (!f) break; f.goOn = f.idx; famSet(f); famStage(); var gp = famBox.querySelector(".f-draw, [data-f=play]"); if (gp) gp.focus(); break;
-      case "skipgame": if (!f || f.idx >= f.nReg) break; f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; famSet(f); famStage(); break;
+      case "skipgame": if (!f || f.idx >= f.nReg) break; if (famWatch) { famWatch.stop(); famWatch = null; } f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; f.waiting = false; f.finished = false; famSet(f); famStage(); break;
       case "playoff":
         if (!f) break; var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
         var all = famFits(tbi.length, f.kind).filter(function (h) { var ca = document.querySelector('a.game[href="' + h + '"]'); return !(ca && ca.hasAttribute("data-norandom")); }), fresh = all.filter(function (h) { return f.games.indexOf(h) < 0; }), pp = fresh.length ? fresh : all;
@@ -2590,7 +2614,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       case "results": if (!f) break; famFinV = "res"; famFinal(f); var rb = famBox.querySelector("[data-f=again]"); if (rb) rb.focus(); break;
       case "stage": if (!f) break; famFinV = "stage"; famFinal(f); var sb0 = famBox.querySelector("[data-f=results]"); if (sb0) sb0.focus(); break;
       case "recrown": if (!f) break; famFinV = "stage"; famCeremony = ""; famFinal(f); var rp = famBox.querySelector("[data-f=results]"); if (rp) rp.focus(); break;
-      case "quit": if (!f || b.getAttribute("data-arm")) { famSet(null); closeDlg(famDlg); break; } b.setAttribute("data-arm", "1"); b.textContent = "متأكدين؟ اضغطوا مرة ثانية لإنهاء البطولة"; break;
+      case "quit": if (!f || b.getAttribute("data-arm")) { if (famWatch) { famWatch.stop(); famWatch = null; } famSet(null); closeDlg(famDlg); break; } b.setAttribute("data-arm", "1"); b.textContent = "متأكدين؟ اضغطوا مرة ثانية لإنهاء البطولة"; break;
       case "again": // 🔁 الثأر: نفس الأسماء والقوانين، والأخير يختار أول لعبة (لو قانون الاختيار مفعّل)
         if (!f) break; famClearPick();
         var sa = famStanding(f), lp = sa[sa.length - 1].pos, nf = famNew(f.kind, f.teams.map(function (t) { return t.name; }), (function (g) { var ok = g.filter(function (h) { return !famUnfit(h, f.teams.length, f.kind); }); return ok.length ? ok : g; })(f.games.slice(0, f.nReg)), f.dbl, f.pick, f.joker, f.cards, f.hide);
@@ -2608,8 +2632,15 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   });
   famBox.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-ft]")) { famGenSync(e.target.getAttribute("data-ft")); var er = famBox.querySelector(".f-err"); if (er) { er.remove(); famDraft.err = ""; } } });
   famBox.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("[data-ft]")) { e.preventDefault(); var g = famBox.querySelector("[data-f=nextstep]"), nx = famBox.querySelector('[data-ft="' + (+e.target.getAttribute("data-ft") + 1) + '"]'); if (nx) { nx.focus(); nx.select(); } else if (g) g.click(); } });
-  document.getElementById("fambtn").addEventListener("click", function () { famView = null; famFinV = "stage"; var f = famGet(); if (f && f.waiting) famResult(); else if (f) famStage(); else { famDraft = null; famSetup(); } openDlg(famDlg); });
-  function famAfterGame() { var f = famGet(); if (f && f.waiting && f.idx < f.games.length) { famResult(); openDlg(famDlg); var ok = famBox.querySelector('[data-f="famok"]'); if (ok && !ok.disabled) setTimeout(function () { ok.focus(); }, 30); } }
+  document.getElementById("fambtn").addEventListener("click", function () { famView = null; famFinV = "stage"; var f = famGet(); if (f && f.waiting) { famAfterGame(); return; } if (f) famStage(); else { famDraft = null; famSetup(); } openDlg(famDlg); });
+  function famAfterGame() {
+    var f = famGet(); if (!f || !f.waiting || f.idx >= f.games.length) return;
+    if (famWatch) { famWatch.stop(); famWatch = null; }
+    if (f.finished) famResult(); else famEarly(f); /* خروج مبكر لا يفتح شاشة نتيجة كأنها خلصت */
+    openDlg(famDlg);
+    var ok = famBox.querySelector('[data-f="famok"], [data-f="replay"]');
+    if (ok && !ok.disabled) setTimeout(function () { ok.focus(); }, 30);
+  }
 
   function honorPaint() {
     try { honorPaintInner(); } catch (err) { honorBox.classList.remove("h-main"); honorBox.innerHTML = '<h2>👑 شيخ الجلسة</h2><p>صار خلل في قراءة السجل. تقدرون تمسحونه وتبدأون من جديد.</p><div class="f-row"><button type="button" class="f-go" data-h="close">تم</button><button type="button" class="f-link" data-h="clear">مسح السجل</button></div>'; }
@@ -2760,6 +2791,65 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var spFsB = document.getElementById("spfs"); if (spFsB) { spFsB.addEventListener("click", function () { fsBtn.click(); }); if (FSH && FSH.standalone()) spFsB.style.display = "none"; }
   if (FSH && FSH.standalone()) fsBtn.style.display = "none"; // مفتوح من الشاشة الرئيسية = أكبر شاشة أصلاً
 
+  /* حدث انتهاء فعلي موحّد (2.05): مصدر واحد لبطولة ألعاب ومنظّم الجلسة وقائمة
+     اللعب الحر — بدل نسخة لكل وضع. اللعبة تبث عند شاشة نتيجتها/نهايتها:
+       postMessage({ majlis: { alaabFinish: { v: 1, game: "<id>", at: <ms> } } })
+     (موثقة في js/majlis.js عند ALAAB_FINISH؛ أغلب الألعاب تصلها عبر
+     MAJLIS_HONOR.record وCouples تبثها بنفسها). ألعاب بلا record (المباراة/
+     مافيا/ألعاب ng عند صفر أو تعادل كلي) لها محوّلات DOM محافظة تقرأ شاشة
+     النهاية نفسها من الإطار (نفس الأصل) — علامات لا تظهر إلا عند النهاية.
+     مجرد الخروج/إغلاق الإطار لا يبث شيئاً فلا يُحتسب إكمالاً أبداً.
+     watch(href, onFinish) يراقب لعبة بعينها (href كما فُتحت فعلاً) ويرجع
+     مقبضاً: finished() / check() فحص أخير قبل الإغلاق / stop(). */
+  var finishWatchers = [], finishPoll = 0;
+  var NG_PAGES = { "wave.html": 1, "aql.html": 1, "hint1.html": 1, "drawchain.html": 1, "souq.html": 1, "nisf.html": 1, "mzad.html": 1 };
+  function domFinished(href) {
+    if (!frame || frame.getAttribute("src") !== href) return false;
+    var doc; try { doc = frame.contentDocument; } catch (e) { return false; }
+    if (!doc) return false;
+    var page = href.split("?")[0];
+    try {
+      if (page === "makrak.html") { /* phase=end: «🏁 انتهت المباراة» */
+        var ks = doc.querySelectorAll(".mk-kicker");
+        for (var i = 0; i < ks.length; i++) if (ks[i].textContent.indexOf("انتهت المباراة") >= 0) return true;
+        return false;
+      }
+      if (page === "mafia.html") return !!doc.querySelector(".mf-over");
+      if (page === "couples.html" || page === "couples-online.html") return !!doc.querySelector(".cp-end");
+      if (NG_PAGES[page]) /* شاشة النتيجة: زر «مرة ثانية» وبلا لوحة حسم تعادل معلّقة */
+        return !!doc.querySelector('button[data-a="again"]') && !doc.querySelector('button[data-a^="tie-"]');
+    } catch (e) { return false; }
+    return false;
+  }
+  function finishMark(w, how) {
+    if (w.done) return;
+    w.done = true; w.how = how;
+    if (w.cb) try { w.cb(how); } catch (e) {}
+  }
+  function watchFinish(href, onFinish) {
+    var w = { href: href, done: false, how: "", cb: onFinish || null,
+      finished: function () { return w.done; },
+      check: function () { if (!w.done && domFinished(w.href)) finishMark(w, "dom"); return w.done; },
+      stop: function () {
+        var i = finishWatchers.indexOf(w); if (i >= 0) finishWatchers.splice(i, 1);
+        if (!finishWatchers.length && finishPoll) { clearInterval(finishPoll); finishPoll = 0; }
+      } };
+    finishWatchers.push(w);
+    if (!finishPoll) finishPoll = setInterval(function () {
+      finishWatchers.slice().forEach(function (x) { if (!x.done) x.check(); });
+      if (finishWatchers.every(function (x) { return x.done; })) { clearInterval(finishPoll); finishPoll = 0; }
+    }, 1000);
+    return w;
+  }
+  window.addEventListener("message", function (e) {
+    var m = e.data && e.data.majlis;
+    if (!m || typeof m !== "object" || !m.alaabFinish || m.alaabFinish.v !== 1) return;
+    if (!frame || e.source !== frame.contentWindow) return; /* من إطار اللعبة الحالية فقط */
+    var src = frame.getAttribute("src");
+    finishWatchers.slice().forEach(function (w) { if (w.href === src) finishMark(w, "event"); });
+  });
+  window.__alaabFinish = { watch: watchFinish, domFinished: domFinished };
+
   window.__alaabOpenGame = function (href) { famLaunch = null; open(href, true); };
   function open(href, push) {
     var gd = document.querySelector('a.game[href="' + href + '"]');
@@ -2787,6 +2877,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var famLaunch = null;
   function close(home) {
     var src = frame ? frame.getAttribute("src") : null, toFam = !home && !!famLaunch && famLaunch === src;
+    if (famWatch) { famWatch.check(); famWatch.stop(); famWatch = null; } /* نهاية ظهرت وخرجوا قبل نبضة المحوّل التالية */
     if (home) famLaunch = null;
     play.hidden = true; howtoOpen = false; if (frame) { frame.remove(); frame = null; } refresh();
     var first = document.querySelector(".card-wrap:not([hidden]) .game") || document.querySelector(".game"); if (first) first.focus();
@@ -2855,7 +2946,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     close();
   });
   var m = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash);
-  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { var fw = famGet(); if (fw && fw.waiting && fw.games[fw.idx] === m[1]) famLaunch = m[1]; try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
+  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { var fw = famGet(); if (fw && fw.waiting && fw.games[fw.idx] === m[1]) { famLaunch = m[1]; famArmWatch(fw); } try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
 })();
 /* أسماء الألعاب بسطر واحد: الصورة نص البطاقة، فالاسم الطويل («خمّن وش هو؟») كان ينكسر سطرين على التلفزيون (وثلاثة أسماء على الآيباد).
    نصغّر خط الاسم اللي ما يركب بس، لين ٨٥٪ — وإذا ما ركب حتى كذا يرجع سطرين بحجمه الطبيعي */
@@ -3023,19 +3114,14 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   openBtn.addEventListener("click", function () { toggleBox(); });
   document.getElementById("sessionclose").addEventListener("click", function () { toggleBox(false); openBtn.focus(); });
 
-  /* تشغيل الجلسة (2.04): التقدّم مربوط بحدث انتهاء فعلي من اللعبة، لا بمجرد
-     الخروج منها. الآلية العامة (موثقة أيضاً في js/majlis.js عند ALAAB_FINISH):
-     اللعبة تبث للمجلس مرة واحدة عند شاشة نتيجتها/نهايتها:
-       postMessage({ majlis: { alaabFinish: { v: 1, game: "<id>", at: <ms> } } })
-     أغلب الألعاب تصلها تلقائياً عبر MAJLIS_HONOR.record()، وCouples تبثها
-     بنفسها. ألعاب بلا record (ألعاب المباراة/مافيا/ألعاب ng عند صفر أو تعادل كلي لا
-     يصل record) لها محوّلات DOM محافظة أدناه تقرأ شاشة النهاية نفسها من
-     الإطار (نفس الأصل) — علامات لا تظهر إلا عند النهاية.
+  /* تشغيل الجلسة (2.04، توحّدت آليته في 2.05): التقدّم مربوط بحدث انتهاء
+     فعلي من اللعبة عبر المراقب الموحّد __alaabFinish (نفسه للبطولة واللعب
+     الحر — تعريفه ومحوّلات DOM عنده في السكربت الرئيسي)، لا بمجرد الخروج.
      عند الإغلاق: إن وصل حدث الانتهاء تقدّمنا للعبة التالية؛ وإن خرجوا قبل
-     النهاية بقينا على نفس اللعبة (أكملوها/تخطّوها صراحة/أنهوا الجلسة) —
-     الخروج وحده لا يُحتسب إكمالاً أبداً. الحالة محفوظة لو أُعيد التحميل،
-     وعلم finished محفوظ معها فلا يضيع انتهاء وصل قبل إعادة التحميل. */
-  var bar = document.getElementById("sessionbar"), state = null, awaiting = null, pollT = 0;
+     النهاية بقينا على نفس اللعبة (أكملوها/تخطّوها صراحة/أنهوا الجلسة).
+     الحالة محفوظة لو أُعيد التحميل، وعلم finished محفوظ معها فلا يضيع
+     انتهاء وصل قبل إعادة التحميل. */
+  var bar = document.getElementById("sessionbar"), state = null, awaiting = null, watch = null;
   function saveState() { try { if (state) localStorage.setItem("alaab_session", JSON.stringify(state)); else localStorage.removeItem("alaab_session"); } catch (e) {} }
   function loadState() {
     try { var v = JSON.parse(localStorage.getItem("alaab_session") || "null");
@@ -3044,55 +3130,19 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     } catch (e) {}
     return null;
   }
-  function openGame(href) {
-    awaiting = href; /* ننتظر حدث انتهاء هذي اللعبة بالذات، لا أي لعبة حرة */
-    if (state) { state.finished = false; saveState(); }
-    startPoll();
-    if (window.__alaabOpenGame) window.__alaabOpenGame(href);
-    else { var a = cardByHref(href); if (a) a.click(); }
-  }
   function markFinished(how) {
     if (!state || !awaiting || awaiting !== state.plan[state.idx] || state.finished) return false;
     state.finished = true; state.finishHow = how || "event"; saveState();
     return true;
   }
-  /* محوّلات DOM لألعاب لا تبث الحدث (أو لا يصل record عند صفر/تعادل كلي):
-     علامة نهاية صريحة فقط، وتُفحص أثناء لعب لعبة الجلسة الحالية حصراً. */
-  var NG_PAGES = { "wave.html":1, "aql.html":1, "hint1.html":1, "drawchain.html":1, "souq.html":1, "nisf.html":1, "mzad.html":1 };
-  function domFinished(href) {
-    var play = document.getElementById("play"), fr = play && play.querySelector("iframe");
-    if (!fr || fr.getAttribute("src") !== href) return false;
-    var doc; try { doc = fr.contentDocument; } catch (e) { return false; }
-    if (!doc) return false;
-    var page = href.split("?")[0];
-    try {
-      if (page === "makrak.html") { /* phase=end: «🏁 انتهت المباراة» */
-        var ks = doc.querySelectorAll(".mk-kicker");
-        for (var i = 0; i < ks.length; i++) if (ks[i].textContent.indexOf("انتهت المباراة") >= 0) return true;
-        return false;
-      }
-      if (page === "mafia.html") return !!doc.querySelector(".mf-over");
-      if (page === "couples.html" || page === "couples-online.html") return !!doc.querySelector(".cp-end");
-      if (NG_PAGES[page]) /* شاشة النتيجة: زر «مرة ثانية» وبلا لوحة حسم تعادل معلّقة */
-        return !!doc.querySelector('button[data-a="again"]') && !doc.querySelector('button[data-a^="tie-"]');
-    } catch (e) { return false; }
-    return false;
+  function openGame(href) {
+    awaiting = href; /* ننتظر حدث انتهاء هذي اللعبة بالذات، لا أي لعبة حرة */
+    if (state) { state.finished = false; saveState(); }
+    if (watch) watch.stop();
+    watch = window.__alaabFinish ? window.__alaabFinish.watch(href, markFinished) : null;
+    if (window.__alaabOpenGame) window.__alaabOpenGame(href);
+    else { var a = cardByHref(href); if (a) a.click(); }
   }
-  function startPoll() {
-    if (pollT) return;
-    pollT = setInterval(function () {
-      if (!awaiting || !state || state.finished) { clearInterval(pollT); pollT = 0; return; }
-      if (domFinished(awaiting)) { markFinished("dom"); clearInterval(pollT); pollT = 0; }
-    }, 1000);
-  }
-  window.addEventListener("message", function (e) {
-    var m = e.data && e.data.majlis;
-    if (!m || typeof m !== "object" || !m.alaabFinish || m.alaabFinish.v !== 1) return;
-    var play = document.getElementById("play"), fr = play && play.querySelector("iframe");
-    if (!fr || e.source !== fr.contentWindow) return; /* من إطار اللعبة الحالية فقط */
-    if (fr.getAttribute("src") !== awaiting) return;
-    markFinished("event");
-  });
   function paintBar(doneName) {
     if (!state) { bar.hidden = true; bar.innerHTML = ""; return; }
     var next = state.plan[state.idx];
@@ -3127,8 +3177,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   }
   bar.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !state) return;
-    if (b.hasAttribute("data-send")) { state = null; awaiting = null; saveState(); paintBar(); return; }
-    if (b.hasAttribute("data-sskip")) { awaiting = null; advance(); return; }
+    if (b.hasAttribute("data-send")) { state = null; awaiting = null; if (watch) { watch.stop(); watch = null; } saveState(); paintBar(); return; }
+    if (b.hasAttribute("data-sskip")) { awaiting = null; if (watch) { watch.stop(); watch = null; } advance(); return; }
     if (b.hasAttribute("data-snext")) { var href = state.plan[state.idx]; bar.hidden = true; openGame(href); }
   });
   startBtn.addEventListener("click", function () {
@@ -3140,16 +3190,24 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   var play = document.getElementById("play");
   if (play && window.MutationObserver) new MutationObserver(function () {
     if (!play.hidden || !state || !awaiting) return;
-    var was = awaiting; awaiting = null;
-    if (pollT) { clearInterval(pollT); pollT = 0; }
-    /* فحص أخير: نهاية ظهرت وخرجوا قبل نبضة المحوّل التالية */
-    if (!state.finished && domFinished(was)) { state.finished = true; state.finishHow = "dom"; }
+    var was = awaiting;
+    if (watch) { watch.check(); watch.stop(); watch = null; } /* فحص أخير قبل الحكم (awaiting لسّا حي ل markFinished) */
+    awaiting = null;
+
     if (state.finished) advance(nameOf(was));
     else { saveState(); paintEarlyExit(); }
   }).observe(play, { attributes:true, attributeFilter:["hidden"] });
   state = loadState();
   if (state && state.finished) advance(); /* انتهاء وصل ثم أُعيد تحميل الصفحة قبل الخروج */
-  else if (state) paintBar();
+  else if (state) {
+    /* إعادة تحميل والرابط يعيد فتح لعبة الجلسة الجارية: أعد تسليح المراقب
+       فخروجها يُحكم عليه كأن الانقطاع ما صار */
+    var hm = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash);
+    if (hm && hm[1] === state.plan[state.idx] && play && !play.hidden) {
+      awaiting = hm[1];
+      watch = window.__alaabFinish ? window.__alaabFinish.watch(hm[1], markFinished) : null;
+    } else paintBar();
+  }
   window.__alaabSession = { propose:propose, plan:function () { return plan.slice(); },
     sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
 })();

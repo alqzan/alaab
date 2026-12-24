@@ -220,3 +220,44 @@ html[data-tv="1"] .cat-row{flex-wrap:wrap;justify-content:center;overflow:visibl
   .card-wrap .game>*{min-width:0;max-width:100%}
   .card-meta span{white-space:normal;text-align:center}
 }
+
+/* ===== v205: تداخل الشارة/المفضلة، قصّ أدوات الجوال، تركيز TV خلف الشريط =====
+   قبل: .rec-pick بلا position فكانت ثابتة بعرض البطاقة كله (281px سطح مكتب)
+   وشفافة وتغطي أعلى زر المفضلة (تقاطع ~1100–1245px²)؛ نقر زوايا القلب
+   العلوية يصيب الشارة فيفتح اللعبة بدل المفضلة. الحين شارة مطلقة بالجهة
+   المقابلة للقلب (القلب inline-start=يمين RTL، الشارة inline-end=يسار)
+   وpointer-events:none فلا تسرق أي نقرة، والقلب فوقها z-index أعلى. */
+.game .rec-pick{position:absolute;top:12px;left:12px;right:auto;z-index:4;
+  pointer-events:none;max-width:calc(100% - 72px);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;background:var(--al-gold,#f2b33d);color:#4a3203;
+  border:2px solid rgba(23,50,58,.55);border-radius:999px;padding:.12em .8em;
+  font:900 clamp(11px,.9vw,15px)/1.5 var(--body);box-shadow:2px 2px 0 rgba(23,50,58,.35)}
+.fav-btn{z-index:5}
+/* شارة «محفوظة/جارية» بنفس الزاوية: الشارة تنزل تحتها بدل ما تغطيها */
+.game:has(.live:not([hidden])) .rec-pick{top:56px}
+html[data-tv="1"] .game .rec-pick{top:16px;left:16px;font-size:21px;
+  max-width:calc(100% - 104px)}
+html[data-tv="1"] .game:has(.live:not([hidden])) .rec-pick{top:76px}
+/* الشريط اللاصق: تمرير التركيز (scrollIntoView nearest) كان يوقف البطاقة
+   عند top≈0–124 خلف الشريط (ارتفاعه ~176px بوضع TV) فيختفي أعلاها وحلقة
+   التركيز. scroll-padding/margin أكبر من ارتفاع الشريط بكل مقاس. */
+html{scroll-padding-top:150px}
+.card-wrap,.session-box,.mode-dlg{scroll-margin-top:150px}
+html[data-tv="1"]{scroll-padding-top:216px}
+html[data-tv="1"] .card-wrap,html[data-tv="1"] .session-box,
+html[data-tv="1"] .mode-dlg{scroll-margin-top:216px}
+/* جوال: صف الأدوات كان nowrap قابلًا للتمرير الأفقي بلا مؤشر، فـ«لعب حر»
+   مقصوص خارج الشاشة عند 390 (71px برا) و320، و«المزيد» برا بالكامل.
+   شبكة 2×2: منظّم/بطولة ثم لعب حر/المزيد — الأربعة ظاهرة بلا تمرير. */
+@media (max-width:640px){
+  .cat-actions{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:6px}
+  .cat-actions>.cat-btn,.cat-actions .more-menu{width:100%;min-width:0}
+  .cat-actions .cat-btn{justify-content:center;text-align:center;width:100%;
+    font-size:13.5px;padding:.4em .35em;white-space:normal;line-height:1.25}
+  .more-panel{inset-inline-end:0;min-width:min(230px,82vw)}
+  .game .rec-pick{top:10px;left:10px;font-size:11px;
+    max-width:calc(100% - 64px);padding:.1em .6em}
+  .game:has(.live:not([hidden])) .rec-pick{top:52px}
+  html{scroll-padding-top:196px}
+  .card-wrap,.session-box,.mode-dlg{scroll-margin-top:196px}
+}

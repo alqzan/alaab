@@ -662,3 +662,75 @@ if(window.JW_BANK)window.JW_BANK.price=window.JW_PRICES;
  B.price.forEach(function(x){var u=P[x.id];if(!u)return;Object.keys(u).forEach(function(k){x[k]=u[k];});});
  window.JW_PRICES=B.price;
 })();
+
+/* مراجعة v2.05 (2026-12-25): أسعار موثقة بروابط منتج/مصادر رسمية + تنظيف بدائل دلالية.
+   التفاصيل وحدود الدليل في docs/agent-reports/v205-content.md */
+(function () {
+  var B = window.JW_BANK; if (!B) return;
+  var price = {
+    p11: { p: 2299, spec: 'Nintendo Switch 2 مع Joy-Con 2 — 256GB أسود، شامل الضريبة؛ عرض جرير وقت التحقق (قبل الخصم 2399، ولم يُذكر تاريخ انتهاء)', src: 'جرير — صفحة المنتج 655801', url: 'https://www.jarir.com/nintendo-switch-2-gaming-consoles-and-handheld-655801.html', ck: '2026-12-25' },
+    p16: { p: 2529, spec: 'PS5 Slim Digital Edition — 825GB SSD أبيض، شامل الضريبة', src: 'جرير — صفحة المنتج 668751', url: 'https://www.jarir.com/sony-playstation-5-slim-gaming-consoles-and-handheld-668751.html', ck: '2026-12-25' },
+    p115: { p: 19.99, spec: 'باقة Fan عبر App Store السعودي — اشتراك شهري بتجديد تلقائي', src: 'Apple App Store السعودية — مشتريات Crunchyroll داخل التطبيق', url: 'https://apps.apple.com/sa/app/crunchyroll/id329913454', ck: '2026-12-25' },
+    p123: { p: 29.99, spec: 'Xbox Game Pass Essential — السعر الاعتيادي شهريًا بعد عرض 14 يومًا بـ3.90 للمؤهلين؛ تجديد تلقائي', src: 'Xbox السعودية الرسمية', url: 'https://www.xbox.com/ar-sa/games/store/Xbox-Live-Gold/CFQ7TTC0K5DJ', ck: '2026-12-25' },
+    p126: { p: 3.99, spec: 'iCloud+ 50GB شهريًا — تتضمن Apple TV وApple Arcade وقابلة للمشاركة عائليًا', src: 'iCloud السعودية الرسمية', url: 'https://www.icloud.com/ar-sa/info/icloud-plus-tv-arcade', ck: '2026-12-25' },
+    p128: { p: 42.99, spec: 'Microsoft 365 Personal لشخص واحد — فوترة شهرية وتجديد تلقائي؛ السنوي 429.99', src: 'Microsoft السعودية الرسمية', url: 'https://www.microsoft.com/ar-SA/microsoft-365/buy/compare-all-microsoft-365-products', ck: '2026-12-25' },
+    p130: { p: 293.25, spec: 'Creative Cloud Pro للأفراد — السعر الاعتيادي لخطة سنوية تُدفع شهريًا شامل الضريبة؛ لا يشمل عروض السنة الأولى', src: 'Adobe السعودية الرسمية', url: 'https://www.adobe.com/sa_ar/creativecloud/pro/plans.html?filter=video', ck: '2026-12-25' }
+  };
+  B.price.forEach(function (x) { if (price[x.id]) Object.assign(x, price[x.id]); });
+
+  var snapRemove = {
+    s10: ['زاحف'], s23: ['قصر'], s34: ['خنفساء', 'خنفسا'], s35: ['رز'],
+    s38: ['قهوة', 'قهوه'], s43: ['فوال'], s57: ['حطب', 'ضو'], s60: ['خبز', 'تميس'],
+    s63: ['اطفاء', 'شرطة'], s68: ['حنفية', 'موية', 'ماء', 'مطر'], s84: ['فقع'],
+    s93: ['منظار'], s102: ['ساقية'], s103: ['مكوك'], s107: ['قمر'], s108: ['ثلج'],
+    s116: ['صقر', 'عقاب'], s117: ['وزة', 'وز'], s133: ['مافن'], s134: ['سلة'],
+    s139: ['دجاجة'], s147: ['جبل'], s164: ['دف'], s165: ['مزمار'], s167: ['مخبار'],
+    s169: ['تزلج مائي'], s174: ['قصر ياباني'], s175: ['جسر']
+  };
+  var snapAdd = {
+    s60: ['خبز التنور'], s68: ['نقط ماء'], s116: ['نسور'], s174: ['قلعة اليابان'], s175: ['جسر معلّق'],
+    s187: ['قضاعة', 'ثعلب الماء'], s188: ['كسلان الشجر'], s189: ['زيبرا', 'حمار الوحش'],
+    s190: ['شيتا'], s191: ['غزالة'], s192: ['اخطبوط'], s193: ['بيتسا'],
+    s194: ['برغر', 'همبرغر'], s195: ['سوشي ياباني'], s196: ['تاكوس'],
+    s197: ['كرواسونات'], s198: ['دونتس', 'دوناتس'], s199: ['ايس كريم', 'بوظة'],
+    s200: ['جيتار', 'قيتار'], s201: ['آلة بيانو'], s202: ['آلة بانجو'],
+    s203: ['هليكوبتر', 'طائرة مروحية'], s204: ['طيارة صغيرة', 'طائرة خفيفة'],
+    s205: ['صواريخ'], s206: ['طبق طائر'], s207: ['قطار البخار'], s208: ['أبراج'],
+    s209: ['أفعوانية', 'رولر كوستر'], s210: ['مصباح كهربائي', 'لمبة'],
+    s211: ['شمعه', 'شموع'], s212: ['نحله', 'نحل'], s213: ['عناكب'],
+    s214: ['سلطعون', 'كابوريا', 'سرطان البحر'], s215: ['أمواج', 'موج'],
+    s216: ['ندفة الثلج', 'بلورة ثلج']
+  };
+  B.snap.forEach(function (x) {
+    var seen = {};
+    x.alts = (x.alts || []).filter(function (a) {
+      if ((snapRemove[x.id] || []).indexOf(a) >= 0 || seen[a]) return false;
+      seen[a] = 1; return true;
+    });
+    (snapAdd[x.id] || []).forEach(function (a) { if (x.alts.indexOf(a) < 0) x.alts.push(a); });
+  });
+
+  var drawRemove = {
+    d29: ['قصر'], d32: ['قهوة', 'كوب', 'فنجال', 'فنجان'], d57: ['دجاجة'],
+    d82: ['درج'], d91: ['منظار'], d100: ['يونيكورن'], d102: ['فضائي'], d119: ['كرة قدم']
+  };
+  var drawAdd = {
+    d32: ['مج قهوة'], d82: ['سلم خشبي'], d91: ['مقراب'], d100: ['وحيد قرن'],
+    d102: ['أسترونوت'], d119: ['لاعب كورة'],
+    d66: ['ساعة الرمل'], d121: ['دباب'], d122: ['ماكينة قهوة'], d123: ['مكنسة'],
+    d126: ['رائد فضاء'], d128: ['قطار البخار'], d129: ['غواص وكنز'], d130: ['تنين ونار'],
+    d131: ['روبوت راقص'], d132: ['مدينة تحت البحر'], d134: ['مكتبة كبيرة'],
+    d135: ['مطار'], d136: ['حديقة حيوان'], d137: ['صياد'], d138: ['مزارع'],
+    d139: ['ساعي البريد'], d140: ['مصور'], d141: ['طباخ', 'شيف'],
+    d142: ['لاعب سيرك'], d143: ['جزيرة الكنز'], d145: ['بركان'],
+    d147: ['كوبري معلق'], d153: ['سلطعون']
+  };
+  B.draw.forEach(function (x) {
+    var seen = {};
+    x.alts = (x.alts || []).filter(function (a) {
+      if (a === x.w || (drawRemove[x.id] || []).indexOf(a) >= 0 || seen[a]) return false;
+      seen[a] = 1; return true;
+    });
+    (drawAdd[x.id] || []).forEach(function (a) { if (x.alts.indexOf(a) < 0) x.alts.push(a); });
+  });
+})();

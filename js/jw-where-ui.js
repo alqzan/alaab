@@ -6,10 +6,10 @@
   function M() { return window.FD_COUNTRIES || {}; }
   function flag(c) { return window.FD_GEO && M()[c] ? FD_GEO.flag(c) : ""; }
   function cn(c) { return (M()[c] || {}).n || c; }
-  var KIND = { world: "🌍 وين المكان؟", nomove: "🚫 بدون تحرك", limit: "⏱ وقت محدود", country: "🏳️ أي دولة؟", radius: "🎯 تحدي الدقة", final: "🏁 المقطع الختامي" };
+  var KIND = { world: "🌍 وين المكان؟", nomove: "🚫 بدون تحرك", limit: "⏱ وقت محدود", country: "🏳️ أي دولة؟", radius: "🎯 تحدي الدقة", final: "🏁 المشهد الختامي" };
   function kindLine(it) {
     var k = it.kind; if (k === "radius") return "🎯 لازم تكون داخل " + it.R + " كم من المكان الحقيقي";
-    if (k === "country") return "🏳️ اختاروا الدولة اللي صُوّر فيها المقطع"; if (k === "final") return "🏁 المقطع الأصعب — +١٠٠٠ لو قربتوا ٥٠ كم";
+    if (k === "country") return "🏳️ اختاروا دولة تصوير المشهد"; if (k === "final") return "🏁 المشهد الأصعب — +١٠٠٠ لو قربتوا ٥٠ كم";
     if (it.lim) return "⏱ المقطع يوقف بعد " + it.lim + " ث — تذكّروا اللي شفتوه"; if (it.nomove) return "🚫 المقطع مرة وحدة وبدون تلميحات";
     return "";
   }
@@ -96,7 +96,7 @@
       (st.whMode === "radius" || st.whMode === "tour" ? '<div class="chips"><span class="label">🎯 نصف الدائرة</span>' + [[100, "سهل ١٠٠ كم"], [20, "متوسط ٢٠ كم"], [5, "صعب ٥ كم"], [1, "خبير ١ كم"]].map(function (x) { return c("whRad", x[0], st.whRad === x[0], x[1]); }).join("") + "</div>" : "");
     var l3 = '<div class="chips">' + CONTS.map(function (x) { return c("whCont", x[0], st.whCont === x[0], x[1]); }).join("") + "</div>" +
       '<div class="chips">' + c("whTheme", "", !st.whTheme, "كل المواضيع") + Object.keys(th).map(function (t) { return c("whTheme", t, st.whTheme === t, th[t]); }).join("") + "</div>";
-    return h.field("🎥 وين حنا؟ <small>(" + all.length + " مقطع بالمكتبة · " + n + " يناسب اختياركم" + (n < 3 ? " ⚠️ قليل — الجولات تنقص" : "") + ")</small>", modes + l1 + l2 + l3, "wide");
+    return h.field("🎥 وين حنا؟ <small>(" + all.length + " مشهد بالمكتبة (٥٥ صورة و٥ فيديو) · " + n + " يناسب اختياركم" + (n < 3 ? " ⚠️ قليل — الجولات تنقص" : "") + ")</small>", modes + l1 + l2 + l3, "wide");
   }
   function finalAw(h) {
     var f = h.C.whStats(), e = h.esc, aw = []; if (!f.n) return { aw: aw, tbl: "" };

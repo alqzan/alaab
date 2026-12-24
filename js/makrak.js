@@ -39,6 +39,26 @@
   var soloNames = ["لاعب ١", "لاعب ٢", "لاعبة ٣", "لاعبة ٤"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  /*RESULTS-2.05-BEGIN قواعد نتائج موحّدة (مكرك/لمّة/وش الصح/سين جيم):
+     صفر الكل أو لا جولة محسوبة = لا فائز ولا ميدالية؛ تعادل إيجابي = فوز مشترك أو حسم؛
+     مراكز تنافسية: المتساوون نفس المركز والميدالية والتالي يتخطى (١،١،٣ / ١،٢،٢،٤)؛
+     ميدالية لمركز ≤٣ وبنقاط موجبة فقط؛ فائز كسر التعادل أول والمتعادلون معه ثانٍ. */
+  function resPlaces(rows, val, winKey, key) {
+    return rows.map(function (x) {
+      var better = 0, xw = winKey != null && key(x) === winKey;
+      rows.forEach(function (y) {
+        if (y === x) return;
+        var yw = winKey != null && key(y) === winKey;
+        if (yw && !xw) better++;
+        else if (yw === xw && val(y) > val(x)) better++;
+      });
+      return better + 1;
+    });
+  }
+  function resMedal(rank, val) { return val > 0 && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : ""; }
+  function resKind(topVal, leaders, counted) { if (!counted || !(topVal > 0)) return "none"; return leaders > 1 ? "tie" : "win"; }
+  /*RESULTS-2.05-END*/
+  var adjUiSeq = 0, adjClickAt = {}; // معرّف لكل زر تعديل + حارس نقر مزدوج بالواجهة (المحرك يحرس أيضاً)
   if (window.WshNet && window.WshNet.identityReady) window.WshNet.identityReady.then(function () { if (mode === "host" && view) render(view, true); }); // QR يحمل بصمة المضيف متى جهزت الهوية
   function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
   function pname(v, pid) {
@@ -116,6 +136,12 @@
       var sendBtn = document.getElementById("clueSend");
       if (sendBtn) sendBtn.dataset.act = JSON.stringify({ t: "clue", word: act.word });
       return;
+    }
+    if (act.t === "adjust" || act.t === "adjustUndo") { // نقر مزدوج: الثانية تُبتلع هنا قبل ما توصل المحرك
+      var gk = act.t === "adjust" ? "a" + act.team + ":" + act.delta : "u" + (act.adjId || "");
+      var gnow = Date.now();
+      if (adjClickAt[gk] && gnow - adjClickAt[gk] < 700) { flash("انحسبت مرة وحدة — النقر المزدوج ما يكرّرها"); return; }
+      adjClickAt[gk] = gnow;
     }
     send(act);
   });
@@ -355,8 +381,18 @@
     h += "</div><div class=\"mk-row\">";
     if (v.phase !== "end" && v.phase !== "sudden") [0, 1].forEach(function (t) {
       h += '<span class="mk-sub">' + esc(v.teams[t].name) + ":</span>" +
-        btn("+١", { t: "adjust", team: t, delta: 1 }, "small ghost") + btn("−١", { t: "adjust", team: t, delta: -1 }, "small ghost");
+        btn("+١", { t: "adjust", team: t, delta: 1, adjId: "ui" + (++adjUiSeq) }, "small ghost") +
+        btn("−١", { t: "adjust", team: t, delta: -1, adjId: "ui" + (++adjUiSeq) }, "small ghost");
     });
+    var adjLog = v.adjustLog || [], adjLive = adjLog.filter(function (x) { return !x.undone; });
+    if (adjLog.length) {
+      h += '</div><div class="mk-sub" aria-label="سجل تعديلات الحكم">🧾 آخر تعديلات الحكم: ' + adjLog.slice(-5).map(function (x) {
+        return (x.undone ? "<s>" : "") + (x.delta > 0 ? "+١" : "−١") + " " + esc(v.teams[x.team].name) + " (" + x.before + "←" + x.after + ")" + (x.undone ? "</s>" : "");
+      }).join(" · ") + "</div>";
+      if (adjLive.length && v.phase !== "end" && v.phase !== "sudden")
+        h += '<div class="mk-row">' + btn("↩️ تراجع عن آخر تعديل", { t: "adjustUndo", adjId: adjLive[adjLive.length - 1].id }, "small ghost") + "</div>";
+      h += '<div class="mk-row">';
+    }
     if (v.phase === "countdown") // تخطي قبل البدء بقرار صريح، لا تعادل تلقائي
       h += btn("⏭️ تخطي: نقطة لـ" + esc(v.teams[0].name), { t: "skipGame", winner: 0 }, "small coral") +
            btn("⏭️ تخطي: تعادل بقراري", { t: "skipGame", winner: "tie" }, "small ghost") +
@@ -388,13 +424,26 @@
                 : '<p class="mk-wait">⏳ تتقدم تلقائياً بعد ثوانٍ…</p>') + '<p class="mk-sub">تتقدم تلقائياً بعد ٩ ثوانٍ — الحكم يقدر يضغط الحين أو يوقف مؤقتاً</p></div>' + (isHost ? referee(v) : "");
     }
     else if (v.phase === "end") {
-      var w = v.teams[0].pts === v.teams[1].pts ? null : (v.teams[0].pts > v.teams[1].pts ? 0 : 1);
-      if (isHost && window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "mak", uid: "mk" + matchUid, team: true, allowZero: true,
+      var topPts = Math.max(v.teams[0].pts, v.teams[1].pts);
+      var countedGames = v.results.filter(Boolean).length;
+      var kind = resKind(topPts, v.teams[0].pts === v.teams[1].pts ? 2 : 1, countedGames > 0);
+      var w = kind === "win" ? (v.teams[0].pts > v.teams[1].pts ? 0 : 1) : null;
+      var places = resPlaces(v.teams, function (t) { return t.pts; }, null, function (t) { return t.name; });
+      if (isHost && kind !== "none" && window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "mak", uid: "mk" + matchUid, team: true,
         winner: w == null ? null : v.teams[w].name,
         standings: v.teams.map(function (t) { return { name: t.name, score: t.pts }; }) });
+      var gw = [0, 0], gt = 0;
+      v.results.forEach(function (r) { if (!r) return; if (r.winner === "tie") gt++; else if (r.winner === 0 || r.winner === 1) gw[r.winner]++; });
+      var adjN = v.adjustCount || 0;
       h += header(v) + '<div class="mk-card mk-center"><p class="mk-kicker">🏁 انتهت المباراة</p>' +
-        '<h1 class="mk-title">' + (w == null ? "تعادل!" : "🏆 " + esc(v.teams[w].name)) + "</h1>" +
+        '<h1 class="mk-title">' + (kind === "none" ? (countedGames ? "لا فائز — صفر للكل" : "لا فائز — ما انحسبت لعبة")
+          : kind === "tie" ? "🤝 فوز مشترك: " + esc(v.teams[0].name) + " و" + esc(v.teams[1].name)
+          : "🏆 " + esc(v.teams[w].name)) + "</h1>" +
         '<p class="mk-big">' + v.teams[0].pts + " — " + v.teams[1].pts + "</p>" +
+        '<p class="mk-sub">' + [0, 1].map(function (t) {
+          var m = kind === "none" ? "" : resMedal(places[t], v.teams[t].pts);
+          return (m ? m + " " : "") + esc(v.teams[t].name) + ": فاز بـ" + gw[t] + " لعبة";
+        }).join(" · ") + (gt ? " · تعادل " + gt : "") + (adjN ? " · تعديلات حكم " + adjN : "") + "</p>" +
         (isHost ? btn(v.only ? "🔁 العبوها مرة ثانية بنفس الفرق" : "🔁 مباراة جديدة بنفس الفرق", { t: "rematch" }, "coral") : '<p class="mk-wait">شكراً للعب! 🎉</p>') + "</div>";
     }
     else h += header(v) + gamePanel(v, isHost) + (isHost ? referee(v) : "");
