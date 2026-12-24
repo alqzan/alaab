@@ -1,0 +1,236 @@
+/* الوضع الداكن «سدو الليل» — يتفعّل بزر 🌙 في الرئيسية (html[data-mode="dark"]).
+   قهوة غامقة للخلفية، بني غامق للبطاقات، ورمل فاتح للنص والحدود. صور الألعاب في الرئيسية تبقى بألوانها. */
+html[data-mode="dark"] {
+  --sd-sand: #2b231b; --sd-sand-2: #241b14; --sd-cream: #382e24; --sd-sand-3: #4a3d30; --sd-ink: #e2d4b8;
+  --sd-red: #b94a3e; --sd-green: #3f7a5c; --sd-gold: #d6a944; --sd-brown: #bfa684;
+  --dk-card: #382e24; --dk-card-2: #43372b; --dk-line: #8f7a5c; --dk-shadow: #1b150f;
+  --m-shadow: 6px 6px 0 #1b150f; --m-shadow-sm: 4px 4px 0 #1b150f; --m-amber-d: #f0c46a;
+  --m-line: 3px solid #8f7a5c;
+  color-scheme: dark;
+}
+/* الخلفية والنص */
+html[data-mode="dark"] body { background-color: #2b231b !important; color: #e2d4b8 !important; }
+html[data-mode="dark"][data-pat] body { background-blend-mode: normal; }
+html[data-mode="dark"][data-pat] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+/* الزخرفة باهتة على الغامق: نقلبها فاتحة بشفافية خفيفة */
+html[data-mode="dark"][data-pat] body { filter: none; }
+
+/* البطاقات واللوحات والأزرار والحقول: كانت بيضاء */
+html[data-mode="dark"] :is(.panel, .card, .box, .modal, .mp, .tcard, .tc, .team, .line, .srow, .opt, .popt, .pcard, .game, .hint-box, .mj-tie, .mj-tie-note, .free-line, .splash .box, .pill, .badge, .chip, .btn, .toggle, .mode, .st, .gc, .plan, .tile, .bank-item, .names .name input, .order span, .stat, .hl span, .award, .lfoot .summary, .summary, .ring::before, .who-list input, .sp-names .box, .sp-names .chips button, .sp-names form button, .sp-names .done, .kbd, .dq, .dock, .qcard, .question, .cat, .hostbar .btn, .bar .pill, .home-pill, .sets-pill, .sp-who, .subbtn.alt, .fs, .row-card, .result, .qbox, .q, .board .pick, .rank li, .d-board button, .list li, .round-box, .status, .setup-col, .field input, .field select, .field textarea),
+html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea {
+  background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
+}
+html[data-mode="dark"] input::placeholder, html[data-mode="dark"] textarea::placeholder { color: #9c8767 !important; }
+/* الظلال المصمتة تبقى سوداء (تبين على القهوة) */
+html[data-mode="dark"] :is(.btn, .panel, .card, .chip, .game, .tc, .team, .line, .opt, .pod .step, .box, .modal, .mp, .fs, .home-pill, .mj-tie, .award, .tcard, .question, .st) { box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] :is(.panel, .card, .game, .box, .modal, .mp) { box-shadow: 5px 5px 0 #1b150f !important; }
+
+/* الأزرار الملوّنة تبقى ملوّنة */
+html[data-mode="dark"] :is(.btn.go, .sp-go, .f-go, .b.go, .btn.primary.big, .btn.good) { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] :is(.btn.gold, .btn.primary, .subbtn.fambtn, .subbtn:not(.alt), .home-pill, .fs.hm, .b.hot) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] :is(.btn.bad, .btn.danger) { background-color: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] :is(.chip, .btn, .st, .gc, .mode, .plan, .toggle)[aria-pressed="true"], html[data-mode="dark"] :is(.chip.on, .gc.on, .plan.on, .tab[aria-selected="true"]) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] :is(.btn, .chip)[disabled], html[data-mode="dark"] :is(.btn, .chip):disabled { opacity: .45; }
+
+/* نصوص كانت بلون الحبر الغامق فوق خلفيات صارت غامقة */
+html[data-mode="dark"] :is(h1, h2, h3, .title, .logo, .who, .verdict, .stitle, .big-msg, .champ, .names, .sec-t, .lbl, .label, .muted, .hint, .note, .sub, .kicker, .pts, .nm, .sc) { color: #e2d4b8; }
+html[data-mode="dark"] .muted, html[data-mode="dark"] .hint, html[data-mode="dark"] .note { color: #bfa684 !important; }
+
+/* عنوان الرئيسية «مجلس الألعاب!» وصور الألعاب تبقى زي ما هي */
+html[data-mode="dark"] .game .art { filter: none; }
+html[data-mode="dark"] .game h2 { color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(main > h1, .sp-box h1) span { background: #b94a3e !important; color: #fbf3e2 !important; }
+/* صور الألعاب في الرئيسية تبقى بألوان النهار: «؟» من أنا وحروف لخبطة حروف كانت رملية باهتة فوق الأصفر/الأبيض */
+html[data-mode="dark"] .game .art { color: #2b231b; }
+
+/* حلقات المؤقت */
+html[data-mode="dark"] .ring::before { border-color: #8f7a5c !important; }
+/* خطوط الفواصل المتقطعة */
+html[data-mode="dark"] .tie-sep { border-top-color: rgba(226, 212, 184, .3) !important; }
+/* النوافذ المنبثقة: الخلفية المعتمة */
+html[data-mode="dark"] :is(.modal-back, .mp-back, .sp-names, .modal) { --x: 0; }
+/* زر الوضع الداكن نفسه */
+.darkbtn[aria-pressed="true"] { background: #d6a944 !important; color: #2b231b !important; }
+/* الزخرفة على الغامق: طبقة قهوة شفافة فوقها عشان تبقى خفيفة مثل النهار */
+html[data-mode="dark"][data-pat] body::before { content: ""; position: fixed; inset: 0; background: rgba(43, 35, 27, .72); pointer-events: none; z-index: -1; }
+/* عناصر ثانية كانت بيضاء (لقيناها بفحص كل الصفحات) */
+html[data-mode="dark"] :is(.plist, .preset, .mark, .x, .tchip, .majlis-pager, .code i, .codebig i, .it b, .no, button:not([class]), .lobby .panel, .pcard, .qr + .code i, .pboard, .ttl, .tok, .cell:not(.on), .sw) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important; }
+html[data-mode="dark"] .majlis-pager button { background: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] :is(.code, .codebig) i:nth-child(odd) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .sw { background-color: var(--c) !important; }
+/* أسماء على خلفية ذهبية: النص يبقى غامق */
+html[data-mode="dark"] :is(.item-name, .round-tag, .logo-s ~ .pill.hot, .tag-gold) { color: #2b231b !important; }
+
+/* الرئيسية وحروف وألوف تستخدم --line كحد كامل: نخففه بنفس اللون */
+html[data-mode="dark"] body[data-hub] { --line: clamp(3px, .25vw, 5px) solid #8f7a5c; }
+html[data-mode="dark"] body.g-hu { --line: 3px solid #8f7a5c; --shadow: 3px 3px 0 #1b150f; --shadow-sm: 2px 2px 0 #1b150f; }
+
+/* الخيارات المحددة تبقى ذهبية (أقوى من قاعدة البطاقات) */
+html[data-mode="dark"][data-theme] body :is(.chip, .btn, .st, .gc, .mode, .plan, .toggle, .sw)[aria-pressed="true"],
+html[data-mode="dark"][data-theme] body :is(.chip.on, .gc.on, .plan.on, .st.on, .tab[aria-selected="true"]) { background-color: #d6a944 !important; color: #2b231b !important; border-color: #d6a944 !important; }
+html[data-mode="dark"][data-theme] body .sw[aria-pressed="true"] { background-color: var(--c) !important; border-color: #e2d4b8 !important; }
+/* صندوق «الفرق من المجلس» (ستايله جوّا الصفحة) */
+html[data-mode="dark"] .who-note { background: #43372b !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .who-note a, html[data-mode="dark"] .who-note button { color: #d6a944 !important; background: transparent !important; border: 0 !important; }
+/* نصوص صغيرة كانت رمادية/زرقاء داكنة على الأبيض (لخبطة حروف وغيرها) */
+html[data-mode="dark"] :is(.card, .panel, .col, .setup-col) :is(small, .count, .note, label, .hint2, .help li, .help) { color: #cdb894 !important; }
+html[data-mode="dark"] .card h2 .count, html[data-mode="dark"] .card .count { color: #cdb894 !important; }
+html[data-mode="dark"] :is(.btn, .chip)[aria-pressed="true"] small, html[data-mode="dark"] :is(.btn.go, .btn.primary, .btn.gold) small { color: inherit !important; }
+/* لخبطة حروف: ألوانها الداخلية (--muted) كانت زرقاء باهتة */
+html[data-mode="dark"] body { --muted: #bfa684; }
+/* رسائل الخطأ: أحمر فاتح يتقرى على الغامق */
+html[data-mode="dark"] :is(.error, .err, .bad-msg, p.error) { color: #ff8f80 !important; }
+/* وش الصح؟: بطاقة اللاعب والرسائل في الجوال + منصة التتويج بألوان أهدى */
+html[data-mode="dark"] :is(.me, .msg, .pbody .card, .pq, .pq.sm, .popt, .plist2, .pli, .prow, .pstamp, .pboard, .ptimer) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .me b, html[data-mode="dark"] .me .nm { color: #e2d4b8 !important; }
+html[data-mode="dark"] .pod .step { background: color-mix(in srgb, var(--c) 64%, #1b150f); color: #fbf3e2; } /* بدل الفلتر: درجة أغمق من لون اللاعب، والرقم الكريمي يبين على كل الألوان */
+html[data-mode="dark"] .pod em { color: #e2d4b8 !important; }
+html[data-mode="dark"] .srow .track { background-color: #2b231b !important; }
+html[data-mode="dark"] .srow .fill { filter: saturate(.7) brightness(.9); }
+html[data-mode="dark"] .stamp, html[data-mode="dark"] .pstamp { color: #e2d4b8 !important; }
+/* ألوان الفرق الصارخة (أزرق/أحمر/أخضر فاقع) أخف على الغامق */
+html[data-mode="dark"] :is(.sw, .tbar, .dot) { filter: saturate(.75) brightness(.92); }
+/* لوحة الشرف وجولة العائلة (نافذة الرئيسية) */
+html[data-mode="dark"] :is(#honorbox, #fambox, .sp-names.fam .box) div:not([class*="art"]):not(.f-go) { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(#honorbox, #fambox) .top { background-color: #5a4720 !important; }
+html[data-mode="dark"] :is(.f-step, .f-muted, .f-link, .f-note) { color: #bfa684 !important; }
+html[data-mode="dark"] .f-link { background: transparent !important; border: 0 !important; text-decoration: underline; }
+/* بطولة المجلس: الأزرار المختارة تبان، وسطر السباق وقائمة الألعاب مقروءة على الغامق */
+html[data-mode="dark"] #fambox button[aria-pressed="true"]:not(.f-link) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #fambox .f-jk button[aria-pressed="true"] { background-color: #7c3aed !important; color: #fff !important; }
+html[data-mode="dark"] #fambox :is(.f-race, .f-games li) { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] #fambox .f-games li.now, html[data-mode="dark"] #fambox .f-podium .p1 { background-color: #5a4720 !important; }
+html[data-mode="dark"] #fambox .f-games li.done { background-color: #2f3a2c !important; }
+html[data-mode="dark"] #fambox :is(.f-games span, .f-games small, .f-race b) { color: #e2d4b8 !important; }
+html[data-mode="dark"] #fambox .f-mp { background-color: #5c2a24 !important; }
+html[data-mode="dark"] #fambox .f-hot { color: #f87171 !important; }
+html[data-mode="dark"] #fambox .f-win small { color: #86efac !important; }
+/* (1.01) 🎴 بطاقة المفاجأة + 🏅 الدوري */
+html[data-mode="dark"] #fambox .f-lore span { background-color: #3b3152 !important; color: #ece6f7 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] #fambox div.f-card.f-card.f-card { background-color: #2e2545 !important; color: #ece6f7 !important; }
+html[data-mode="dark"] #fambox .f-card b { color: #d8b4fe !important; }
+html[data-mode="dark"] #fambox div.f-league.f-league.f-league { background-color: #2b2540 !important; color: #ece6f7 !important; }
+html[data-mode="dark"] #fambox .f-league .f-sea { color: #fcd34d !important; }
+/* 1.02: البطولة شاشة كاملة (قهوة هادية) + بابين شاشة البداية */
+html[data-mode="dark"] #famdlg { background-color: #2b231b; }
+html[data-mode="dark"] #famdlg > #fambox { background: radial-gradient(130% 90% at 50% -20%, #3a2f24 0%, #2b231b 62%) !important; color: #e2d4b8 !important; border: 0 !important; box-shadow: none !important; }
+html[data-mode="dark"] #famdlg :is(.f-main, .f-side) { background-color: var(--dk-card) !important; border-color: #8f7a5c !important; box-shadow: 0 6px 0 rgba(0, 0, 0, .3) !important; }
+html[data-mode="dark"] #famdlg .f-side { background-color: #30271e !important; }
+html[data-mode="dark"] #famdlg #fambox div:is(.f-body, .f-rules, .f-hide, .f-row, .f-teams, .f-pick, .f-awards, .f-after, .f-ceremony, .f-titles, .f-podium) { background-color: transparent !important; border-color: transparent !important; }
+html[data-mode="dark"] #famdlg .f-home { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] #famdlg .f-home:is(:hover, :focus-visible) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #famdlg .f-prog li { background-color: var(--dk-card); border-color: #8f7a5c; color: #e2d4b8; }
+html[data-mode="dark"] #famdlg .f-prog li.done { background-color: #3f7a5c !important; border-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] #famdlg .f-prog li.now { background-color: #d6a944 !important; border-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #famdlg :is(.f-h, .f-step, .f-brand small) { color: #cdb894 !important; }
+html[data-mode="dark"] #famdlg .f-main > .f-step:first-child { background-color: #2b231b; color: #e2d4b8 !important; }
+html[data-mode="dark"] #famdlg .f-rules .f-dbl { background-color: var(--dk-card-2); border-color: #8f7a5c; color: #e2d4b8; }
+html[data-mode="dark"] #famdlg .f-rules .f-dbl:has(input:checked) { background-color: #5a4720; box-shadow: inset 0 0 0 1px #d6a944; }
+html[data-mode="dark"] #famdlg .f-foot { box-shadow: none; }
+html[data-mode="dark"] .sp-card { border-color: #8f7a5c !important; box-shadow: 6px 6px 0 #1b150f !important; }
+html[data-mode="dark"] .sp-fam { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] .sp-free { background-color: #3f7a5c !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .sp-card:focus-visible { outline-color: #e2d4b8 !important; }
+/* 1.03 */
+html[data-mode="dark"] #famdlg .f-snd { background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] #famdlg .f-snd:is(:hover, :focus-visible) { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] #famdlg .f-secret { border-color: #8f7a5c; color: #e2d4b8; background: repeating-linear-gradient(-45deg, rgba(226, 212, 184, .06) 0 10px, transparent 10px 20px); }
+/* نافذة الاشتراك: بطاقة الشهر الذهبية والعلامة الدائرية */
+html[data-mode="dark"] .plan.on { color: #2b231b !important; }
+html[data-mode="dark"] .plan .pd, html[data-mode="dark"] .plan .pd.off { background-color: #3f7a5c !important; color: #fbf3e2 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .plan.on .pd { border-color: #2b231b !important; }
+html[data-mode="dark"] .plan .tag { background-color: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .plan .chk { background-color: transparent !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .plan.on .chk { background-color: #2b231b !important; color: #d6a944 !important; border-color: #2b231b !important; }
+html[data-mode="dark"] .mp .link, html[data-mode="dark"] .mp .b.link { color: #bfa684 !important; background: transparent !important; border: 0 !important; }
+html[data-mode="dark"] .mp .vcard { background: linear-gradient(135deg, #5a4a35, #3f7a5c) !important; color: #fbf3e2 !important; }
+/* نافذة المطورين: ملاحظات التحديثات */
+html[data-mode="dark"] :is(.devbox details, .devbox summary, .devbox ul, .devbox .notes, details.dvnotes, .dv-notes, .dv-notes summary, .dv-notes ul, #devbox details) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .devbox li, html[data-mode="dark"] .devbox li b { color: #e2d4b8 !important; }
+/* بطاقات الجوائز في نهاية كل لعبة (mj-aw) + ملاحظة لوحة الشرف */
+html[data-mode="dark"] .mj-aw { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; box-shadow: 3px 3px 0 #1b150f !important; }
+html[data-mode="dark"] .mj-aw b { color: #e2d4b8 !important; }
+html[data-mode="dark"] .mj-aw i { color: #d6a944 !important; }
+html[data-mode="dark"] .mj-aw small { color: #bfa684 !important; }
+html[data-mode="dark"] .mj-note { color: #bfa684 !important; }
+
+/* خلفيات ذهبية في الوضع الداكن: النص لازم يكون غامقاً (كان رملي فاتح فوق الذهبي، تباين ≈1.5) — من فحص الجربوع */
+html[data-mode="dark"] :is(.kicker, .lt[aria-pressed="true"], .lt[aria-pressed="true"] small, .qc .lc, .modechip, .tc .turn, .title em) { color: #2b231b !important; }
+
+/* فحص 0.83 (مشي عشوائي بكل الشاشات بالداكن): نص رملي فاتح فوق خلفيات بقت فاتحة/ذهبية */
+/* حروف وألوف: الحرف المختار على الخلية الذهبية + الحرف في شريط السؤال (كان رملي على ذهبي ١.٥) */
+html[data-mode="dark"] :is(.hx.free.sel, .hx.cur):not(.o0):not(.o1) .ch, html[data-mode="dark"] .dock .dl { color: #2b231b !important; }
+/* وش الصح؟: الشارات بخلفية الحبر (صار رملي) ونصها أبيض: عدد اللاعبين، المستوى، رقم الخيار، رقم اللاعب */
+html[data-mode="dark"] :is(.plist h2 span, .intro .lvl, .opt .num, .pn) { color: #2b231b !important; }
+/* تحدي الصور: بطاقات الفرق والنتائج والبنك كانت بيضاء والنص رملي فوقها */
+html[data-mode="dark"] :is(.sw-lock .box, .sw-lt, .sw-lt .tname, .sw-team, .sw-pic, .sw-res, .sw-rk, .bi, .bp-prev, .sw-tb, .sw-hh, .sw-hp, .sw-hl li, .sw-hs .hc, .sw-steams .tcard, .sw-hctl .btn.tm) { background-color: var(--dk-card) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .sw-team.won { background-color: #5a4720 !important; }
+/* الموسوعة: وسم «صعب» الوردي وصندوق الجواب الأخضر الفاتح */
+html[data-mode="dark"] .tag.l2 { background-color: #b94a3e !important; color: #fbf3e2 !important; }
+html[data-mode="dark"] .ans .a { background-color: #2f3a2c !important; }
+/* نافذة المطورين: سطر حجم الشاشة ورسالة الرمز الغلط */
+html[data-mode="dark"] .zoomrow { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .dv-err { color: #ff8f80 !important; }
+/* أزرار الصفحات: المعطّل كان نفس شكل الشغّال */
+html[data-mode="dark"] .majlis-pager button:disabled { opacity: .4; }
+/* كل الخلفيات الذهبية (var(--yellow) = #d6a944 بالداكن) اللي نصها يورث الحبر (صار رملي): رسالة التنبيه بكل الألعاب، حرف السؤال
+   ونقاط الفريق وشاشة الانتظار (حروف وألوف/ثلاث جهات)، رقم التلميح (الكلمات المشفّرة)، قيمة السؤال (سين جيم)، الترتيب (رتّب وفوز)،
+   الجواب والتلميحات (تحدي الصور)، ×٢ والجوائز (وش الصح؟)، شارات الرئيسية «جديدة» و«للمشتركين» وشريط البطولة */
+html[data-mode="dark"] :is(.toast, .waiting, .bigl, .q .bigl b, .team .pips i.on, .card.ask .arrow, .cn-clue i, .cn-cd b, .rbox .bl, .q .qh .val, .card .rk, .sw-gans, .hchip, .sw-answer, .sw-hp .ha, .sw-nx b, .x2, .readme, .avb[aria-pressed="true"], .paward, .fmt b, .new, .top-pick, .fambar, .subonly, .who-tabs button[aria-selected="true"]) { color: #2b231b !important; }
+/* زر مضغوط (ذهبي): كلمته الصغيرة («الصوت») تورث لونه الغامق بدل الرملي */
+html[data-mode="dark"] :is(.btn, .chip, .toggle, .st, .mode)[aria-pressed="true"] .lbl { color: inherit !important; }
+/* خلفيات فاتحة ثابتة: تبويبات «مين يلعب» وقائمتها (الرئيسية)، المتصدّر واللافتات (لخبطة حروف) */
+html[data-mode="dark"] :is(.who-tabs, .who-tabs button:not([aria-selected="true"]), .who-list) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] body.g-hf .board li.lead { background-color: #5a4720 !important; }
+html[data-mode="dark"] body.g-hf .banner { background-color: #2f3a2c !important; }
+html[data-mode="dark"] body.g-hf .banner.warn { background-color: #5c2a24 !important; } /* لخبطة حروف بس: خمّن عنده .banner بخلفية ملونة ونص غامق */
+/* التبويب المختار في «مين يلعب» صار ذهبي (كان نفس لون الباقي) */
+html[data-mode="dark"] .who-tabs button[aria-selected="true"] { background-color: #d6a944 !important; color: #2b231b !important; }
+/* أرقام نقاط الفرق بلون الفريق فوق البطاقة الغامقة: نفتّحها شوي (الأزرق كان ٢.٦) */
+html[data-mode="dark"] :is(.sw-team .ts, .sw-rk em) { color: color-mix(in srgb, var(--c) 72%, #fff); }
+/* برا السالفة: الكلمة السرية أخضر غامق (٢.٤) و«برا السالفة» أحمر غامق فوق البطاقة الغامقة: نفتّحهم */
+html[data-mode="dark"] .secret { color: #7fd1a3 !important; }
+html[data-mode="dark"] .secret.out { color: #ff8f80 !important; }
+/* الموسوعة: صندوق «سؤال عشوائي» كان أصفر فاتح */
+html[data-mode="dark"] .rbox { background-color: var(--dk-card) !important; }
+/* نافذة الاشتراك — ألوان الداكن بس (بموافقة صاحب المشروع، بدون لمس صفحة الدفع نفسها): سطر «يعني … باليوم» كان أخضر
+   فاتح والنص رملي، واسم الخطة المختارة و«ر.س» رملي فوق الذهبي */
+html[data-mode="dark"] .mp .pdnote { background-color: #2f3a2c !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] .plan.on :is(.nm, .pr, .pr small) { color: inherit !important; }
+/* الكلمات المشفّرة: رسالة الخطأ تحت خانة التلميح أحمر غامق فوق الغامق */
+html[data-mode="dark"] .f-err { color: #ff8f80 !important; }
+/* (0.84) فحص كل قواعد الألوان بكل صفحة: خلفيات فاتحة ثابتة ونصها رملي بالداكن */
+/* وش الصح؟ / تحدي الصور على التلفزيون والجوال: الصناديق البيضاء (الفئة، التعليق، اللاعبين، الأصوات، العدّاد) صارت غامقة،
+   والحالات الملوّنة (خلّص/صح) تبقى نعناعي بنص غامق */
+html[data-mode="dark"] :is(.catbig, .cap, .pcap:not(.ok), .av:not(.done), .tdone:not(.ok), .voters i, .pvoters i, .avb:not([aria-pressed="true"]), body.g-wsh .pnet, body.g-wsh .pchip:not(.done)),
+html[data-mode="dark"] .ring b:not(.sw-info .ring b) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.av.done, .tdone.ok, .pchip.done, .pcap.ok, .q .ans, .pq .ans) { color: #2b231b !important; }
+html[data-mode="dark"] :is(.q .ans, .pq .ans) small { color: #4a3d2e !important; }
+html[data-mode="dark"] :is(.q .ans.peek, .rv .tallyrow span, .g-kh .hw i:not(.on), body.g-br .ring span) { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.pfmt, .fnote.warn, .warn-note, .hint-btn, .pc .pt.on) { background-color: #5a4720 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.guess-list span, .cn-srow.r) { background-color: #5c2a24 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .cn-srow.b { background-color: #273a52 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] .callban { background-color: #3b3350 !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] :is(.g-rt .rv.ok, body.enc .a) { background-color: #2f3a2c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] body.enc .a small { color: #c9b591 !important; }
+/* ذهبي ونصه رملي: رقم التلميح المكشوف (من أنا؟)، الخانة المميّزة (رتّبها)، الحرف المكشوف والتلميح (خمّن)، زر «اشترك» بالقائمة */
+html[data-mode="dark"] :is(.clue.revealed .num, .special, .g-kh .hw i.on, .hint-letter, #mpg-sub) { color: #2b231b !important; }
+/* ألوان غامقة فوق الغامق: الأحمر/الأزرق بالكلمات المشفّرة، الأخضر (+) ببرا السالفة، روابط الموسوعة، رابط الغرفة */
+html[data-mode="dark"] :is(.cn-clue.r b, .cn-tt.hot) { color: #ff8f80 !important; }
+html[data-mode="dark"] .cn-clue.b b, html[data-mode="dark"] body.enc a:not([class]) { color: #9db8ff !important; }
+html[data-mode="dark"] :is(.cn-hc em, .board .line .plus) { color: #7fd1a3 !important; }
+html[data-mode="dark"] .url { color: inherit !important; }
+/* رتّبها: العدّاد الصغير داخل الزر الأخضر يورث لون الزر (كان بني فوق الأخضر ٢.٢) */
+html[data-mode="dark"] :is(.btn.go, .btn.hot, .btn.good) .muted { color: inherit !important; }
+/* سين جيم: أسماء الفئات بلوحة التلفزيون والجوال — كريمي السدو صار غامق بالداكن فوق الأحمر (٢.٦) */
+html[data-mode="dark"][data-theme] :is(.board .ch, .pc .pboard .ch) { color: #fbf3e2 !important; }
+/* وش الصح؟/تحدي الصور: شارة «🔥 الجولة النهائية» بالتلفزيون — نصها غامق للذهبي بس خلفيتها كانت تصير غامقة مع البطاقات (١.١٧) */
+html[data-mode="dark"] body.g-wsh .pill.hot { background-color: #d6a944 !important; color: #2b231b !important; }
+/* شيخ المجلس / بطولة المجلس: التبويب المختار (👥 الفرق / 🙋 اللاعبين) كان بالداكن نفس الثاني — نرجّع له الذهبي */
+html[data-mode="dark"] .fam .f-tabs button[aria-pressed="true"] { background-color: #d6a944 !important; color: #2b231b !important; }
+/* 1.04: شاشة «استعراض النتائج» — بطاقات الجوائز وتفصيل الألعاب بالليلي (المسرح نفسه ألوانه ثابتة بالوضعين) */
+html[data-mode="dark"] #famdlg .f-awards p { background-color: var(--dk-card-2) !important; border-color: #8f7a5c !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] #famdlg .f-gd b { color: #86efac !important; }
+/* (1.11) زر مذكر/مؤنث جنب الأسماء بتجهيز البطولة */
+html[data-mode="dark"] #fambox .f-tn .f-gen { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
+html[data-mode="dark"] #fambox .f-tn .f-gen[aria-pressed="true"] { background-color: #5a2a45 !important; color: #fbe7f1 !important; }

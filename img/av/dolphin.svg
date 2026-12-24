@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="دلفين">
+<path d="M4 54 Q12 50 20 54 T36 54 T52 54 T64 54" fill="none" stroke="#5aa7c7" stroke-width="2.4" stroke-linecap="round"/>
+<g stroke="#2f4858" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M48 40 L60 34 L56 44 L62 50 L50 46 Z" fill="#6b8fa6"/>
+<path d="M30 22 L34 10 L40 24 Z" fill="#6b8fa6"/>
+<path d="M8 36 C12 24 28 18 40 24 C48 28 52 36 50 44 C40 42 30 44 22 42 C16 41 12 40 6 40 C4 40 3 38 5 37 Z" fill="#7ea3bb"/>
+<path d="M26 40 L22 48 L32 42 Z" fill="#6b8fa6"/>
+</g>
+<path d="M8 38.5 C16 38 26 39 34 40 C40 41 46 42 50 43 C44 44 30 43 22 42 C16 41 11 40 8 38.5 Z" fill="#e3eef4"/>
+<circle cx="17" cy="32" r="1.9" fill="#1f1a12"/><circle cx="16.3" cy="31.2" r="0.7" fill="#fff"/><path d="M6 39 Q10 39 13 37.5" fill="none" stroke="#2f4858" stroke-width="1.1" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,53 @@
+/* «ألعاب» — الهوية البصرية الجديدة: ليل فيروزي، مرجاني، ذهبي، كريمي.
+   خط ثمانية أساسها (css/thmanyah.css). تُحمَّل أخيرًا في الرئيسية. */
+:root{
+  --al-night:#0b2a32; --al-night2:#123c46; --al-teal:#177e89; --al-coral:#ff6b4a;
+  --al-gold:#f2b33d; --al-cream:#fff6e9; --al-ink:#17323a;
+}
+html:not([data-theme="sadu"]) body, html:not([data-theme="sadu"]) .splash{
+  background:
+    radial-gradient(55% 40% at 88% -5%, rgba(255,107,74,.32), transparent 70%),
+    radial-gradient(50% 38% at 5% 105%, rgba(23,126,137,.45), transparent 70%),
+    radial-gradient(circle at 20% 20%, rgba(242,179,61,.14) 0 2px, transparent 3px),
+    linear-gradient(155deg,var(--al-night),var(--al-night2) 58%,#0e333d) !important;
+  background-size:auto,auto,46px 46px,auto !important;
+  color:var(--al-cream);
+}
+html:not([data-theme="sadu"]) main>h1,html:not([data-theme="sadu"]) .sp-box h1{color:var(--al-cream);letter-spacing:0}
+main>h1 span,.sp-box h1 span{
+  background:linear-gradient(135deg,#d63d1f,#b92e14) !important;color:#fff !important; /* تباين أبيض ≥4.6:1 (كان 2.8–3.8) */
+  border:none !important;border-radius:.28em;box-shadow:.08em .08em 0 rgba(0,0,0,.35) !important;
+  transform:rotate(-2deg);padding:.02em .32em .08em;
+}
+.sp-box p{color:#d9ecec}
+.sp-card{border-radius:26px !important;border:2px solid rgba(255,246,233,.25) !important;
+  background:rgba(255,246,233,.07) !important;color:var(--al-cream) !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.35) !important}
+.sp-card:hover,.sp-card:focus-visible{border-color:var(--al-gold) !important}
+.sp-card:focus-visible,.subbtn:focus-visible{outline:4px solid var(--al-gold) !important;outline-offset:3px} /* حلقة ريموت واضحة على الخلفية الليلية */
+.sp-card small{color:#cfe4e2 !important}
+.grp-t{color:var(--al-gold) !important;text-shadow:none !important}
+.grp-t small{color:#bcd8d6}
+.game{
+  background:var(--al-cream) !important;color:var(--al-ink) !important;
+  border:2px solid rgba(255,246,233,.85) !important;border-radius:26px !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.38) !important;
+}
+.game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 20px 42px rgba(0,0,0,.45),0 0 0 3px var(--al-gold) !important}
+.game:active{transform:translateY(1px)}
+.game .art{border:none !important;border-radius:18px !important}
+.game p{color:#4c6268 !important}
+.game .new{background:var(--al-gold) !important;border:none !important;color:#4a3203 !important}
+.game .top-pick{background:var(--al-coral) !important;color:var(--al-ink) !important;border:none !important} /* 4.8:1 بدل 2.82 */
+.subbtn{background:var(--al-gold) !important;border:none !important;color:#4a3203 !important;
+  box-shadow:0 10px 24px rgba(0,0,0,.35) !important;border-radius:999px}
+.subbtn.alt{background:rgba(255,246,233,.12) !important;color:var(--al-cream) !important}
+/* كل الألعاب مفتوحة: لا اشتراك، لا «قريبًا»، لا رموز */
+#sub{display:none !important}
+.soonbadge,.subonly{display:none !important}
+html .game[data-dev] .art,html .game[data-dev] h2,html .game[data-dev] p{filter:none !important;opacity:1 !important}
+.game.locked .art>*:not(.soonbadge),.game.locked h2,.game.locked p{filter:none !important;opacity:1 !important}
+.game.sublocked .art::after{content:none !important}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
+
+#dvrelock{display:none !important} /* كل الألعاب مفتوحة: زر القفل القديم بلا أثر */

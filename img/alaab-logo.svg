@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123c46"/><stop offset="1" stop-color="#0b2a32"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b4a"/><stop offset="1" stop-color="#e84e2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="408" cy="96" r="120" fill="#177e89" opacity=".45"/>
+  <circle cx="84" cy="430" r="96" fill="#f2b33d" opacity=".28"/>
+  <!-- نردان -->
+  <g transform="rotate(-10 196 256)">
+    <rect x="96" y="156" width="200" height="200" rx="44" fill="#fff6e9"/>
+    <circle cx="152" cy="212" r="24" fill="#17323a"/><circle cx="240" cy="212" r="24" fill="#17323a"/>
+    <circle cx="196" cy="256" r="24" fill="url(#coral)"/>
+    <circle cx="152" cy="300" r="24" fill="#17323a"/><circle cx="240" cy="300" r="24" fill="#17323a"/>
+  </g>
+  <g transform="rotate(12 356 330)">
+    <rect x="276" y="250" width="160" height="160" rx="36" fill="url(#coral)"/>
+    <circle cx="322" cy="296" r="19" fill="#fff6e9"/><circle cx="390" cy="364" r="19" fill="#fff6e9"/>
+    <circle cx="390" cy="296" r="19" fill="#f2b33d"/>
+  </g>
+  <!-- قلب Couples صغير -->
+  <path d="M392 118c-14-26-58-24-66 4-6 22 12 40 66 74 54-34 72-52 66-74-8-28-52-30-66-4z" fill="#e87a92"/>
+</svg>

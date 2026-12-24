@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://0.peerjs.com https://0.peerjs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<title>موسوعة الأسئلة — حروف وألوف</title>
+<meta name="theme-color" content="#0b2a32">
+<link rel="icon" href="img/alaab-logo.svg" type="image/svg+xml">
+<meta name="description" content="موسوعة أسئلة حروف وألوف: تصفّح حسب الحرف أو الموضوع، ابحث، وجرّب سؤال عشوائي. كل معلومة راجعناها ثلاث مرات.">
+
+
+
+<link rel="preload" href="fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/thmanyahserifdisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/encyclopedia.css">
+<script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
+<script src="js/majlis-pass.js"></script>
+<link rel="stylesheet" href="css/thmanyah.css">
+<link rel="stylesheet" href="css/alaab-theme.css">
+</head>
+<body class="enc" data-home-label="ألعاب">
+<noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>
+<main id="app" data-free-scroll>
+  <header class="hero">
+    <p class="kicker">📚 حروف وألوف</p>
+    <h1>موسوعة الأسئلة</h1>
+    <p class="sub" id="count"></p>
+    <details class="how"><summary>✔ راجعنا كل معلومة ٣ مرات — كيف؟</summary>
+      <ol>
+        <li><b>فحص آلي:</b> كل جواب يبدأ بحرفه، بدون تكرار ولا تسريب للجواب داخل السؤال ولا أسئلة متشابهة.</li>
+        <li><b>مراجعة كاملة:</b> قراءة كل سؤال وجوابه سؤالاً سؤالاً، وتعديل اللي فيه صياغة ملتبسة أو جواب يحتمل أكثر من وجه.</li>
+        <li><b>مطابقة بمراجع:</b> ترتيب السور والحروف والأشهر ورموز العناصر قورنت بقوائم ثابتة، وتحققنا من التواريخ والألقاب المختلف عليها بالبحث في المصادر.</li>
+      </ol>
+    </details>
+  </header>
+
+  <section class="bar" aria-label="البحث والتصفية">
+    <div class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="ابحث بكلمة أو أكثر في الأسئلة والأجوبة…" autocomplete="off" aria-label="بحث" title="اختصار: / للبحث، Esc للمسح"><button type="button" id="clear" aria-label="مسح البحث" hidden>✕</button></div>
+    <div class="row"><button type="button" class="pill gold" id="rand">🎲 سؤال عشوائي</button><button type="button" class="pill" id="revall" aria-pressed="false">👁 إظهار كل الأجوبة</button><button type="button" class="pill" id="share">🔗 نسخ رابط النتائج</button><button type="button" class="pill" id="reset" hidden>↺ تصفير</button></div>
+  </section>
+
+  <section class="filters">
+    <div class="letters" id="letters" role="group" aria-label="الحروف"></div>
+    <div class="chips" id="cats" role="group" aria-label="المواضيع"></div>
+    <div class="chips" id="lvls" role="group" aria-label="الصعوبة"></div>
+  </section>
+
+  <section id="rbox" class="rbox" hidden aria-live="polite"></section>
+  <p class="meta" id="meta" aria-live="polite"></p>
+  <section id="list" class="list" aria-label="الأسئلة"></section>
+  <div class="more"><button type="button" class="pill big" id="more" hidden>عرض المزيد ▾</button></div>
+  <p class="foot">الأسئلة نفسها اللي تلعبون بها في <a href="hurouf.html">حروف وألوف</a>. تلاحظون خطأ؟ قولوا لنا.</p>
+</main>
+<script src="js/hurouf-data.js"></script>
+<script src="js/alaab-content.js"></script><script src="js/alaab-banks.js"></script><script>ALAAB_BANKS.apply("hu")</script>
+<script src="js/hurouf-engine.js"></script>
+<script src="js/encyclopedia.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+/* «ألعاب» — هوية الألعاب الأربع الجديدة: ليل فيروزي، مرجاني، ذهبي، كريمي + ثمانية.
+   يُحمَّل قبل thmanyah.css وalaab-theme.css (نفس ترتيب باقي الصفحات). */
+body.g-ng{background:
+  radial-gradient(55% 40% at 88% -5%,rgba(255,107,74,.30),transparent 70%),
+  radial-gradient(50% 38% at 5% 105%,rgba(23,126,137,.45),transparent 70%),
+  linear-gradient(155deg,#0b2a32,#123c46 58%,#0e333d);
+  color:#fff6e9;min-height:100dvh;margin:0}
+.ng-wrap{max-width:min(1060px,100%);margin:0 auto;
+  padding:clamp(64px,9vh,96px) clamp(14px,3vw,36px) calc(40px + env(safe-area-inset-bottom));
+  display:grid;gap:clamp(12px,2.2vh,22px);justify-items:center;text-align:center}
+.ng-screen{display:grid;gap:clamp(10px,2vh,20px);justify-items:center;width:100%}
+.ng-hero-ic{font-size:clamp(52px,10vh,96px);line-height:1}
+.ng-title{font-size:clamp(36px,min(7vw,9vh),76px);margin:0;line-height:1.15;color:#fff6e9}
+.ng-title .acc{color:#f2b33d}
+.ng-kicker{margin:0;font-weight:900;color:#f2b33d;font-size:clamp(15px,2.2vh,21px)}
+.ng-sub{margin:0;font-weight:700;color:#cfe4e2;font-size:clamp(16px,min(2.4vw,2.8vh),24px);line-height:1.7;max-width:44em}
+.ng-hint{margin:0;color:#a8c8c6;font-weight:700;font-size:clamp(13px,1.9vh,17px)}
+.ng-card{background:#fff6e9;color:#17323a;border-radius:24px;padding:clamp(16px,3vh,30px);
+  box-shadow:0 18px 44px rgba(0,0,0,.38);width:min(720px,100%);display:grid;gap:14px;justify-items:center}
+.ng-card.wide{width:min(920px,100%)}
+.ng-rules{text-align:start;display:grid;gap:10px;margin:0;padding-inline-start:1.4em;
+  font-size:clamp(16px,min(2.2vw,2.6vh),22px);line-height:1.75;font-weight:600}
+.ng-rules b{color:#b92e14}
+.ng-btn{min-height:52px;padding:.55em 1.6em;border-radius:999px;cursor:pointer;border:3px solid transparent;
+  background:#0b6e63;color:#fff;font-weight:900;font-size:clamp(17px,min(2.4vw,2.8vh),24px);line-height:1.25}
+.ng-btn:hover{background:#095a51}
+.ng-btn.big{font-size:clamp(20px,min(3vw,3.4vh),30px);padding:.6em 2em;background:#ff6b4a;color:#2a1008}
+.ng-btn.big:hover{background:#ff8266}
+.ng-btn.ghost{background:rgba(255,246,233,.1);color:#fff6e9;border-color:rgba(255,246,233,.45)}
+.ng-card .ng-btn.ghost{background:#fff;color:#17323a;border-color:#9db8ba}
+.ng-btn.small{min-height:44px;font-size:clamp(14px,2vh,18px);padding:.4em 1.1em}
+.ng-btn[disabled]{opacity:.45;cursor:not-allowed}
+.ng-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.ng-field{display:grid;gap:8px;justify-items:center;width:100%}
+.ng-label{font-weight:900;color:#f2b33d;font-size:clamp(15px,2.2vh,20px)}
+.ng-card .ng-label{color:#92400e}
+.ng-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ng-chip{min-height:44px;padding:.4em 1.05em;border-radius:999px;cursor:pointer;font-weight:900;
+  font-size:clamp(15px,2.2vh,20px);color:#fff6e9;background:rgba(255,246,233,.1);border:2px solid rgba(255,246,233,.4)}
+.ng-card .ng-chip{color:#17323a;background:#fff;border-color:#9db8ba}
+.ng-chip[aria-pressed="true"]{background:#f2b33d;color:#4a3203;border-color:#f2b33d}
+.ng-names{display:grid;gap:10px;width:min(480px,100%)}
+.ng-name-row{display:flex;gap:8px;align-items:center}
+.ng-avatar{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:#177e89;color:#fff;font-weight:900;font-size:22px;border:3px solid #f2b33d}
+.ng-input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:3px solid #9db8ba;background:#fff;
+  color:#17323a;padding:.35em .8em;font-weight:800;font-size:clamp(17px,2.6vh,23px);text-align:center}
+.ng-input:focus{border-color:#0b6e63;outline:none;box-shadow:0 0 0 3px rgba(242,179,61,.65)}
+.ng-icon-btn{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,246,233,.45);
+  background:rgba(255,246,233,.1);color:#fff6e9;font-weight:900;font-size:17px}
+.ng-card .ng-icon-btn{color:#b4232c;background:#fff;border-color:#d8a7ad}
+.ng-err{margin:0;font-weight:900;color:#ffb4a2;font-size:clamp(15px,2.2vh,20px);min-height:1.4em}
+.ng-card .ng-err{color:#b4232c}
+.ng-pass-ic{font-size:clamp(60px,12vh,110px);line-height:1}
+.ng-pass-name{font-size:clamp(40px,min(8vw,10vh),84px);margin:0;color:#f2b33d;line-height:1.2;overflow-wrap:anywhere}
+.ng-scorebar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.ng-score-pill{background:rgba(255,246,233,.12);border:2px solid rgba(255,246,233,.35);color:#fff6e9;
+  border-radius:999px;padding:.3em 1em;font-weight:900;font-size:clamp(15px,2.3vh,21px)}
+.ng-score-pill.turn{border-color:#f2b33d;background:rgba(242,179,61,.22)}
+.ng-score-pill b{color:#f2b33d}
+.ng-timer{font-weight:900;font-size:clamp(20px,3.4vh,32px);color:#fff6e9;background:rgba(11,42,50,.55);
+  border:2px solid rgba(255,246,233,.4);border-radius:999px;padding:.15em .9em;min-width:3.2em}
+.ng-timer.low{color:#ffb4a2;border-color:#ff6b4a}
+.ng-big-word{font-family:var(--th-text,"Thmanyah Serif Text",serif);font-weight:900;
+  font-size:clamp(34px,min(7vw,8vh),68px);line-height:1.35;color:#17323a;overflow-wrap:anywhere}
+.ng-question{font-family:var(--th-text,"Thmanyah Serif Text",serif);font-weight:700;color:#fff6e9;
+  font-size:clamp(26px,min(5vw,6vh),50px);line-height:1.5;max-width:22em;margin:0}
+.ng-stand{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(640px,100%);text-align:start}
+.ng-stand li{display:flex;align-items:center;gap:10px;background:#fff6e9;color:#17323a;border-radius:16px;
+  padding:.5em .9em;font-weight:900;font-size:clamp(16px,2.5vh,23px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ng-stand li.top{outline:3px solid #f2b33d}
+.ng-medal{flex:none;min-width:1.8em;text-align:center}
+.ng-stand-name{flex:none;max-width:38%;overflow-wrap:anywhere}
+.ng-badge{background:#ffe4ec;color:#b83a5c;border-radius:999px;padding:.05em .6em;font-size:.78em}
+.ng-bar{flex:1;height:14px;border-radius:999px;background:#dceeed;overflow:hidden}
+.ng-bar i{display:block;height:100%;background:linear-gradient(90deg,#177e89,#0b6e63);border-radius:999px}
+.ng-stand-score{flex:none;color:#0b6e63}
+.ng-verdict{font-size:clamp(30px,min(6vw,7vh),58px);margin:0;color:#f2b33d;line-height:1.3;overflow-wrap:anywhere}
+/* قرص «على نفس الموجة» نصف الدائري */
+.ng-dial-box{width:min(880px,100%);display:grid;gap:6px;justify-items:center}
+.ng-dial{width:100%;height:auto;display:block;touch-action:none}
+.ng-dial .zone{stroke:#0b2a32;stroke-width:2}
+.ng-poles{display:flex;justify-content:space-between;width:100%;gap:12px;
+  font-weight:900;font-size:clamp(18px,min(3vw,3.6vh),32px)}
+.ng-poles .pole-r{color:#7dd3d8}.ng-poles .pole-l{color:#ffb4a2}
+.ng-clue{font-family:var(--th-text,"Thmanyah Serif Text",serif);font-weight:900;color:#f2b33d;
+  font-size:clamp(30px,min(6vw,7vh),58px);margin:0;line-height:1.4;overflow-wrap:anywhere}
+/* مجموعات إجابات / تلميحات */
+.ng-groups{display:grid;gap:10px;width:min(720px,100%)}
+.ng-group{background:#fff6e9;color:#17323a;border-radius:18px;padding:12px 16px;text-align:start;
+  display:grid;gap:4px;border:3px solid transparent;cursor:pointer;width:100%;font:inherit}
+.ng-group.sel{border-color:#ff6b4a;box-shadow:0 0 0 3px rgba(255,107,74,.4)}
+.ng-group .g-ans{font-weight:900;font-size:clamp(19px,3vh,28px);overflow-wrap:anywhere}
+.ng-group .g-who{font-weight:700;color:#4c6268;font-size:clamp(14px,2.1vh,19px)}
+.ng-group .g-count{font-weight:900;color:#0b6e63}
+.ng-clues{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(760px,100%)}
+.ng-clue-chip{background:#fff6e9;color:#17323a;border-radius:999px;padding:.4em 1.2em;font-weight:900;
+  font-size:clamp(19px,3vh,29px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ng-clue-chip.dead{background:rgba(255,246,233,.16);color:#cfe4e2;text-decoration:line-through;box-shadow:none}
+/* رسم */
+.ng-canvas-box{width:min(760px,100%);display:grid;gap:10px;justify-items:center}
+.ng-canvas{width:100%;aspect-ratio:4/3;background:#fffdf6;border-radius:20px;border:4px solid #f2b33d;
+  touch-action:none;cursor:crosshair;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.ng-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.ng-swatch{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid rgba(255,246,233,.5);padding:0}
+.ng-swatch[aria-pressed="true"]{border-color:#f2b33d;box-shadow:0 0 0 3px #0b2a32,0 0 0 6px #f2b33d}
+.ng-chain-img{width:min(620px,100%);aspect-ratio:4/3;object-fit:contain;background:#fffdf6;
+  border-radius:20px;border:4px solid #f2b33d}
+.ng-chain-step{display:grid;gap:8px;justify-items:center;width:100%}
+.ng-chain-step .who{font-weight:900;color:#f2b33d;font-size:clamp(15px,2.2vh,20px)}
+.ng-vote-grid{display:grid;gap:10px;width:min(720px,100%)}
+.ng-vote{background:#fff6e9;color:#17323a;border-radius:18px;padding:12px 16px;text-align:start;cursor:pointer;
+  border:3px solid transparent;font:inherit;font-weight:800;font-size:clamp(16px,2.5vh,22px);width:100%}
+.ng-vote:hover{border-color:#f2b33d}
+.ng-vote img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fffdf6;border-radius:12px}
+@media (max-width:640px){
+  .ng-stand-name{max-width:32%}
+  .ng-btn{padding:.55em 1.1em}
+}
+@media (min-width:1600px){.ng-wrap{max-width:1280px;font-size:19px}}
+@media (prefers-reduced-motion:reduce){body.g-ng *{transition:none!important;animation:none!important}}
+
+/* شخصية كل لعبة: لون مميز داخل الهوية الواحدة */
+body[data-game="wv"] .ng-title .acc{color:#7dd3d8}
+body[data-game="aq"] .ng-title .acc{color:#f2b33d}
+body[data-game="hn"] .ng-title .acc{color:#a7e8d8}
+body[data-game="dc"] .ng-title .acc{color:#ffb4a2}
+body[data-game="wv"] .ng-btn.big{background:#177e89;color:#fff}
+body[data-game="hn"] .ng-btn.big{background:#0b6e63;color:#fff}
+body[data-game="dc"] .ng-btn.big{background:#b83a5c;color:#fff}
+
+/* كشف متدرج: المجموعات والتلميحات تظهر تباعًا لا دفعة واحدة */
+@keyframes ng-pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ng-groups .ng-group,.ng-clues .ng-clue-chip{animation:ng-pop .45s ease both}
+.ng-groups .ng-group:nth-child(2),.ng-clues .ng-clue-chip:nth-child(2){animation-delay:.12s}
+.ng-groups .ng-group:nth-child(3),.ng-clues .ng-clue-chip:nth-child(3){animation-delay:.24s}
+.ng-groups .ng-group:nth-child(4),.ng-clues .ng-clue-chip:nth-child(4){animation-delay:.36s}
+.ng-groups .ng-group:nth-child(5),.ng-clues .ng-clue-chip:nth-child(5){animation-delay:.48s}
+.ng-groups .ng-group:nth-child(6),.ng-clues .ng-clue-chip:nth-child(6){animation-delay:.6s}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="غزال">
+<g stroke="#4a3520" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M17 15 C15 8 18 3 21 1 M21 15 C21 8 25 4 28 3" fill="none" stroke="#3b2d1f" stroke-width="2"/>
+<path d="M30 42 L29 60 M35 43 L35 60 M48 43 L49 60 M53 42 L55 60" fill="none" stroke="#c49460" stroke-width="2.4"/>
+<path d="M26 34 C28 28 50 27 56 32 C60 36 58 44 52 45 L32 45 C27 45 25 39 26 34 Z" fill="#d6a56a"/>
+<path d="M30 36 C26 30 24 24 22 20 L16 18 L10 26 C9 29 11 31 14 31 C18 30 21 32 24 38 Z" fill="#d6a56a"/>
+<path d="M23 14 L28 10 L26 18 Z" fill="#d6a56a"/>
+</g>
+<path d="M28 41 C36 42 46 42 54 40 C50 44 46 45 40 45 L32 45 C29 45 28 43 28 41 Z" fill="#f6ecdb"/>
+<path d="M28 38 C36 37 46 37 55 37" fill="none" stroke="#6b4a2b" stroke-width="1.6"/>
+<path d="M15 21 C13 24 12 27 12 29" fill="none" stroke="#f6ecdb" stroke-width="1.6"/>
+<circle cx="17.5" cy="22" r="1.8" fill="#1f1a12"/><circle cx="16.9" cy="21.3" r="0.6" fill="#fff"/><circle cx="10.4" cy="28" r=".9" fill="#1f1a12"/>
+</svg>

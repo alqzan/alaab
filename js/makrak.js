@@ -1,0 +1,650 @@
+/* واجهة وضع المباراة الكاملة: شاشة مضيف/حكم + جوالات اللاعبين + جهاز واحد احتياطي.
+ * الحالة والمحرك عند المضيف (js/makrak-match.js)، والجوالات ترسل أفعالاً وتستقبل
+ * عرضاً محجوب الأسرار عبر WshNet المشفّرة طرف-لطرف (المفتاح في fragment رابط الدعوة). */
+(function () {
+  "use strict";
+  var app = document.getElementById("mkApp");
+  var params = new URLSearchParams(location.search);
+  var roomKey = window.WshNet ? window.WshNet.keyFromHash() : null;
+  var inviteFp = window.WshNet ? window.WshNet.fpFromHash() : null;
+
+  /* دمج المحتوى: بيانات المباراة + تفضيلات MK_PERSONAL + كلمات «برا السالفة» للشفرة */
+  var DATA = Object.assign({}, window.MK_MATCH);
+  DATA.prefs = (window.MK_PERSONAL || []).concat(DATA.prefs || []);
+  if (window.BR_BANK) DATA.codeWords = DATA.codeWords.concat(window.BR_BANK.map(function (x) { return x.w; }).filter(function (w) { return w.indexOf(" ") < 0; }));
+  /* توحيد خانات الشفرة مع بنك الجوالات (shafra-words: ١٦٠٥ كلمات في ٥ حزم) بدل الاقتصار على ٢٤٠ */
+  if (window.SHAFRA_WORDS && window.SHAFRA_WORDS.packs) DATA.codeWords = DATA.codeWords.concat(window.SHAFRA_WORDS.pool(Object.keys(window.SHAFRA_WORDS.packs)));
+  /* إزالة تكرار كلمات الشفرة عند بناء القائمة (حرفياً وبصيغة «ال»/ة/ى) حتى لا تظهر كلمة بخانتين */
+  if (window.MakrakMatch && window.MakrakMatch.dedupeWords) DATA.codeWords = window.MakrakMatch.dedupeWords(DATA.codeWords);
+
+  var mode = "home"; // home | host | phone | solo
+  var engine = null, net = null, code = "", myPid = null, myName = "";
+  var view = null, lastSig = "", connState = "connecting", rejectNote = "";
+  var ackNote = "", pendingAck = null, joinAt = 0; // تنبيه رفض/غياب تأكيد يظهر للاعب ولا يضيع مع إعادة الرسم
+  var distDraft = null, clueDraft = null; // حالة عدّادات التوزيع واختيار كلمة الشفرة عبر إعادة الرسم
+  var actingAs = "host"; // solo: من يمسك الجهاز الآن
+  /* لعبة منفردة من الكتالوج: makrak.html?game=who&rounds=3 — نفس المحرك بجولات من لعبة وحدة */
+  var ONLY = (window.MakrakMatch ? window.MakrakMatch.GAMES : []).filter(function (g) { return g.id === params.get("game"); })[0] || null;
+  var ROUNDS = Math.max(1, Math.min(9, parseInt(params.get("rounds"), 10) || 3));
+  function engineOpts() { return ONLY ? { only: ONLY.id, rounds: ROUNDS } : {}; } // rounds = جولات داخلية بلعبة واحدة
+  if (ONLY) document.title = ONLY.name;
+  var BADGAME = params.get("game") && !ONLY ? params.get("game") : null; // معرّف خاطئ: تنبيه لا فتح صامت للمباراة الكاملة
+  var soloNames = ["لاعب ١", "لاعب ٢", "لاعبة ٣", "لاعبة ٤"];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  if (window.WshNet && window.WshNet.identityReady) window.WshNet.identityReady.then(function () { if (mode === "host" && view) render(view, true); }); // QR يحمل بصمة المضيف متى جهزت الهوية
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function pname(v, pid) {
+    for (var t = 0; t < 2; t++) { var p = v.teams[t].players.filter(function (x) { return x.pid === pid; })[0]; if (p) return p.name; }
+    return "لاعب";
+  }
+  function btn(label, act, cls) {
+    return '<button type="button" class="mk-btn ' + (cls || "") + '" data-act="' + esc(JSON.stringify(act)) + '">' + label + "</button>";
+  }
+  function inputBtn(label, act, inputId, cls) {
+    return '<button type="button" class="mk-btn ' + (cls || "") + '" data-act="' + esc(JSON.stringify(act)) + '" data-input="' + inputId + '">' + label + "</button>";
+  }
+  function textForm(id, placeholder, label, act) {
+    return '<div class="mk-row"><input class="mk-in" id="' + id + '" maxlength="80" placeholder="' + esc(placeholder) + '" style="flex:1;min-width:180px">' +
+      inputBtn(label, act, id) + "</div>";
+  }
+
+  /* ---------- إرسال الأفعال ---------- */
+  function send(act) {
+    if (mode === "host") {
+      var rh = engine.act({ role: "host" }, act);
+      if (!rh.ok) flash(rh.err || "رفض المحرك هذا الفعل"); else ackNote = "";
+      syncHost();
+    } else if (mode === "solo") {
+      var actor = actingAs === "host" ? { role: "host" } : { role: "player", pid: actingAs };
+      var r = engine.act(actor, act);
+      if (!r.ok) flash(r.err || "رفض المحرك هذا الفعل"); else ackNote = "";
+      renderSolo();
+    } else if (net) { pendingAck = { t: act.t, at: Date.now() }; net.send({ t: "act", act: act }); }
+  }
+  function flash(m) {
+    ackNote = m;
+    var el = document.getElementById("mkAlert");
+    if (el) { el.textContent = "⚠️ " + m; el.style.display = ""; }
+    var f = document.getElementById("mkFlash"); if (f) f.textContent = "⚠️ " + m;
+  }
+  function ackBanner() {
+    return '<p class="mk-alert" id="mkAlert" role="alert"' + (ackNote ? "" : ' style="display:none"') + ">" +
+      (ackNote ? "⚠️ " + esc(ackNote) : "") + "</p>";
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var act; try { act = JSON.parse(b.dataset.act); } catch (err) { return; }
+    if (b.dataset.input) { var inp = document.getElementById(b.dataset.input); act.text = inp ? inp.value.trim() : ""; if (!act.text) { flash("اكتب شيئاً أولاً"); return; } }
+    if (act.t === "_distSubmit") { // توزيع/توقع: قراءة العدّادات مع تحقق قبل الإرسال
+      var vals = [0, 1, 2].map(function (i) { var el = document.getElementById("dist" + i); return el ? +el.textContent : 0; });
+      var lo = act.kind === "distribute" ? 1 : 0, hi = act.kind === "distribute" ? 6 : 10;
+      if (vals.some(function (x) { return x < lo || x > hi; })) {
+        flash(act.kind === "distribute" ? "كل صندوق في التوزيع من ١ إلى ٦ — عدّل العدّادات" : "كل صندوق في التوقع من ٠ إلى ١٠");
+        return;
+      }
+      var sum = vals.reduce(function (s, x) { return s + x; }, 0);
+      if (sum !== 10) { flash("المجموع " + sum + " — لازم يكون ١٠ بالضبط"); return; }
+      ackNote = ""; send({ t: act.kind, values: vals }); return;
+    }
+    if (act.t === "_step") {
+      var mn = act.min != null ? act.min : 0, mx = act.max != null ? act.max : 10;
+      var el2 = document.getElementById("dist" + act.i);
+      var cur = [0, 1, 2].map(function (i) { var x = document.getElementById("dist" + i); return x ? +x.textContent : 0; });
+      cur[act.i] = Math.max(mn, Math.min(mx, cur[act.i] + act.d)); // الموزّع لا يصل ٠ ولا ٧ أصلاً
+      if (el2) el2.textContent = cur[act.i];
+      distDraft = { key: act.key, vals: cur }; // تُحفظ عبر إعادة الرسم
+      var s2 = cur.reduce(function (s, x) { return s + x; }, 0);
+      var sumEl = document.getElementById("distSum"); if (sumEl) sumEl.textContent = "المجموع: " + s2 + " / ١٠";
+      return;
+    }
+    if (act.t === "_acting") { actingAs = act.pid; renderSolo(); return; }
+    if (act.t === "_hostJudge" && mode === "solo") { engine.act({ role: "host" }, { t: "judge", accept: act.accept }); renderSolo(); return; }
+    if (act.t === "_hostAct" && mode === "solo") { engine.act({ role: "host" }, act.inner); renderSolo(); return; }
+    if (act.t === "_clueWord") { // اختيار كلمة الشفرة قبل كتابة التلميح (يُحفظ عبر إعادة الرسم)
+      clueDraft = { key: act.key, word: act.word };
+      app.querySelectorAll("[data-clueword]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true"); b.dataset.clueword = act.word;
+      var sendBtn = document.getElementById("clueSend");
+      if (sendBtn) sendBtn.dataset.act = JSON.stringify({ t: "clue", word: act.word });
+      return;
+    }
+    send(act);
+  });
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("mk-in")) {
+      var b = e.target.parentElement && e.target.parentElement.querySelector("[data-input]");
+      if (b) b.click();
+    }
+  });
+
+  /* ---------- الرئيسية ---------- */
+  function home() {
+    mode = "home";
+    var room = params.get("room") || "";
+    app.innerHTML =
+      (BADGAME ? '<p class="mk-alert" role="alert">⚠️ ما لقينا لعبة بهذا الرابط («' + esc(BADGAME) + '») — اختاروا من الكتالوج، أو العبوا المباراة الكاملة تحت.</p>' : "") +
+      '<p class="mk-kicker">' + (ONLY ? "🏟️ مباراة قصيرة " + ROUNDS + " جولات · حكم وجوالات أو جهاز واحد" : "🏟️ مباراة فرق · ١١ لعبة · حكم وجوالات") + '</p>' +
+      '<h1 class="mk-title"><span>' + (ONLY ? ONLY.icon + " " + esc(ONLY.name) : "مباراة كاملة") + '</span></h1>' +
+      '<p class="mk-sub mk-big">' + (ONLY ? esc(ONLY.how) + " مباراة قصيرة: " + ROUNDS + " جولات داخلية فقط بين فريقين (٢ ضد ٢)، والأكثر نقاطاً داخلها يفوز — ما تتكرر اللعبة كاملة." : "فريقان (٢ ضد ٢) يمشيان طريق ١١ لعبة مصغرة: جرس ومزايدات وشفرة وتمثيل صامت وتخاطر ومعضلة ثقة. نقطة لكل لعبة، والتعادل نقطة لكل فريق، والأكثر بعد ١١ يفوز.") + '</p>' +
+      '<div class="mk-card"><h2>🎙️ أنا المضيف/الحكم</h2>' +
+      '<p class="mk-sub">شاشة كبيرة للعرض والتحكيم، واللاعبون يدخلون من جوالاتهم بـQR. الغرفة مشفّرة طرف-لطرف: المفتاح في رابط الدعوة فقط.</p>' +
+      '<div class="mk-row">' + '<button type="button" class="mk-btn coral" id="mkCreate">أنشئ مباراة</button>' +
+      '<button type="button" class="mk-btn ghost" id="mkSolo">📱 جهاز واحد (بدون جوالات)</button></div></div>' +
+      '<div class="mk-card"><h2>📱 أنا لاعب</h2>' +
+      '<label class="mk-lab" for="mkName">اسمك</label><input class="mk-in" id="mkName" maxlength="24" placeholder="اسمك في المباراة">' +
+      (roomKey ? '<p class="mk-sub">غرفة <b dir="ltr">' + esc(room) + '</b> من رابط الدعوة المشفّر — الرقم للتعريف فقط، والدخول بالمفتاح اللي في الرابط.</p>'
+        : '<label class="mk-lab" for="mkLink">الصق رابط الدعوة كاملاً (أو امسح QR من شاشة المضيف)</label><input class="mk-in" id="mkLink" dir="ltr" placeholder="https://…?room=123456#k=…" autocomplete="off">') +
+      '<div class="mk-row"><button type="button" class="mk-btn teal" id="mkJoin">ادخل المباراة ←</button></div>' +
+      '<p class="mk-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط." : "الرمز الرقمي وحده ما يدخّلك غرفة مشفّرة أبداً (ما يحمل مفتاحاً) — الدخول اليدوي بلصق رابط الدعوة كاملاً هنا، أو مسح QR.") + "</p></div>" +
+      '<p class="mk-sub"><a class="mk-home" href="index.html">← رجوع لألعاب</a></p>';
+    document.getElementById("mkCreate").onclick = createHost;
+    document.getElementById("mkSolo").onclick = startSolo;
+    document.getElementById("mkJoin").onclick = function () {
+      myName = document.getElementById("mkName").value.trim() || "لاعب";
+      if (roomKey) { joinPhone(params.get("room") || ""); return; }
+      var inv = window.WshNet.parseInvite(document.getElementById("mkLink").value);
+      if (!inv) { alert("الصق رابط الدعوة كاملاً مثل ما وصلك (فيه #k=…) — الرمز وحده ما يكفي لغرفة مشفّرة"); return; }
+      roomKey = inv.key; inviteFp = inv.fp; joinPhone(inv.code);
+    };
+  }
+
+  /* ---------- المضيف ---------- */
+  function createHost() {
+    roomKey = window.WshNet.newKey();
+    if (!roomKey) { alert("متصفحك أو رابط الصفحة لا يدعم التشفير (يحتاج HTTPS أو localhost) — ما أنشأنا غرفة غير مشفرة بدون علمك."); return; }
+    mode = "host";
+    code = String(100000 + (window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000 : Math.floor(Math.random() * 900000)));
+    engine = window.MakrakMatch.create(DATA, engineOpts());
+    net = window.WshNet.ns("makrak").host(code, {
+      key: roomKey,
+      onReject: function () { rejectNote = "⚠️ وصلت رسالة غير مشفرة/بمفتاح خاطئ وتم تجاهلها — اللاعب لازم يفتح رابط الدعوة كاملاً أو يمسح QR."; paintConn(); },
+      onMsg: function (pid, m) {
+        if (!m) return;
+        if (m.t === "join") {
+          var rj = engine.act({ role: "player", pid: pid }, { t: "join", name: m.name });
+          if (!rj.ok) net.send(pid, { t: "ack", ok: false, err: rj.err || "تعذّر الدخول", act: "join" });
+          syncHost();
+        }
+        else if (m.t === "ping") { engine.act({ role: "player", pid: pid }, { t: "ping" }); }
+        else if (m.t === "act") {
+          var ra = engine.act({ role: "player", pid: pid }, m.act);
+          net.send(pid, { t: "ack", ok: !!ra.ok, err: ra.ok ? null : (ra.err || "رفض المحرك هذا الفعل"), act: m.act && m.act.t });
+          syncHost();
+        }
+      },
+      onStatus: function (st) { connState = st; paintConn(); }
+    });
+    setInterval(function () {
+      if (mode !== "host") return;
+      var changed = engine.tick();
+      if (changed) syncHost(); else { paintTimer(); if (Date.now() % 4000 < 300) broadcast(); }
+    }, 250);
+    syncHost();
+  }
+  function broadcast() {
+    if (!net || !engine) return;
+    engine.state.teams.forEach(function (tm) {
+      tm.players.forEach(function (p) { net.send(p.pid, { t: "state", v: engine.viewFor({ role: "player", pid: p.pid }) }); });
+    });
+  }
+  function syncHost() { broadcast(); view = engine.viewFor({ role: "host" }); render(view, true); }
+
+  /* ---------- الجوال ---------- */
+  function joinPhone(c) {
+    mode = "phone"; code = c; joinAt = Date.now(); view = null; ackNote = "";
+    try { myPid = sessionStorage.getItem("makrak_pid") || null; } catch (e) {}
+    if (!myPid) { myPid = window.WshNet.newPid("mk"); try { sessionStorage.setItem("makrak_pid", myPid); } catch (e) {} }
+    app.innerHTML = '<div class="mk-card mk-center"><p class="mk-big">📱 جاري الدخول لغرفة ' + esc(c) + "…</p>" +
+      '<p class="mk-sub">إذا طوّلت، تأكد من الرمز وإن المضيف فاتح الغرفة' + (roomKey ? "." : " — وإن غرفته مشفّرة فلازم تفتح رابط الدعوة كاملاً.") + "</p>" + connLine() + "</div>";
+    net = window.WshNet.ns("makrak").join(c, myPid, {
+      key: roomKey, hostFp: inviteFp,
+      onReject: function () { rejectNote = "⚠️ رسائل بمفتاح خاطئ تُتجاهل — افتح رابط الدعوة نفسه الذي عند المضيف."; paintConn(); },
+      onMsg: function (m) {
+        if (!m) return;
+        if (m.t === "state") { view = m.v; render(view, false); }
+        else if (m.t === "ack") {
+          pendingAck = null;
+          if (!m.ok) { flash(m.err || "رفض المحرك هذا الفعل"); if (view) { lastSig = ""; render(view, false); } }
+          else if (ackNote) { ackNote = ""; if (view) { lastSig = ""; render(view, false); } }
+        }
+      },
+      onStatus: function (st) { connState = st; paintConn(); }
+    });
+    var hello = function () { net.send({ t: "join", name: myName }); };
+    hello(); setInterval(hello, 8000); // نبض إعادة اتصال: نفس pid يرجع لمقعده
+    setInterval(function () {
+      if (mode !== "phone") return;
+      net.send({ t: "ping" }); paintTimer();
+      if (!view && Date.now() - joinAt > 6000 && !ackNote) {
+        flash("ما وصلك تأكيد دخول من المضيف — تأكد من الرمز ورابط الدعوة وإن المضيف فاتح الغرفة، أو أعد فتح الرابط");
+        var r = document.getElementById("mkReject"); if (r) r.textContent = "⚠️ " + ackNote;
+      }
+      if (pendingAck && Date.now() - pendingAck.at > 5000) {
+        pendingAck = null; flash("ما وصل تأكيد من المضيف لآخر فعل — تحقق من الاتصال وحاول مرة ثانية");
+        if (view) { lastSig = ""; render(view, false); }
+      }
+    }, 1000);
+  }
+
+  /* ---------- جهاز واحد ---------- */
+  function startSolo() {
+    mode = "solo"; actingAs = "host";
+    engine = window.MakrakMatch.create(DATA, engineOpts());
+    [["solo-a1", 0], ["solo-b1", 1], ["solo-a2", 0], ["solo-b2", 1]].forEach(function (x, i) {
+      engine.act({ role: "player", pid: x[0] }, { t: "join", name: soloNames[i], team: x[1] });
+    });
+    setInterval(function () { if (mode === "solo" && engine.tick()) renderSolo(); else if (mode === "solo") paintTimer(); }, 250);
+    renderSolo();
+  }
+  function renderSolo() {
+    var hostView = engine.viewFor({ role: "host" });
+    var sel = '<div class="mk-card"><h3 style="margin:.2em 0">📱 جهاز واحد — من يمسك الجهاز الآن؟</h3><div class="mk-row">' +
+      '<button type="button" class="mk-btn small ' + (actingAs === "host" ? "" : "ghost") + '" data-act="' + esc(JSON.stringify({ t: "_acting", pid: "host" })) + '">🎙️ الحكم</button>' +
+      hostView.teams.map(function (tm, t) {
+        return tm.players.map(function (p) {
+          return '<button type="button" class="mk-btn small ' + (actingAs === p.pid ? "" : "ghost") + '" data-act="' + esc(JSON.stringify({ t: "_acting", pid: p.pid })) + '">' +
+            (t === 0 ? "🟠 " : "🔵 ") + esc(p.name) + "</button>";
+        }).join("");
+      }).join("") + '</div><p class="mk-sub">مرّروا الجهاز لصاحب الدور، ولا تنظروا لشاشة غيركم وقت الإدخال السري 🤫</p></div>';
+    if (actingAs === "host") { view = hostView; render(view, true, sel); }
+    else { view = engine.viewFor({ role: "player", pid: actingAs }); render(view, false, sel + refereeMini(hostView)); }
+  }
+  function refereeMini(hv) { // الحكم يقدر يتدخل حتى وهو يمرر الجهاز
+    if (hv.phase !== "play" && hv.phase !== "sudden") return "";
+    return '<div class="mk-card mk-ref"><h3>🎙️ الحكم (سريع)</h3><div class="mk-row">' +
+      (hv.paused ? btn("▶️ استئناف", { t: "_hostAct", inner: { t: "resume" } }, "small") : btn("⏸️ إيقاف مؤقت", { t: "_hostAct", inner: { t: "pause" } }, "small ghost")) +
+      btn("✅ قبول", { t: "_hostJudge", accept: true }, "small teal") + btn("❌ رفض", { t: "_hostJudge", accept: false }, "small coral") +
+      "</div></div>";
+  }
+
+  /* ---------- أجزاء مشتركة ---------- */
+  function connText() {
+    var t = { online: "🟢 متصل", connecting: "🟡 جاري الاتصال…", reconnecting: "🟡 انقطع — إعادة اتصال تلقائية…", offline: "🔴 لا إنترنت", local: "🟢 محلي" }[connState] || "🟡…";
+    return t + (mode === "solo" ? " · جهاز واحد" : roomKey ? " · 🔒 مشفّرة طرف-لطرف" : " · ⚠️ غير مشفرة (رمز فقط)");
+  }
+  function connLine() { return '<p class="mk-conn" id="mkConn">' + connText() + '</p><p class="mk-conn" id="mkReject">' + esc(rejectNote) + "</p>"; }
+  function paintConn() {
+    var c = document.getElementById("mkConn"); if (c) c.textContent = connText();
+    var r = document.getElementById("mkReject"); if (r) r.textContent = rejectNote;
+  }
+  function paintTimer() {
+    if (!view) return;
+    var left = view.deadline ? Math.max(0, view.deadline - Date.now()) : view.leftMs;
+    document.querySelectorAll("[data-timer]").forEach(function (el) {
+      el.textContent = left == null ? "" : Math.ceil(left / 1000);
+    });
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      el.textContent = left == null ? "" : Math.max(1, Math.ceil(left / 1000));
+    });
+    var bar = document.getElementById("mkTimerBar");
+    if (bar && view.timerTotal && left != null) bar.style.width = Math.max(0, Math.min(100, left / view.timerTotal * 100)) + "%";
+  }
+  function turnTeam(v) {
+    var g = v.g; if (!g) return -1;
+    if (g.id === "warret" && g.step === "auction") return g.turn;
+    if (g.id === "warret" && g.step === "naming") return g.bidder;
+    if ((g.id === "oskari" || g.id === "silent")) return g.turnTeam;
+    if (g.id === "reveal" && (g.step === "answer" || g.step === "answer2")) return g.winTeam;
+    if (g.id === "who" && g.locked) return g.locked.team;
+    return -1;
+  }
+  function header(v) {
+    var tt = turnTeam(v);
+    var road = '<div class="mk-road">' + v.road.map(function (r, i) {
+      var cls = r.result ? (r.result.winner === "tie" ? "tie" : "w" + r.result.winner) : (i === v.gi && v.phase !== "lobby" && v.phase !== "end" ? "now" : "");
+      return '<div class="cell ' + cls + '"><b>' + (i + 1) + " " + r.icon + "</b>" + esc(r.name) +
+        (r.result ? "<br>" + (r.result.winner === "tie" ? "تعادل 🤝" : "🏆 " + esc(v.teams[r.result.winner].name)) : "") + "</div>";
+    }).join("") + "</div>";
+    var score = '<div class="mk-score">' + [0, 1].map(function (t) {
+      return '<div class="mk-team t' + t + '"><div class="nm">' + (t === 0 ? "🟠 " : "🔵 ") + esc(v.teams[t].name) + "</div>" +
+        '<div class="pts">' + v.teams[t].pts + "</div>" +
+        '<div class="mk-sub">' + v.teams[t].players.map(function (p) { return esc(p.name); }).join(" · ") + "</div>" +
+        (tt === t ? '<span class="turn">⭐ دوره</span>' : "") + "</div>" + (t === 0 ? '<div class="mk-vs">ضد</div>' : "");
+    }).join("") + "</div>";
+    var tot = v.total || 11;
+    var prog = '<div class="mk-prog"><i style="width:' + Math.round((v.phase === "end" ? tot : v.gi) / tot * 100) + '%"></i></div>';
+    var timer = v.timerTotal ? '<div class="mk-timer"><span data-timer>' + Math.ceil((v.leftMs || 0) / 1000) + "</span><small>" + esc(v.timerLabel) + (v.paused ? " · ⏸️ موقوف" : "") + '</small></div><div class="mk-prog"><i id="mkTimerBar" style="width:100%"></i></div>' : "";
+    return road + score + prog + (v.msg ? '<div class="mk-msg">' + esc(v.msg) + "</div>" : "") +
+      '<p class="mk-conn" id="mkFlash"></p>' + timer;
+  }
+  function subBars(v, max) {
+    return [0, 1].map(function (t) {
+      return '<div class="mk-row"><span style="min-width:110px;font-weight:900">' + esc(v.teams[t].name) + ": " + v.g.sub[t] + '</span>' +
+        '<div class="mk-bar"><i style="width:' + Math.min(100, v.g.sub[t] / max * 100) + '%"></i></div></div>';
+    }).join("");
+  }
+  function referee(v) {
+    var g = v.g, h = '<div class="mk-card mk-ref"><h3>🎙️ لوحة الحكم</h3><div class="mk-row">';
+    h += v.paused ? btn("▶️ استئناف", { t: "resume" }, "small") : btn("⏸️ إيقاف مؤقت", { t: "pause" }, "small ghost");
+    if (g && g.pending) h += btn("✅ قبول الإجابة", { t: "judge", accept: true }, "small teal") + btn("❌ رفضها", { t: "judge", accept: false }, "small coral");
+    else if (g && ((g.id === "who" && g.step === "guess") || ((g.id === "oskari" || g.id === "silent") && g.step === "mime" && !g.violation)))
+      h += btn("✅ صح (قالها بصوت)", { t: "judge", accept: true }, "small teal") + btn("❌ غلط", { t: "judge", accept: false }, "small coral");
+    if (g && g.step === "roundEnd") h += btn("الجولة التالية ←", { t: "nextRound" }, "small");
+    h += "</div><div class=\"mk-row\">";
+    if (v.phase !== "end" && v.phase !== "sudden") [0, 1].forEach(function (t) {
+      h += '<span class="mk-sub">' + esc(v.teams[t].name) + ":</span>" +
+        btn("+١", { t: "adjust", team: t, delta: 1 }, "small ghost") + btn("−١", { t: "adjust", team: t, delta: -1 }, "small ghost");
+    });
+    if (v.phase === "countdown") // تخطي قبل البدء بقرار صريح، لا تعادل تلقائي
+      h += btn("⏭️ تخطي: نقطة لـ" + esc(v.teams[0].name), { t: "skipGame", winner: 0 }, "small coral") +
+           btn("⏭️ تخطي: تعادل بقراري", { t: "skipGame", winner: "tie" }, "small ghost") +
+           btn("⏭️ تخطي: نقطة لـ" + esc(v.teams[1].name), { t: "skipGame", winner: 1 }, "small coral");
+    else if (v.phase === "play") h += btn("⏭️ إنهاء اللعبة الآن بنتيجتها", { t: "skipGame" }, "small coral");
+    return h + "</div></div>";
+  }
+
+  /* ---------- العرض الرئيسي ---------- */
+  function render(v, isHost, prefix) {
+    if (!v) return;
+    var sig = JSON.stringify(v, function (k, val) { return k === "leftMs" || k === "lastSeen" ? undefined : val; }) + mode + actingAs;
+    if (sig === lastSig && !prefix) { paintTimer(); return; }
+    // حفظ ما يكتبه اللاعب حتى لا يضيع مع تحديث الحالة
+    var saved = {}, focusId = null;
+    app.querySelectorAll("input.mk-in").forEach(function (i) { if (i.value) saved[i.id] = i.value; if (document.activeElement === i) focusId = i.id; });
+    lastSig = sig;
+    var h = (prefix || "") + connLine() + ackBanner();
+    if (v.phase === "lobby") h += isHost ? lobbyHost(v) : lobbyPhone(v);
+    else if (v.phase === "countdown") h += header(v) + '<div class="mk-card mk-center"><p class="mk-kicker">' + (v.only ? "مباراة قصيرة · " + (v.roundsTarget || ROUNDS) + " جولات داخلية" : "اللعبة " + (v.gi + 1) + " من " + (v.total || 11)) + "</p>" +
+      '<h1 class="mk-title">' + v.gameMeta.icon + " " + esc(v.gameMeta.name) + '</h1><p class="mk-sub mk-big">' + esc(v.gameMeta.how) + '</p>' +
+      '<div class="mk-count" data-count>3</div></div>' + (isHost ? referee(v) : "");
+    else if (v.phase === "result") {
+      var r = v.results[v.gi];
+      h += header(v) + '<div class="mk-card mk-center"><p class="mk-big">' + v.gameMeta.icon + " " + esc(v.gameMeta.name) + " — " +
+        (r.winner === "tie" ? "تعادل، نقطة لكل فريق 🤝" : "فاز «" + esc(v.teams[r.winner].name) + "» 🏆") + "</p>" +
+        '<p class="mk-sub">' + esc(r.detail || "") + " · النتيجة داخل اللعبة: " + r.sub[0] + " — " + r.sub[1] + "</p>" +
+        (isHost ? btn(v.gi + 1 >= (v.total || 11) ? "النتيجة النهائية ←" : "اللعبة التالية: " + esc(v.road[v.gi + 1].name) + " ←", { t: "nextGame" }, "coral")
+                : '<p class="mk-wait">⏳ تتقدم تلقائياً بعد ثوانٍ…</p>') + '<p class="mk-sub">تتقدم تلقائياً بعد ٩ ثوانٍ — الحكم يقدر يضغط الحين أو يوقف مؤقتاً</p></div>' + (isHost ? referee(v) : "");
+    }
+    else if (v.phase === "end") {
+      var w = v.teams[0].pts === v.teams[1].pts ? null : (v.teams[0].pts > v.teams[1].pts ? 0 : 1);
+      h += header(v) + '<div class="mk-card mk-center"><p class="mk-kicker">🏁 انتهت المباراة</p>' +
+        '<h1 class="mk-title">' + (w == null ? "تعادل!" : "🏆 " + esc(v.teams[w].name)) + "</h1>" +
+        '<p class="mk-big">' + v.teams[0].pts + " — " + v.teams[1].pts + "</p>" +
+        (isHost ? btn(v.only ? "🔁 العبوها مرة ثانية بنفس الفرق" : "🔁 مباراة جديدة بنفس الفرق", { t: "rematch" }, "coral") : '<p class="mk-wait">شكراً للعب! 🎉</p>') + "</div>";
+    }
+    else h += header(v) + gamePanel(v, isHost) + (isHost ? referee(v) : "");
+    app.innerHTML = h;
+    Object.keys(saved).forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = saved[id]; });
+    if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
+    paintTimer(); paintConn();
+  }
+
+  function lobbyHost(v) {
+    var link = window.WshNet.invite(location.origin.replace(/^null$/, "file://") + location.pathname + "?room=" + code, roomKey);
+    var pairGame = v.only === "telepathy" || v.only === "izhalni";
+    var ready = pairGame ? v.teams[0].players.length >= 2 && v.teams[1].players.length >= 2 : v.teams[0].players.length > 0 && v.teams[1].players.length > 0;
+    var ideal = v.teams[0].players.length === 2 && v.teams[1].players.length === 2;
+    return '<p class="mk-kicker">🏟️ غرفة المباراة</p><h1 class="mk-title">غرفة المباراة <span>' + (mode === "solo" ? "جهاز واحد" : code) + "</span></h1>" +
+      (mode === "solo" ? '<p class="mk-sub">وضع الجهاز الواحد: الحكم يدير ويسجّل، والجهاز يمرّ بين اللاعبين وقت الإدخال السري.</p>'
+        : '<div class="mk-card"><div class="mk-qr">' + qrSvg(link) + '</div>' +
+          '<p class="mk-sub mk-center">اللاعبون يمسحون QR أو يفتحون رابط الدعوة كاملاً (فيه مفتاح التشفير) — الرمز وحده لا يكفي، ولا تشارك الرابط إلا مع لاعبيك.</p>' +
+          '<p class="mk-sub" style="word-break:break-all;text-align:center">' + esc(link) + "</p></div>") +
+      '<div class="mk-players">' + [0, 1].map(function (t) {
+        return '<div class="mk-card"><h2>' + (t === 0 ? "🟠" : "🔵") + " " + esc(v.teams[t].name) + " (" + v.teams[t].players.length + ')</h2>' +
+          (v.teams[t].players.length ? v.teams[t].players.map(function (p) {
+            return '<p><span class="mk-dot' + (p.online || mode === "solo" ? "" : " off") + '"></span>' + esc(p.name) + " " +
+              btn("↔️ نقل للفريق الثاني", { t: "movePlayer", pid: p.pid }, "small ghost") + "</p>";
+          }).join("") : '<p class="mk-sub">⏳ بانتظار لاعبين…</p>') + "</div>";
+      }).join("") + "</div>" +
+      '<div class="mk-card"><div class="mk-row">' +
+      btn(v.only ? "▶️ ابدأوا «" + esc(v.gameMeta.name) + "» (" + (v.roundsTarget || ROUNDS) + " جولات داخلية)" : "▶️ ابدأ المباراة (١١ لعبة)", { t: "startMatch" }, "coral") + "</div>" +
+      '<p class="mk-sub">' + (ideal ? "✅ ٢ ضد ٢ — التشكيلة المثالية!" : ready ? "تقدر تبدأ، والمثالي ٢ ضد ٢ (يقبل المحرك ١–٤ لكل فريق)." : pairGame ? "هذي اللعبة تحتاج لاعبين بكل فريق (٢ ضد ٢) — لاعب وحده ما يطابق نفسه." : "يحتاج كل فريق لاعباً واحداً على الأقل للبدء.") + "</p></div>";
+  }
+  function lobbyPhone(v) {
+    var t = v.you.team;
+    return '<div class="mk-card mk-center"><p class="mk-big">✅ أنت داخل المباراة' + (t >= 0 ? " مع «" + esc(v.teams[t].name) + "» " + (t === 0 ? "🟠" : "🔵") : "") + "</p>" +
+      '<p class="mk-sub">زملاؤك: ' + (t >= 0 ? v.teams[t].players.map(function (p) { return esc(p.name); }).join(" · ") : "") + "</p>" +
+      '<p class="mk-wait">⏳ بانتظار الحكم يبدأ المباراة…<br>خلك جاهز: جرسك ومزايداتك وإجاباتك السرية من هذا الجوال 📱</p></div>' + header(v);
+  }
+
+  /* ---------- لوحات الألعاب ---------- */
+  function gamePanel(v, isHost) {
+    var g = v.g, me = v.you, pid = me.pid, myTeam = me.team;
+    var h = '<div class="mk-card"><p class="mk-kicker">' + (v.only ? "مباراة قصيرة · " + (v.roundsTarget || ROUNDS) + " جولات" : "اللعبة " + (v.gi + 1) + "/" + (v.total || 11)) + " · " + v.gameMeta.icon + " " + esc(v.gameMeta.name) + "</p>" +
+      '<details><summary class="mk-sub" style="cursor:pointer">📜 القواعد</summary><p class="mk-sub">' + esc(v.gameMeta.how) + "</p></details>";
+    var wait = function (m) { return '<p class="mk-wait">' + m + "</p>"; };
+
+    if (g.id === "who") {
+      h += '<p class="mk-big mk-center">الفئة: ' + esc(g.cat) + "</p>" + subBars(v, g.target);
+      if (isHost) h += '<div class="mk-secret">🔒 للحكم: الاسم هو <b>' + esc(g.queue[g.idx]) + "</b> (" + (g.idx + 1) + "/" + g.queue.length + ")</div>";
+      if (g.step === "buzz") {
+        if (!isHost && (g.onlyTeam === null || g.onlyTeam === myTeam))
+          h += '<button type="button" class="mk-buzz" data-act="' + esc(JSON.stringify({ t: "buzz" })) + '">🔔<br>أنا أعرفه!</button>';
+        else h += wait(g.onlyTeam === null ? "🔔 أسرع جرس يخمّن!" : "الفرصة لـ«" + esc(v.teams[g.onlyTeam].name) + "» وحدهم");
+      } else if (g.step === "guess") {
+        h += '<p class="mk-big mk-center">🔔 ' + esc(pname(v, g.locked.pid)) + " يخمّن…</p>";
+        if (!isHost && g.locked.pid === pid) h += textForm("whoGuess", "اكتب الاسم… أو قله بصوت والحكم يحكّم", "خمّن", { t: "guess" });
+        if (g.pending) h += '<p class="mk-big mk-center">التخمين: «' + esc(g.pending.text || "سرّي") + "»</p>";
+      }
+    }
+    else if (g.id === "reveal") {
+      h += subBars(v, 2) + '<p class="mk-sub">الجولة ' + (g.round + 1) + " من " + (v.only ? (v.roundsTarget || ROUNDS) : 3) + "</p>";
+      if (isHost) h += '<div class="mk-secret">🔒 للحكم: المخفي <b>' + esc(g.item.a) + "</b><br>" + g.item.c.map(function (c, i) { return (i + 1) + ". " + esc(c); }).join("<br>") + "</div>";
+      if (g.step === "bid") {
+        h += '<p class="mk-big">مزايدة سرية ٢٥ ثانية: كم تلميحاً تحتاجون؟ (الأقل يبدأ، السقف ' + g.cap + " — اللي ما يزايد ينحسب له السقف)</p>";
+        if (!isHost) {
+          h += '<div class="mk-opts">' + Array.from({ length: g.cap }, function (_, i) {
+            return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "bid", value: i + 1 })) + '">' + (i + 1) + " تلميح</button>";
+          }).join("") + "</div>" + (g.bids[myTeam] != null && g.bids[myTeam] !== "locked" ? '<p class="mk-sub">مزايدتكم: ' + g.bids[myTeam] + " — تقدرون تغيّرونها قبل ما يقفل الخصم</p>" : "");
+        } else h += '<p class="mk-sub">المزايدات: ' + g.bids.map(function (b, t) { return esc(v.teams[t].name) + ": " + (b == null ? "⏳" : b); }).join(" · ") + "</p>";
+      } else {
+        if (!isHost && g.item.c && g.item.c.length)
+          h += '<div class="mk-secret">🔎 تلميحاتكم (' + g.cluesShown + " من " + (g.clueTotal || g.cluesShown) + " — تنكشف واحداً واحداً):<br>" + g.item.c.map(function (c, i) { return (i + 1) + ". " + esc(c); }).join("<br>") + "</div>";
+        else if (!isHost) h += wait("الخصم يرى تلميحاته ويجيب… إذا غلط، التلميحات كلها لكم!");
+        var canAnswer = !isHost && (g.step === "race" || myTeam === g.winTeam);
+        if (canAnswer) h += textForm("revealAns", "وش المخفي؟", "أجب", { t: "answer" });
+        if (g.pending) h += '<p class="mk-big">الإجابة: «' + esc(g.pending.text || "سرّية") + "» — الحكم يقرر</p>";
+        if (g.step === "roundEnd") h += '<p class="mk-big mk-center">المخفي كان: «' + esc(g.item.a) + "»</p>";
+      }
+    }
+    else if (g.id === "warret") {
+      h += subBars(v, 2) + '<p class="mk-sub">الجولة ' + (g.round + 1) + " من " + (v.only ? (v.roundsTarget || ROUNDS) : 3) + '</p><p class="mk-big mk-center">القائمة: ' + esc(g.list.q) + "</p>";
+      if (isHost && g.list.ex) h += '<div class="mk-secret">🔒 أمثلة للحكم: ' + esc(g.list.ex) + "</div>";
+      if (g.step === "auction") {
+        h += '<p class="mk-big mk-center">المزايدة الحالية: <b>' + g.bid + "</b>" + (g.bidder != null ? " على «" + esc(v.teams[g.bidder].name) + "»" : " — افتحوا المزايدة من ٣") +
+          "<br>الدور: «" + esc(v.teams[g.turn].name) + "» ⭐ · ١٥ ثانية للدور (انتهاؤها = تمرير، والمرّر ما يرجع)</p>";
+        if (!isHost && myTeam === g.turn) {
+          h += '<div class="mk-opts">' + [1, 2, 3].map(function (d) {
+            var val = Math.max(3, g.bid + d); if (val > 15) return "";
+            return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "raise", value: val })) + '">أزايد ' + val + "</button>";
+          }).join("") + "</div>" + '<div class="mk-row">' + btn("✋ أمرّر", { t: "pass" }, "ghost") + "</div>";
+        }
+      } else if (g.step === "naming" || g.step === "roundEnd") {
+        var valid = g.items.filter(function (x) { return x.valid; }).length;
+        h += '<p class="mk-big">' + esc(pname(v, g.namer)) + " يسمّي: " + valid + " صحيحة من " + g.bid + '</p>' +
+          '<div class="mk-prog"><i style="width:' + Math.min(100, valid / g.bid * 100) + '%"></i></div>' +
+          '<ul class="mk-items">' + g.items.map(function (x, i) {
+            return '<li class="' + (x.valid ? "" : "struck") + '">' +
+              (isHost && g.step === "naming" ? '<button type="button" title="شطب/إرجاع" data-act="' + esc(JSON.stringify({ t: "strike", i: i })) + '">' + esc(x.text) + (x.valid ? " ✓" : " ✗") + "</button>" : esc(x.text)) + "</li>";
+          }).join("") + "</ul>";
+        if (g.step === "naming" && !isHost && pid === g.namer) h += textForm("warretItem", "عنصر واحد كل مرة…", "أضف", { t: "item" });
+        if (g.step === "naming" && isHost) h += '<p class="mk-sub">المسمّي يكتب من جواله (قناة وحدة) — الحكم يشطب الخاطئ بضغط العنصر.</p>' +
+          '<div class="mk-row">' + btn("⏹️ إنهاء التسمية واحتسابها", { t: "endNaming" }, "coral") + "</div>";
+      }
+    }
+    else if (g.id === "shafra") {
+      h += subBars(v, 4);
+      [0, 1].forEach(function (t) {
+        var tm = g.teams[t];
+        h += '<p class="mk-sub"><b>' + esc(v.teams[t].name) + "</b>: " + tm.solved.filter(Boolean).length + "/٥ كلمات · التلميح: " +
+          esc(pname(v, tm.giver)) + " ← التخمين: " + esc(pname(v, tm.guesser)) + "</p>";
+      });
+      h += '<div class="mk-slots">' + g.words.map(function (w, i) {
+        var solved = myTeam >= 0 ? g.teams[myTeam].solved[i] : (g.teams[0].solved[i] || g.teams[1].solved[i]);
+        return '<span class="mk-slot' + (solved ? " solved" : "") + '">' + esc(w) + "</span>";
+      }).join("") + "</div>";
+      if (isHost) {
+        h += '<div class="mk-secret">🔒 للحكم: الكلمات: <b>' + g.words.map(esc).join(" · ") + "</b></div>";
+        g.teams.forEach(function (tm, t) {
+          if (tm.clue && tm.clue.status === "review")
+            h += '<p class="mk-big">' + esc(v.teams[t].name) + " يلمّح لـ«" + esc(g.words[tm.clue.word]) + "» بـ: «" + esc(tm.clue.text) + "»</p>" +
+              '<div class="mk-row">' + btn("✅ قبول التلميح", { t: "clueJudge", team: t, accept: true }, "teal") +
+              btn("❌ رفضه", { t: "clueJudge", team: t, accept: false }, "coral") + "</div>";
+          if (tm.lastGuess)
+            h += '<p class="mk-sub">آخر تخمين خاطئ آلياً من ' + esc(v.teams[t].name) + ": «" + esc(tm.lastGuess.text) + "» (الكلمة: " + esc(g.words[tm.lastGuess.word]) + ")</p>" +
+              '<div class="mk-row">' + btn("✅ احتسابه صح (صيغة مقبولة)", { t: "acceptGuess", team: t }, "small teal") + "</div>";
+        });
+      } else if (myTeam >= 0) {
+        var mine = g.teams[myTeam];
+        if (pid === mine.giver && !mine.clue) {
+          var clueKey = v.gi + ":" + pid;
+          var selWord = (clueDraft && clueDraft.key === clueKey && !mine.solved[clueDraft.word]) ? clueDraft.word
+            : mine.solved.findIndex(function (x) { return !x; });
+          h += '<p class="mk-big">اختر كلمة واكتب تلميحاً من كلمة واحدة:</p><div class="mk-opts">' +
+            g.words.map(function (w, i) {
+              return mine.solved[i] ? "" : '<button type="button" class="mk-opt" data-clueword="' + i + '" aria-pressed="' + (i === selWord) + '" data-act="' + esc(JSON.stringify({ t: "_clueWord", word: i, key: clueKey })) + '">' + esc(w) + "</button>";
+            }).join("") + '</div><div class="mk-row"><input class="mk-in" id="clueText" maxlength="30" placeholder="تلميح واحد…" style="flex:1;min-width:160px">' +
+            '<button type="button" class="mk-btn" id="clueSend" data-input="clueText" data-act="' + esc(JSON.stringify({ t: "clue", word: selWord })) + '">أرسل للحكم</button></div>';
+        } else if (pid === mine.giver && mine.clue)
+          h += wait(mine.clue.status === "review" ? "⏸️ تلميحك عند الحكم والمؤقت واقف…" : "✅ تلميحك «" + esc(mine.clue.text) + "» وصل زميلك — يخمّن الآن");
+        else if (pid === mine.guesser) {
+          if (mine.clue && mine.clue.status === "approved")
+            h += '<p class="mk-big mk-center">التلميح: «' + esc(mine.clue.text) + '» — وش الكلمة؟</p>' +
+              textForm("shafraGuess", "الكلمة…", "خمّن", { t: "guessWord", word: mine.clue.word });
+          else h += wait("⏳ زميلك يجهّز تلميحاً يراجعه الحكم…");
+        }
+      }
+    }
+    else if (g.id === "oskari" || g.id === "silent") {
+      h += '<p class="mk-big mk-center">دور «' + esc(v.teams[g.turnTeam].name) + "» ⭐ · البطاقات: " + g.got[0] + " — " + g.got[1] +
+        "<br>الممثل: " + esc(pname(v, g.actor)) + " 🎭 · المخمّن: " + esc(pname(v, g.guesser)) + "</p>";
+      if (isHost) h += '<div class="mk-secret">🔒 للحكم: البطاقة <b>' + esc(g.cards[g.cardIdx]) + "</b></div>";
+      if (!isHost && pid === g.actor) h += '<div class="mk-secret mk-center"><span class="mk-big">🎭 مثّل: ' + esc(g.card || "") + "</span><br>بلا كلام ولا إشارة حروف!</div>" +
+        '<div class="mk-row" style="justify-content:center">' + btn("⏭️ تخطي البطاقة (باقي " + Math.max(0, (g.skipMax || 3) - (g.skips || 0)) + ")", { t: "skipCard" }, "ghost") + "</div>";
+      if (!isHost && pid === g.guesser && !g.violation) h += textForm("mimeGuess", "وش يمثّل؟ اكتب أو قل بصوت", "خمّن", { t: "guess" });
+      if (g.pending) h += '<p class="mk-big mk-center">التخمين: «' + esc(g.pending.text || "سرّي") + "»</p>";
+      if (g.violation) {
+        h += '<p class="mk-big mk-center">🚨 مخالفة مرصودة! المؤقت واقف والحكم يقرر</p>';
+        if (isHost) h += '<div class="mk-row" style="justify-content:center">' +
+          btn("🚨 مخالفة ثابتة — تُلغى البطاقة", { t: "ruleViolation", upheld: true }, "coral") +
+          btn("✅ لا مخالفة — كمّلوا", { t: "ruleViolation", upheld: false }, "teal") + "</div>";
+      } else if (!isHost && myTeam >= 0 && myTeam !== g.turnTeam)
+        h += '<div class="mk-row" style="justify-content:center"><button type="button" class="mk-btn coral" ' +
+          (g.challenges[myTeam] > 0 ? "" : "disabled") + ' data-act="' + esc(JSON.stringify({ t: "violation" })) + '">🚨 مخالفة! (باقي ' + g.challenges[myTeam] + ")</button></div>";
+      if (isHost && !g.violation) h += '<div class="mk-row">' + btn("⏭️ تخطي البطاقة (باقي " + Math.max(0, (g.skipMax || 3) - (g.skips || 0)) + ")", { t: "skipCard" }, "small ghost") + "</div>";
+    }
+    else if (g.id === "impossible") {
+      h += subBars(v, v.only ? (v.roundsTarget || ROUNDS) : 3) + '<p class="mk-big mk-center">' + esc(g.riddle.q) + "</p>";
+      if (isHost) h += '<div class="mk-secret">🔒 للحكم: الجواب <b>' + esc(g.riddle.a) + "</b> — " + esc(g.riddle.why) + "</div>";
+      if (g.step === "lock") {
+        if (!isHost && g.answers[myTeam] == null) h += textForm("impAns", "إجابتكم السرية…", "اقفل الإجابة 🔒", { t: "answer" });
+        else h += wait(g.answers.map(function (a, t) { return esc(v.teams[t].name) + ": " + (a == null ? "⏳ يكتب" : "🔒 قفل"); }).join(" · "));
+      } else if (g.step === "countReveal") {
+        h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">انقفلت الإجابات… الكشف 🧩</p>';
+      } else {
+        h += [0, 1].map(function (t) {
+          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> «" + esc(g.answers[t] || "—") + "» " +
+            (g.judged[t] == null ? (isHost ? btn("✅ صح", { t: "judgeTeam", team: t, accept: true }, "small teal") + " " + btn("❌ غلط", { t: "judgeTeam", team: t, accept: false }, "small coral") : "⏳ الحكم يحكّم")
+              : g.judged[t] ? "✅" : "❌") + "</div>";
+        }).join("") + '<p class="mk-big mk-center">الجواب: «' + esc(g.riddle.a) + "» — " + esc(g.riddle.why) + "</p>";
+      }
+    }
+    else if (g.id === "telepathy") {
+      h += subBars(v, v.only ? (v.roundsTarget || ROUNDS) : 4) + '<p class="mk-big mk-center">الموضوع: ' + esc(g.prompt) + "</p>";
+      if (g.step === "write") {
+        var inPair = myTeam >= 0 && g.pairs[myTeam].indexOf(pid) >= 0;
+        if (!isHost && inPair && g.inputs[pid] == null) h += textForm("teleWord", "كلمة واحدة سرّية…", "أرسل سرًّا 🧠", { t: "write" });
+        else h += wait("الزميلان يكتبان بنفس الوقت… " + g.pairs.map(function (pr, t) {
+          return esc(v.teams[t].name) + ": " + pr.map(function (x) { return g.inputs[x] == null ? "⏳" : "🔒"; }).join(" ");
+        }).join(" · "));
+      } else {
+        h += [0, 1].map(function (t) {
+          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> " +
+            g.pairs[t].map(function (x) { return esc(pname(v, x)) + ": «" + esc(g.inputs[x] || "—") + "»"; }).join(" · ") +
+            (g.matched[t] ? " 🧠 تطابق!" : " 🌗 لا تطابق") +
+            (isHost && !g.autoTele ? ' <span class="mk-row">' + btn(g.matched[t] ? "إلغاء الاحتساب" : "احتسابها قريبة ✅", { t: "toggleMatch", team: t }, "small ghost") + "</span>" : "") + "</div>";
+        }).join("");
+        if (g.autoTele) h += wait("✅ التطابق الحرفي انحسب تلقائياً — الجولة التالية بعد ثوانٍ");
+        else if (isHost) h += '<div class="mk-row">' + btn("تأكيد والجولة التالية ←", { t: "confirmTele" }, "coral") + "</div>";
+      }
+    }
+    else if (g.id === "distribute") {
+      h += subBars(v, 30) + '<p class="mk-big mk-center">' + esc(g.theme.q) + "</p>" +
+        '<details open><summary class="mk-sub" style="cursor:pointer">🪙 جدول العوائد</summary><table class="mk-table">' +
+        "<tr><th>توقّعك لتوكنات الخصم</th><th>نقاطك</th></tr>" +
+        "<tr><td>تطابق كامل (١٠ في أماكنها)</td><td>١٠</td></tr>" +
+        "<tr><td>كل توكن في غير مكانه</td><td>ينقص نقطة</td></tr>" +
+        "<tr><td>توزيعك أنت</td><td>هدفه يصعّب توقّع الخصم (١–٦ لكل صندوق)</td></tr></table></details>";
+      if (g.step === "input") {
+        var role = myTeam >= 0 ? (g.roles[myTeam].distributor === pid ? "distribute" : g.roles[myTeam].predictor === pid ? "predict" : null) : null;
+        var mineDone = myTeam >= 0 && ((role === "distribute" && g.dist[myTeam]) || (role === "predict" && g.pred[myTeam]));
+        h += '<p class="mk-sub">' + [0, 1].map(function (t) {
+          return esc(v.teams[t].name) + ": موزّع " + esc(pname(v, g.roles[t].distributor)) + (g.dist[t] ? " 🔒" : " ⏳") +
+            " · متوقّع " + esc(pname(v, g.roles[t].predictor)) + (g.pred[t] ? " 🔒" : " ⏳");
+        }).join("<br>") + "</p>";
+        if (!isHost && role && !mineDone) {
+          var distKey = v.gi + ":" + g.round + ":" + role + ":" + pid;
+          var draftVals = (distDraft && distDraft.key === distKey) ? distDraft.vals : [4, 3, 3];
+          var cMin = role === "distribute" ? 1 : 0, cMax = role === "distribute" ? 6 : 10;
+          h += '<p class="mk-big">' + (role === "distribute" ? "وزّع ١٠ توكنات سرًّا (١–٦ لكل صندوق):" : "توقّع توزيع الخصم (٠–١٠ لكل صندوق، المجموع ١٠):") + "</p>" +
+            g.theme.boxes.map(function (b, i) {
+              return '<div class="mk-stepper"><span class="mk-big">' + esc(b) + '</span><span>' +
+                '<button type="button" data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: -1, min: cMin, max: cMax, key: distKey })) + '">−</button> ' +
+                '<span class="val" id="dist' + i + '">' + draftVals[i] + "</span> " +
+                '<button type="button" data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: 1, min: cMin, max: cMax, key: distKey })) + '">+</button></span></div>';
+            }).join("") +
+            '<p class="mk-big mk-center" id="distSum">المجموع: ' + draftVals.reduce(function (s, x) { return s + x; }, 0) + ' / ١٠</p><div class="mk-row" style="justify-content:center">' +
+            '<button type="button" class="mk-btn coral" data-act="' + esc(JSON.stringify({ t: "_distSubmit", kind: role })) + '">اقفل سرًّا 🔒</button></div>';
+        } else if (!isHost) h += wait(mineDone ? "🔒 انقفل إدخالك — ننتظر الباقين للكشف" : "زميلك يوزّع/يتوقّع الآن…");
+      } else if (g.step === "countReveal") {
+        h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">الكشف… 🪙</p>';
+      } else {
+        h += '<table class="mk-table"><tr><th></th>' + g.theme.boxes.map(function (b) { return "<th>" + esc(b) + "</th>"; }).join("") + "<th>نقاط التوقّع</th></tr>" +
+          [0, 1].map(function (t) {
+            return "<tr><td><b>" + esc(v.teams[t].name) + " وزّع</b></td>" + g.dist[t].map(function (x) { return "<td>" + x + "</td>"; }).join("") +
+              "<td rowspan=\"2\">+" + g.gained[t] + "</td></tr><tr><td>وتوقّع للخصم</td>" + g.pred[t].map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>";
+          }).join("") + "</table>";
+      }
+    }
+    else if (g.id === "trust") {
+      h += subBars(v, 22) + '<p class="mk-big mk-center">' + esc(g.scene) + "</p>" +
+        '<table class="mk-table"><tr><th></th><th>الخصم: عون 🤝</th><th>الخصم: تخريب 😈</th></tr>' +
+        "<tr><th>أنت: عون 🤝</th><td>٣ / ٣</td><td>٠ / ٥</td></tr>" +
+        "<tr><th>أنت: تخريب 😈</th><td>٥ / ٠</td><td>١ / ١</td></tr></table>" +
+        '<p class="mk-sub mk-center">الجولة ' + (g.round + 1) + "/" + (g.totalRounds || 5) + (g.round === (g.totalRounds || 5) - 1 ? " · الأخيرة ×٢!" : "") + " · القائدان: " +
+        g.captains.map(function (c, t) { return esc(v.teams[t].name) + ": " + esc(pname(v, c)); }).join(" · ") + "</p>";
+      if (g.step === "discuss") {
+        h += wait("🗣️ وقت النقاش: تقنعون الخصم بالعون… وتصدّقونه؟");
+        if (isHost) h += '<div class="mk-row" style="justify-content:center">' + btn("إنهاء النقاش والاقفال ←", { t: "endDiscuss" }, "coral") + "</div>";
+      } else if (g.step === "lock") {
+        if (!isHost && myTeam >= 0 && g.captains[myTeam] === pid && g.choices[myTeam] == null)
+          h += '<div class="mk-opts"><button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "choose", choice: "help" })) + '">🤝 عون</button>' +
+            '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "choose", choice: "sabotage" })) + '">😈 تخريب</button></div>';
+        else h += wait(g.choices.map(function (c, t) { return esc(v.teams[t].name) + ": " + (c == null ? "⏳ يقرر" : "🔒 قفل"); }).join(" · "));
+      } else if (g.step === "countReveal") {
+        h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">انقفل القراران… الكشف 🤝</p>';
+      } else if (g.gained) {
+        h += '<p class="mk-big mk-center">' + [0, 1].map(function (t) {
+          return esc(v.teams[t].name) + ": " + (g.choices[t] === "help" ? "عون 🤝" : "تخريب 😈") + " (+" + g.gained[t] + ")";
+        }).join(" · ") + "</p>";
+      }
+    }
+    else if (g.id === "izhalni") {
+      h += subBars(v, v.only ? (v.roundsTarget || ROUNDS) : 4) + '<p class="mk-big mk-center">' + esc(g.item.q) + "</p>" +
+        '<p class="mk-sub mk-center">' + [0, 1].map(function (t) {
+          return esc(v.teams[t].name) + ": " + esc(pname(v, g.roles[t].subject)) + " يجاوب عن نفسه، و" + esc(pname(v, g.roles[t].predictor)) + " يتوقّع";
+        }).join("<br>") + "</p>";
+      if (g.step === "input") {
+        var myRole = myTeam >= 0 ? (g.roles[myTeam].subject === pid ? "self" : g.roles[myTeam].predictor === pid ? "predict" : null) : null;
+        var doneMe = myTeam >= 0 && ((myRole === "self" && g.self[myTeam] != null) || (myRole === "predict" && g.pred[myTeam] != null));
+        if (!isHost && myRole && !doneMe)
+          h += '<p class="mk-big">' + (myRole === "self" ? "جاوب عن نفسك سرًّا:" : "توقّع إجابة زميلك سرًّا:") + '</p><div class="mk-opts">' +
+            g.item.o.map(function (o, i) {
+              return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: myRole, value: i })) + '">' + esc(o) + "</button>";
+            }).join("") + "</div>";
+        else h += wait(doneMe ? "🔒 انقفلت إجابتك — ننتظر الباقين" : "الإجابات السرية تنقفل…");
+      } else {
+        h += [0, 1].map(function (t) {
+          var match = g.self[t] != null && g.self[t] === g.pred[t];
+          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> " + esc(pname(v, g.roles[t].subject)) +
+            " قال «" + esc(g.self[t] != null ? g.item.o[g.self[t]] : "—") + "» · التوقّع «" + esc(g.pred[t] != null ? g.item.o[g.pred[t]] : "—") + "» " +
+            (match ? "💘 تطابق!" : "🌗") + "</div>";
+        }).join("");
+      }
+    }
+    return h + "</div>";
+  }
+
+  home();
+})();

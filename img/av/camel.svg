@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="بعير">
+<g stroke="#5a3f20" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M26 44 L25 60 M31 45 L31 60 M44 45 L45 60 M49 44 L51 60" fill="none" stroke-width="2.6"/>
+<path d="M20 40 C20 30 26 28 30 30 C33 20 40 20 42 28 C45 22 52 24 54 32 C57 40 54 46 48 47 L26 47 C22 47 20 44 20 40 Z" fill="#cf9f63"/>
+<path d="M54 34 C58 36 60 40 59 44" fill="none"/>
+<path d="M24 37 C18 33 16 26 14 18 L8 18 C6 18 4 16 5 13 C6 10 10 9 14 10 C18 11 21 14 22 18 C24 26 27 31 30 34 Z" fill="#d6aa6e"/>
+<path d="M11 9 L12 6.5 L14 9" fill="#d6aa6e"/>
+</g>
+<circle cx="12" cy="13" r="1.8" fill="#1f1a12"/><circle cx="11.4" cy="12.3" r="0.6" fill="#fff"/><path d="M5 15.5 Q7 16.5 8.5 15.5" fill="none" stroke="#5a3f20" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M33 30 C36 25 39 26 40 29" fill="none" stroke="#a97a43" stroke-width="1.4"/>
+</svg>

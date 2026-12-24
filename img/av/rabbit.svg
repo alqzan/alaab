@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="أرنب">
+<g stroke="#5a4636" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="24" cy="12" rx="4.5" ry="11" transform="rotate(-18 24 12)" fill="#c9ae8e"/>
+<ellipse cx="33" cy="11" rx="4.5" ry="11" transform="rotate(10 33 11)" fill="#c9ae8e"/>
+<circle cx="54" cy="44" r="5" fill="#f4ede2"/>
+<ellipse cx="40" cy="46" rx="15" ry="11" fill="#c9ae8e"/>
+<ellipse cx="38" cy="56" rx="9" ry="3" fill="#bb9f7e"/>
+<circle cx="25" cy="31" r="10" fill="#c9ae8e"/>
+<path d="M24 48 C22 52 20 56 24 56 C27 56 28 52 28 48" fill="#bb9f7e"/>
+</g>
+<ellipse cx="24" cy="12" rx="1.8" ry="7.5" transform="rotate(-18 24 12)" fill="#f2b8b0"/>
+<ellipse cx="33" cy="11" rx="1.8" ry="7.5" transform="rotate(10 33 11)" fill="#f2b8b0"/>
+<circle cx="21.5" cy="29" r="2.4" fill="#1f1a12"/><circle cx="20.7" cy="28.0" r="0.8" fill="#fff"/><path d="M15.6 34 L18 34 L16.8 35.6 Z" fill="#d9707a"/>
+<path d="M16.8 35.6 Q16 38 14 37.5" fill="none" stroke="#5a4636" stroke-width="1" stroke-linecap="round"/>
+<path d="M18 35 L10 33 M18 36 L11 38" stroke="#5a4636" stroke-width=".8" stroke-linecap="round"/>
+</svg>

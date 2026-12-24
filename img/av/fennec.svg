@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="حصني">
+<g stroke="#5a3f20" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 44 C52 44 60 38 60 30 C56 36 50 38 42 38 Z" fill="#e3b77a"/>
+<path d="M28 52 L27 58 M36 52 L37 58" fill="none" stroke-width="2.2"/>
+<ellipse cx="34" cy="44" rx="11" ry="9" fill="#ecc489"/>
+<path d="M12 22 L6 3 L20 15 Z" fill="#ecc489"/><path d="M30 22 L38 3 L24 15 Z" fill="#ecc489"/>
+<path d="M8 22 C8 14 32 14 32 22 C32 30 25 36 20 38 C15 36 8 30 8 22 Z" fill="#ecc489"/>
+</g>
+<path d="M10 9 L17 16 L12.5 19 Z" fill="#f2a7a7"/><path d="M34 9 L27 16 L31.5 19 Z" fill="#f2a7a7"/>
+<path d="M12 27 C15 33 25 33 28 27 C26 34 22 37 20 37 C18 37 14 34 12 27 Z" fill="#fbecd2"/>
+<path d="M57 34 C59 32 60 30 60 30 C59 35 56 39 52 41 Z" fill="#fbecd2"/>
+<circle cx="15" cy="24" r="2.3" fill="#1f1a12"/><circle cx="14.2" cy="23.1" r="0.8" fill="#fff"/><circle cx="25" cy="24" r="2.3" fill="#1f1a12"/><circle cx="24.2" cy="23.1" r="0.8" fill="#fff"/><ellipse cx="20" cy="31" rx="2" ry="1.4" fill="#1f1a12"/>
+</svg>

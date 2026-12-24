@@ -1,0 +1,157 @@
+/* ثيم «سدو» — يُفعَّل من زر 🎨 في الصفحة الرئيسية (majlis_theme = sadu).
+   رمل وقهوة وأحمر السدو وأخضر زيتي، وشريط سدو أعلى كل شاشة. صور الألعاب في الرئيسية ما تتغير. */
+html[data-theme="sadu"] {
+  --sd-sand: #efe2c8; --sd-sand-2: #f6ecd6; --sd-cream: #fbf3e2; --sd-sand-3: #e4d2ae; --sd-ink: #2a1d14; --sd-red: #a8281f; --sd-green: #2f5d46; --sd-gold: #d4a22a; --sd-brown: #6b4a2f;
+  /* الصفحات اللي تستخدم ألوان البنفسجي (الرئيسية، حروف وألوف، سين جيم، وش الصح؟، الموسوعة) */
+  --ink: var(--sd-ink); --paper: var(--sd-cream); --soft: var(--sd-sand); --soft2: var(--sd-sand-3);
+  --violet: var(--sd-sand); --violet2: var(--sd-sand-2); --violet-2: var(--sd-sand-2); --deep: var(--sd-ink);
+  --yellow: var(--sd-gold); --green: var(--sd-green); --green-d: var(--sd-green); --red: var(--sd-red); --muted: var(--sd-brown);
+  --purple: var(--sd-red); --blue: var(--sd-green); --pink: var(--sd-red);
+  /* الألعاب اللي تستخدم ثيم المجلس المشترك (من أنا؟، خمّن، لخبطة، رتّب وفوز، برا السالفة) */
+  --m-ink: var(--sd-ink); --m-paper: var(--sd-cream); --m-soft: var(--sd-sand); --m-soft-2: var(--sd-sand-3);
+  --m-violet: var(--sd-sand); --m-violet-2: var(--sd-sand-2); --m-green: var(--sd-green); --m-green-d: var(--sd-green);
+  --m-yellow: var(--sd-gold); --m-amber-d: #8a5a14; --m-red: var(--sd-red); --m-blue: var(--sd-green); --m-purple: var(--sd-red); --m-muted: var(--sd-brown);
+  --m-line: 3px solid var(--sd-ink); --m-shadow: 6px 6px 0 var(--sd-ink); --m-shadow-sm: 4px 4px 0 var(--sd-ink);
+  color-scheme: light;
+}
+/* شريط السدو */
+html[data-theme="sadu"]::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147480000; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='12'%3E%3Crect width='72' height='12' fill='%23a8281f'/%3E%3Crect width='72' height='2' fill='%232a1d14'/%3E%3Crect y='10' width='72' height='2' fill='%232a1d14'/%3E%3Cpath d='M18 6l5-3.4 5 3.4-5 3.4z' fill='%23efe2c8'/%3E%3Cpath d='M54 6l5-3.4 5 3.4-5 3.4z' fill='%232f5d46'/%3E%3Crect x='34' y='4.5' width='3' height='3' fill='%23efe2c8'/%3E%3C/svg%3E") repeat-x;
+  background-size: 72px 12px; box-shadow: 0 2px 0 rgba(42,29,20,.35);
+}
+/* الخلفية: رمل بدل البنفسجي (للصفحات اللي خلفيتها ما تمر عبر المتغيرات) */
+html[data-theme="sadu"] body { background-color: var(--sd-sand) !important; background-image: none !important; color: var(--sd-ink); }
+/* نصوص كانت بيضاء فوق البنفسجي */
+html[data-theme="sadu"] .grp-t, html[data-theme="sadu"] .grp-t small, html[data-theme="sadu"] .meta, html[data-theme="sadu"] .foot, html[data-theme="sadu"] .sub { color: var(--sd-ink) !important; text-shadow: none !important; }
+/* رابط داخل سطر .foot كان أصفر (#fde68a) فوق الرمل = ما يبان (الموسوعة) */
+html[data-theme="sadu"] .foot a { color: inherit !important; text-decoration: underline; text-underline-offset: .2em; }
+html[data-theme="sadu"] h1 { color: var(--sd-ink); text-shadow: none; }
+html[data-theme="sadu"] main > h1 span, html[data-theme="sadu"] .sp-box h1 span { background: var(--sd-red) !important; color: var(--sd-cream) !important; border-radius: 4px; }
+html[data-theme="sadu"] .free-line { background: var(--sd-cream); }
+/* حواف أحدّ وظلال قهوة */
+html[data-theme="sadu"] .game, html[data-theme="sadu"] .panel, html[data-theme="sadu"] .box, html[data-theme="sadu"] .tc, html[data-theme="sadu"] .team { border-radius: 12px; }
+html[data-theme="sadu"] .btn.go, html[data-theme="sadu"] .sp-go, html[data-theme="sadu"] .f-go { background: var(--sd-green) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .btn.gold, html[data-theme="sadu"] .subbtn.fambtn, html[data-theme="sadu"] .subbtn:not(.alt) { background: var(--sd-gold) !important; color: var(--sd-ink) !important; }
+html[data-theme="sadu"] .btn.bad { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .splash { background: var(--sd-sand) !important; }
+/* (1.66) الشاشة الافتتاحية (بطولة المجلس / لعب حر): نفس زخرفة الرئيسية */
+html[data-theme="sadu"][data-pat="ula"] .splash { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='66' viewBox='0 0 90 66'%3E%3Cg opacity='0.09'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 44 V34 H10 V24 H20 V14 H30 V24 H40 V34 H50 V44 Z' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Cpath d='M10 34 H50 M20 24 H40' stroke='%23d4a22a' stroke-width='2'/%3E%3Ccircle cx='30' cy='8' r='3' fill='%23a8281f'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 66px !important; background-repeat: repeat !important; }
+html[data-theme="sadu"] .sp-float { opacity: .5; filter: sepia(.5); }
+/* صور الألعاب في الرئيسية تبقى بألوانها الأصلية */
+html[data-theme="sadu"] .game .art { --ink: #111827; --violet: #6366f1; --violet-2: #818cf8; --green: #047857; --mint: #6ee7b7; --yellow: #fbbf24; --purple: #8b5cf6; --blue: #3b82f6; --peri: #a5b4fc; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --red: #ef4444; --pink: #ec4899; }
+/* سين جيم: عناوين الفئات كانت بيضاء على رمل */
+html[data-theme="sadu"] .board .ch, html[data-theme="sadu"] .pc .pboard .ch { background: var(--sd-red) !important; color: var(--sd-cream) !important; }
+html[data-theme="sadu"] .pc .pboard .ch small { color: inherit !important; } /* اسم الفئة الصغير بلوحة الجوال: كان حبر غامق فوق الأحمر (٢.٣) */
+
+/* أهداف اللمس: على شاشات اللمس أقل ارتفاع للأزرار الصغيرة */
+@media (pointer: coarse) { html[data-theme="sadu"] .btn.ghost, html[data-theme="sadu"] .btn.small, html[data-theme="sadu"] .btn.sm, html[data-theme="sadu"] .icon-btn, html[data-theme="sadu"] .home-pill, html[data-theme="sadu"] .subbtn, html[data-theme="sadu"] .chip { min-height: 40px; } }
+
+/* ===== جوال أفقي صغير (ارتفاع ≤ 420px) ===== */
+@media (max-height: 420px) and (max-width: 1000px) {
+  /* من أنا؟: بطاقات الفرق في صف واحد وصغيرة، والمعلومات تاخذ المساحة */
+  html[data-theme="sadu"] .scoreboard { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px !important; }
+  html[data-theme="sadu"] .scoreboard .team-card { padding: 3px 6px !important; min-height: 0 !important; display: grid; grid-template-columns: 1fr auto; gap: 2px 4px; align-items: center; }
+  html[data-theme="sadu"] .scoreboard .team-card .name { font-size: 12px; }
+  html[data-theme="sadu"] .scoreboard .team-card .score { font-size: 16px; }
+  html[data-theme="sadu"] .scoreboard .team-card .adj { display: none; }
+  html[data-theme="sadu"] .scoreboard .team-card .btns { grid-column: 1 / -1; }
+  html[data-theme="sadu"] .clues { min-height: 150px; }
+  html[data-theme="sadu"] .clue .text { font-size: 13px; }
+}
+/* الرئيسية على جوال أفقي صغير: ٤ أعمدة، اسم اللعبة بس */
+@media (max-height: 480px) and (max-width: 1000px) {
+  html[data-theme="sadu"] .games { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, minmax(0, 1fr)) !important; height: clamp(110px, 44vh, 200px) !important; flex: 0 0 auto !important; gap: 8px !important; }
+  html[data-theme="sadu"] .grp-t, .free-line { display: none !important; }
+  html[data-theme="sadu"] .game, .g5, .g7 { grid-column: auto !important; flex-direction: column !important; justify-content: center; padding: 6px !important; }
+  html[data-theme="sadu"] .game .art { display: none !important; }
+  html[data-theme="sadu"] .game h2 { flex: 0 0 auto !important; font-size: clamp(14px, 4.4vh, 22px) !important; white-space: normal !important; text-align: center; line-height: 1.15; }
+  html[data-theme="sadu"] .game p, .subonly { display: none !important; }
+  html[data-theme="sadu"] main > h1 { font-size: clamp(26px, 9vh, 44px) !important; margin-top: 8px; }
+}
+/* ===== إصلاحات مقترحة (أضيفها في آخر css/majlis-sadu.css) ===== */
+/* 1) رتّب وفوز: اسم الفريق بلون نيون ثابت من JS (#3ee6b5…) فوق الرمل */
+html[data-theme="sadu"] .g-rt .spot .who { color: color-mix(in srgb, var(--c, var(--sd-green)) 45%, var(--sd-ink)); text-shadow: none; }
+/* 3) نصوص كانت نيلي #1e1b4b (muted/summary) */
+html[data-theme="sadu"] body.g-mak, html[data-theme="sadu"] body.g-kh, html[data-theme="sadu"] body.g-rt { --muted: var(--sd-brown); }
+html[data-theme="sadu"] .g-rt .round-no, html[data-theme="sadu"] .g-rt .cover .muted, html[data-theme="sadu"] .g-rt .spot .muted,
+html[data-theme="sadu"] body .home .summary, html[data-theme="sadu"] body .home .stats, html[data-theme="sadu"] body .home-stats, html[data-theme="sadu"] body .home-stats span,
+html[data-theme="sadu"] body .start .summary, html[data-theme="sadu"] body .start .stats, html[data-theme="sadu"] .lfoot .summary { color: var(--sd-brown) !important; }
+/* 4) رابط «✏️ تغيير» أزرق */
+html[data-theme="sadu"] .who-note a { color: var(--sd-red) !important; }
+html[data-theme="sadu"] .who-note { border-color: var(--sd-ink) !important; color: var(--sd-ink) !important; }
+/* 5) ذهبي فوق ذهبي: نص بني muted داخل العناصر المحددة */
+html[data-theme="sadu"] .mode.on small, html[data-theme="sadu"] .lt[aria-pressed="true"] small, html[data-theme="sadu"] .lt.all small,
+html[data-theme="sadu"] .chip[aria-pressed="true"] small, html[data-theme="sadu"] .on small { color: var(--sd-ink); }
+/* 6) التركيز بلوحة المفاتيح: حلقة مزدوجة تظهر على الرمل والذهبي والأخضر */
+html[data-theme="sadu"] :focus-visible { outline: 4px solid var(--sd-ink) !important; outline-offset: 3px; }
+/* 7) شريط السدو يقص صف الأزرار العلوي في الجوال الأفقي */
+@media (max-height: 520px) { html[data-theme="sadu"]::before { height: 6px; background-size: 36px 6px; } }
+html[data-theme="sadu"] .mj-topnav.fixed { top: max(16px, clamp(8px, 1.6vh, 18px)); }
+/* 8) نقطة بنفسجية/زرقاء في ألوان الفرق (نصوص فقط) */
+html[data-theme="sadu"] .tchip b, html[data-theme="sadu"] #turnline b { color: color-mix(in srgb, var(--c, var(--sd-green)) 55%, var(--sd-ink)); }
+/* 9) رتّب وفوز: الرقم 2 البرتقالي */
+html[data-theme="sadu"] .logo span:nth-child(2) { color: #b45309; }
+
+/* 10) نافذة الاشتراك .mp-back (ألوانها من js/majlis-pass.js ثابتة: #111827 / #6366f1 / #f3f4f6 / #ef4444) */
+html[data-theme="sadu"] .mp-back { background: rgba(42,29,20,.72); color: var(--sd-ink); }
+html[data-theme="sadu"] .mp { background: var(--sd-cream); border-color: var(--sd-ink); box-shadow: 6px 6px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .b, html[data-theme="sadu"] .mp input, html[data-theme="sadu"] .mp .plan, html[data-theme="sadu"] .mp .plan .chk { border-color: var(--sd-ink); color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .b { background: var(--sd-cream); box-shadow: 4px 4px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .b.go, html[data-theme="sadu"] .mp .plan .pd, html[data-theme="sadu"] .mp .plan.on .chk { background: var(--sd-green); color: var(--sd-cream); }
+html[data-theme="sadu"] .mp .b.hot, html[data-theme="sadu"] .mp .pg button { background: var(--sd-gold); color: var(--sd-ink); border-color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .plan { background: var(--sd-sand); color: var(--sd-brown); }
+html[data-theme="sadu"] .mp .plan.on { background: var(--sd-cream); color: var(--sd-ink); box-shadow: 6px 6px 0 var(--sd-ink); }
+html[data-theme="sadu"] .mp .plan .tag { background: var(--sd-red); color: var(--sd-cream); border-color: var(--sd-ink); }
+html[data-theme="sadu"] .mp .vcard { background: linear-gradient(135deg, var(--sd-ink), var(--sd-green) 60%, var(--sd-brown)); border-color: var(--sd-ink); color: var(--sd-cream); }
+html[data-theme="sadu"] .mp .spin { border-color: var(--sd-sand-3); border-top-color: var(--sd-red); }
+html[data-theme="sadu"] .mp .dua { color: var(--sd-green); }
+html[data-theme="sadu"] .mp .fine { color: var(--sd-brown); }
+html[data-theme="sadu"] .mp .err { color: var(--sd-red); }
+html[data-theme="sadu"] .mp input { background: var(--sd-cream); }
+/* 11) بوابة «للمشتركين فقط» (سين جيم / حروف وألوف مباشرة بدون اشتراك): خلفية بنفسجية */
+html[data-theme="sadu"] body > [role="dialog"][aria-label="للمشتركين فقط"] { background: var(--sd-sand) !important; }
+html[data-theme="sadu"] [aria-label="للمشتركين فقط"] > div { background: var(--sd-cream) !important; color: var(--sd-ink) !important; border-color: var(--sd-ink) !important; box-shadow: 8px 8px 0 var(--sd-ink) !important; }
+html[data-theme="sadu"] #mpg-sub { background: var(--sd-gold) !important; border-color: var(--sd-ink) !important; box-shadow: 3px 3px 0 var(--sd-ink) !important; }
+html[data-theme="sadu"] #mpg-back { background: var(--sd-cream) !important; border-color: var(--sd-ink) !important; color: var(--sd-ink) !important; }
+html[data-theme="sadu"] .mp .b.link { background: none; box-shadow: none; border: 0; }
+
+/* ===== نزّل الأزرار العلوية تحت شريط السدو ===== */
+html[data-theme="sadu"] .fs, html[data-theme="sadu"] .mj-topnav.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 22px !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] .fs, html[data-theme="sadu"] .mj-topnav.fixed, html[data-theme="sadu"] .sets-pill.fixed, html[data-theme="sadu"] .pnet { top: 14px !important; } }
+html[data-theme="sadu"] #app { padding-top: clamp(24px, 3vh, 36px) !important; }
+/* لخبطة حروف: شاشاتها بطول الشاشة بالضبط، فالمسافة العلوية تنحط داخلها بدل ما تزيد طول الصفحة ٢٤ بكسل */
+html[data-theme="sadu"][data-pat="asir"] #app { padding-top: 0 !important; }
+html[data-theme="sadu"][data-pat="asir"] #app > section { border-top: clamp(24px, 3vh, 36px) solid transparent; }
+@media (max-height: 520px) { html[data-theme="sadu"][data-pat="asir"] #app > section { border-top-width: 16px; } }
+@media (max-height: 520px) { html[data-theme="sadu"]:not([data-pat="asir"]) #app { padding-top: 16px !important; } }
+html[data-theme="sadu"] main { padding-top: max(56px, 6vh); }
+
+/* مسافة فوق عنوان «بالجوالات»، وأزرار الرئيسية العلوية أنزل شوي */
+/* مسافة أوضح بين صف الألعاب الأول والثاني، والمسافة تحت العناوين تبقى مثل ما هي */
+html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(10px, 2.4vh, 28px); }
+@media (min-width: 641px) {
+html[data-theme="sadu"] .games { row-gap: clamp(16px, 3.4vh, 40px) !important; }
+html[data-theme="sadu"] .grp-t { margin-bottom: calc(clamp(4px, 1vh, 14px) - clamp(16px, 3.4vh, 40px)) !important; }
+html[data-theme="sadu"] .grp-t:nth-of-type(2) { margin-top: clamp(2px, .8vh, 12px); }
+}
+html[data-theme="sadu"] .fs { top: clamp(30px, 4.4vh, 44px) !important; }
+@media (max-height: 520px) { html[data-theme="sadu"] .fs { top: 20px !important; } }
+html[data-theme="sadu"] main { padding-top: max(18px, 2vh); }
+html[data-theme="sadu"] .games { margin-bottom: clamp(14px, 3.6vh, 40px); }
+
+/* ===== زخرفة منطقة لكل لعبة: خلف المحتوى وباهتة جداً (data-pat يحدده majlis-nav.js) ===== */
+html[data-theme="sadu"][data-pat="najd"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='105' height='105' viewBox='0 0 105 105'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M35 4 L66 35 L35 66 L4 35 Z' fill='none' stroke='%232a1d14' stroke-width='2.2'/%3E%3Cpath d='M35 20 L50 35 L35 50 L20 35 Z' fill='none' stroke='%23a8281f' stroke-width='2'/%3E%3Ccircle cx='35' cy='35' r='3.2' fill='%232f5d46'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 105px 105px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="asir"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='230' viewBox='0 0 240 230'%3E%3Cg opacity='0.06'%3E%3Cg transform='translate(0 85) scale(1.5)'%3E%3Crect y='0' width='80' height='8' fill='%23a8281f'/%3E%3Crect y='8' width='80' height='4' fill='%232a1d14'/%3E%3Cpath d='M0 12 L10 30 L20 12 L30 30 L40 12 L50 30 L60 12 L70 30 L80 12 Z' fill='%23d4a22a'/%3E%3Crect y='30' width='80' height='4' fill='%232a1d14'/%3E%3Cpath d='M0 34 L10 52 L20 34 L30 52 L40 34 L50 52 L60 34 L70 52 L80 34 Z' fill='%232b5f8a'/%3E%3Crect y='52' width='80' height='8' fill='%232f5d46'/%3E%3C/g%3E%3Cg transform='translate(120 85) scale(1.5)'%3E%3Crect y='0' width='80' height='8' fill='%23a8281f'/%3E%3Crect y='8' width='80' height='4' fill='%232a1d14'/%3E%3Cpath d='M0 12 L10 30 L20 12 L30 30 L40 12 L50 30 L60 12 L70 30 L80 12 Z' fill='%23d4a22a'/%3E%3Crect y='30' width='80' height='4' fill='%232a1d14'/%3E%3Cpath d='M0 34 L10 52 L20 34 L30 52 L40 34 L50 52 L60 34 L70 52 L80 34 Z' fill='%232b5f8a'/%3E%3Crect y='52' width='80' height='8' fill='%232f5d46'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 240px 230px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="hijaz"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='75' height='75' viewBox='0 0 75 75'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 0 L50 50 M50 0 L0 50' stroke='%232a1d14' stroke-width='1.8'/%3E%3Cpath d='M25 0 L50 25 L25 50 L0 25 Z' fill='none' stroke='%232f5d46' stroke-width='1.8'/%3E%3Crect x='21' y='21' width='8' height='8' fill='%23a8281f' transform='rotate(45 25 25)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 75px 75px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="ahsa"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='108' viewBox='0 0 108 108'%3E%3Cg opacity='0.08'%3E%3Cg transform='scale(1.5)'%3E%3Crect x='14' y='14' width='44' height='44' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Crect x='14' y='14' width='44' height='44' fill='none' stroke='%23a8281f' stroke-width='2' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6' fill='none' stroke='%232f5d46' stroke-width='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 108px 108px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="hail"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60' viewBox='0 0 90 60'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 20 L15 0 L30 20 L15 40 Z' fill='%23a8281f'/%3E%3Cpath d='M30 20 L45 0 L60 20 L45 40 Z' fill='%232f5d46'/%3E%3Cpath d='M12 20 L15 14 L18 20 L15 26 Z M42 20 L45 14 L48 20 L45 26 Z' fill='%23fbf3e2'/%3E%3Crect y='0' width='60' height='2' fill='%232a1d14'/%3E%3Crect y='38' width='60' height='2' fill='%232a1d14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 60px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="ula"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='66' viewBox='0 0 90 66'%3E%3Cg opacity='0.09'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 44 V34 H10 V24 H20 V14 H30 V24 H40 V34 H50 V44 Z' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Cpath d='M10 34 H50 M20 24 H40' stroke='%23d4a22a' stroke-width='2'/%3E%3Ccircle cx='30' cy='8' r='3' fill='%23a8281f'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 66px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="tihama"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72' viewBox='0 0 96 72'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 16 Q8 4 16 16 T32 16 T48 16 T64 16' fill='none' stroke='%232b5f8a' stroke-width='2'/%3E%3Cpath d='M0 34 Q8 22 16 34 T32 34 T48 34 T64 34' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Ccircle cx='8' cy='42' r='2.4' fill='%23a8281f'/%3E%3Ccircle cx='24' cy='42' r='2.4' fill='%23a8281f'/%3E%3Ccircle cx='40' cy='42' r='2.4' fill='%23a8281f'/%3E%3Ccircle cx='56' cy='42' r='2.4' fill='%23a8281f'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 96px 72px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="najran"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='81' viewBox='0 0 90 81'%3E%3Cg opacity='0.065'%3E%3Cg transform='scale(1.5)'%3E%3Cpath d='M0 40 V32 H8 V24 H16 V16 H24 V8 H32 V16 H40 V24 H48 V32 H56 V40 Z' fill='none' stroke='%232a1d14' stroke-width='2'/%3E%3Cpath d='M8 32 H48 M16 24 H40' stroke='%23a8281f' stroke-width='2'/%3E%3Crect x='30' y='2' width='4' height='4' fill='%232f5d46'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 90px 81px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+html[data-theme="sadu"][data-pat="jazan"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.085'%3E%3Cg transform='scale(1.5)'%3E%3Cg transform='translate(32 32)'%3E%3Ccircle r='5' fill='%23a8281f'/%3E%3Cg fill='none' stroke='%232f5d46' stroke-width='2'%3E%3Cellipse rx='4' ry='11' cy='-11'/%3E%3Cellipse rx='4' ry='11' cy='11'/%3E%3Cellipse rx='11' ry='4' cx='-11'/%3E%3Cellipse rx='11' ry='4' cx='11'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important; background-size: 96px 96px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+/* الجوف (كود نيمز — نسخة 0.96): معيّنات ومربع بوسطه نقطة */
+html[data-theme="sadu"][data-pat="jouf"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.08'%3E%3Cpath d='M48 8 L58 18 L48 28 L38 18 Z M48 68 L58 78 L48 88 L38 78 Z M8 48 L18 38 L28 48 L18 58 Z M68 48 L78 38 L88 48 L78 58 Z' fill='none' stroke='%232a1d14' stroke-width='2.4'/%3E%3Cpath d='M32 32 H64 V64 H32 Z' fill='none' stroke='%231f3b57' stroke-width='2.2'/%3E%3Ccircle cx='48' cy='48' r='4' fill='%23a8281f'/%3E%3C/g%3E%3C/svg%3E") !important; background-size: 96px 96px !important; background-repeat: repeat !important; background-attachment: fixed !important; }
+@media print { html[data-theme="sadu"][data-pat] body { background-image: none !important; } }
+/* جوال بالطول: عنوان «مجلس الألعاب» ينزل تحت أزرار فوق بدل ما يختفي وراها */
+@media (max-width: 640px) and (orientation: portrait) { html[data-theme="sadu"] body:has(.games) main { padding-top: 58px !important; } }

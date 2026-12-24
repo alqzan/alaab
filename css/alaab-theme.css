@@ -1,0 +1,131 @@
+/* «ألعاب» — الثيم الموحّد لكل الصفحات (١٨). يُحمَّل أخيرًا في كل صفحة HTML.
+   الهوية: ليل فيروزي، مرجاني، ذهبي، كريمي + خط ثمانية (css/thmanyah.css قبله).
+   ثيم «سدو» خيار اختياري فقط (localStorage: majlis_theme=sadu، يفعّله js/majlis-nav.js):
+   عند تفعيله تتراجع خريطة المتغيرات هنا ويقود majlis-sadu.css الألوان،
+   وتبقى إصلاحات التركيز واللمس والتباين سارية في الحالتين. */
+
+:root{
+  --al-night:#0b2a32; --al-night2:#123c46; --al-teal:#177e89; --al-teal-d:#0b6e63;
+  --al-coral:#ff6b4a; --al-coral-d:#c22e1c; --al-orange-d:#c2410c;
+  --al-gold:#f2b33d; --al-gold-d:#92400e; --al-cream:#fff6e9; --al-ink:#17323a;
+  --al-muted:#4c6268; --al-rose-d:#b83a5c; --al-blue-d:#1d4ed8;
+}
+
+/* خريطة متغيرات الألعاب القديمة إلى هوية «ألعاب» بدل البنفسجي/السدو الافتراضي.
+   html body[class] تتغلّب على body.g-x في ملفات الألعاب، و:root على تعريفات الصفحات.
+   كل لون نصّي هنا تباينه ≥4.5:1 مع الأبيض/الكريمي (محسوب، انظر docs/design-fixes.md). */
+html:not([data-theme="sadu"]):root,
+html:not([data-theme="sadu"]) body[class]{
+  --ink:var(--al-ink); --paper:var(--al-cream); --soft:#dceeed; --soft2:#c8e2e0;
+  --violet:var(--al-night2); --violet2:var(--al-teal); --violet-2:var(--al-teal);
+  --deep:var(--al-night); --yellow:var(--al-gold); --green:var(--al-teal-d);
+  --green-d:var(--al-teal-d); --mint:#a7e8d8; --red:var(--al-coral-d);
+  --muted:var(--al-muted); --purple:#7c3aed; --blue:var(--al-blue-d);
+  --pink:var(--al-rose-d); --peri:#a8d8dc;
+  --m-ink:var(--al-ink); --m-paper:var(--al-cream); --m-soft:#dceeed; --m-soft-2:#c8e2e0;
+  --m-violet:var(--al-night2); --m-violet-2:var(--al-teal); --m-green:var(--al-teal-d);
+  --m-green-d:var(--al-teal-d); --m-yellow:var(--al-gold); --m-amber-d:var(--al-gold-d);
+  --m-red:var(--al-coral-d); --m-blue:var(--al-blue-d); --m-purple:#7c3aed;
+  --m-muted:var(--al-muted);
+  --t0:var(--al-blue-d); --t1:var(--al-orange-d);
+  --c0:var(--al-blue-d); --c1:var(--al-orange-d); --c2:#15803d; --c3:#9333ea;
+  --r:var(--al-coral-d); --b:var(--al-blue-d); --sand:#f3e5c3;
+  --saffron:var(--al-gold); --coral:var(--al-coral-d); --teal:var(--al-teal-d);
+  --lime:var(--al-teal-d); --sky:var(--al-blue-d); --tang:var(--al-orange-d);
+  --rose:var(--al-rose-d); --gold:var(--al-gold-d);
+  --on-accent:#ffffff; --on-mint:#ffffff; --on-tang:#ffffff;
+}
+
+/* خط ثمانية أساس كل صفحة حتى لو لم تحمّل اللعبة alaab.css */
+html body{font-family:var(--th-sans,"Thmanyah Sans","Segoe UI",Tahoma,sans-serif)}
+html body :is(h1,h2,h3,h4,h5,h6){font-family:var(--th-display,"Thmanyah Serif Display","Thmanyah Sans",Georgia,serif)}
+/* أسئلة Couples/مكرك ونصوصهما الطويلة: Serif Text */
+html body :is(.cp-q,.cp-reveal p,.cp-hero p,.mk-big,.mk-secret,.mk-wait,.mk-msg){
+  font-family:var(--th-text,"Thmanyah Serif Text","Thmanyah Sans",Georgia,serif)}
+/* لا تباعد حروف على العربي (يكسر اتصال الحروف) */
+.cp-hero .cp-kicker,.mk-slot{letter-spacing:0}
+
+/* حلقة تركيز مزدوجة واضحة على الكريمي والليلي معًا — !important حتى لا يبتلعها
+   سدو (majlis-sadu.css:87 كان تباينها ١٫٠٨ على خلفية الرئيسية الليلية) */
+:focus-visible{
+  outline:3px solid var(--al-gold) !important; outline-offset:2px;
+  box-shadow:0 0 0 6px var(--al-night) !important;
+}
+html body :is(input,textarea,select):focus-visible{outline-offset:0}
+
+/* أهداف لمس ≥44px في الألعاب القديمة وCouples ومكرك */
+html body :is(button,.btn,.chip,.pill,.tab,.home-pill,.subbtn,.icon-btn,.cp-home,.cp-len button,.mk-btn.small,.mj-topnav a,.mj-topnav button){
+  min-height:44px;
+}
+html body :is(.cp-home,.home-pill,.icon-btn){min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.cp-len button,.mk-btn.small{padding-block:.55em}
+html body :is(.cp-btn,.mk-btn.small,.cp-len button){min-height:44px !important}
+
+/* تباين نصّي ≥4.5:1: أبيض على #ef4444 كان ٣٫٧٦ وعلى #f97316 كان ٢٫٨٠ */
+html body .btn.bad{background:var(--al-coral-d) !important;color:#fff !important}
+html body :is(.jw-ordrv li .n,.pslot .pn,.dm-nb){background:var(--al-orange-d) !important;color:#fff !important}
+html body .mp .plan .tag{background:var(--al-coral-d) !important;color:#fff !important}
+/* وردي Couples على الكريمي كان ٤٫١٤ → #b83a5c = ٥٫٢٥ */
+.cp-reveal b,.cp-timer{color:var(--al-rose-d)}
+/* جرس مكرك: أبيض على مرجاني ٢٫٨٢ → نص ليلي دافئ ٦٫٤١ */
+.mk-buzz{color:#2b0d05}
+/* حلقات Couples الذهبية وحدها ٢٫٢٥ على الكريمي → مزدوجة ذهبي+برقوقي */
+.cp-mode:focus-visible,.cp-opt:focus-visible,.cp-btn:focus-visible,.cp-home:focus-visible{
+  outline:3px solid var(--cp-gold,#d9a441) !important; outline-offset:2px;
+  box-shadow:0 0 0 6px #38182e !important;
+}
+
+/* 100vw يفيض مع شريط التمرير (hurouf/wsh/jw) → 100% */
+html body{max-width:100%}
+#app,main{max-width:100%}
+
+/* مكرك: منطقة آمنة + فيض ٣٢٠px (جداول وminmax وحقول inline وأسماء طويلة) */
+.mk-wrap{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
+  padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+.mk-table{display:block;overflow-x:auto;max-width:100%}
+.mk-opts{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.mk-in{min-width:0 !important}
+.mk-row>*{min-width:0}
+.mk-team .nm,.mk-team .mk-sub,.mk-road .cell,.mk-items li,.cp-reveal p,.cp-opt{
+  overflow-wrap:anywhere}
+@media (max-width:400px){
+  .mk-score{grid-template-columns:1fr;gap:6px}
+  .mk-vs{justify-self:center}
+  .mk-road{grid-template-columns:repeat(4,1fr)}
+}
+
+/* تلفزيون كبير/4K: مكرك وCouples لا ينكمشان في المنتصف (كان مكرك بلا أي مقياس) */
+@media (min-width:1600px){
+  .mk-wrap{max-width:1420px;font-size:19px}
+  .cp-wrap{max-width:1180px;font-size:19px}
+}
+@media (min-width:2560px){
+  .mk-wrap{max-width:1900px;font-size:24px}
+  .cp-wrap{max-width:1560px;font-size:24px}
+}
+
+/* الوضع الليلي لا يقلب الرئيسية لهوية سدو القهوية: تبقى ليل «ألعاب» الفيروزي */
+html[data-mode="dark"] body[data-hub]{background:
+  radial-gradient(55% 40% at 88% -5%,rgba(255,107,74,.32),transparent 70%),
+  radial-gradient(50% 38% at 5% 105%,rgba(23,126,137,.45),transparent 70%),
+  linear-gradient(155deg,var(--al-night),var(--al-night2) 58%,#0e333d) !important}
+html[data-mode="dark"] body[data-hub] .game{background:#16424e !important;color:var(--al-cream) !important;border-color:rgba(255,246,233,.5) !important}
+html[data-mode="dark"] body[data-hub] .game p{color:#cfe4e2 !important}
+html[data-mode="dark"] body[data-hub] .grp-t{color:var(--al-gold) !important}
+
+/* منطقة حالة قارئ الشاشة (role=status) — صغيرة ومخفية بصريًا */
+.alaab-sr-status{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  html body *{transition:none !important;animation:none !important}
+}
+
+/* إطار هوية «ألعاب» حول الصور الكبيرة (أصول): خلفية ليل فيروزي للفراغات
+   حول الصور الطولية/الأضعف دقة + حلقة ذهبية، بدل تكبير وهمي للصورة. */
+.big-photo{background:var(--al-night);border:3px solid var(--al-gold);
+  box-shadow:0 0 0 3px var(--al-night),0 10px 28px rgba(11,42,50,.35)}
+.fd-photo,.jw-yph,body.phone .pyph{background:var(--al-night)}
+.wh-vbox{background:var(--al-night) !important}
+.fd-photo,.jw-yph,.wh-vbox{box-shadow:0 0 0 2px var(--al-gold),0 10px 28px rgba(11,42,50,.35)}
+.fd-card figure{background:var(--al-night)}

@@ -1,0 +1,59 @@
+/* «ألعاب» — خط ثمانية بعوائله الثلاث.
+   Sans للنصوص والأزرار، Serif Display للعناوين، Serif Text للأسئلة والنصوص الطويلة.
+   ملفات woff2 في ../fonts/ وترخيصها في ../fonts/LICENSE.pdf.
+   يُحمَّل هذا الملف آخر ملف أنماط في كل صفحة ليتغلّب على متغيرات الخطوط القديمة. */
+
+@font-face { font-family: "Thmanyah Sans"; src: url("../fonts/thmanyahsans-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../fonts/thmanyahsans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../fonts/thmanyahsans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../fonts/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Sans"; src: url("../fonts/thmanyahsans-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../fonts/thmanyahseriftext-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../fonts/thmanyahseriftext-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../fonts/thmanyahseriftext-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../fonts/thmanyahseriftext-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Text"; src: url("../fonts/thmanyahseriftext-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Thmanyah Serif Display"; src: url("../fonts/thmanyahserifdisplay-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("../fonts/thmanyahserifdisplay-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("../fonts/thmanyahserifdisplay-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("../fonts/thmanyahserifdisplay-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Thmanyah Serif Display"; src: url("../fonts/thmanyahserifdisplay-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+
+:root {
+  --th-sans: "Thmanyah Sans", "Segoe UI", Tahoma, sans-serif;
+  --th-text: "Thmanyah Serif Text", "Thmanyah Sans", Georgia, serif;
+  --th-display: "Thmanyah Serif Display", "Thmanyah Sans", Georgia, serif;
+}
+
+/* متغيرات الخطوط المستعملة في الألعاب كلها تتحول إلى ثمانية.
+   !important لأن بعض الألعاب تعرّف متغيراتها على body بصف لعبة أخصّ. */
+html body {
+  --display: var(--th-display) !important;
+  --dsp: var(--th-display) !important;
+  --font-display: var(--th-display) !important;
+  --m-display: var(--th-display) !important;
+  --body: var(--th-sans) !important;
+  --font: var(--th-sans) !important;
+  --font-body: var(--th-sans) !important;
+  --m-body: var(--th-sans) !important;
+  font-family: var(--th-sans);
+  font-synthesis: none; /* لا أوزان 600/800 ولا ميلان حقيقي في العائلة: تقريب الوزن ومنع الميلان الاصطناعي */
+}
+
+/* النصوص والأزرار والحقول: Sans */
+html body :is(button, input, select, textarea, .btn, .chip, .pill, .tab, label) {
+  font-family: var(--th-sans);
+  font-synthesis: none; /* لا أوزان 600/800 ولا ميلان حقيقي في العائلة: تقريب الوزن ومنع الميلان الاصطناعي */
+}
+
+/* العناوين: Serif Display */
+html body :is(h1, h2, h3, h4, h5, h6, .title, .logo, .logo-s, .game-title, .page-head h2, .stitle, .catbig) {
+  font-family: var(--th-display);
+}
+
+/* الأسئلة والمعلومات والنصوص الطويلة: Serif Text */
+html body :is(.question, .qtext, .q-text, .q, .clue .text, .clueBox, .explain, .fact, .story, .mf-story, .fd-fact, .cp-q, .cp-reveal p, .mk-big, .mk-secret, .mk-wait, .mk-msg) {
+  font-family: var(--th-text);
+}

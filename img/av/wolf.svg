@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ذيب">
+<g stroke="#3e3a35" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M46 50 C56 52 62 46 61 38 C58 42 53 44 47 44 Z" fill="#8d8478"/>
+<path d="M18 58 C16 46 22 38 32 38 C42 38 48 46 46 58 Z" fill="#9b9284"/>
+<path d="M16 6 L20 24 L28 16 Z" fill="#9b9284"/><path d="M44 6 L40 24 L32 16 Z" fill="#9b9284"/>
+<path d="M14 24 C14 16 46 16 46 24 C46 30 42 34 38 36 L34 46 L26 46 L22 36 C18 34 14 30 14 24 Z" fill="#9b9284"/>
+</g>
+<path d="M18 11 L21 20 L24 17 Z" fill="#5b544b"/><path d="M42 11 L39 20 L36 17 Z" fill="#5b544b"/>
+<path d="M22 32 C24 38 26 44 30 46 C34 44 36 38 38 32 C34 34 26 34 22 32 Z" fill="#ece6dc"/>
+<path d="M28 18 L30 30 L32 18" fill="#6f675c"/>
+<ellipse cx="22.5" cy="26" rx="2.6" ry="1.9" fill="#e2b340"/><circle cx="22.5" cy="26" r="1" fill="#111"/>
+<ellipse cx="37.5" cy="26" rx="2.6" ry="1.9" fill="#e2b340"/><circle cx="37.5" cy="26" r="1" fill="#111"/>
+<path d="M27.5 42 L32.5 42 L30 45 Z" fill="#1f1a12"/>
+<path d="M24 50 C28 53 32 53 36 50 C33 56 27 56 24 50 Z" fill="#ece6dc"/>
+</svg>

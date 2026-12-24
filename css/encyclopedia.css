@@ -1,0 +1,75 @@
+/* «موسوعة الأسئلة» — صفحة تصفّح بتمرير عادي (مو شاشة لعب)، بنفس ألوان حروف وألوف. */
+:root { --ink: #111827; --paper: #fff; --soft: #eef0ff; --soft2: #e0e7ff; --violet: #6366f1; --violet2: #818cf8; --yellow: #fbbf24; --green: #047857; --muted: #4b5563; --line: 3px solid var(--ink); --shadow: 3px 3px 0 var(--ink); --display: "Thmanyah Serif Display", "Thmanyah Sans", "Segoe UI", Tahoma, sans-serif; --font: "Thmanyah Sans", "Segoe UI", Tahoma, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body.enc { margin: 0; min-height: 100vh; background: linear-gradient(135deg, var(--violet) 0%, var(--violet2) 55%, var(--violet) 100%) fixed; color: var(--ink); font-family: var(--font); font-size: clamp(15px, 1.15vw + 9px, 20px); line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: #1d4ed8; font-weight:900; }
+:focus-visible { outline: 4px solid var(--yellow); outline-offset: 2px; }
+#app { max-width: 1100px; margin: 0 auto; padding: clamp(56px, 8vh, 80px) clamp(12px, 2.4vw, 32px) 40px; display: grid; gap: 14px; }
+
+.hero { text-align: center; display: grid; gap: 4px; justify-items: center; }
+.kicker { margin: 0; font-weight:900; background: var(--yellow); border: var(--line); border-radius: 999px; padding: 0 .9em; box-shadow: 2px 2px 0 var(--ink); }
+.hero h1 { margin: 0; font: 400 clamp(38px, 7vw, 84px)/1.1 var(--display); text-shadow: .05em .05em 0 var(--violet2), .09em .09em 0 #c7d2fe; }
+.sub { margin: 0; font-weight:900; }
+.how { background: var(--paper); border: var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: .2em 1em; text-align: start; max-width: 40em; }
+.how summary { cursor: pointer; font-weight:900; }
+.how ol { margin: .4em 0 .6em; padding-inline-start: 1.3em; font-weight: 700; font-size: .92em; }
+
+.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.search { flex: 1 1 18em; display: flex; align-items: center; gap: 8px; background: var(--paper); border: var(--line); border-radius: 999px; box-shadow: var(--shadow); padding: 0 .9em; min-height: 52px; }
+/* (1.59) width:0 — بدونها عرض الحقل الطبيعي (~٢٠ حرف) يصير حدّاً أدنى لشريط البحث، فمع تكبير ١٣٠٪ على هاتف ≤٣٩٠ تفيض الصفحة أفقياً بمجرد ظهور زر ✕ */
+.search:focus-within { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.search input { flex: 1; width: 0; min-width: 0; border: 0; outline: 0; background: none; font-weight:900; font-size: 1.05em; }
+.search button { border: 0; background: var(--soft2); border-radius: 50%; width: 30px; height: 30px; font-weight:900; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { border: var(--line); background: var(--paper); border-radius: 999px; padding: .25em 1.1em; min-height: 46px; font-weight:900; box-shadow: var(--shadow); }
+.pill.gold { background: var(--yellow); }
+.pill[aria-pressed="true"], .pill.on { background: #fef3c7; outline: 3px solid var(--yellow); }
+.pill.big { font-size: 1.1em; padding: .35em 2em; }
+.pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+.filters { display: grid; gap: 10px; background: var(--paper); border: var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 12px; }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.lt { position: relative; width: clamp(38px, 5.4vw, 52px); height: clamp(38px, 5.4vw, 52px); border: 3px solid var(--ink); border-radius: 12px; background: var(--soft); font: 400 clamp(20px, 2.6vw, 28px)/1 var(--display); display: grid; place-items: center; padding-top: .1em; }
+.lt small { position: absolute; bottom: 1px; inset-inline-end: 3px; font:900 9px/1 var(--font); color: var(--muted); }
+.lt[aria-pressed="true"] { background: var(--yellow); transform: translateY(-2px); box-shadow: 2px 3px 0 var(--ink); }
+.lt:disabled { opacity: .3; cursor: default; }
+.lt.all { width: auto; padding: 0 .9em; font-size: 1em; font-family: var(--font); font-weight:900; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chip { border: 2px solid var(--ink); background: var(--paper); border-radius: 999px; padding: .1em .9em; min-height: 38px; font-weight:900; }
+.chip small { color: var(--muted); margin-inline-start: .3em; font-weight: 700; }
+.chip[aria-pressed="true"] { background: var(--yellow); }
+
+.meta { margin: 0; text-align: center; font-weight:900; color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qc { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; background: var(--paper); border: var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 12px 14px; }
+.qc .lc { width: 2.1em; height: 2.1em; border-radius: 12px; border: 3px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 400 1.5em/1 var(--display); padding-top: .1em; }
+.qc .qt { font-weight:900; font-size: 1.05em; align-self: center; }
+.qc .tags { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-weight:900; font-size: .72em; background: var(--soft2); border: 2px solid var(--ink); border-radius: 999px; padding: 0 .7em; }
+.tag.l2 { background: #fecaca; }
+.ans { grid-column: 1 / -1; }
+.show { width: 100%; border: 3px dashed var(--ink); background: var(--soft); border-radius: 14px; min-height: 44px; font-weight:900; }
+.show:hover { background: var(--soft2); }
+.a { background: #ecfdf5; border: 3px solid var(--ink); border-radius: 14px; padding: .25em .9em; font-weight:900; font-size: 1.1em; }
+.a small { display: block; color: var(--muted); font-weight: 700; font-size: .72em; }
+.rbox { background: #fffbeb; border: var(--line); border-radius: 24px; box-shadow: 4px 4px 0 var(--ink); padding: 14px; display: grid; gap: 8px; justify-items: center; text-align: center; }
+.rbox .qt { font: 400 clamp(22px, 3.6vw, 40px)/1.3 var(--display); max-width: 30em; }
+.rbox .bl { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; background: var(--yellow); border: var(--line); border-radius: 14px; margin-inline-end: .3em; }
+.more { text-align: center; }
+.foot { margin: 6px 0 0; text-align: center; font-weight: 700; color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+.foot a { color: #fde68a; }
+.empty { grid-column: 1 / -1; text-align: center; background: var(--paper); border: var(--line); border-radius: 20px; padding: 20px; font-weight:900; }
+
+@media (max-width: 760px) { .list { grid-template-columns: 1fr; } .bar { justify-content: center; } .search { flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.rbox[hidden], .more [hidden], [hidden] { display: none !important; }
+
+/* إضافات وكيل الموسوعة: حالات تعطيل الفلاتر، رقم السؤال، أزرار الحالة الفارغة */
+.chip:disabled, .pill:disabled { opacity: .3; cursor: default; }
+.tag.num { background: var(--soft); color: var(--muted); direction: ltr; }
+.empty .pill { margin-top: 10px; }
+.rbox .a { min-width: min(22em, 100%); }
+.a:focus { outline: 4px solid var(--yellow); outline-offset: 2px; }

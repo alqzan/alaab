@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="حصان">
+<g stroke="#3d2a1a" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 44 L26 60 M33 45 L33 60 M48 45 L49 60 M53 44 L56 60" fill="none" stroke="#8a5530" stroke-width="3.4"/>
+<path d="M55 33 C62 34 62 44 58 50 C58 44 57 40 54 38 Z" fill="#3b2516"/>
+<path d="M24 36 C26 30 48 28 55 33 C59 37 57 45 52 46 L30 46 C25 46 23 41 24 36 Z" fill="#9a6036"/>
+<path d="M32 38 C28 30 26 20 22 14 C19 13 16 14 14 17 L5 30 C4 33 6 36 9 35.5 C13 35 16 33 19 31 C21 34 23 37 25 40 Z" fill="#9a6036"/>
+<path d="M17 14 L19 7 L22 13 Z" fill="#9a6036"/>
+</g>
+<path d="M21 12 C28 15 32 24 34 34 C31 31 28 26 26 22 C24 19 22 16 21 12 Z" fill="#3b2516"/>
+<path d="M17 18 C15 22 14 24 15 26 L18 22 Z" fill="#f4ead6"/>
+<circle cx="7.6" cy="32" r=".9" fill="#3d2a1a"/><circle cx="15" cy="21.5" r="1.7" fill="#1f1a12"/><circle cx="14.4" cy="20.8" r="0.6" fill="#fff"/>
+</svg>

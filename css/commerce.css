@@ -1,0 +1,49 @@
+/* «ألعاب» — إضافات المزاد/السوق الأسود/النصف الآخر ولوحة التحكم (فوق newgames.css) */
+.ng-pair{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;width:100%}
+.ng-pair .word{background:#fff6e9;color:#17323a;border-radius:22px;padding:.35em 1em;font-weight:900;
+  font-size:clamp(30px,min(6vw,7vh),58px);box-shadow:0 14px 34px rgba(0,0,0,.35);border:4px solid #f2b33d}
+.ng-pair .plus{font-size:clamp(28px,5vh,44px);font-weight:900;color:#f2b33d}
+.ng-bid{font-size:clamp(26px,min(5vw,6vh),48px);font-weight:900;color:#f2b33d;margin:0}
+.ng-answers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(760px,100%)}
+.ng-answers .ans{background:#0b6e63;color:#fff;border-radius:999px;padding:.3em 1em;font-weight:900;
+  font-size:clamp(16px,2.5vh,22px)}
+.ng-answers .ans.struck{background:rgba(255,246,233,.18);color:#cfe4e2;text-decoration:line-through}
+.ng-goods{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;width:min(980px,100%)}
+.ng-good{background:#fff6e9;color:#17323a;border-radius:20px;padding:16px;text-align:start;display:grid;gap:6px;
+  box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.ng-good h3{margin:0;font-size:clamp(19px,3vh,26px)}
+.ng-good .price{font-weight:900;color:#0b6e63;font-size:clamp(17px,2.6vh,23px)}
+.ng-good .desc{font-weight:700;color:#4c6268}
+.ng-good .cat{align-self:start;background:#ffe4ec;color:#b83a5c;border-radius:999px;padding:.05em .7em;font-weight:900;font-size:.85em}
+.ng-secret{background:#2a1008;color:#ffe9c9;border:3px dashed #f2b33d;border-radius:20px;padding:18px;
+  width:min(640px,100%);display:grid;gap:8px;font-weight:800;font-size:clamp(17px,2.6vh,23px);line-height:1.7}
+.ng-secret b{color:#f2b33d}
+.ng-table-wrap{width:min(980px,100%);overflow-x:auto;background:#fff6e9;color:#17323a;border-radius:20px;
+  padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.32)}
+.ng-table{width:100%;border-collapse:collapse;font-weight:800;font-size:clamp(14px,2.1vh,18px)}
+.ng-table th,.ng-table td{padding:.5em .6em;border-bottom:2px solid #e5d9c3;text-align:start;vertical-align:top}
+.ng-table th{color:#92400e}
+.ng-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ng-select{min-height:48px;border-radius:12px;border:3px solid #9db8ba;background:#fff;color:#17323a;
+  font:inherit;font-weight:800;padding:.3em .7em;max-width:100%}
+.ng-textarea{width:100%;min-height:110px;border-radius:14px;border:3px solid #9db8ba;background:#fff;color:#17323a;
+  font:inherit;font-weight:700;padding:.6em .8em}
+.ng-form{display:grid;gap:12px;width:min(760px,100%);text-align:start}
+.ng-form label{display:grid;gap:6px;font-weight:900;color:#f2b33d}
+.ng-card label{color:#92400e}
+.ng-slider-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-weight:900}
+.ng-slider-row input[type=range]{grid-column:1/-1;width:100%;accent-color:#ff6b4a;min-height:36px}
+.ng-status{display:inline-block;border-radius:999px;padding:.1em .8em;font-weight:900;font-size:.88em;background:#dceeed;color:#17323a}
+.ng-status.approved{background:#c9f2dd;color:#065f46}.ng-status.disabled{background:#e5e7eb;color:#374151}
+.ng-status.reported{background:#ffe1e1;color:#b4232c}.ng-status.review{background:#fff1c2;color:#92400e}
+.ng-status.draft{background:#e0e7ff;color:#3730a3}
+.ng-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ng-stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(980px,100%)}
+.ng-stat-card{background:#fff6e9;color:#17323a;border-radius:18px;padding:14px;display:grid;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.ng-stat-card b{font-size:clamp(24px,4vh,36px);color:#0b6e63}
+.ng-stat-card span{font-weight:900;color:#4c6268}
+.ng-mini{font-size:.88em;font-weight:800;color:#4c6268}
+.ng-btn.danger{background:#b4232c;color:#fff}
+.ng-btn.warn{background:#f2b33d;color:#4a3203}
+.ng-btn.ok{background:#0b6e63;color:#fff}
+@media (max-width:640px){.ng-table{font-size:13px}.ng-pair .word{padding:.3em .7em}}

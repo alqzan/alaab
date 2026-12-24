@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="حبارى">
+<g stroke="#3d2e1f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M30 46 L28 60 M38 46 L39 60" fill="none" stroke="#b9a37a" stroke-width="2.2"/>
+<path d="M44 32 L60 30 L58 40 L46 42 Z" fill="#a9895c"/>
+<ellipse cx="36" cy="38" rx="15" ry="11" fill="#c9a874"/>
+<path d="M28 34 C26 26 26 20 24 14 L20 14 C20 22 18 30 20 38 Z" fill="#efe4cf"/>
+<circle cx="22" cy="12" r="6" fill="#c9a874"/>
+<path d="M16 11 L10 13 L16 14.5 Z" fill="#7a6a55"/>
+</g>
+<path d="M24 18 C23 24 23 30 25 36 C27 32 27 24 26 18 Z" fill="#3b332b"/>
+<path d="M20 7 C22 4 26 4 28 6 C24 6 22 7 20 7 Z" fill="#f4efe6" stroke="#3d2e1f" stroke-width="1"/>
+<path d="M34 32 l2 2 M40 32 l2 2 M46 34 l2 2 M36 40 l2 2 M42 40 l2 2" stroke="#6e5034" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="20.5" cy="11.5" r="1.7" fill="#1f1a12"/><circle cx="19.9" cy="10.8" r="0.6" fill="#fff"/>
+</svg>
