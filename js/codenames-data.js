@@ -364,3 +364,12 @@ D.AVOID=[["باب","ضباب"],["باب","ربابة"],["باب","ذبابة"],[
   });
   D.CLUSTERS.forEach(function (c) { if (c.clue === 'كواكب' && D.IDX['كوكب'] && c.m.indexOf('كوكب') < 0) c.m.push('كوكب'); });
 })();
+
+/* مراجعة v2.04 بند 9: كلمات مكررة بفرق «ال» فقط (رفع أثقال/ذكاء اصطناعي/شعر نبطي) — استبدال النسخة الأعلى مستوى
+ * بكلمة جديدة بنفس الفئة والمستوى، وتحديث IDX وAVOID. التفاصيل في docs/agent-reports/v204-content.md */
+(function(){var D=window.CN_DATA;if(!D)return;
+ var m={'رفع الأثقال':'كرة طائرة','الذكاء الاصطناعي':'فيزياء','الشعر النبطي':'مركى'};
+ D.ALL.forEach(function(x){if(m[x.w])x.w=m[x.w];});
+ D.IDX={};D.ALL.forEach(function(x){D.IDX[x.w]=x;});
+ D.AVOID=D.AVOID.filter(function(p){return p[1]!=='الشعر النبطي';});
+})();

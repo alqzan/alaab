@@ -17,6 +17,11 @@
   NG.setSound(settings.sound);
   var names = NG.savedNames(adminSet.players || 4, DEFAULTS);
   var game = null, stopTimer = null, err = "", msg = "";
+  /* حماية النقر المزدوج/السريع (2.04): درع ٣٠٠ms بعد كل تقدّم يصدّ النقرة
+     الثانية الواقعة على الزر الجديد تحت الإصبع (كشف سر/تخطي كشف/صفقة ثانية)،
+     وقفل للنقرات الاصطناعية المتكررة — نفس نمط عقلية/تلميح/النصف. */
+  var guard = NG.transitionGuard(app);
+  var ADV = ["pass-ok", "secret-ok", "trade", "bank-buy", "bank-sell", "close-market", "next", "start", "again", "resume", "home", "how"];
   var START_CASH = 120;
 
   function goodsBank() {
@@ -341,7 +346,7 @@
     if (replay) { ALAAB_STATS.event("bm", "replay"); ALAAB_STATS.event("bm", "continue"); } else ALAAB_SOCIAL.started("bm");
     newRound();
   }
-  app.addEventListener("click", function (e) {
+  function onClick(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
     if (a === "chip") {
@@ -384,7 +389,15 @@
       if (game.round >= settings.rounds) endGame();
       else { game.round++; newRound(); }
     }
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    var adv = b && ADV.indexOf(b.getAttribute("data-a")) >= 0;
+    if (adv && !guard.tryAdvance(e)) return;
+    onClick(e);
+    if (adv) guard.shield();
   });
+  app.addEventListener("input", function () { guard.reset(); });
   ALAAB_SOCIAL.watchInterrupt("bm", function () { return game ? snap() : null; });
   renderHome();
   window.__souq = { truePrice: truePrice, bankBuy: bankBuy, bankSell: bankSell,

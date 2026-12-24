@@ -10,8 +10,20 @@
   var settings = Object.assign({ cat: "all", timer: 60, goal: 10, sound: 1,
     teams: ["الفريق الأزرق", "الفريق البرتقالي"] }, NG.Store.get(SKEY, {}));
   if (!Array.isArray(settings.teams) || settings.teams.length !== 2) settings.teams = ["الفريق الأزرق", "الفريق البرتقالي"];
+  /* بطولة ألعاب/«مين بيلعب؟» بفريقين: الأسماء نفسها حتى تنتقل النتيجة للترتيب */
+  (function () {
+    var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS();
+    var who = !ft && window.MAJLIS_WHO && MAJLIS_WHO();
+    var names = ft || (who && who.kind === "teams" ? who.names : null);
+    if (names && names.length === 2) settings.teams = names.slice();
+  })();
   NG.setSound(settings.sound);
   var game = null, stopTimer = null, err = "";
+  /* حماية النقر المزدوج/السريع (2.04): درع ٣٠٠ms بعد كل تقدّم يصدّ النقرة
+     الثانية الواقعة على الزر الجديد تحت الإصبع (كشف سر/تخطي كشف/صفقة ثانية)،
+     وقفل للنقرات الاصطناعية المتكررة — نفس نمط عقلية/تلميح/النصف. */
+  var guard = NG.transitionGuard(app);
+  var ADV = ["pass-ok", "clue-ok", "swap-pair", "lock", "side", "next", "start", "again", "resume", "discard", "home", "how"];
   var STATE_KEY = "wv_state_v1", saved = NG.loadState(STATE_KEY);
 
   function saveSettings() { NG.Store.set(SKEY, settings); }
@@ -271,7 +283,7 @@
     newRound();
   }
 
-  app.addEventListener("click", function (e) {
+  function onClick(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
     /* idempotent: تعطيل زر الإرسال فورًا — الضغطة المكررة على نفس الزر لا تكرر الأثر،
@@ -313,7 +325,15 @@
       if (game.over) endGame();
       else { game.turn = 1 - game.turn; newRound(); }
     }
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    var adv = b && ADV.indexOf(b.getAttribute("data-a")) >= 0;
+    if (adv && !guard.tryAdvance(e)) return;
+    onClick(e);
+    if (adv) guard.shield();
   });
+  app.addEventListener("input", function () { guard.reset(); });
   app.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.id === "clue") {
       e.preventDefault();

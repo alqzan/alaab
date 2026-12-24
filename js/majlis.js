@@ -52,6 +52,11 @@
         if (pg === "suwar.html") return st("sw_host_v1").phase === "final"; // (1.05) صور وألغاز والكلمات المشفّرة ما كان يطلع لهم زر الرجوع
         if (pg === "codenames.html") return st("cn_game_v1").phase === "over";
         if (pg === "jawlat.html") return st("jw_host_v1").phase === "final"; // (1.12) جولات
+        /* ألعاب ng-common الجديدة + المزاد: شاشة النهاية فيها ترتيب وزر إعادة،
+           ولوحة تعادل معلّقة (tie-share) تعني الحسم لم يُختر بعد فلا نرجع */
+        if (/^(wave|aql|hint1|drawchain|souq|nisf|mzad)\.html$/.test(pg))
+          return !!(document.querySelector(".ng-stand") && document.querySelector('[data-a="again"]') && !document.querySelector('[data-a="tie-share"]'));
+        if (pg === "makrak.html") { var kk = document.querySelector(".mk-kicker"); return !!(kk && kk.textContent.indexOf("انتهت المباراة") >= 0); }
         return false;
       }
       /* (1.10) الشريط ما يغطي أزرار نتيجة اللعبة: يصير شريط بأسفل الشاشة، وصفحة اللعبة كلها تصغر شوي فوقه (scale من فوق)
@@ -106,6 +111,12 @@
       /* نقترح الفايز على المجلس من نتيجة اللعبة المحفوظة: أي قائمة فيها أسماء فرق الجولة ونقاطها */
       function winners() {
         var ft = MAJLIS_FAM_TEAMS(), best = null;
+        /* نتيجة سجّلتها اللعبة نفسها عبر MAJLIS_HONOR.record (أدق من مسح التخزين،
+           وتشمل ألعاباً تمسح حالتها عند النهاية مثل الموجة) */
+        if (Array.isArray(window.__majlisFamScores)) {
+          var hit = window.__majlisFamScores.filter(function (x) { return x && ft.indexOf(x.n) >= 0; });
+          if (hit.length >= 2) return hit;
+        }
         function walk(o, d) {
           if (!o || typeof o !== "object" || d > 5 || best) return;
           if (Array.isArray(o)) {
@@ -121,6 +132,8 @@
       // نهاية لعبة سابقة محفوظة (بطولة جديدة بنفس الألعاب) ما تنحسب: لازم شي يتغيّر في الحفظ خلال هذي الجلسة
       var moved = false;
       function touched() { if (moved) return true; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!SKIP.test(k) && localStorage.getItem(k) !== snap[k]) return (moved = true); } } catch (e) {} return false; }
+      /* النهاية المكتشفة ترجع للبطولة دائماً: بالنقاط المقترحة إن قُرئت،
+         وإلا بترتيب يدوي — لا تبقى البطولة معلّقة لأن لعبة ما حفظت نقاطها */
       setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && touched() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
     })();
     // links to the hub close the frame instead of loading the hub inside it
@@ -561,17 +574,42 @@
     return out;
   }
   var lastSaved = false;
+  /* حدث انتهاء فعلي للعبة (2.04) — آلية عامة لمنظّم الجلسة وغيره:
+     اللعبة تبث للمجلس (الأب) مرة واحدة عند بلوغ شاشة النتيجة/النهاية فعلياً:
+       window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "<id>", at: <ms> } } }, "*")
+     مجرد الخروج/إغلاق الإطار لا يبث شيئاً، فلا يُحتسب إكمالاً. أغلب الألعاب
+     تصل هنا عبر MAJLIS_HONOR.record() عند النتيجة فيُبث الحدث تلقائياً حتى لو
+     لم تُحفظ النتيجة في لوحة الشرف (صفر/تعادل). لعبة بلا record تنادي
+     ALAAB_FINISH("<id>") بنفسها عند نهايتها (أو تبث الرسالة الخام أعلاه إن
+     لم تحمّل majlis.js — مثل Couples). البث مرة واحدة لكل تحميل صفحة:
+     إعادة اللعب داخل نفس الإطار لا تعيد البث (خانة الجلسة احتُسبت أصلاً). */
+  var finishSent = false;
+  function alaabFinish(game) {
+    if (finishSent) return false;
+    finishSent = true;
+    try {
+      if (window.parent !== window)
+        window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: String(game || ""), at: Date.now() } } }, "*");
+    } catch (e) {}
+    return true;
+  }
+  window.ALAAB_FINISH = alaabFinish;
   function record(o) {
     lastSaved = false;
     try {
       if (!o || !o.game || !Array.isArray(o.standings)) return null;
+      alaabFinish(o.game); /* record تُنادى عند النتيجة: انتهاء فعلي ولو لم تُحفظ اللوحة */
       var rows = o.standings.map(function (x) { return { n: String(x && x.name != null ? x.name : "").trim().slice(0, 24), s: Math.round(+(x && x.score) || 0) }; }).filter(function (x) { return x.n; });
       if (rows.length < 2) return null;
-      var rk = ranked(rows); if (rk[0].s <= 0 && !o.allowZero) return null;
+      var rk = ranked(rows);
       var ftm = famTeam(rows); if (ftm != null) { o = Object.create(o); o.team = ftm; }
       // كسر التعادل (جولة حسم أو إحصاء): الفايز المحدد يبقى الأول، والباقين المتعادلين معه يصيرون ثاني
       var fw = o.winner != null ? String(o.winner).trim().slice(0, 24) : "";
       if (fw && rk.some(function (x) { return x.r === 1 && x.n === fw; })) rk.forEach(function (x) { if (x.r === 1 && x.n !== fw) x.r = 2; }), rk.sort(function (a, b) { return a.r - b.r; }); else fw = "";
+      /* نقاط هذي النهاية لبطولة ألعاب (حتى لو صفر/تعادل ما انحفظ باللوحة):
+         الفايز بكسر تعادل يتقدّم بنصف نقطة ترتيبياً فقط حتى لا يقترح تعادلاً */
+      window.__majlisFamScores = rows.map(function (x) { return { n: x.n, s: x.s + (fw && x.n === fw ? 0.5 : 0) }; });
+      if (rk[0].s <= 0 && !o.allowZero) return null;
       var h = load(), uid = o.uid ? String(o.uid) : ""; if (uid === o.game || /undefined$|null$|NaN$/.test(uid)) uid = ""; // معرّف ناقص = ما نعتمد عليه
       var sig = o.game + "|" + rk.map(function (x) { return x.n + ":" + x.s; }).join(",") + (fw ? "|w:" + fw : "");
       for (var i = h.length - 1; i >= 0 && i >= h.length - 30; i--) {

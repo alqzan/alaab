@@ -8,6 +8,7 @@
   if (/[#&]host=/.test(location.hash)) document.body.classList.add("sw-host");
   var code = (params.get("room") || "").replace(/\D/g, "").slice(0, 6), hostKey = ((location.hash.match(/[#&]host=([0-9a-f]{32})/) || [])[1] || ""); // سر المقدم من الـfragment فقط، لا query
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment QR
+  try { var rk0 = sessionStorage.getItem("sw_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; var hk0 = sessionStorage.getItem("sw_hostkey_" + code); if (hk0 && /^[0-9a-f]{32}$/.test(hk0)) hostKey = hk0; } catch (e) {} // تدوير بعد طرد ينجو من تحديث الصفحة
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var Store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -25,7 +26,7 @@
     else if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVS[0], team: me.team });
   }
   function onMsg(m) {
-    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; if (m.host) hostKey = m.host; if (net) net.close(); joinNet(); return; }
+    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; if (m.host) hostKey = m.host; try { sessionStorage.setItem("sw_roomkey_" + code, m.key); if (m.host) sessionStorage.setItem("sw_hostkey_" + code, m.host); } catch (e) {} if (net) net.close(); joinNet(); return; }
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); render(); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state" && m.t !== "hstate") return;

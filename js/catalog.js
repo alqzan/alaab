@@ -50,8 +50,13 @@
   var queue = load("alaab_queue", []); if (!Array.isArray(queue)) queue = [];
   var filter = load("alaab_filter", "all");
   var queueMode = false, queueAt = load("alaab_queue_at", -1);
+  var queueCur = load("alaab_queue_cur", -1); // خانة تُلعب الحين (أو تنتظر اختيار نمطها)
+  if (!(queueCur >= 0 && queueCur < queue.length)) queueCur = -1;
+  var queueWasCur = queueCur;
+  if (queueCur >= 0) queueAt = queueCur; // إعادة تحميل أثناء لعبة القائمة: نرجع لنفس الخانة لا من الأول ولا نتخطاها
+  queueCur = -1;
   if (!(queueAt >= 0 && queueAt < queue.length)) queueAt = -1;
-  function saveQueue() { save("alaab_queue", queue); save("alaab_queue_at", queueAt); }
+  function saveQueue() { save("alaab_queue", queue); save("alaab_queue_at", queueAt); save("alaab_queue_cur", queueCur); }
 
   /* لفّ كل بطاقة: زر قلب مستقل + سطر عدد/جهاز + زر لعب ظاهر */
   var cards = [].slice.call(grid.querySelectorAll("a.game"));
@@ -62,6 +67,7 @@
   var knownHrefs = {}; cards.forEach(function (a) { knownHrefs[a.getAttribute("href")] = 1; });
   queue = queue.map(function (h) { return HREF_MIG[h] || h; })
     .filter(function (h) { return typeof h === "string" && knownHrefs[h]; });
+  if (queueAt >= queue.length) queueAt = -1;
   cards.forEach(function (a) {
     var m = meta(a), id = a.getAttribute("data-g") || a.getAttribute("href");
     a.setAttribute("data-cats", m.c.join(" "));
@@ -171,7 +177,12 @@
     if (queue.length) h += '<button type="button" class="cat-btn" data-qclear="1">مسح</button>';
     qBar.innerHTML = h;
   }
-  function openHref(href) { var a = cardOf(href); if (a) a.click(); }
+  var pendingQueueIdx = -1; // خانة قائمة فتحت اختيار نمط ولسا ما اختير/أُلغي
+  function openHref(href, idx) {
+    var a = cardOf(href); if (!a) return;
+    if (idx != null && a.hasAttribute("data-modes") && modeDlg) pendingQueueIdx = idx;
+    a.click();
+  }
   if (qBtn) qBtn.addEventListener("click", function () {
     queueMode = !queueMode; qBtn.setAttribute("aria-pressed", String(queueMode)); paintQueue();
   });
@@ -185,21 +196,23 @@
   }, true);
   if (qBar) qBar.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.hasAttribute("data-qdup")) { var di = +b.getAttribute("data-qdup"); queue.splice(di + 1, 0, queue[di]); if (queueAt > di) queueAt++; saveQueue(); paintQueue(); }
-    else if (b.hasAttribute("data-qdel")) { var qi = +b.getAttribute("data-qdel"); queue.splice(qi, 1); if (queueAt > qi) queueAt--; if (queueAt >= queue.length) queueAt = -1; saveQueue(); paintQueue(); }
-    else if (b.hasAttribute("data-qclear")) { queue = []; queueAt = -1; saveQueue(); paintQueue(); }
+    if (b.hasAttribute("data-qdup")) { var di = +b.getAttribute("data-qdup"); queue.splice(di + 1, 0, queue[di]); if (queueAt > di) queueAt++; if (queueCur > di) queueCur++; saveQueue(); paintQueue(); }
+    else if (b.hasAttribute("data-qdel")) { var qi = +b.getAttribute("data-qdel"); queue.splice(qi, 1); if (queueAt > qi) queueAt--; if (queueCur > qi) queueCur--; else if (queueCur === qi) queueCur = -1; if (queueAt >= queue.length) queueAt = -1; saveQueue(); paintQueue(); }
+    else if (b.hasAttribute("data-qclear")) { queue = []; queueAt = -1; queueCur = -1; queuePlaying = false; pendingQueueIdx = -1; saveQueue(); paintQueue(); }
     else if (b.hasAttribute("data-qstart")) {
       queueMode = false; if (qBtn) qBtn.setAttribute("aria-pressed", "false");
-      queueAt = 0; var href = queue[queueAt]; queueAt = 1; queuePlaying = true; saveQueue(); paintQueue("🎮 تلعبون الحين: " + nameOf(href)); openHref(href);
+      queueCur = 0; var href = queue[0]; queueAt = 1; queuePlaying = true; saveQueue(); paintQueue("🎮 تلعبون الحين: " + nameOf(href)); openHref(href, 0);
     } else if (b.hasAttribute("data-qnext")) {
-      var h2 = queue[queueAt]; queueAt++; queuePlaying = true; saveQueue(); paintQueue("🎮 تلعبون الحين: " + nameOf(h2)); openHref(h2);
+      var qi2 = queueAt, h2 = queue[qi2]; queueCur = qi2; queueAt = qi2 + 1; queuePlaying = true; saveQueue(); paintQueue("🎮 تلعبون الحين: " + nameOf(h2)); openHref(h2, qi2);
     }
   });
   /* رجوع من لعبة القائمة: اعرض التالية */
   var play = document.getElementById("play");
   if (play && window.MutationObserver) new MutationObserver(function () {
-    if (play.hidden && queueAt >= 0) {
-      queuePlaying = false;
+    /* الرجوع يقدّم القائمة فقط لو اللعبة اللي انقفلت هي لعبة القائمة الجارية؛
+       لعبة غريبة أثناء قائمة محفوظة لا تمسّ موضعها */
+    if (play.hidden && queuePlaying) {
+      queuePlaying = false; queueCur = -1;
       if (queueAt < queue.length) { saveQueue(); paintQueue("✅ خلصتوا — جاهزين للتالية؟"); }
       else { queueAt = -1; queue = []; saveQueue(); paintQueue("🏁 خلصت قائمة اللعب!", true); }
     }
@@ -223,11 +236,27 @@
     modeDlg.hidden = true;
     if (b.hasAttribute("data-mode-href")) {
       var href = b.getAttribute("data-mode-href");
+      pendingQueueIdx = -1; // اختير النمط: خانة القائمة صارت تُلعب فعلاً
       if (window.__alaabOpenGame) window.__alaabOpenGame(href); else location.href = href;
+    } else if (pendingQueueIdx >= 0) {
+      /* إلغاء النمط من القائمة: الخانة ما انلعبت، نرجّع الموضع لها بدل
+         تعليق الشريط على «تلعبون الحين» بلا زر تالية */
+      queueAt = pendingQueueIdx; queueCur = -1; queuePlaying = false; pendingQueueIdx = -1;
+      saveQueue(); paintQueue("🎮 قائمة اللعب — اختاروا النمط متى ما جاهزين");
     }
   });
+  /* إعادة تحميل والرابط يعيد فتح لعبة القائمة الجارية (#play=…): رجوعها
+     يقدّم القائمة كأن الانقطاع ما صار */
+  if (queueWasCur >= 0 && queueWasCur < queue.length) {
+    var hm = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash), card0 = cardOf(queue[queueWasCur]);
+    var modes0 = card0 && card0.getAttribute("data-modes") ? card0.getAttribute("data-modes").split(";").map(function (m) { return m.slice(m.lastIndexOf("|") + 1); }) : [];
+    if (hm && (hm[1] === queue[queueWasCur] || modes0.indexOf(hm[1]) >= 0)) {
+      queueCur = queueWasCur; queueAt = queueWasCur + 1; queuePlaying = true; saveQueue();
+    }
+  }
   paintFavs(); applyFilter(["all", "1", "2", "many", "fav"].indexOf(filter) >= 0 ? filter : "all");
-  paintQueue(queueAt >= 0 && queueAt < queue.length ? "🎮 قائمة لعب محفوظة — كمّلوا من وين وقفتوا" : undefined);
+  paintQueue(queuePlaying ? "🎮 تلعبون الحين: " + nameOf(queue[queueCur])
+    : queueAt >= 0 && queueAt < queue.length ? "🎮 قائمة لعب محفوظة — كمّلوا من وين وقفتوا" : undefined);
   window.__alaabCatalog = { favs: function () { return favs.slice(); }, queue: function () { return queue.slice(); },
     filter: function () { return filter; }, setFilter: applyFilter, cards: cards.length,
     metaIds: Object.keys(META), queueAt: function () { return queueAt; } };

@@ -1448,3 +1448,11 @@ Object.keys(window.KH_RAW).forEach(function(c){window.KH_RAW[c].forEach(function
   add.forEach(function (x) { if (!names[x[0]]) window.KH_RAW[target].push(x); });
   if (window.KH_SIM) window.KH_SIM.push(add.map(function (x) { return x[0]; }));
 })();
+
+/* مراجعة v2.04 بند 9: كلمات مكررة بنفس الإيموجي بين فئات (قمر/سراج/شمس) — استبدال نسخة space/old. */
+(function(){var R=window.KH_RAW;if(!R)return;
+ function rep(cat,old,nw){(R[cat]||[]).forEach(function(x,i){if(x[0]===old)R[cat][i]=nw;});}
+ rep('space','القمر',['مجرّة','🌌','مجرة|درب التبانة',2]);
+ rep('space','الشمس',['كوكب','🪐','كواكب',1]);
+ rep('old','السراج',['مروحة يدوية','🪭','مهفة|مروحة خوص',3]);
+})();

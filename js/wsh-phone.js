@@ -25,13 +25,15 @@
 
   var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null;
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment رابط QR (#k=…) — بلا رابط = بلا مفتاح
+  /* مفتاح مدوَّر بعد طرد غيرنا: يُحفظ بجلسة التبويب حتى تحديث الصفحة ما يقفلنا برا بالرابط القديم */
+  try { var rk0 = sessionStorage.getItem("wsh_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {}
   function encWarn() { return roomKey ? "🔒 غرفة مشفّرة طرف-لطرف" : "⚠️ غير مشفرة: دخلت بالرمز فقط بلا رابط QR، فالوسيط يقدر يشوف الرسائل — وإذا كانت غرفة التلفزيون مشفّرة فلن تصله رسائلك: امسح QR الظاهر على التلفزيون."; }
   var pick = "", draft = "", endsAt = 0, sending = false, kicked = false;
 
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
 
   function onMsg(m) {
-    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; if (net) net.close(); joinNet(); return; } // تدوير بعد طرد: مفتاح جديد من المضيف
+    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; try { sessionStorage.setItem("wsh_roomkey_" + code, m.key); } catch (e) {} if (net) net.close(); joinNet(); return; } // تدوير بعد طرد: مفتاح جديد من المضيف
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); render(); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;

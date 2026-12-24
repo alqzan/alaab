@@ -12,6 +12,11 @@
   var names = NG.savedNames(5, DEFAULTS).slice(0, 6);
   while (names.length < 4) names.push(DEFAULTS[names.length]);
   var game = null, stopTimer = null, err = "";
+  /* حماية النقر المزدوج/السريع (2.04): درع ٣٠٠ms بعد كل تقدّم يصدّ النقرة
+     الثانية الواقعة على الزر الجديد تحت الإصبع (كشف سر/تخطي كشف/صفقة ثانية)،
+     وقفل للنقرات الاصطناعية المتكررة — نفس نمط عقلية/تلميح/النصف. */
+  var guard = NG.transitionGuard(app);
+  var ADV = ["pass-ok", "seed-ok", "reroll", "own", "draw-ok", "draw-skip", "guess-ok", "guess-skip", "chain", "reveal-next", "chain-next", "vote-start", "vote", "reveal-again", "start", "again", "resume", "discard", "home", "how"];
   var STATE_KEY = "dc_state_v1", saved = NG.loadState(STATE_KEY);
   var COLORS = ["#17323a", "#b92e14", "#1d4ed8", "#0b6e63", "#f2b33d", "#b83a5c", "#7c3aed", "#92400e"];
 
@@ -250,7 +255,7 @@
     render();
   }
 
-  app.addEventListener("click", function (e) {
+  function onClick(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
     /* idempotent: تعطيل زر الإرسال فورًا — الضغطة المكررة على نفس الزر لا تكرر الأثر،
@@ -346,7 +351,15 @@
       } else { game.phase = "vote-pass"; render(); }
     }
     else if (a === "reveal-again") { game.phase = "reveal"; game.revealChain = 0; game.revealStep = 0; render(); }
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    var adv = b && ADV.indexOf(b.getAttribute("data-a")) >= 0;
+    if (adv && !guard.tryAdvance(e)) return;
+    onClick(e);
+    if (adv) guard.shield();
   });
+  app.addEventListener("input", function () { guard.reset(); });
   /* تغيير اللون/الفرشاة لا يمسح الرسمة: نحدّث الأزرار فقط */
   function renderKeepCanvas() {
     [].forEach.call(app.querySelectorAll(".ng-swatch"), function (s) {

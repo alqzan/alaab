@@ -560,6 +560,9 @@
   /* ---------- النهاية ---------- */
   function end() {
     stopTimer(); S.secret = false;
+    /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): يُبث عند شاشة النهاية فقط،
+       لا عند الخروج المبكر. Couples لا تحمّل majlis.js فتبث الرسالة الخام. */
+    try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {}
     var tok = newScreen();
     var maxHearts = S.maxHearts;
     var pct = maxHearts ? Math.round((S.hearts / maxHearts) * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة أصلاً

@@ -436,3 +436,8 @@ window.COUPLES_LEVELS = {
   Object.keys(talk).forEach(function (i) { if (B.talk[i]) B.talk[i] = talk[i]; });
   Object.keys(challenge).forEach(function (i) { if (B.challenge[i]) B.challenge[i] = challenge[i]; });
 })();
+
+/* مراجعة v2.04 بند 9: تحدي bold مكرر (قرب بلا كلام حتى المؤقت ×2) — استبدال الثاني. */
+(function(){var c=((window.COUPLES_LEVELS||{}).bold||{}).challenge||[];
+ c.forEach(function(x){if(x[0]==='تحدي النظرة: قربوا وانظروا لبعض بدون كلام لين يخلص المؤقت')
+  x[0]='تحدي الهمس: كل واحد يهمس للثاني وعدًا صغيرًا لليلة، والثاني يرد بوعد';});})();

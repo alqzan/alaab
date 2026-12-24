@@ -143,12 +143,13 @@
       e.preventDefault(); focusFirst(); return;
     }
     var c = center(cur), best = null, bestScore = Infinity;
+    var leaveRow = Infinity; if (leave) list.forEach(function (el, idx) { if (el !== cur) { var m = (center(el).y - c.y) * dir[1]; if (m > 4 && m < leaveRow) leaveRow = m; } });
     list.forEach(function (el) {
       if (el === cur) return;
       var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
       var main = dir[0] ? dx * dir[0] : dy * dir[1], side = dir[0] ? Math.abs(dy) : Math.abs(dx);
       if (main <= 4) return;
-      var score = main + side * 2.2;
+      var score = leave ? (main > leaveRow + 50 ? 1e9 + main : idx) : main + side * 2.2; /* v204: الخروج من خانة كتابة ▼/▲ لأول زر بأقرب سطر (تحقق) لا لزر محاذٍ أبعد (رجوع) */
       if (score < bestScore) { bestScore = score; best = el; }
     });
     if (!best && leave) list.forEach(function (el) {

@@ -214,3 +214,9 @@ html[data-tv="1"] .card-meta span{font-size:20px}
 .session-box,.card-wrap{scroll-margin-top:124px}
 html[data-tv="1"] .cat-bar{grid-template-columns:1fr}
 html[data-tv="1"] .cat-row{flex-wrap:wrap;justify-content:center;overflow:visible}
+/* v204: جوال ضيّق — بطاقات بشارات طويلة كانت تفرض عرضًا أدنى (202px) يفيض أفقيًا عند 390/320 */
+@media (max-width:640px){
+  .card-wrap .game{min-width:0}
+  .card-wrap .game>*{min-width:0;max-width:100%}
+  .card-meta span{white-space:normal;text-align:center}
+}

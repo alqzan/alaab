@@ -622,3 +622,43 @@ if(window.JW_BANK)window.JW_BANK.price=window.JW_PRICES;
   });
   window.JW_PRICES = B.price;
 })();
+
+/* مراجعة v2.04 بند 9 (2026-12-24): تكرار داخل نفس النوع في snap/pin/num + تحديث أسعار ومصادر رسمية.
+ * التفاصيل والمصادر في docs/agent-reports/v204-content.md */
+(function(){var B=window.JW_BANK;if(!B)return;
+ function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null;}
+ var s=byId(B.snap,'s190');if(s){s.e='🐆';s.a='فهد';s.alts=[];}
+ s=byId(B.snap,'s191');if(s){s.e='🦌';s.a='غزال';s.alts=[];}
+ var m=byId(B.pin,'m102');if(m){m.q='حدّدوا الدوادمي';m.lat=24.51;m.lon=44.39;}
+ m=byId(B.pin,'m105');if(m){m.q='حدّدوا الشارقة';m.lat=25.35;m.lon=55.42;}
+ m=byId(B.pin,'m112');if(m){m.q='حدّدوا هونولولو (هاواي)';m.lat=21.31;m.lon=-157.86;}
+ var n=byId(B.num,'n87');if(n){n.q='كم كيلو المسافة بخط مستقيم بين الرياض والمدينة المنورة تقريباً؟';n.a=715;n.u='كم';}
+ var BOE='https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/85364e57-c01e-41ba-8def-a9a700f183e9/1';
+ var P={
+  p11:{p:2399,spec:'الجهاز وحده شامل الضريبة — سعر الموزع الرسمي من سبتمبر 2026',src:'جرير — السعر قبل الخصم (الموزع AIC)',url:'https://www.jarir.com/featured-brands.html',ck:'2026-12-24'},
+  p12:{p:423947.5,spec:'VX-R بمحرك 3.5 توربو — شامل الضريبة والشحن',ck:'2026-12-24'},
+  p13:{p:263407.5,spec:'فئة GXR1 الأساسية — شامل الضريبة والشحن',ck:'2026-12-24'},
+  p14:{spec:'السعر بالسعودية — أُعلن أغسطس 2026 والتسليم من أبريل 2027',ck:'2026-12-24'},
+  p16:{src:'جرير (ديسمبر 2026)',url:'https://www.jarir.com/featured-brands.html',ck:'2026-12-24'},
+  p17:{src:'نظام المرور — جدول رسوم رخص القيادة (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p29:{spec:'سعر غازكو الموحّد من 1 يوليو 2026 شامل الضريبة والنقل لنقاط البيع',ck:'2026-12-24'},
+  p30:{src:'نظام المرور — جدول رسوم رخص السير (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p31:{src:'الفحص الفني الدوري MVPI — تفاصيل الخدمة',url:'https://www.mvpi.com.sa/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9',ck:'2026-12-24'},
+  p32:{src:'المديرية العامة للجوازات — الرسوم',url:'https://gdp.gov.sa/Ar/ServicesAndProcedures/Pages/Fees.aspx',ck:'2026-12-24'},
+  p34:{p:109825,spec:'فئة E بنزين — شامل الضريبة ورسوم الشحن',ck:'2026-12-24'},
+  p101:{spec:'الباقة الأساسية — شامل الضريبة',src:'stc — شاهد VIP',url:'https://www.stc.com.sa/ar/personal/lifestyle/direct-billing/shahid-vip.html',ck:'2026-12-24'},
+  p114:{spec:'الباقة الشهرية — شامل الضريبة',src:'stc — شروط أمازون برايم',url:'https://www.stc.com.sa/ar/personal/lifestyle/direct-billing/Amazon/dcb-terms-and-condition-of-amazonprime.html',ck:'2026-12-24'},
+  p115:{spec:'باقة Fan بالسعودية',ck:'2026-12-24'},
+  p118:{url:'https://playstation.com/en-sa/ps-plus/',ck:'2026-12-24'},
+  p130:{p:293.25,spec:'خطة سنوية تُدفع شهريًا — شامل الضريبة',ck:'2026-12-24'},
+  p133:{url:'https://www.apple.com/sa-ar/macbook-air/',ck:'2026-12-24'},
+  p139:{src:'متجر أبل السعودية — ساعة أبل',url:'https://www.apple.com/sa-ar/shop/buy-watch/apple-watch',ck:'2026-12-24'},
+  p145:{src:'نظام المرور — جدول رسوم رخص القيادة (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p146:{src:'نظام المرور — جدول رسوم رخص القيادة (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p147:{src:'نظام المرور — جدول رسوم رخص القيادة (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p148:{src:'نظام المرور — جدول رسوم رخص القيادة (هيئة الخبراء)',url:BOE,ck:'2026-12-24'},
+  p150:{src:'الفحص الفني الدوري MVPI — تفاصيل الخدمة',url:'https://www.mvpi.com.sa/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9',ck:'2026-12-24'}
+ };
+ B.price.forEach(function(x){var u=P[x.id];if(!u)return;Object.keys(u).forEach(function(k){x[k]=u[k];});});
+ window.JW_PRICES=B.price;
+})();

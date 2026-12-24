@@ -1205,3 +1205,9 @@ var seen={};window.WSH_QUESTIONS.forEach(function(q){seen[q.text]=1});add.forEac
     q.text = r[0]; q.answer = r[1]; q.alts = r[2]; q.decoys = r[3]; q.note = r[4];
   });
 })();
+
+/* مراجعة v2.04 بند 9 (2026-12-24): مضللات مكررة حرفيًا في سؤالين — استبدال المكرر بمضلل خاطئ واضح.
+ * التفاصيل في docs/agent-reports/v204-content.md */
+(function(){var m={'arabic-53':'سفنات','arabic-57':'كواتيب'};
+(window.WSH_QUESTIONS||[]).forEach(function(q){if(!m[q.id])return;var seen={};
+ q.decoys=q.decoys.map(function(d){if(seen[d])return m[q.id];seen[d]=1;return d;});});})();

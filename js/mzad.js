@@ -13,6 +13,11 @@
   NG.setSound(settings.sound);
   var names = NG.savedNames(adminSet.players || 4, DEFAULTS);
   var game = null, stopTimer = null, err = "";
+  /* حماية النقر المزدوج/السريع (2.04): درع ٣٠٠ms بعد كل تقدّم يصدّ النقرة
+     الثانية الواقعة على الزر الجديد تحت الإصبع (كشف سر/تخطي كشف/صفقة ثانية)،
+     وقفل للنقرات الاصطناعية المتكررة — نفس نمط عقلية/تلميح/النصف. */
+  var guard = NG.transitionGuard(app);
+  var ADV = ["bid", "pass", "skip-round", "add", "strike", "giveup", "next", "start", "again", "resume", "home", "how"];
   /* مؤقت اللوحة = سقف وقت المزايدة الافتتاحي */
   var TIMES = [90, 60, 45, 30].filter(function (t) { return !adminSet.timer || t <= adminSet.timer; });
   if (!TIMES.length) TIMES = [30];
@@ -247,7 +252,7 @@
     if (replay) { ALAAB_STATS.event("mz", "replay"); ALAAB_STATS.event("mz", "continue"); } else ALAAB_SOCIAL.started("mz");
     newRound();
   }
-  app.addEventListener("click", function (e) {
+  function onClick(e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
     if (a === "chip") {
@@ -286,7 +291,15 @@
       if (game.round >= settings.rounds) endGame();
       else { game.round++; newRound(); }
     }
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]");
+    var adv = b && ADV.indexOf(b.getAttribute("data-a")) >= 0;
+    if (adv && !guard.tryAdvance(e)) return;
+    onClick(e);
+    if (adv) guard.shield();
   });
+  app.addEventListener("input", function () { guard.reset(); });
   app.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.id === "ans") {
       e.preventDefault(); var b = app.querySelector('[data-a="add"]'); if (b) b.click();

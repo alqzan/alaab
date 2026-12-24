@@ -1882,3 +1882,22 @@ var items={"atom":[["H","الهيدروجين",1,"⚗️"],["He","الهيليو
     (D.items[k] || []).forEach(function (it) { it[5] = '2026'; });
   });
 })();
+
+/* مراجعة v2.04 بند 9 (2026-12-24): صدق التسمية/المصدر والتاريخ في فوق/تحت + برجان سعوديان ناقصان
+ * واستبدال برج إيفل (معلم لا مبنى) ببرج CITIC في مقياس المباني. التفاصيل في docs/agent-reports/v204-content.md */
+(function(){var D=window.HL_DATA;if(!D)return;
+ function lab(k,n,q,p){var m=D.m[k];if(!m)return;if(n)m.n=n;if(q)m.q=q;if(p)m.p=p;}
+ lab('rarea','مساحة المنطقة (2022)','مساحة {b} أكبر ولا أصغر من {a}؟ (2022)','كم مساحة {b}؟ (2022)');
+ lab('tong','عدد اللغات الحية بالبلد (Ethnologue 2019)');
+ lab('wdist','البعد عن الرياض — مدن العالم (خط مستقيم)');
+ lab('kdist','البعد عن الرياض — مدن ديرتنا (خط مستقيم)');
+ if(D.src[3])D.src[3][0]='citypopulation نقلاً عن تعداد السعودية 2022 (الهيئة العامة للإحصاء)';
+ if(D.src[199])D.src[199][0]='سنوات تأسيس أندية الدوري السعودي (leaguesmap)';
+ var ctbuh=D.src.length;
+ D.src.push(['مجلس المباني العالية CTBUH — السعودية (Skyscraper Center)','https://www.skyscrapercenter.com/country/saudi-arabia','2026-12-24']);
+ var tv={'jeddah-tv-tower':1,'riyadh-tv-tower':1};
+ (D.items.tower||[]).forEach(function(it){if(!tv[it[0]])it[4]=ctbuh;});
+ D.items.tower.push(['sumou-tower-1','برج سمو 1 بجدة',310,'🏗️',ctbuh,'2026']);
+ D.items.tower.push(['kafd-world-trade-center','مركز الملك عبدالله المالي التجاري',304,'🏗️',ctbuh,'2026']);
+ (D.items.tall||[]).forEach(function(it){if(it[0]==='eiffel'){it[0]='citic';it[1]='برج CITIC ببكين';it[2]=528;it[3]='🏙️';}});
+})();

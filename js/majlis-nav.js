@@ -34,18 +34,19 @@
     // وأول ضغطة بدون تركيز: العنصر المعلّم data-nav-first (الرئيسية: أول لعبة بدل «شاشة كاملة» بالزاوية)
     if (!cur || cur === document.body || (list.indexOf(cur) < 0 && !leave)) { e.preventDefault(); if (!(window.MAJLIS_REFOCUS && MAJLIS_REFOCUS())) (list.filter(function (el) { return el.hasAttribute("data-nav-first"); })[0] || list[0]).focus(); document.activeElement.scrollIntoView({ block: "nearest", inline: "nearest" }); return; }
     var c = center(cur), best = null, bestScore = Infinity;
+    var leaveRow = Infinity; if (leave) list.forEach(function (el) { if (el !== cur) { var m = (center(el).y - c.y) * dir[1]; if (m > 4 && m < leaveRow) leaveRow = m; } });
     // ◀▶ على تبويب: تمشي بين تبويبات نفس الشريط بس (التبويبات عريضة فكان السهم ينط لزر تحته بدل التبويب اللي جنبه) — نسخة 0.89
     var tabBar = dir[0] && cur.getAttribute("role") === "tab" && cur.closest('[role="tablist"]');
     if (tabBar) { e.preventDefault(); list = list.filter(function (el) { return el.getAttribute("role") === "tab" && tabBar.contains(el); }); }
     // (1.72) ◀▶ وهو بشريط اللعبة فوق: يمشي على الشريط نفسه لين «رجوع» و«ألعاب» (كان ينزل لأزرار النقاط اللي تحته)
     var tn = dir[0] && document.querySelector(".mj-topnav");
     if (tn && visible(tn) && Math.abs(center(tn).y - c.y) < 26) { var row = list.filter(function (el) { var p = center(el); return el !== cur && Math.abs(p.y - c.y) < 26 && (p.x - c.x) * dir[0] > 4; }); if (row.length) list = row; }
-    list.forEach(function (el) {
+    list.forEach(function (el, idx) {
       if (el === cur) return;
       var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
       var main = dir[0] ? dx * dir[0] : dy * dir[1], side = dir[0] ? Math.abs(dy) : Math.abs(dx);
       if (main <= 4) return;
-      var score = main + side * 2.2;
+      var score = leave ? (main > leaveRow + 50 ? 1e9 + main : idx) : main + side * 2.2; /* v204: الخروج من خانة كتابة ▼/▲ لأول زر بأقرب سطر (تحقق) لا لزر محاذٍ أبعد (رجوع) */
       if (score < bestScore) { bestScore = score; best = el; }
     });
     // طالع من خانة كتابة وما فيه زر بهالاتجاه (خانة التلميح بالكلمات المشفّرة بآخر سطر والأرقام جنبها): أقرب زر لها

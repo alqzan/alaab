@@ -26,7 +26,14 @@
   /* لعبة منفردة من الكتالوج: makrak.html?game=who&rounds=3 — نفس المحرك بجولات من لعبة وحدة */
   var ONLY = (window.MakrakMatch ? window.MakrakMatch.GAMES : []).filter(function (g) { return g.id === params.get("game"); })[0] || null;
   var ROUNDS = Math.max(1, Math.min(9, parseInt(params.get("rounds"), 10) || 3));
-  function engineOpts() { return ONLY ? { only: ONLY.id, rounds: ROUNDS } : {}; } // rounds = جولات داخلية بلعبة واحدة
+  function teamNames() { // بطولة ألعاب/«مين بيلعب؟» بفريقين: نفس الأسماء حتى تنتقل النتيجة
+    var ft = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS();
+    var who = !ft && window.MAJLIS_WHO && MAJLIS_WHO();
+    var names = ft || (who && who.kind === "teams" ? who.names : null);
+    return names && names.length === 2 ? names.slice() : null;
+  }
+  function engineOpts() { var o = ONLY ? { only: ONLY.id, rounds: ROUNDS } : {}; var tn = teamNames(); if (tn) o.teamNames = tn; return o; } // rounds = جولات داخلية بلعبة واحدة
+  var matchUid = Date.now();
   if (ONLY) document.title = ONLY.name;
   var BADGAME = params.get("game") && !ONLY ? params.get("game") : null; // معرّف خاطئ: تنبيه لا فتح صامت للمباراة الكاملة
   var soloNames = ["لاعب ١", "لاعب ٢", "لاعبة ٣", "لاعبة ٤"];
@@ -51,6 +58,7 @@
 
   /* ---------- إرسال الأفعال ---------- */
   function send(act) {
+    if (act && act.t === "rematch") matchUid = Date.now();
     if (mode === "host") {
       var rh = engine.act({ role: "host" }, act);
       if (!rh.ok) flash(rh.err || "رفض المحرك هذا الفعل"); else ackNote = "";
@@ -202,6 +210,14 @@
       onReject: function () { rejectNote = "⚠️ رسائل بمفتاح خاطئ تُتجاهل — افتح رابط الدعوة نفسه الذي عند المضيف."; paintConn(); },
       onMsg: function (m) {
         if (!m) return;
+        if (m.t === "ended") {
+          try { net.destroy ? net.destroy() : net.close(); } catch (e) {}
+          net = null; view = null; mode = "home"; roomKey = null;
+          try { sessionStorage.removeItem("makrak_pid"); history.replaceState(null, "", location.pathname + (ONLY ? "?game=" + ONLY.id + "&rounds=" + ROUNDS : "")); } catch (e) {}
+          home(); flash("المضيف أنهى الغرفة وأبطل الدعوة — نظّفنا مقعدك ورابط الدعوة من هذا الجهاز.");
+          var al = document.getElementById("mkAlert"); if (!al) app.insertAdjacentHTML("afterbegin", ackBanner());
+          return;
+        }
         if (m.t === "state") { view = m.v; render(view, false); }
         else if (m.t === "ack") {
           pendingAck = null;
@@ -211,10 +227,10 @@
       },
       onStatus: function (st) { connState = st; paintConn(); }
     });
-    var hello = function () { net.send({ t: "join", name: myName }); };
+    var hello = function () { if (net && mode === "phone") net.send({ t: "join", name: myName }); };
     hello(); setInterval(hello, 8000); // نبض إعادة اتصال: نفس pid يرجع لمقعده
     setInterval(function () {
-      if (mode !== "phone") return;
+      if (mode !== "phone" || !net) return;
       net.send({ t: "ping" }); paintTimer();
       if (!view && Date.now() - joinAt > 6000 && !ackNote) {
         flash("ما وصلك تأكيد دخول من المضيف — تأكد من الرمز ورابط الدعوة وإن المضيف فاتح الغرفة، أو أعد فتح الرابط");
@@ -263,7 +279,22 @@
     var t = { online: "🟢 متصل", connecting: "🟡 جاري الاتصال…", reconnecting: "🟡 انقطع — إعادة اتصال تلقائية…", offline: "🔴 لا إنترنت", local: "🟢 محلي" }[connState] || "🟡…";
     return t + (mode === "solo" ? " · جهاز واحد" : roomKey ? " · 🔒 مشفّرة طرف-لطرف" : " · ⚠️ غير مشفرة (رمز فقط)");
   }
-  function connLine() { return '<p class="mk-conn" id="mkConn">' + connText() + '</p><p class="mk-conn" id="mkReject">' + esc(rejectNote) + "</p>"; }
+  function connLine() {
+    return '<p class="mk-conn" id="mkConn">' + connText() + '</p><p class="mk-conn" id="mkReject">' + esc(rejectNote) + "</p>" +
+      (mode === "host" ? '<p class="mk-conn"><button type="button" class="mk-btn small ghost" id="mkEndRoom">إنهاء الغرفة وإبطال الدعوة</button></p>' : "");
+  }
+  /* إنهاء المضيف: يبلّغ اللاعبين، يدمّر الشبكة والمفتاح، والدعوة القديمة تموت */
+  function endRoom() {
+    if (mode !== "host" || !confirm("إنهاء الغرفة للجميع وإبطال الدعوة؟ رابط الدعوة ما عاد يشتغل.")) return;
+    try { engine.state.teams.forEach(function (tm) { tm.players.forEach(function (p) { net.send(p.pid, { t: "ended" }); }); }); } catch (e) {}
+    setTimeout(function () {
+      try { net.destroy ? net.destroy() : net.close(); } catch (e) {}
+      net = null; engine = null; roomKey = null; code = ""; view = null; lastSig = "";
+      try { history.replaceState(null, "", location.pathname + (ONLY ? "?game=" + ONLY.id + "&rounds=" + ROUNDS : "")); } catch (e) {}
+      home();
+    }, 450);
+  }
+  document.addEventListener("click", function (e) { if (e.target && e.target.id === "mkEndRoom") endRoom(); });
   function paintConn() {
     var c = document.getElementById("mkConn"); if (c) c.textContent = connText();
     var r = document.getElementById("mkReject"); if (r) r.textContent = rejectNote;
@@ -358,6 +389,9 @@
     }
     else if (v.phase === "end") {
       var w = v.teams[0].pts === v.teams[1].pts ? null : (v.teams[0].pts > v.teams[1].pts ? 0 : 1);
+      if (isHost && window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "mak", uid: "mk" + matchUid, team: true, allowZero: true,
+        winner: w == null ? null : v.teams[w].name,
+        standings: v.teams.map(function (t) { return { name: t.name, score: t.pts }; }) });
       h += header(v) + '<div class="mk-card mk-center"><p class="mk-kicker">🏁 انتهت المباراة</p>' +
         '<h1 class="mk-title">' + (w == null ? "تعادل!" : "🏆 " + esc(v.teams[w].name)) + "</h1>" +
         '<p class="mk-big">' + v.teams[0].pts + " — " + v.teams[1].pts + "</p>" +

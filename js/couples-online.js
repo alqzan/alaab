@@ -25,6 +25,7 @@
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function (fp) { myFp = fp; if (me === 0 && S && S.phase === "lobby") render(); });
   var rejectNote = "";
   var pendingGuest = null;  // طلب استبدال مقعد الضيف بانتظار موافقة المضيف {pid,name}
+  var deniedPids = {};      // معرّفات رفضها المضيف: نبضها التالي لا يعيدها لخانة الطلب
   var seatToken = null;     // سر مقعد الضيف: يصدره المضيف داخل التشفير، يحفظه متصفح الضيف في sessionStorage فيرجع بعد تحديث الصفحة بلا موافقة يدوية
   var joinAttempts = [];    // طوابع محاولات انضمام بمعرّفات غريبة (حدّ إغراق)
   var guestSeenAt = 0;      // آخر نبض/فعل وصل المضيف من الشريك (مؤشر الحضور)
@@ -43,7 +44,12 @@
     return "🔒 مشفّرة وموقّعة طرف-لطرف — الوسيط ما يقدر يقرأ رسائلكم ولا ينتحل أحدكم";
   }
   /* حالة اتصال واحدة موحّدة (لا سطور متناقضة «متصل» + «الشريك ما يرد»):
-     أولوية واحدة: لا إنترنت > إعادة اتصال > مضيف غادر > شريك صامت > جاري
+     أولوية واحدة (2.04): تبادل بيانات فعلي حديث من الشريك (نبض/حالة/فعل
+     وصل فعلاً خلال عتبة الصمت) يتقدّم على حالة النقل — لو الوسيط يقول
+     «إعادة اتصال/لا إنترنت» والرسائل تصل عبر قناة أخرى (WebRTC/محلية)
+     فالحالة «متصل» لا تحذير متناقض مع لعب يمشي. الاستثناء الوحيد إعلان
+     المضيف مغادرته (hostaway): هو نفسه بيانات، لكن معناه الغياب.
+     بعدها: مضيف غادر > لا إنترنت > إعادة اتصال > شريك صامت > جاري
      الاتصال > انتظار الشريك > متصل وحاضر. سطر التشفير وصفٌ لا حالة اتصال. */
   function partnerAgeSec() {
     var t = me === 0 ? guestSeenAt : me === 1 ? hostSeenAt : 0;
@@ -54,18 +60,22 @@
     if (age == null || age <= 12) return false;
     return me === 0 ? !!(guestPid && S && S.names[1]) : joined;
   }
-  function unifiedStatus() {
+  function dataFresh() { /* بيانات شريك وصلت فعلاً خلال عتبة الصمت (١٢ث) */
     var age = partnerAgeSec();
-    if (connState === "offline" || (typeof navigator !== "undefined" && navigator.onLine === false))
-      return "🔴 لا يوجد إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع وجلستكم محفوظة";
-    if (connState === "reconnecting")
-      return "🟡 انقطع اتصالك — جاري إعادة الاتصال تلقائياً، وجلستكم محفوظة عند " + (me === 0 ? "جهازك" : "المضيف");
+    return age != null && age <= 12;
+  }
+  function unifiedStatus() {
+    var age = partnerAgeSec(), fresh = dataFresh();
     if (me === 1 && hostAway)
       return "🟡 المضيف غادر مؤقتاً — جلستكم محفوظة عنده، ننتظر يستكمل من جهازه أو غادروا الغرفة";
+    if (!fresh && (connState === "offline" || (typeof navigator !== "undefined" && navigator.onLine === false)))
+      return "🔴 لا يوجد إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع وجلستكم محفوظة";
+    if (!fresh && connState === "reconnecting")
+      return "🟡 انقطع اتصالك — جاري إعادة الاتصال تلقائياً، وجلستكم محفوظة عند " + (me === 0 ? "جهازك" : "المضيف");
     if (partnerStale())
       return "🟡 " + (me === 0 ? "الشريك" : "المضيف") + " ما يرد — آخر ظهور قبل " + age +
              " ث (يمكن انقطع أو أغلق الصفحة؛ الجلسة محفوظة وما نكمل بدونه)";
-    if (connState === "connecting") return "🟡 جاري الاتصال…";
+    if (!fresh && connState === "connecting") return "🟡 جاري الاتصال…";
     if (me === 0 && S && S.names[1] && !guestPid) return "🟡 متصل — ننتظر رجوع " + S.names[1] + " لغرفتكم (يرجع تلقائياً من جهازه)";
     if (me === 0 && (!guestPid || !S || !S.names[1])) return "⚪ متصل — الشريك: ما دخل الغرفة بعد";
     if (me === 1 && !joined)
@@ -349,9 +359,13 @@
           /* مقعد مقفل: أي معرّف آخر (حتى في الردهة) لا يستبدل الضيف ولا يصفّر
              جاهزيته — يصير طلباً معلقاً بموافقة المضيف، وبحدّ محاولات. */
           var now = Date.now();
+          if (deniedPids[pid] && now - deniedPids[pid] < 10 * 60000) { net.send(pid, { t: "full" }); return; }
           joinAttempts = joinAttempts.filter(function (t) { return now - t < 60000; });
-          if (joinAttempts.length >= 5) { net.send(pid, { t: "full" }); return; }
-          if (!pendingGuest || pendingGuest.pid !== pid) { joinAttempts.push(now); pendingGuest = { pid: pid, name: nm }; render(); }
+          if (joinAttempts.length >= 5 && (!pendingGuest || pendingGuest.pid !== pid)) { net.send(pid, { t: "full" }); return; }
+          /* خانة طلب واحدة لا تُخطف: أول طالب يبقى حتى يوافق المضيف أو يرفض،
+             ونبضات غيره لا تستبدله (كان المرفوض/المتطفل يسرق الخانة بنبضه) */
+          if (!pendingGuest) { joinAttempts.push(now); pendingGuest = { pid: pid, name: nm }; render(); }
+          else if (pendingGuest.pid === pid) pendingGuest.name = nm;
           net.send(pid, { t: "pending" });
         } else if (m.t === "act" && pid === guestPid) act(1, m.act, m.v, m.rid);
         else if (m.t === "leave" && pid === guestPid) guestLeft();
@@ -372,8 +386,13 @@
       S.picks = [null, null]; S.answers = [null, null]; S.recoveredReveal = false; S.recoveredRound = false;
       S.settingsVer = (S.settingsVer || 1) + 1;
     }
-    partnerLeftNote = "غادر " + (nm || "الشريك") + " الغرفة — المقعد فاضي، وأي داخل جديد يحتاج موافقتك قبل ما ياخذه.";
-    persistHost(); render();
+    var note = "غادر " + (nm || "الشريك") + " الغرفة — أبطلنا الدعوة القديمة ودوّرنا مفتاحها، والمقعد فاضي: شارك رابط الدعوة الجديد، وأي داخل جديد يحتاج موافقتك قبل ما ياخذ المقعد.";
+    /* مغادرة صريحة = إبطال دعوة: مفتاح جديد فلا يعود المغادر (ولا من وصلته
+       الدعوة القديمة) حتى لطلب الاستبدال. الانقطاع الشبكي وحده لا يدوّر:
+       الشريك يرجع لمقعده بسرّه. */
+    var nk = window.WshNet.newKey();
+    if (nk) { destroyNet(); hostRoom(S.code, nk, S, seatToken); partnerLeftNote = note; persistHost(); render(); }
+    else { partnerLeftNote = note; persistHost(); render(); }
   }
   /* مغادرة ≠ إنهاء للجميع:
      - مغادرة الضيف: يطلع وحده، مقعده يتحرّر عند المضيف، رابطه ومقعده يُنظَّفان.
@@ -560,6 +579,14 @@
       key: roomKey, hostFp: hostFp, onReject: onReject,
       onMsg: function (m) {
         if (!m) return;
+        if (m.t === "rekey" && window.WshNet.validKey(m.key)) {
+          /* استبدال مقعد وافق عليه المضيف ودوّر المفتاح: ننتقل للمفتاح الجديد
+             بسر المقعد المسلَّم، والدعوة القديمة تبطل عند الطرفين */
+          roomKey = m.key;
+          if (m.seat) { mySeat = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
+          joinTimers.forEach(function (t) { clearInterval(t); clearTimeout(t); }); joinTimers = [];
+          destroyNet(); joinRoom(code); return;
+        }
         if (m.t === "full" || m.t === "pending") {
           hostSeenAt = Date.now(); joinPhase = m.t;
           if (!joined) app.innerHTML = '<div class="cp-card cp-pass"><div class="big">🔒</div><h2>' +
@@ -633,13 +660,25 @@
     if (ac) ac.onclick = function () {
       if (!pendingGuest) return;
       ac.disabled = true;
-      guestPid = pendingGuest.pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
+      var pid = pendingGuest.pid;
+      guestPid = pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
       S.guestReadyVer = 0; S.seatEverFilled = true; pendingGuest = null; partnerLeftNote = "";
       seatToken = window.WshNet.rid(); // سر جديد: جلسة الضيف السابق لا تستعيد المقعد
-      persistHost(); sendGuest(); render();
+      /* الاستبدال يدوّر مفتاح الغرفة أيضاً: المستبدَل يحتفظ بالدعوة القديمة،
+         فبلا تدوير يقدر يفك حالة الشريك الجديد. نسلّم الجديد المفتاح وسر
+         مقعده عبر القناة القديمة ثم نعيد الغرفة بالمفتاح الجديد. */
+      var nk = window.WshNet.newKey();
+      if (nk && net) {
+        try { net.send(pid, { t: "rekey", key: nk, seat: seatToken }); } catch (e) {}
+        persistHost(); render();
+        setTimeout(function () {
+          if (me !== 0 || !S) return;
+          destroyNet(); hostRoom(S.code, nk, S, seatToken); persistHost(); render();
+        }, 500);
+      } else { persistHost(); sendGuest(); render(); }
     };
     if (rj) rj.onclick = function () {
-      if (pendingGuest && net) net.send(pendingGuest.pid, { t: "full" });
+      if (pendingGuest) { deniedPids[pendingGuest.pid] = Date.now(); if (net) net.send(pendingGuest.pid, { t: "full" }); }
       pendingGuest = null; render();
     };
   }
@@ -848,7 +887,12 @@
     if (st) st.onclick = function () { if (st.disabled) return; st.disabled = true; startGame(); };
     bindPending(); bindLeaveButtons();
   }
+  var finishSent = false;
   function renderEnd(v) {
+    /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): مرة واحدة عند شاشة النهاية،
+       لا عند الخروج المبكر. renderEnd قد تُرسم مراراً مع كل نبض. */
+    if (!finishSent) { finishSent = true;
+      try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {} }
     var pct = v.maxHearts ? Math.round(v.hearts / v.maxHearts * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة
     app.innerHTML = '<div class="cp-hero"><p class="cp-kicker">خلصت السهرة</p><h1>' +
       (pct == null ? "🌙 ما انلعبت جولة محسوبة — تخطيتوا الكل، فما فيه قلوب ولا نسبة توافق"

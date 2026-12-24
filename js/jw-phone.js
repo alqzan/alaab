@@ -26,6 +26,7 @@
 
   var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false;
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment QR
+  try { var rk0 = sessionStorage.getItem("jw_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {} // مفتاح مدوَّر بعد طرد: ينجو من تحديث الصفحة
   var endsAt = 0, t0 = 0, lastKey = "", lastSig = "";
   var penDown = false, paintLater = false;
   var draft = { v: "", d: "", stars: {} }, strokesL = [], drawDirty = false, mv = null, myPin = null;
@@ -43,7 +44,7 @@
     verBad = v > PROTO ? 1 : -1;
   }
   function onMsg(m) {
-    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; if (net && net.close) net.close(); joinNet(); return; }
+    if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; try { sessionStorage.setItem("jw_roomkey_" + code, m.key); } catch (e) {} if (net && net.close) net.close(); joinNet(); return; }
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;

@@ -840,6 +840,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.04:</b> إغلاق فجوات جودة: منظّم جلسة لا يحتسب الخروج إكمالًا، أولوية اتصال Couples، نقر سريع ولعب الـ28 حتى الفائز، بطولة ولعب حر وغرفتان معزولتان، إبطال دعوات، محتوى وأسعار بمصادر أرسم، ومراجعة وسائط.</li>
     <li><b>نسخة 2.03:</b> إصلاحات مراجعة مستقلة: موافقة طرفين للجريء، منع النقر المزدوج، استعادة مضيف Couples، تعادل بلا فائز وهمي، أغلفة أصلية للـ28، منظّم جلسة، وضع تلفزيون، وإيقاف الجلب المسبق الواسع.</li>
     <li><b>نسخة 2.02:</b> 🌑 <b>لعبتان جديدتان والكتالوج صار ٢٨</b>: <b>السوق الأسود</b> (تفاوض وتبادل بعملات افتراضية ومعلومات سرية وكشف قيم — بلا مال حقيقي) و<b>النصف الآخر</b> (كلمتان وكلمة رابطة، أول محاولة بثلاث نقاط وسرقة وتطبيع إملائي). و<b>🔨 المزاد</b> ما صار بطاقة جديدة لأنه نفس قلب «ورّط خويك» (مزايدة على عدد إجابات فئة بوقت) فدخل <b>وضعًا داخل بطاقتها</b>: أنت تسمّي بنفسك وتزايد على الوقت أيضًا. ومعها <b>🛠️ لوحة تحكم محلية</b>: إدارة محتوى (مسودة/مراجعة/اعتماد من ٨٥/تعطيل/بلاغ وحساسية وتقييم من ١٠٠)، تعطيل أو حذف لعبة من الكتالوج، وإحصائيات متعة اجتماعية على الجهاز (زمن أول لعب، إكمال الجولة، طلب جولة أخرى، تخطي، استئناف بعد انقطاع، تنوع الفائزين).</li>
     <li><b>نسخة 2.01:</b> 🎲 <b>أربع ألعاب جديدة</b> والكتالوج صار ٢٦ لعبة: <b>📻 على نفس الموجة</b> (فريقان وقرص بين ضدين وهدف سري وتلميح قصير)، <b>🧠 عقلية المجلس</b> (طابقوا الأغلبية)، <b>💡 تلميح ما يتكرر</b> (تعاونية: المكرر يتلغي)، <b>🎨 رسمة تتناقل</b> (عبارة تترسم وتتحول). كلها بجهاز واحد يتنقّل، وتدخل المفضلة والفلترة وبطولة ألعاب.</li>
@@ -1507,7 +1508,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     if ((href === "suwar.html" || href === "codenames.html") && !pl && n > 2) return two;
     if (href === "seenjeem.html" && n > 4) return "إلى 4 بس";
     if (href.indexOf("makrak.html") === 0 && (pl ? n !== 4 : n !== 2)) return pl ? "لأربعة (٢ ضد ٢)" : "لفريقين (٢ ضد ٢)";
-    if (href === "wave.html" && (pl ? n < 4 : n !== 2)) return pl ? "من 4 وفوق (فريقان)" : "لفريقين بس";
+    if (href === "wave.html" && n !== 2) return "لفريقين بس"; // فريقان بأسماء البطولة حتى تنتقل النتيجة لكل متنافس
     if ((href === "aql.html" || href === "hint1.html") && n < 3) return "من 3 وفوق";
     if (href === "drawchain.html" && n < 4) return "من 4 وفوق";
     if (href === "souq.html" && n < 3) return "من 3 وفوق";
@@ -3022,20 +3023,76 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   openBtn.addEventListener("click", function () { toggleBox(); });
   document.getElementById("sessionclose").addEventListener("click", function () { toggleBox(false); openBtn.focus(); });
 
-  /* تشغيل الجلسة: نفتح اللعبة، وبعد إغلاقها نعرض التالية. الحالة محفوظة لو أُعيد التحميل. */
-  var bar = document.getElementById("sessionbar"), state = null;
+  /* تشغيل الجلسة (2.04): التقدّم مربوط بحدث انتهاء فعلي من اللعبة، لا بمجرد
+     الخروج منها. الآلية العامة (موثقة أيضاً في js/majlis.js عند ALAAB_FINISH):
+     اللعبة تبث للمجلس مرة واحدة عند شاشة نتيجتها/نهايتها:
+       postMessage({ majlis: { alaabFinish: { v: 1, game: "<id>", at: <ms> } } })
+     أغلب الألعاب تصلها تلقائياً عبر MAJLIS_HONOR.record()، وCouples تبثها
+     بنفسها. ألعاب بلا record (ألعاب المباراة/مافيا/ألعاب ng عند صفر أو تعادل كلي لا
+     يصل record) لها محوّلات DOM محافظة أدناه تقرأ شاشة النهاية نفسها من
+     الإطار (نفس الأصل) — علامات لا تظهر إلا عند النهاية.
+     عند الإغلاق: إن وصل حدث الانتهاء تقدّمنا للعبة التالية؛ وإن خرجوا قبل
+     النهاية بقينا على نفس اللعبة (أكملوها/تخطّوها صراحة/أنهوا الجلسة) —
+     الخروج وحده لا يُحتسب إكمالاً أبداً. الحالة محفوظة لو أُعيد التحميل،
+     وعلم finished محفوظ معها فلا يضيع انتهاء وصل قبل إعادة التحميل. */
+  var bar = document.getElementById("sessionbar"), state = null, awaiting = null, pollT = 0;
   function saveState() { try { if (state) localStorage.setItem("alaab_session", JSON.stringify(state)); else localStorage.removeItem("alaab_session"); } catch (e) {} }
   function loadState() {
     try { var v = JSON.parse(localStorage.getItem("alaab_session") || "null");
       if (v && Array.isArray(v.plan) && v.plan.length && v.idx >= 0 && v.idx < v.plan.length &&
-          v.plan.every(function (h) { return !!cardByHref(h); })) return v;
+          v.plan.every(function (h) { return !!cardByHref(h); })) { v.finished = !!v.finished; return v; }
     } catch (e) {}
     return null;
   }
   function openGame(href) {
+    awaiting = href; /* ننتظر حدث انتهاء هذي اللعبة بالذات، لا أي لعبة حرة */
+    if (state) { state.finished = false; saveState(); }
+    startPoll();
     if (window.__alaabOpenGame) window.__alaabOpenGame(href);
     else { var a = cardByHref(href); if (a) a.click(); }
   }
+  function markFinished(how) {
+    if (!state || !awaiting || awaiting !== state.plan[state.idx] || state.finished) return false;
+    state.finished = true; state.finishHow = how || "event"; saveState();
+    return true;
+  }
+  /* محوّلات DOM لألعاب لا تبث الحدث (أو لا يصل record عند صفر/تعادل كلي):
+     علامة نهاية صريحة فقط، وتُفحص أثناء لعب لعبة الجلسة الحالية حصراً. */
+  var NG_PAGES = { "wave.html":1, "aql.html":1, "hint1.html":1, "drawchain.html":1, "souq.html":1, "nisf.html":1, "mzad.html":1 };
+  function domFinished(href) {
+    var play = document.getElementById("play"), fr = play && play.querySelector("iframe");
+    if (!fr || fr.getAttribute("src") !== href) return false;
+    var doc; try { doc = fr.contentDocument; } catch (e) { return false; }
+    if (!doc) return false;
+    var page = href.split("?")[0];
+    try {
+      if (page === "makrak.html") { /* phase=end: «🏁 انتهت المباراة» */
+        var ks = doc.querySelectorAll(".mk-kicker");
+        for (var i = 0; i < ks.length; i++) if (ks[i].textContent.indexOf("انتهت المباراة") >= 0) return true;
+        return false;
+      }
+      if (page === "mafia.html") return !!doc.querySelector(".mf-over");
+      if (page === "couples.html" || page === "couples-online.html") return !!doc.querySelector(".cp-end");
+      if (NG_PAGES[page]) /* شاشة النتيجة: زر «مرة ثانية» وبلا لوحة حسم تعادل معلّقة */
+        return !!doc.querySelector('button[data-a="again"]') && !doc.querySelector('button[data-a^="tie-"]');
+    } catch (e) { return false; }
+    return false;
+  }
+  function startPoll() {
+    if (pollT) return;
+    pollT = setInterval(function () {
+      if (!awaiting || !state || state.finished) { clearInterval(pollT); pollT = 0; return; }
+      if (domFinished(awaiting)) { markFinished("dom"); clearInterval(pollT); pollT = 0; }
+    }, 1000);
+  }
+  window.addEventListener("message", function (e) {
+    var m = e.data && e.data.majlis;
+    if (!m || typeof m !== "object" || !m.alaabFinish || m.alaabFinish.v !== 1) return;
+    var play = document.getElementById("play"), fr = play && play.querySelector("iframe");
+    if (!fr || e.source !== fr.contentWindow) return; /* من إطار اللعبة الحالية فقط */
+    if (fr.getAttribute("src") !== awaiting) return;
+    markFinished("event");
+  });
   function paintBar(doneName) {
     if (!state) { bar.hidden = true; bar.innerHTML = ""; return; }
     var next = state.plan[state.idx];
@@ -3045,34 +3102,54 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       '<button type="button" class="cat-btn session-cta" data-snext="1">▶ العبوا التالية</button>' +
       '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
   }
+  function paintEarlyExit() {
+    var cur = state.plan[state.idx];
+    bar.hidden = false;
+    bar.innerHTML = "<span>↩️ خرجتوا من «" + esc(nameOf(cur)) + "» قبل ما تخلص — ما احتسبناها. " +
+      "لسّا دورها (" + (state.idx + 1) + "/" + state.plan.length + ")</span>" +
+      '<button type="button" class="cat-btn session-cta" data-snext="1">▶ أكملوها</button>' +
+      '<button type="button" class="cat-btn" data-sskip="1">⏭ تخطّوها</button>' +
+      '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
+  }
+  function paintDone() {
+    bar.hidden = false;
+    bar.innerHTML = "<span>🏁 خلصت الجلسة! يعطيكم العافية — تبغون جلسة جديدة؟</span>" +
+      '<button type="button" class="cat-btn session-cta" data-sagain="1">🧭 منظّم الجلسة</button>' +
+      '<button type="button" class="cat-btn" data-sclose="1">إغلاق</button>';
+    bar.querySelector("[data-sagain]").addEventListener("click", function () { bar.hidden = true; toggleBox(true); });
+    bar.querySelector("[data-sclose]").addEventListener("click", function () { bar.hidden = true; });
+  }
+  /* تقدّم واحد: بعد انتهاء فعلي أو تخطٍّ صريح من المستخدم فقط */
+  function advance(doneName) {
+    state.idx++; state.finished = false; delete state.finishHow;
+    if (state.idx >= state.plan.length) { state = null; saveState(); paintDone(); }
+    else { saveState(); paintBar(doneName); }
+  }
   bar.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !state) return;
-    if (b.hasAttribute("data-send")) { state = null; saveState(); paintBar(); return; }
+    if (b.hasAttribute("data-send")) { state = null; awaiting = null; saveState(); paintBar(); return; }
+    if (b.hasAttribute("data-sskip")) { awaiting = null; advance(); return; }
     if (b.hasAttribute("data-snext")) { var href = state.plan[state.idx]; bar.hidden = true; openGame(href); }
   });
   startBtn.addEventListener("click", function () {
     if (!plan.length) return;
-    state = { plan: plan.slice(), idx: 0 }; saveState();
+    state = { plan: plan.slice(), idx: 0, finished: false }; saveState();
     toggleBox(false); bar.hidden = true;
     openGame(state.plan[0]);
   });
   var play = document.getElementById("play");
   if (play && window.MutationObserver) new MutationObserver(function () {
-    if (!play.hidden || !state) return;
-    var doneName = nameOf(state.plan[state.idx]);
-    state.idx++;
-    if (state.idx >= state.plan.length) {
-      state = null; saveState();
-      bar.hidden = false;
-      bar.innerHTML = "<span>🏁 خلصت الجلسة! يعطيكم العافية — تبغون جلسة جديدة؟</span>" +
-        '<button type="button" class="cat-btn session-cta" data-sagain="1">🧭 منظّم الجلسة</button>' +
-        '<button type="button" class="cat-btn" data-sclose="1">إغلاق</button>';
-      bar.querySelector("[data-sagain]").addEventListener("click", function () { bar.hidden = true; toggleBox(true); });
-      bar.querySelector("[data-sclose]").addEventListener("click", function () { bar.hidden = true; });
-    } else { saveState(); paintBar(doneName); }
+    if (!play.hidden || !state || !awaiting) return;
+    var was = awaiting; awaiting = null;
+    if (pollT) { clearInterval(pollT); pollT = 0; }
+    /* فحص أخير: نهاية ظهرت وخرجوا قبل نبضة المحوّل التالية */
+    if (!state.finished && domFinished(was)) { state.finished = true; state.finishHow = "dom"; }
+    if (state.finished) advance(nameOf(was));
+    else { saveState(); paintEarlyExit(); }
   }).observe(play, { attributes:true, attributeFilter:["hidden"] });
   state = loadState();
-  if (state) paintBar();
+  if (state && state.finished) advance(); /* انتهاء وصل ثم أُعيد تحميل الصفحة قبل الخروج */
+  else if (state) paintBar();
   window.__alaabSession = { propose:propose, plan:function () { return plan.slice(); },
     sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
 })();
