@@ -810,6 +810,23 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 }
 </style>
 <script>/* وضع التلفزيون: ?tv=1 يفعّله، ?tv=0 يلغيه، ويُحفظ الاختيار */(function(){try{var q=new URLSearchParams(location.search);if(q.get("tv")==="1")localStorage.setItem("alaab_tv","1");else if(q.get("tv")==="0")localStorage.removeItem("alaab_tv");if(localStorage.getItem("alaab_tv")==="1")document.documentElement.setAttribute("data-tv","1");}catch(e){if(/[?&]tv=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-tv","1");}})();</script>
+<script>/* v206 الترحيب: أول مرة = شرح وخطوات قبل الألعاب؛ عائد/من أكمل = الألعاب مباشرة.
+   مفتاح تخطي للاختبارات: ?welcome=0 (و?welcome=1 يفرض الشرح للفحص) — لا يخفيه عن مستخدم أول مرة بلا مفتاح.
+   من عنده محفوظات قبل 2.06 (فلتر/مفضلة/قائمة/جلسة/أسماء) يُعتبر يعرف الموقع فلا نفرض عليه الخطوات. */
+(function(){var root=document.documentElement;
+function set(v){root.setAttribute("data-welcome",v)}
+try{var q=new URLSearchParams(location.search);
+if(q.get("welcome")==="0"||/^#play=/.test(location.hash)){set("0");return}
+if(q.get("welcome")==="1"){set("1");return}
+var w=null;try{w=JSON.parse(localStorage.getItem("alaab_welcome")||"null")}catch(e){}
+if(w&&w.done){set("0");return}
+/* جلسة/قائمة جارية أهم من الشرح: لا نخفي شريطها خلف ترحيب */
+if(localStorage.getItem("alaab_session")!=null||localStorage.getItem("alaab_queue")!=null){set("0");return}
+if(w){set("1");return}
+var prior=["alaab_filter","alaab_favs","alaab_queue","alaab_session","majlis_who"].some(function(k){return localStorage.getItem(k)!=null});
+if(prior){try{localStorage.setItem("alaab_welcome",JSON.stringify({done:true,returning:true}))}catch(e){}set("0")}
+else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:true}))}catch(e){}set("1")}
+}catch(e){set(/[?&]welcome=0(&|$)/.test(location.search)?"0":"1")}})();</script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
@@ -840,6 +857,8 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.07:</b> نظام صوتي موحّد لكل الألعاب بكتم ومستوى محفوظين، ولعبة «مونوبولي الرياض» جديدة: أحياء الرياض حتى ٨ لاعبين، مزاد ورهن ومتاجرة وبيوت وفنادق وقرض بنك ونهايتان، جهاز واحد أو شاشة وجوالات.</li>
+    <li><b>نسخة 2.06:</b> واجهة رئيسية جديدة بشرح وخطوات عدد/جهاز/طريقة لعب ثم الألعاب، حماية نقر Couples بمعرّف مرحلة وسلسلة نقر لا مهلة فقط، غطاء خصوصية يعطّل التحكم خلفه، تأكيد حضور جديد من الشريك عند البدء، إحصائية حسم سين جيم، تصحيح محتوى وتوحيد سجلات الأسعار وصلاحيتها.</li>
     <li><b>نسخة 2.05:</b> إصلاح نقر Couples والحكم عبر الشاشات، فائز صفر موحّد، منع بدء بعد انقطاع وسباق مغادرة، لعب حر بحدث انتهاء حقيقي، محتوى وأسعار موثقة، وتصميم جوال/تلفزيون.</li>
     <li><b>نسخة 2.04:</b> إغلاق فجوات جودة: منظّم جلسة لا يحتسب الخروج إكمالًا، أولوية اتصال Couples، نقر سريع ولعب الـ28 حتى الفائز، بطولة ولعب حر وغرفتان معزولتان، إبطال دعوات، محتوى وأسعار بمصادر أرسم، ومراجعة وسائط.</li>
     <li><b>نسخة 2.03:</b> إصلاحات مراجعة مستقلة: موافقة طرفين للجريء، منع النقر المزدوج، استعادة مضيف Couples، تعادل بلا فائز وهمي، أغلفة أصلية للـ28، منظّم جلسة، وضع تلفزيون، وإيقاف الجلب المسبق الواسع.</li>
@@ -1030,10 +1049,85 @@ main { gap: clamp(8px, 1.8vh, 24px); }
 <main>
   <header class="home-head">
     <h1>ألعاب<span>!</span></h1>
-    <p class="cat-sub">٢٨ لعبة للمجلس — اختاروا وابدأوا على طول</p>
+    <p class="cat-sub">٢٩ لعبة جماعية — اختاروا وحدة وابدأوا</p>
     <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">📺 وضع التلفزيون</button>
   </header>
-  <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وأوضاع اللعب">
+  <section id="welcome" aria-label="وش هذا؟ وكيف نبدأ؟">
+    <div class="w-panel" data-step="0">
+      <p class="w-kicker">أهلًا فيكم</p>
+      <h2 class="w-title">ألعاب<span>!</span></h2>
+      <p class="w-lede">٢٩ لعبة جماعية: أسئلة وخداع وحروف وضحك — تُلعب من الشاشة والجوالات، بلا تحميل ولا تسجيل.</p>
+      <ol class="w-how">
+        <li><b>١</b><span>اختاروا لعبة تناسب عددكم</span></li>
+        <li><b>٢</b><span>افتحوها على الشاشة أو الجوال</span></li>
+        <li><b>٣</b><span>العبوا — النقاط والأدوار والوقت علينا</span></li>
+      </ol>
+      <div class="w-cta">
+        <button type="button" class="w-primary" id="wstart">ابدأوا — ثلاث أسئلة سريعة</button>
+        <button type="button" class="w-all" data-w-all>نعرف ألعابكم — كل الألعاب (٢٩)</button>
+      </div>
+    </div>
+    <div class="w-panel" data-step="1" hidden>
+      <p class="w-progress">سؤال ١ من ٣</p>
+      <h2 class="w-q">كم أنتم؟</h2>
+      <p class="w-sub">نرشّح لكم الألعاب اللي تناسب عددكم — وتقدرون تشوفون الكل بعدين.</p>
+      <div class="w-opts">
+        <button type="button" class="w-opt" data-w-people="1" aria-pressed="false"><b>شخص واحد</b><small>ألعاب تلعبها لحالك على راحتك</small></button>
+        <button type="button" class="w-opt" data-w-people="2" aria-pressed="false"><b>شخصان</b><small>ألعاب ثنائية وألعاب أزواج</small></button>
+        <button type="button" class="w-opt" data-w-people="4" aria-pressed="false"><b>٣–٤</b><small>جمعة صغيرة: فرق أو كل واحد لحاله</small></button>
+        <button type="button" class="w-opt" data-w-people="6" aria-pressed="false"><b>٥–٨</b><small>أغلب ألعاب الجمعات تناسبكم</small></button>
+        <button type="button" class="w-opt" data-w-people="10" aria-pressed="false"><b>٩ فأكثر / فرق</b><small>ألعاب فرق كبيرة وشاشة تجمع الكل</small></button>
+      </div>
+      <div class="w-nav">
+        <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+      </div>
+    </div>
+    <div class="w-panel" data-step="2" hidden>
+      <p class="w-progress">سؤال ٢ من ٣</p>
+      <h2 class="w-q">وش الأجهزة عندكم؟</h2>
+      <p class="w-sub">عشان ما نرشّح لعبة تحتاج جهاز ما عندكم.</p>
+      <div class="w-opts">
+        <button type="button" class="w-opt" data-w-device="b" aria-pressed="false"><b>شاشة وجوالاتنا</b><small>تلفزيون أو لابتوب، وجوال لكل لاعب أو فريق — تفتح أغلب الألعاب</small></button>
+        <button type="button" class="w-opt" data-w-device="s" aria-pressed="false"><b>شاشة وحدة بس</b><small>الكل يناظر نفس الشاشة ويلعب منها</small></button>
+        <button type="button" class="w-opt" data-w-device="p" aria-pressed="false"><b>جوال واحد يتنقّل بيننا</b><small>نمرّره لبعض، وكل واحد يلعب بدوره</small></button>
+        <button type="button" class="w-opt" data-w-device="t" aria-pressed="false"><b>جهازان</b><small>كل واحد بجهازه — يناسب شخصين خصوصًا</small></button>
+      </div>
+      <div class="w-nav">
+        <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+      </div>
+    </div>
+    <div class="w-panel" data-step="3" hidden>
+      <p class="w-progress">سؤال ٣ من ٣</p>
+      <h2 class="w-q">كيف تبغون تلعبون الليلة؟</h2>
+      <p class="w-sub">كل اختيار يقول وش بيصير — وتقدرون تغيّرونه أي وقت.</p>
+      <div class="w-opts">
+        <button type="button" class="w-opt" data-w-mode="one" aria-pressed="false"><b>لعبة وحدة الحين</b><small>نعرض المناسبة لعددكم وأجهزتكم وتختارون وحدة</small></button>
+        <button type="button" class="w-opt" data-w-mode="session" aria-pressed="false"><b>رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم، تعدّلونه وتبدأون</small></button>
+        <button type="button" class="w-opt" data-w-mode="tournament" aria-pressed="false"><b>بطولة بنقاط</b><small>عدة ألعاب ورا بعض، نقاط تتراكم، وبطل بالنهاية</small></button>
+        <button type="button" class="w-opt" data-w-mode="queue" aria-pressed="false"><b>نختار ألعاب ورا بعض</b><small>تبنون قائمتكم بنفسكم ونمشي عليها بالترتيب</small></button>
+      </div>
+      <p class="w-note" id="wmodenote" hidden></p>
+      <div class="w-nav">
+        <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+      </div>
+    </div>
+  </section>
+  <div id="choicesummary" hidden>
+    <p id="choicetext" aria-live="polite"></p>
+    <div class="choice-btns">
+      <button type="button" class="cat-btn" id="changechoices">غيّروا عددكم أو طريقتكم</button>
+      <button type="button" class="cat-btn" id="showallgames">كل الألعاب (٢٩)</button>
+    </div>
+  </div>
+  <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وطرق اللعب">
+    <div class="cat-row cat-search">
+      <label class="sr-only" for="gamesearch">ابحثوا عن لعبة بالاسم</label>
+      <input type="search" id="gamesearch" placeholder="دوّروا على لعبة بالاسم…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="cat-btn" id="clearsearch" hidden>مسح البحث</button>
+    </div>
     <div class="cat-row cat-filters">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
@@ -1044,9 +1138,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <button type="button" class="cat-btn" id="suggestbtn">🎲 اقترحوا لي</button>
     </div>
     <div class="cat-row cat-actions">
-      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox">🧭 منظّم الجلسة</button>
-      <button type="button" class="cat-btn mode" id="fambtn">🏆 بطولة ألعاب</button>
-      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false">🎮 لعب حر: قائمة متتابعة</button>
+      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>🧭 رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
+      <button type="button" class="cat-btn mode" id="fambtn"><b>🏆 بطولة بنقاط</b><small>عدة ألعاب وبطل بالنهاية</small></button>
+      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>🎮 نختار ألعاب ورا بعض</b><small>تبنون قائمتكم ونمشي عليها</small></button>
       <details class="more-menu" id="moremenu">
         <summary class="cat-btn mode">المزيد ▾</summary>
         <div class="more-panel">
@@ -1058,9 +1152,9 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     </div>
     <p class="cat-note" id="catnote" aria-live="polite"></p>
   </div>
-  <section class="session-box" id="sessionbox" hidden aria-label="منظّم الجلسة">
+  <section class="session-box" id="sessionbox" hidden aria-label="رتّبوا لنا جلسة">
     <div class="session-head">
-      <h2>🧭 منظّم الجلسة</h2>
+      <h2>🧭 رتّبوا لنا جلسة</h2>
       <p>قولوا لنا عددكم ووقتكم وأجهزتكم والجو اللي تبغونه، ونرتّب لكم جلسة جاهزة — عدّلوها ثم ابدأوا.</p>
       <button type="button" class="cat-btn" id="sessionclose">إغلاق ✕</button>
     </div>
@@ -1262,10 +1356,16 @@ main { gap: clamp(8px, 1.8vh, 24px); }
       <h2>النصف الآخر</h2>
       <p>كلمتان وكلمة رابطة تجمعهما: أول محاولة بأعلى النقاط</p>
     </a>
+    <a class="game g5" href="monopoly.html" data-g="mono" data-nofam data-norandom="1" data-modes="📱 جهاز واحد يتنقّل|monopoly.html;📺📱 شاشة وجوالات (QR)|monopoly.html">
+      <span class="new">جديدة</span>
+      <div class="art"><img class="cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>مونوبولي الرياض</h2>
+      <p>٢٢ حيًا من الرين إلى القيروان: شراء ومزاد وبناء ورهن ومتاجرة وقروض — حتى ٨ لاعبين</p>
+    </a>
   </nav>
   <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
 </main>
-<div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة ألعاب"><div class="box" id="fambox"></div></div>
+<div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة بنقاط"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ الجلسة"><div class="box" id="honorbox"></div></div>
 <div class="fambar" id="fambar" hidden></div>
 <div id="play" hidden></div>
@@ -1526,7 +1626,11 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   function famPts(order, T, mult) { // نقطة عن كل واحد وراك + 1 للأول
     var p = []; for (var i = 0; i < T; i++) p.push(0);
     var after = 0; order.forEach(function (g) { after += g.length; });
-    order.forEach(function (g, gi) { after -= g.length; g.forEach(function (i) { p[i] = (after + (gi === 0 ? 1 : 0)) * mult; }); });
+    order.forEach(function (g, gi) { after -= g.length;
+      /* تعادل = متوسط نقاط المراكز المحتلة (عدالة 08) لا عقوبة على إعلان التعادل */
+      var vals = []; for (var r = 0; r < g.length; r++) vals.push(after + (g.length - 1 - r) + (gi === 0 && r === 0 ? 1 : 0));
+      var avg = vals.reduce(function (x, y) { return x + y; }, 0) / g.length;
+      g.forEach(function (i) { p[i] = avg * mult; }); });
     return p;
   }
   /* 🃏 الجوكر: كل فريق يدبّل نقاطه في لعبة وحدة يختارها قبل ما تبدأ (مو في الأخيرة الدبل ولا الفاصلة) */
@@ -1611,7 +1715,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
   /* 🎉 (1.03) احتفال النتايج: طبل وتصفيق جمهور وفانفار بالـWebAudio (بدون ملفات صوت) وقصاصات ملوّنة.
      زر 🔊 بشريط البطولة يطفيها (majlis_fam_snd). كل شاشة جديدة توقف مواعيد الشاشة اللي قبلها (famStopFx) */
   var famAC = null, famTimers = [];
-  function famSndOn() { try { return localStorage.getItem("majlis_fam_snd") !== "0"; } catch (e) { return true; } }
+  function famSndOn() { if (window.ALAAB_AUDIO && ALAAB_AUDIO.isMuted()) return false; try { return localStorage.getItem("majlis_fam_snd") !== "0"; } catch (e) { return true; } }
   function famReduce() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   function famLater(fn, ms) { famTimers.push(setTimeout(fn, ms)); }
   var famBus = null;
@@ -1621,7 +1725,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     try { bus.gain.cancelScheduledValues(famAC.currentTime); bus.gain.setTargetAtTime(0, famAC.currentTime, .06); } catch (e) {}
     setTimeout(function () { try { bus.disconnect(); } catch (e) {} }, 400);
   }
-  function famOut(ac) { if (!famBus) { famBus = ac.createGain(); famBus.connect(ac.destination); } return famBus; }
+  function famOut(ac) { if (!famBus) { famBus = ac.createGain(); famBus.connect(ac.destination); } famBus.gain.value = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate(false) : 1; return famBus; }
   function famAudio() { if (!famSndOn()) return null; try { famAC = famAC || new (window.AudioContext || window.webkitAudioContext)(); if (famAC.state === "suspended") famAC.resume(); famApLoad(); return famAC; } catch (e) { return null; } }
   /* 👏 تصفيق حقيقي (1.06): تسجيل جمهور مسرح (~٦٠ شخص) من Freesound #807725 برخصة CC0 — مضمّن mp3 بـ js/majlis-applause.js
      (يشتغل بدون نت ومن file://) وينحمّل ويتفك مرة وحدة أول ما ينطلب صوت. الملف: ٠–١٢ ث بداية التصفيق، ومن ١٢ ث نهايته الطبيعية.
@@ -2052,7 +2156,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
             '<button type="button" data-fdel2="' + k + '" aria-label="حذف ' + fesc(gameName(h)) + '">✕</button></span></li>';
         }).join("") + "</div>" : "") +
         '<div class="f-pick">' + [].slice.call(document.querySelectorAll("a.game[data-nofam]")).map(function (a) {
-          var why = { maf: "خارج البطولة: تحتاج ٥+ ونقاش طويل", cp: "خارج البطولة: للثنائي بس", cpo: "خارج البطولة: للثنائي بس", enc: "خارج البطولة: مرجع أسئلة مو مباراة" }[a.getAttribute("data-g")] || "خارج البطولة";
+          var why = { maf: "خارج البطولة: تحتاج ٥+ ونقاش طويل", cp: "خارج البطولة: للثنائي بس", cpo: "خارج البطولة: للثنائي بس", enc: "خارج البطولة: مرجع أسئلة مو مباراة", mono: "خارج البطولة: مباراة طويلة ٣٠–٦٠ دقيقة" }[a.getAttribute("data-g")] || "خارج البطولة";
           return '<button type="button" disabled><span>' + fesc(a.querySelector("h2").textContent.trim()) + "<small>" + why + "</small></span></button>";
         }).join("") + "</div>" +
         '<div class="f-row"><span class="f-step">عدد الجولات للعشوائي:</span>' + [3, 5, 7].map(function (r) { return '<button type="button" data-frounds="' + r + '" aria-pressed="' + ((d.rounds || 5) === r) + '">' + r + '</button>'; }).join("") +
@@ -3006,7 +3110,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     "mk-full":[4,8,45,"bp","lcf",2], cp:[2,2,20,"pt","h",1],
     rt:[1,12,10,"s","cf",0], wv:[4,10,12,"p","lhf",1], aq:[3,10,12,"p","lf",0],
     hn:[3,8,12,"p","hf",1], dc:[4,8,15,"p","lf",1], bm:[3,8,20,"p","c",2],
-    nh:[2,8,10,"p","hf",0]
+    nh:[2,8,10,"p","hf",0], mono:[2,8,45,"bp","cf",2]
   };
   var cards = [].slice.call(document.querySelectorAll("a.game[data-g]"));
   function cardByHref(href) { return cards.filter(function (a) { return a.getAttribute("href") === href; })[0] || null; }
@@ -3212,5 +3316,7 @@ main { gap: clamp(8px, 1.8vh, 24px); }
     sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
 })();
 </script>
+<script src="js/welcome.js"></script>
+<script src="js/alaab-audio.js"></script>
 </body>
 </html>

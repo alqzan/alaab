@@ -104,7 +104,7 @@
   var AC = null, mute = false; try { mute = localStorage.getItem("maf_mute") === "1"; } catch (e) {}
   function ac() { if (mute) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { ac(); });
-  function tone(f, at, d, g, type) { var c = ac(); if (!c || c.state !== "running") return; var o = c.createOscillator(), a = c.createGain(), t = c.currentTime + at; o.type = type || "sine"; o.frequency.value = f; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g || 0.18, t + 0.04); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + d + 0.05); }
+  function tone(f, at, d, g, type) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; g = (g || 0.18) * _g; var c = ac(); if (!c || c.state !== "running") return; var o = c.createOscillator(), a = c.createGain(), t = c.currentTime + at; o.type = type || "sine"; o.frequency.value = f; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g || 0.18, t + 0.04); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + d + 0.05); }
   var SFX = {
     NIGHT: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, i * 0.32, 0.9, 0.14); }); },
     DAWN: function () { [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.2, 0.7, 0.14, "triangle"); }); },

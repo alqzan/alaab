@@ -575,6 +575,18 @@
         if (!allowJoin(p)) { try { h.onReject && h.onReject({ reason: "ratelimit", pid: p, count: ep.rejected() }); } catch (e) {} return; }
         if (kind === "peer") conns[p] = { kind: "peer", conn: conn }; else if (!conns[p] || conns[p].kind !== "peer") conns[p] = { kind: kind };
         h.onMsg(p, msg);
+        /* صوت انضمام موحّد: أول hello/join من لاعب (أو عودة بعد غياب) */
+        if (msg && (msg.t === "join" || msg.t === "hello")) {
+          var seenAt = (host._joinSeen = host._joinSeen || {})[p] || 0;
+          host._joinSeen[p] = Date.now();
+          if (Date.now() - seenAt > 20000) {
+            var joinAt = Date.now();
+            setTimeout(function () { /* لا ازدواج: ألعاب عندها صوت انضمامها */
+              if (window.ALAAB_AUDIO && ALAAB_AUDIO.state().lastAnyAt >= joinAt) return;
+              try { document.dispatchEvent(new CustomEvent("alaab:join")); } catch (e) {}
+            }, 300);
+          }
+        }
       });
     }
     /* probe موقّع بهوية المضيف: تعارض غرفة لا يُقبل من رسالة مجهولة، ولا

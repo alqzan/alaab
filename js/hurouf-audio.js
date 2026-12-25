@@ -53,7 +53,7 @@
   root.HU_AUDIO = {
     enable: function (on) { enabled = !!on; },
     unlock: function () { ac(); },
-    play: function (name, arg) { if (!enabled) return; try { (SFX[name] || function () {})(arg); } catch (e) {} },
+    play: function (name, arg) { if (!enabled) return; if (window.ALAAB_AUDIO) { ALAAB_AUDIO.play(name, { arg: arg, source: "hurouf" }); return; } try { (SFX[name] || function () {})(arg); } catch (e) {} },
     names: Object.keys(SFX)
   };
 })(typeof window !== "undefined" ? window : globalThis);

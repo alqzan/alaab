@@ -261,3 +261,153 @@ html[data-tv="1"] .mode-dlg{scroll-margin-top:216px}
   html{scroll-padding-top:196px}
   .card-wrap,.session-box,.mode-dlg{scroll-margin-top:196px}
 }
+
+/* ===== v206: شرح وخطوات أولًا، ثم الألعاب =====
+   أول مرة: لا ألعاب ولا فلاتر ولا أزرار زوايا — سؤال واحد بالشاشة.
+   الهوية كما DESIGN.md: ليل فيروزي، مرجاني للإجراء الوحيد، ذهبي للاختيار،
+   كريمي للنص/البطاقات، ثمانية فقط، أهداف ≥44px (TV ≥60px). */
+html[data-welcome="1"] .home-head,html[data-welcome="1"] .cat-bar,
+html[data-welcome="1"] #choicesummary,html[data-welcome="1"] .games,
+html[data-welcome="1"] .session-box,html[data-welcome="1"] .session-bar,
+html[data-welcome="1"] .queue-bar,html[data-welcome="1"] .mode-dlg,
+html[data-welcome="1"] .subrow,html[data-welcome="1"] .fs{display:none!important}
+html:not([data-welcome="1"]) #welcome{display:none}
+#welcome{width:min(920px,100%);margin:0 auto;color:var(--al-cream,#fff6e9)}
+.w-panel{display:grid;gap:16px;justify-items:center;text-align:center;
+  padding:clamp(18px,4vh,44px) clamp(14px,3vw,40px)}
+.w-panel[hidden]{display:none}
+.w-kicker{margin:0;font-weight:900;color:var(--al-gold,#f2b33d);font-size:clamp(15px,2vh,20px)}
+.w-title{margin:0;font-size:clamp(56px,min(12vw,14vh),110px);line-height:1;color:var(--al-cream,#fff6e9)}
+.w-title span{display:inline-block;color:#fff;background:linear-gradient(135deg,#d63d1f,#b92e14);
+  border-radius:.28em;box-shadow:.08em .08em 0 rgba(0,0,0,.35);transform:rotate(-2deg);
+  padding:.02em .32em .08em;margin-inline-start:.12em}
+.w-lede{margin:0;max-width:34em;font-weight:700;line-height:1.7;color:#e6f2f1;
+  font-size:clamp(17px,min(2.2vw,2.8vh),25px)}
+.w-how{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px;width:min(640px,100%);text-align:start}
+.w-how li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;
+  background:rgba(255,246,233,.09);border:2px solid rgba(255,246,233,.22);
+  font-weight:900;font-size:clamp(16px,2.2vh,21px);line-height:1.5}
+.w-how b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--al-gold,#f2b33d);color:#4a3203;font-size:22px}
+.w-cta{display:grid;gap:12px;width:min(520px,100%);margin-top:8px}
+.w-primary{min-height:60px;padding:.6em 1.4em;border-radius:999px;cursor:pointer;border:0;
+  background:linear-gradient(135deg,#d63d1f,#b92e14);color:#fff;
+  font:900 clamp(18px,2.6vh,24px)/1.3 var(--body);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.w-all{min-height:52px;padding:.5em 1.3em;border-radius:999px;cursor:pointer;
+  background:var(--al-cream,#fff6e9);color:var(--al-ink,#17323a);
+  border:3px solid var(--al-gold,#f2b33d);font:900 clamp(16px,2.3vh,21px)/1.3 var(--body)}
+.w-progress{margin:0;font-weight:900;color:var(--al-gold,#f2b33d);font-size:clamp(14px,2vh,19px)}
+.w-q{margin:0;font-size:clamp(34px,min(7vw,7vh),58px);line-height:1.2;color:var(--al-cream,#fff6e9)}
+.w-sub{margin:0;max-width:36em;font-weight:700;color:#d9ecec;line-height:1.65;
+  font-size:clamp(15px,2.1vh,20px)}
+.w-opts{display:grid;gap:12px;width:min(680px,100%)}
+.w-opt{min-height:64px;display:grid;gap:3px;justify-items:start;text-align:start;
+  padding:14px 20px;border-radius:20px;cursor:pointer;color:var(--al-ink,#17323a);
+  background:var(--al-cream,#fff6e9);border:3px solid transparent;
+  font-family:var(--body);overflow-wrap:anywhere}
+.w-opt b{font-size:clamp(19px,2.7vh,25px);font-weight:900;line-height:1.35}
+.w-opt small{font-size:clamp(14px,2vh,18px);font-weight:700;color:#4c6268;line-height:1.55}
+.w-opt:hover{border-color:var(--al-gold,#f2b33d)}
+.w-opt[aria-pressed="true"]{border-color:var(--al-gold,#f2b33d);
+  box-shadow:0 0 0 3px var(--al-night,#0b2a32),0 0 0 6px var(--al-gold,#f2b33d)}
+.w-opt:disabled{opacity:.5;cursor:not-allowed}
+.w-note{margin:0;max-width:36em;font-weight:800;color:#ffe1a8;line-height:1.6}
+.w-note[hidden]{display:none}
+.w-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:min(680px,100%)}
+.w-back{min-height:52px;padding:.5em 1.4em;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--al-cream,#fff6e9);
+  border:2px solid rgba(255,246,233,.55);font:900 clamp(16px,2.3vh,20px)/1.3 var(--body)}
+.w-nav .w-all{flex:1;min-width:min(260px,100%)}
+/* ملخص الاختيارات فوق الألعاب للعائد/من أكمل الخطوات */
+#choicesummary{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 16px;border-radius:20px;background:rgba(255,246,233,.1);
+  border:2px solid rgba(242,179,61,.65);color:var(--al-cream,#fff6e9)}
+#choicesummary[hidden]{display:none}
+#choicetext{flex:1;min-width:min(300px,100%);margin:0;font-weight:800;line-height:1.65;
+  font-size:clamp(15px,2vh,19px)}
+.choice-btns{display:flex;flex-wrap:wrap;gap:8px}
+#showallgames{background:var(--al-cream,#fff6e9);color:var(--al-ink,#17323a);
+  border-color:var(--al-gold,#f2b33d)}
+/* بحث بالاسم + صفوف بلا تمرير أفقي مخفي */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cat-search{flex-wrap:nowrap}
+#gamesearch{flex:1;min-width:0;min-height:48px;padding:.5em 1.1em;border-radius:999px;
+  border:2px solid rgba(255,246,233,.45);background:rgba(255,246,233,.96);
+  color:var(--al-ink,#17323a);font:700 clamp(15px,2vh,19px)/1.3 var(--body)}
+#gamesearch::placeholder{color:#4c6268}
+#clearsearch[hidden]{display:none}
+.cat-filters{flex-wrap:wrap;overflow:visible}
+.cat-actions .cat-btn{display:grid;gap:1px;justify-items:center;text-align:center;
+  border-radius:18px;padding:.5em 1em}
+.cat-actions .cat-btn small{font-size:12.5px;font-weight:700;opacity:.88;line-height:1.4}
+.session-cta small{color:#4a3203}
+/* الشريط صار أطول (بحث + فلاتر + طرق لعب): تركيز الريموت ما يختفي خلفه */
+html{scroll-padding-top:250px}
+.card-wrap,.session-box,.mode-dlg{scroll-margin-top:250px}
+@media (min-width:1100px){
+  .cat-bar{grid-template-columns:minmax(0,1fr) auto}
+  .cat-search{grid-column:1/-1}
+  html{scroll-padding-top:220px}
+  .card-wrap,.session-box,.mode-dlg{scroll-margin-top:220px}
+}
+@media (max-width:640px){
+  html[data-welcome="1"] main{padding-top:14px}
+  .w-panel{gap:13px;padding:16px 4px 24px}
+  .w-how li{padding:10px 13px}
+  .w-opt{min-height:60px;padding:12px 16px}
+  .cat-actions{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .cat-actions .cat-btn small{font-size:11.5px}
+  html{scroll-padding-top:300px}
+  .card-wrap,.session-box,.mode-dlg{scroll-margin-top:300px}
+}
+@media (max-width:400px){
+  .w-title{font-size:52px}
+  .w-q{font-size:32px}
+  .cat-actions{grid-template-columns:1fr 1fr}
+  .cat-actions .cat-btn{font-size:13px;padding:.45em .4em}
+}
+/* تلفزيون: سؤال واحد وخيارات كبيرة تُقرأ من بعيد، تركيز ذهبي 6px */
+html[data-tv="1"] #welcome{width:min(1240px,100%)}
+html[data-tv="1"] .w-title{font-size:120px}
+html[data-tv="1"] .w-lede{font-size:32px}
+html[data-tv="1"] .w-how li{font-size:28px;padding:18px 24px}
+html[data-tv="1"] .w-how b{width:60px;height:60px;font-size:30px}
+html[data-tv="1"] .w-q{font-size:64px}
+html[data-tv="1"] .w-sub,html[data-tv="1"] .w-progress{font-size:27px}
+html[data-tv="1"] .w-opts{grid-template-columns:1fr 1fr;width:min(1180px,100%)}
+html[data-tv="1"] .w-panel[data-step="1"] .w-opts .w-opt:last-child{grid-column:1/-1}
+html[data-tv="1"] .w-opt{min-height:104px;padding:20px 28px}
+html[data-tv="1"] .w-opt b{font-size:32px}
+html[data-tv="1"] .w-opt small{font-size:24px}
+html[data-tv="1"] .w-primary,html[data-tv="1"] .w-all,html[data-tv="1"] .w-back{
+  min-height:72px;font-size:28px}
+html[data-tv="1"] .w-nav{width:min(1180px,100%)}
+html[data-tv="1"] #gamesearch{min-height:64px;font-size:26px}
+html[data-tv="1"] #choicetext{font-size:26px}
+html[data-tv="1"] .cat-actions .cat-btn small{font-size:19px}
+html[data-tv="1"]{scroll-padding-top:330px}
+html[data-tv="1"] .card-wrap,html[data-tv="1"] .session-box,
+html[data-tv="1"] .mode-dlg{scroll-margin-top:330px}
+html[data-tv="1"] .w-opt:focus-visible,html[data-tv="1"] .w-primary:focus-visible,
+html[data-tv="1"] .w-all:focus-visible,html[data-tv="1"] .w-back:focus-visible,
+html[data-tv="1"] #gamesearch:focus-visible{
+  outline:6px solid var(--al-gold,#f2b33d)!important;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.w-opt,.w-primary,.w-all{transition:none}}
+/* v206b بعد لقطة جوال: الشريط اللاصق كان يأكل ~٤٠٪ من الشاشة؛ على الجوال
+   يمشي مع الصفحة وتبقى البطاقات كاملة، وصف الطرق سطر واحد مضغوط */
+@media (max-width:640px){
+  .cat-bar{position:static}
+  .cat-lab{display:none}
+  .cat-filters{gap:6px}
+  .cat-filters .cat-btn{min-height:44px;padding:.35em .7em;font-size:13.5px}
+  .cat-actions{grid-template-columns:repeat(4,1fr);gap:6px}
+  .cat-actions .cat-btn{font-size:12.5px;padding:.4em .2em;border-radius:14px;min-height:48px}
+  .cat-actions .cat-btn small{display:none}
+  .more-menu{width:100%}
+  .more-menu summary{width:100%;justify-content:center}
+  #choicesummary{padding:10px 12px;gap:8px}
+  #choicetext{font-size:14.5px}
+  .choice-btns .cat-btn{min-height:44px;font-size:13.5px;padding:.4em .8em}
+  html{scroll-padding-top:90px}
+  .card-wrap,.session-box,.mode-dlg{scroll-margin-top:90px}
+}

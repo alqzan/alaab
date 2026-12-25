@@ -45,6 +45,17 @@
   var lastActAt = [0, 0];   // عند المضيف: آخر فعل مطبّق لكل لاعب (درع عبر الشاشات ولو تجاوز العميل درعه)
   var lastReadyNow = null;  // آخر قيمة guestReadyNow رُسمت بالردهة (لإعادة الرسم عند عبور الحضور)
   var homeNote = "";        // رسالة بعد مغادرة/إنهاء تظهر بشاشة الدخول
+  /* تأكيد حضور لحظة البدء (2.06): النبض ≤١٢ث وحده لا يكفي — شريك أغلق
+     تبويبه قبل ثانيتين نبضه لسه «حديث». عند طلب البدء يرسل المضيف nonce
+     جديداً مربوطاً بإصدار الإعدادات واللعبة/المستوى/الطول الحالية وبمقعد
+     الضيف وجيل الاستضافة، ولا انتقال للعب إلا برد مطابق خلال المهلة.
+     رد قديم/مكرر/بإعدادات مختلفة يُرفض، وتغيير الإعدادات أثناء الانتظار
+     يلغي التأكيد الجاري. */
+  var PRESENCE_TIMEOUT_MS = 5000;
+  var presenceCheck = null; // عند المضيف: {nonce,ver,mode,len,level,pid,epoch,at,timer}
+  var presenceNote = "";    // عند المضيف: سبب فشل/إلغاء آخر تأكيد (يظهر بالردهة)
+  var guestPresenceNote = "", guestPresenceNoteAt = 0; // عند الضيف: شرح طلب التأكيد الواصل
+  var lastPresenceNonce = ""; // عند الضيف: آخر nonce رددنا عليه (لا رد مكرر لنفس الطلب)
   /* درع انتقال محلي: أول نقرة حساسة تختم وقتها، والثانية بعد ٤٠ms ولو على
      زر الشاشة الجديدة تحت الإصبع تُرفض ولا تستهلك الشاشة — المقصودة بعد
      ٣٠٠ms تشتغل. يشمل الإجابة/التخطي/الجوائز/التأكيد/الانتقال والبدء. */
@@ -147,9 +158,18 @@
     if (me === 0 && S && S.phase === "lobby") {
       var readyNow = guestReadyNow();
       var stBtn = document.getElementById("coStart");
-      if (stBtn) stBtn.disabled = !readyNow;
+      if (stBtn) stBtn.disabled = !readyNow || !!presenceCheck; // أثناء التأكيد لا بدء ثانٍ
+      var pEl = document.getElementById("coPresence");
+      if (pEl && presenceCheck) { // عدّاد المهلة يمشي بلا إعادة رسم الردهة
+        var left = Math.max(0, Math.ceil((presenceCheck.at + PRESENCE_TIMEOUT_MS - Date.now()) / 1000));
+        pEl.textContent = "⏳ أرسلنا تأكيد حضور جديد لشريكك على هالإعدادات بالذات وننتظر رده — باقي " + left +
+          " ث. ما تبدأ اللعبة إلا إذا رد الحين؛ لو ما رد بنبقى بالردهة.";
+      }
       if (lastReadyNow !== null && readyNow !== lastReadyNow) { lastReadyNow = readyNow; render(); return; }
       lastReadyNow = readyNow;
+    }
+    if (me === 1 && guestPresenceNote && Date.now() - guestPresenceNoteAt > 7000) {
+      guestPresenceNote = ""; if (V && V.phase === "lobby") render(); // شرح التأكيد لا يبقى معلقاً بعد فشله عند المضيف
     }
     bindConnActions();
   }
@@ -277,6 +297,8 @@
     S = null; V = null; me = null; joined = false; lastStateJson = ""; currentCode = "";
     guestSeenAt = 0; hostSeenAt = 0; joinPhase = ""; hostAway = false; pendingAct = null; rejectNote = ""; guestHelloFn = null; partnerLeftNote = "";
     guestSeatToken = null; farewellGuestPid = null; endingRoom = false; leavingMsg = null; lastActAt = [0, 0]; lastReadyNow = null;
+    if (presenceCheck && presenceCheck.timer) clearTimeout(presenceCheck.timer);
+    presenceCheck = null; presenceNote = ""; guestPresenceNote = ""; guestPresenceNoteAt = 0; lastPresenceNonce = "";
     scoreEl.hidden = true;
   }
   function destroyNet() {
@@ -368,6 +390,8 @@
   function hostRoom(code, key, restored, seat, knownGuestPid) {
     roomKey = key; currentCode = code; hostEpoch++; endingRoom = false; lastReadyNow = null; farewellGuestPid = knownGuestPid || null; // وداع ممكن قبل رجوع الضيف، بلا افتراض حضوره
     me = 0; guestSeenAt = 0; joinPhase = ""; guestPid = null; pendingGuest = null; partnerLeftNote = "";
+    if (presenceCheck && presenceCheck.timer) clearTimeout(presenceCheck.timer);
+    presenceCheck = null; presenceNote = ""; // تأكيد جيل استضافة سابق لا يبدأ غرفة مستعادة/مدوّرة المفتاح
     seatToken = seat;
     S = restored || { code: code, names: [myName, ""], phase: "lobby", mode: "mix", len: 10, level: "light",
           rounds: [], idx: 0, hearts: 0, pts: [0, 0], subject: 0, step: "", picks: [null, null], answers: [null, null],
@@ -419,7 +443,8 @@
           if (!pendingGuest) { joinAttempts.push(now); pendingGuest = { pid: pid, name: nm }; render(); }
           else if (pendingGuest.pid === pid) pendingGuest.name = nm;
           net.send(pid, { t: "pending" });
-        } else if (m.t === "act" && pid === guestPid) act(1, m.act, m.v, m.rid);
+        } else if (m.t === "presence-ack") handlePresenceAck(pid, m);
+        else if (m.t === "act" && pid === guestPid) act(1, m.act, m.v, m.rid);
         else if (m.t === "leave" && (pid === guestPid ||
             /* مغادرة بعد استعادة المضيف قبل نبض استعادة المقعد: guestPid لسه
                فارغاً، لكن سر المقعد المرفق يثبت أن المغادر هو صاحب المقعد —
@@ -435,6 +460,7 @@
      واللعبة الجارية ترجع للردهة بلا نقاط — بديل جديد يحتاج موافقة المضيف. */
   function guestLeft() {
     if (leaving || !S) return;
+    cancelPresenceCheck(""); // مغادرة الشريك تلغي أي تأكيد جارٍ: رده المتأخر لا يبدأ شيئاً
     var nm = S.names[1];
     guestPid = null; farewellGuestPid = null; guestSeenAt = 0; seatToken = window.WshNet.rid();
     S.names[1] = ""; S.guestReadyVer = 0; pendingGuest = null;
@@ -485,6 +511,7 @@
       return;
     }
     if (me === 0) {
+      cancelPresenceCheck("");
       persistHost();
       farewell({ t: "hostaway" }, guestPid || farewellGuestPid, function () {
         destroyNet(); cleanLocalSession();
@@ -500,7 +527,7 @@
     if (me !== 0) { leaveRoom(); return; }
     /* إبطال فوري لا بعد نافذة الوداع: لقطة الاستكمال تموت الآن، وأي رسم/
        انضمام أثناء النافذة لا يكتبها من جديد (endingRoom + حارس leaving). */
-    endingRoom = true; clearResume();
+    endingRoom = true; clearResume(); cancelPresenceCheck("");
     farewell({ t: "ended" }, guestPid || farewellGuestPid, function () {
       destroyNet(); clearResume(); cleanLocalSession();
       homeNote = "أُنهيت الغرفة للجميع وأُبطلت الدعوة والمفتاح — الرابط القديم ما عاد يشتغل.";
@@ -538,7 +565,56 @@
     return !!S && guestPresentNow() && !!S.names[1] &&
       (S.guestReadyVer || 0) > 0 && (S.guestReadyVer || 0) === (S.settingsVer || 1);
   }
-  function bumpSettings() { S.settingsVer = (S.settingsVer || 1) + 1; /* الجاهزية القديمة تصير لإصدار سابق فلا تُقبل */ }
+  function bumpSettings() {
+    S.settingsVer = (S.settingsVer || 1) + 1; /* الجاهزية القديمة تصير لإصدار سابق فلا تُقبل */
+    /* تغيير الإعدادات أثناء تأكيد حضور يلغيه فوراً: الرد الجاري مربوط
+       بالإعدادات السابقة، ولو وصل بعد التغيير يُرفض كقديم. */
+    if (presenceCheck) cancelPresenceCheck("⚠️ تغيّرت الإعدادات أثناء تأكيد الحضور فألغينا البدء — خلي شريكك يراجع الإعدادات الجديدة ويضغط «جاهز»، ثم اضغط ابدأ من جديد.");
+  }
+  function cancelPresenceCheck(note) {
+    if (presenceCheck && presenceCheck.timer) clearTimeout(presenceCheck.timer);
+    presenceCheck = null;
+    if (note != null) presenceNote = note;
+  }
+  /* طلب البدء لا يبدأ: يرسل تأكيد حضور جديداً وينتظر. النقر المزدوج (ولو
+     برمجياً بعد انقضاء درع الانتقال) يجد presenceCheck قائماً فيُرفض، فلا
+     يُرسل nonce ثانٍ ولا تبدأ لعبتان. */
+  function requestStart() {
+    if (!S || S.phase !== "lobby" || leaving || presenceCheck || !net || !guestPid || !guestReadyNow()) return;
+    var check = { nonce: window.WshNet.rid(), ver: S.settingsVer || 1, mode: S.mode, len: S.len, level: S.level,
+                  pid: guestPid, epoch: hostEpoch, at: Date.now(), timer: null };
+    presenceCheck = check; presenceNote = "";
+    check.timer = setTimeout(function () {
+      if (presenceCheck !== check) return; // رُدّ عليه أو أُلغي: مؤقت قديم لا يمس محاولة جديدة
+      presenceCheck = null;
+      presenceNote = "⚠️ ما رد شريكك على تأكيد الحضور خلال ٥ ثوانٍ، فما بدأنا اللعبة وبقينا بالردهة. " +
+        "يمكن أغلق الصفحة أو انقطع اتصاله بعد ما ضغط «جاهز» — تأكد إنه فاتح الغرفة الحين ومحدّث صفحته ثم اضغط «ابدأ السهرة» من جديد.";
+      lastReadyNow = guestReadyNow(); render();
+    }, PRESENCE_TIMEOUT_MS);
+    try { net.send(guestPid, { t: "presence-check", nonce: check.nonce, settingsVer: check.ver, mode: check.mode, len: check.len, level: check.level }); }
+    catch (e) { cancelPresenceCheck("⚠️ ما قدرنا نرسل تأكيد الحضور لشريكك، فما بدأنا اللعبة — جرّب ابدأ من جديد."); }
+    render();
+  }
+  /* قبول الرد مشروط كله: نفس المقعد، نفس nonce المحاولة الجارية، نفس
+     إصدار الإعدادات واللعبة/المستوى/الطول وقت الطلب والآن، نفس جيل
+     الاستضافة، داخل المهلة، والجاهزية الحاضرة ما زالت قائمة. أي رد
+     قديم/مكرر/متأخر بعد المهلة يجد nonce مختلفاً أو لا محاولة أصلاً
+     فيُرفض صامتاً ولا يلغي محاولة صالحة جارية ولا يبدأ لعبة. */
+  function handlePresenceAck(pid, m) {
+    var check = presenceCheck;
+    if (!check || !S || S.phase !== "lobby" || leaving) return;
+    if (pid !== check.pid || pid !== guestPid || check.epoch !== hostEpoch) return;
+    if (!m || m.nonce !== check.nonce) return; // قديم/مكرر من محاولة سابقة
+    if (Date.now() - check.at > PRESENCE_TIMEOUT_MS) return; // متأخر: المؤقت بيعلن الفشل
+    if (+m.settingsVer !== check.ver || m.mode !== check.mode || +m.len !== check.len || m.level !== check.level ||
+        (S.settingsVer || 1) !== check.ver || S.mode !== check.mode || S.len !== check.len || S.level !== check.level) {
+      cancelPresenceCheck("⚠️ رد شريكك على إعدادات مختلفة عن اللي طلبت البدء عليها، فما بدأنا اللعبة — راجعوا الإعدادات واضغطوا جاهز ثم ابدأ من جديد.");
+      render(); return;
+    }
+    if (!guestReadyNow()) return; // جاهزية/حضور سقطا أثناء الانتظار: لا بدء
+    cancelPresenceCheck(""); // استهلاك المحاولة قبل البدء: الرد المكرر بعدها لا يجد شيئاً
+    startGame();
+  }
 
   function startGame() {
     if (!S || S.phase !== "lobby" || leaving || !guestReadyNow()) return; // بدء مزدوج/بلا جاهزية حاضرة للإصدار الحالي مستحيل
@@ -594,7 +670,7 @@
       /* الجاهزية مربوطة بإصدار الإعدادات اللي شافها الضيف: جاهزية متأخرة
          لإعدادات تغيّرت تُرفض ولا تفعّل البدء. */
       if (+v !== (S.settingsVer || 1)) { sendGuest(); return; }
-      S.guestReadyVer = S.settingsVer || 1; sync(); return;
+      S.guestReadyVer = S.settingsVer || 1; presenceNote = ""; sync(); return; // جاهزية جديدة تمسح شرح فشل سابق
     }
     if (rid != null && rid !== currentRid()) return; // فعل من شاشة/جولة سابقة (نقر مزدوج/تأخر شبكة)
     /* درع زمني لكل لاعب عبر الشاشات (2.05): rid وحده لا يصدّ نقرة ثانية
@@ -651,6 +727,7 @@
   }
   function joinRoom(code) {
     me = 1; joined = false; hostSeenAt = 0; joinPhase = "waiting"; currentCode = code; hostAway = false; pendingAct = null;
+    guestPresenceNote = ""; guestPresenceNoteAt = 0; lastPresenceNonce = "";
     /* معرّف جديد لكل تحميل صفحة عمداً: هوية الجهاز (ECDSA) تُولّد لكل تحميل
        ولا تُحفظ، والمضيف يربط المعرّف بأول مفتاح يظهر به — لو بقينا على معرّف
        محفوظ بعد تحديث الصفحة لرفضنا المضيف كمنتحلين للأبد. بالمعرّف الجديد
@@ -685,6 +762,26 @@
           home(); return;
         }
         if (m.t === "hostaway") { hostAway = true; hostSeenAt = Date.now(); paintConn(); if (V) render(); return; }
+        if (m.t === "presence-check") {
+          /* تأكيد حضور لحظة البدء: نرد فقط إذا إعدادات الطلب هي نفس اللي
+             عندنا بالردهة وضغطنا جاهز عليها — طلب بإعدادات ما وصلتنا/تغيّرت
+             ما نؤكده، والمضيف بيبقى بالردهة ويعلن الفشل بعد المهلة.
+             نفس nonce مرتين = رد واحد. */
+          hostSeenAt = Date.now();
+          if (typeof m.nonce !== "string" || m.nonce.length < 16 || m.nonce === lastPresenceNonce) return;
+          if (V && V.phase === "lobby" && V.guestReady && +m.settingsVer === V.settingsVer &&
+              m.mode === V.mode && +m.len === V.len && m.level === V.level) {
+            lastPresenceNonce = m.nonce;
+            guestPresenceNote = "⏳ المضيف يتحقق من حضورك الحين قبل البدء — أكّدنا له، واللعبة تبدأ حالاً إذا وصله الرد.";
+            guestPresenceNoteAt = Date.now();
+            if (net) net.send({ t: "presence-ack", nonce: m.nonce, settingsVer: V.settingsVer, mode: V.mode, len: V.len, level: V.level });
+          } else {
+            guestPresenceNote = "⚠️ وصل طلب بدء بإعدادات مختلفة عن اللي عندك، فما أكّدنا الحضور — انتظر تحديث الإعدادات من المضيف وراجعها واضغط «جاهز» عليها.";
+            guestPresenceNoteAt = Date.now();
+          }
+          if (V && V.phase === "lobby") render();
+          return;
+        }
         if (m.t === "state") {
           hostSeenAt = Date.now(); joinPhase = "joined"; hostAway = false; // نبض المضيف حتى لو الحالة ما تغيّرت
           /* فعل معلّق تأكد أو صار قديماً: حالة جديدة بمعرّف مختلف أو بإدخالي
@@ -693,7 +790,9 @@
               (pendingAct.a === "ready" && m.v.guestReady))) pendingAct = null;
           if (m.seat) { mySeat = m.seat; guestSeatToken = m.seat; try { sessionStorage.setItem(seatKey, m.seat); } catch (e) {} }
           var vj = Object.assign({}, m.v); delete vj.chalRemain; // المتبقي يتغيّر مع كل نبض: ما يعيد رسم شاشة التحدي ويمسح ضغطة
-          var j = JSON.stringify(vj); if (j === lastStateJson) { joined = true; paintConn(); return; } lastStateJson = j; V = m.v; joined = true; render(); }
+          var j = JSON.stringify(vj); if (j === lastStateJson) { joined = true; paintConn(); return; } lastStateJson = j; V = m.v; joined = true;
+          if (V.phase !== "lobby") guestPresenceNote = ""; // بدأت اللعبة: شرح التأكيد انتهى
+          render(); }
       },
       onStatus: function (st) { connState = st; paintConn(); }
     });
@@ -751,6 +850,7 @@
       if (!pendingGuest || !claimLocalTransition()) return;
       ac.disabled = true;
       var pid = pendingGuest.pid, epoch = hostEpoch;
+      cancelPresenceCheck(""); // استبدال المقعد يلغي تأكيد الشريك السابق
       guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
       S.guestReadyVer = 0; S.seatEverFilled = true; pendingGuest = null; partnerLeftNote = "";
       seatToken = window.WshNet.rid(); // سر جديد: جلسة الضيف السابق لا تستعيد المقعد
@@ -945,6 +1045,7 @@
           :  (v.level === "bold" ? '<p class="cp-sub">🔥 المستوى الجريء يحتاج موافقة الطرفين: ضغطك «أوافق» موافقة صريحة منك، وبدء المضيف موافقته؛ وتقدر تتخطى أو توقف أي جولة.</p>' : "") +
             '<p class="cp-sub">راجع اللعبة والمستوى، وإذا مناسبك اضغط جاهز. جاهزيتك مربوطة بهالإعدادات بالذات، وتقدر تتخطى أي جولة أثناء اللعب.</p>' +
             '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="coReady">✅ أوافق، جاهز نبدأ</button></div>') +
+        (guestPresenceNote ? '<p class="cp-sub" id="coPresence" role="status">' + esc(guestPresenceNote) + "</p>" : "") +
         connLine() + '<div class="cp-row" style="justify-content:center">' + leaveButtonsHtml() + "</div></div>";
       var rb = document.getElementById("coReady");
       if (rb) rb.onclick = function () { if (rb.disabled) return; rb.disabled = true; if (!sendAct("ready", v.settingsVer)) rb.disabled = false; };
@@ -969,10 +1070,14 @@
       }).join("") + "</div>" +
       '<div class="cp-len"><span>الطول:</span>' +
       [6, 10, 16].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (S.len === n) + '">' + n + " جولات</button>"; }).join("") + "</div>" +
-      '<div class="cp-row"><button type="button" class="cp-btn" id="coStart" ' + (guestReadyNow() ? "" : "disabled") + ">▶ ابدأ السهرة</button></div>" +
+      '<div class="cp-row"><button type="button" class="cp-btn" id="coStart" ' + (guestReadyNow() && !presenceCheck ? "" : "disabled") + ">" +
+        (presenceCheck ? "⏳ نتحقق من حضور شريكك…" : "▶ ابدأ السهرة") + "</button></div>" +
+      (presenceCheck
+        ? '<p class="cp-sub" id="coPresence" role="status">⏳ أرسلنا تأكيد حضور جديد لشريكك على هالإعدادات بالذات وننتظر رده — ما تبدأ اللعبة إلا إذا رد الحين؛ لو ما رد بنبقى بالردهة.</p>'
+        : presenceNote ? '<p class="cp-sub" id="coPresence" role="alert">' + esc(presenceNote) + "</p>" : "") +
       (S.names[1] && !guestPresentNow() ? '<p class="cp-sub">شريكك غير حاضر الآن (انقطع أو أغلق الصفحة) — البدء معطّل حتى يرجع نبضه، ولو كان ضاغط «جاهز» قبل انقطاعه.</p>' :
        S.names[1] && !guestReadyNow() ? '<p class="cp-sub">ننتظر شريكك يضغط «جاهز» على هالإعدادات بالذات بعد ما يشوف اللعبة والمستوى.</p>' : "") +
-      (S.names[1] && guestReadyNow() ? '<p class="cp-sub">✅ شريكك جاهز على هالإعدادات.</p>' : "") +
+      (S.names[1] && guestReadyNow() && !presenceCheck ? '<p class="cp-sub">✅ شريكك جاهز على هالإعدادات — البدء بيتحقق من حضوره الحين قبل ما تبدأ اللعبة.</p>' : "") +
       '<div class="cp-row">' + leaveButtonsHtml() + "</div></div>";
     /* أي تغيير إعدادات يرفع إصدارها: جاهزية الشريك السابقة (أو المتأخرة بالشبكة)
        تصير لإصدار قديم فلا تفعّل البدء حتى يضغط جاهز على الجديد. */
@@ -980,7 +1085,7 @@
     app.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { if (S.level === b.dataset.l) return; S.level = b.dataset.l; bumpSettings(); sync(); }; });
     app.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { if (S.len === +b.dataset.n) return; S.len = +b.dataset.n; bumpSettings(); sync(); }; });
     var st = document.getElementById("coStart");
-    if (st) st.onclick = function () { if (st.disabled || !claimLocalTransition()) return; st.disabled = true; startGame(); };
+    if (st) st.onclick = function () { if (st.disabled || !claimLocalTransition()) return; st.disabled = true; requestStart(); }; // طلب بدء = تأكيد حضور جديد أولاً، لا انتقال مباشر
     bindPending(); bindLeaveButtons();
   }
   var finishSent = false;
@@ -988,7 +1093,8 @@
     /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): مرة واحدة عند شاشة النهاية،
        لا عند الخروج المبكر. renderEnd قد تُرسم مراراً مع كل نبض. */
     if (!finishSent) { finishSent = true;
-      try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {} }
+      try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {}
+      if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("finish", { source: "couples-online" }); }
     var pct = v.maxHearts ? Math.round(v.hearts / v.maxHearts * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة
     app.innerHTML = '<div class="cp-hero"><p class="cp-kicker">خلصت السهرة</p><h1>' +
       (pct == null ? "🌙 ما انلعبت جولة محسوبة — تخطيتوا الكل، فما فيه قلوب ولا نسبة توافق"

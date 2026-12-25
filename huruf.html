@@ -726,6 +726,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   document.addEventListener('pointerdown', () => ac());
   document.addEventListener('keydown', () => ac());
   function tone(a, f, dur, at, type, vol) {
+    const _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = vol * _g;
     const o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(vol, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
@@ -734,12 +735,13 @@ textarea{width:100%;min-height:90px;resize:vertical}
   function applause(a, t0) {
     const n = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+    const _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return;
     const len = 2.6;
     for (let i = 0; i < 90; i++) {
       const at = t0 + len * Math.pow(Math.random(), 1.5);
       const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
       src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 800 + Math.random() * 1800; bp.Q.value = 0.9;
-      g.gain.value = (0.08 + Math.random() * 0.18) * (1 - ((at - t0) / len) * 0.75);
+      g.gain.value = (0.08 + Math.random() * 0.18) * (1 - ((at - t0) / len) * 0.75) * _g;
       src.playbackRate.value = 0.8 + Math.random() * 0.5;
       src.connect(bp).connect(g).connect(a.destination); src.start(at);
     }
@@ -1083,5 +1085,6 @@ textarea{width:100%;min-height:90px;resize:vertical}
   set(); addEventListener('resize', set);
 })();
 </script>
+<script src="js/alaab-audio.js"></script>
 </body>
 </html>

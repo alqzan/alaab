@@ -19,27 +19,138 @@
   };
   var LEVELS = { light: "🌤️ خفيف", romantic: "🌹 رومانسي", bold: "🔥 جريء" };
   var S = null; // حالة الجلسة
-  /* قفل انتقال بمعرّف شاشة + درع زمني عبر الشاشات (2.05): كل رسم شاشة يولّد
-     معرّفاً جديداً ويفك قفل الشاشة، لكنه لا يفك الدرع الزمني. أول نقرة
-     انتقالية (تخطي/تأكيد/جوائز/إجابة/انتقال) تحجز شاشتها وتختم وقتها؛
-     النقرة الثانية بعد ٤٠ms — ولو وقعت على زر الشاشة الجديدة الظاهر تحت
-     الإصبع نفسه (مثلاً «سويناها» ثم «سويناها» بالتحدي التالي) — تُرفض ولا
-     تحجز الشاشة الجديدة، فالنقرة المقصودة بعد الدرع (٣٠٠ms) تشتغل عادي.
-     نقرة على زر قديم منفصل بعد إعادة الرسم تُرفض بالمعرّف دائماً، وضغطة
-     مفتاح/ريموت مكررة يصدّها الدرع نفسه. أزرار غير انتقالية (مؤقت/نسخ)
-     لا تحجز ولا تختم. */
-  var screenSeq = 0, transitionLock = false, lastClaimAt = 0;
-  var TRANSITION_GUARD_MS = 300;
-  function newScreen() { screenSeq++; transitionLock = false; return screenSeq; }
+  /* بوابة إدخال بنيوية (2.06) — لا مهلة واحدة:
+     كل شاشة/مرحلة لها معرّف (screenSeq) داخل جلسة (sessionSeq) وجولة
+     (S.idx)؛ أزرار الشاشة تُختم بمعرّفها، فزر قديم منفصل بعد إعادة الرسم
+     يُرفض بالمعرّف دائماً، وclaim(tok) يحجز الشاشة مرة واحدة.
+     النقرة الثانية من نقر مزدوج تُرفض بأي إشارة بنيوية، لا بالزمن وحده:
+       ١) event.detail>1 (سلسلة نقر المتصفح — لمس/فأرة على نفس العنصر)؛
+       ٢) موضع الإصبع نفسه (≤٢٨px أو داخل مستطيل الزر الجديد) على عنصر
+          جديد/شاشة جديدة خلال ١١٠٠ms — يغطي فأرة detail=1 بعد استبدال
+          العنصر وفواصل حتى ٨٠٠ms؛
+       ٣) نفس العنصر القابل للتكرار/التبديل (+١٥/إيقاف/تبديل/نسخ/رجوع)
+          خلال ١١٠٠ms؛
+       ٤) ضغطة بدأت (pointerdown) قبل ولادة الشاشة الحالية ثم وصلت نقرتها
+          بعد الرسم (بطء جهاز/طابور إدخال)؛
+       ٥) سلسلة كيبورد/ريموت: Enter/Space أو رقم ثانٍ خلال ١٠٠٠ms بلا
+          تنقّل مقصود (سهم/Tab) بعد رسم الشاشة، وتكرار مفتاح مضغوط
+          (e.repeat) دائماً.
+     وفوقها درع قصير ٣٠٠ms انتقال→انتقال لأي مصدر (نقر برمجي أيضاً).
+     الأزمنة من event.timeStamp لا وقت المعالجة، فالنقرة المتأخرة بالطابور
+     تُحسب بوقت حدوثها. النقرة المرفوضة لا تحجز الشاشة ولا تعطّل الزر ولا
+     تمدّد النافذة: نقرة مقصودة بعد النافذة — أو بموضع مختلف فعلاً بعد
+     ٣٠٠ms — تشتغل. اختيار مستوى/طول متماثل (idempotent) لا يُختم، لكنه
+     يُحمى لو وقع تحت إصبع نقرة انتقالية على شاشة جديدة. */
+  var screenSeq = 0, sessionSeq = 0, transitionLock = false;
+  var screenBornAt = 0, deliberateNav = false;
+  var TRANSITION_GUARD_MS = 300, POS_GUARD_MS = 1100, CHAIN_GUARD_MS = 1150, KEY_GUARD_MS = 1000;
+  var lastAct = null;      // آخر تفعيل مقبول {t,x,y,hasPos,el,tok,kind,name,src,key}
+  var lastDown = null;     // آخر pointerdown {t,x,y,tok}
+  var lastKeyAct = null;   // مفتاح التفعيل الحالي {key,t,repeat,el}: نقرة Enter/Space الأصلية بنفس timestamp المفتاح
+  var pendingKey = null;   // مفتاح رقم يولّد نقرة برمجية الآن
+  function phaseId() { return sessionSeq + ":" + (S ? S.idx : -1) + ":" + screenSeq; }
+  function newScreen() {
+    screenSeq++; transitionLock = false;
+    screenBornAt = performance.now(); deliberateNav = false;
+    return screenSeq;
+  }
   function claim(tok) {
     if (tok !== screenSeq || transitionLock) return false;
-    var now = Date.now();
-    if (now - lastClaimAt < TRANSITION_GUARD_MS) return false;
-    lastClaimAt = now;
     transitionLock = true;
     app.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
     return true;
   }
+  /* ختم أزرار/روابط الشاشة الحالية بمعرّفها ومرحلتها. العناصر المتصلة
+     الباقية من الشاشة نفسها (أدوات الجولة عند الكشف) تُعاد ختمها؛ العنصر
+     المنفصل القديم يحتفظ بختمه القديم فيُرفض. */
+  function stampScreen() {
+    app.querySelectorAll("button, a[href]").forEach(function (el) {
+      el.dataset.cpTok = screenSeq; el.dataset.cpPhase = phaseId();
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(stampScreen).observe(app, { childList: true, subtree: true });
+  }
+  function actionOf(el) {
+    if (el.closest && el.closest("#cpCover")) return { kind: "transition", name: "uncover" };
+    if (el.id === "cpPlus" || el.id === "cpPause" || el.id === "cpStart" ||
+        el.id === "cpSwap" || el.id === "cpCopy") return { kind: "repeat", name: el.id };
+    if (el.hasAttribute("data-level") || el.hasAttribute("data-len")) return { kind: "select", name: "select" };
+    if (el.tagName === "A") return { kind: "transition", name: "link" };
+    return { kind: "transition", name: el.id || el.className || "button" };
+  }
+  function gateReject(e, reason, act) {
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    app.dataset.cpGateReject = reason + ":" + act.name;
+    app.dataset.cpGateRejects = (+app.dataset.cpGateRejects || 0) + 1;
+    return false;
+  }
+  function keyFamily(k) { return (k === "Enter" || k === " ") ? "enter" : (/^[1-4١-٤]$/.test(k || "") ? "digit" : k); }
+  document.addEventListener("pointerdown", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[href]") : null;
+    lastDown = { t: e.timeStamp, x: e.clientX, y: e.clientY,
+                 tok: el && el.dataset.cpTok ? +el.dataset.cpTok : screenSeq };
+  }, true);
+  document.addEventListener("click", function (e) {
+    var cover = document.getElementById("cpCover");
+    var el = e.target && e.target.closest ? e.target.closest("button, a[href]") : null;
+    if (cover && !(e.target.closest && e.target.closest("#cpCover"))) {
+      return gateReject(e, "cover", { name: el ? (el.id || "button") : "behind-cover" });
+    }
+    if (!el) return;
+    var act = actionOf(el);
+    var t = e.timeStamp || performance.now();
+    var hasPos = !!(e.clientX || e.clientY);
+    var src = "synthetic", key = "";
+    if (e.detail > 0 || hasPos) src = "pointer";
+    else if (pendingKey && performance.now() - pendingKey.t < 100) { src = "key"; key = pendingKey.key; }
+    else if (lastKeyAct && Math.abs(t - lastKeyAct.t) <= 2 &&
+             (lastKeyAct.el === el || keyFamily(lastKeyAct.key) === "Escape")) { src = "key"; key = lastKeyAct.key; }
+    /* زر منفصل/قديم من شاشة سابقة: معرّفه لا يطابق الشاشة الحالية */
+    if (app.contains(el) && el.dataset.cpTok && +el.dataset.cpTok !== screenSeq) {
+      return gateReject(e, "stale-screen", act);
+    }
+    if (src === "key" && lastKeyAct && lastKeyAct.repeat) {
+      return gateReject(e, "key-repeat", act);
+    }
+    var prev = lastAct, dt = prev ? t - prev.t : Infinity;
+    /* كشف الغطاء يُقبل دائماً (هو الإجراء الوحيد المتاح، وإعادة إخفاء
+       سريعة لا تحبس صاحب الدور)؛ حمايته أن يُسجَّل تفعيلاً فتُرفض النقرة
+       الثانية الواقعة على ما تحته بنفس الموضع. */
+    if (prev && dt >= 0 && act.name !== "uncover") {
+      if (e.detail > 1 && act.kind !== "select" && dt <= CHAIN_GUARD_MS) {
+        return gateReject(e, "detail-chain", act);
+      }
+      if (act.kind === "transition" && prev.kind === "transition" && dt < TRANSITION_GUARD_MS) {
+        return gateReject(e, "transition-guard", act);
+      }
+      if (el === prev.el && act.kind !== "select" && dt <= POS_GUARD_MS) {
+        return gateReject(e, "same-element", act);
+      }
+      if (el !== prev.el && hasPos && prev.hasPos && dt <= POS_GUARD_MS) {
+        var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        var r = el.getBoundingClientRect();
+        var inside = prev.x >= r.left - 8 && prev.x <= r.right + 8 &&
+                     prev.y >= r.top - 8 && prev.y <= r.bottom + 8;
+        if (dx * dx + dy * dy <= 28 * 28 || inside) return gateReject(e, "same-position-new-element", act);
+      }
+      if (src === "key" && prev.src === "key" && keyFamily(key) === keyFamily(prev.key) &&
+          act.kind !== "select" && dt <= KEY_GUARD_MS && !deliberateNav) {
+        return gateReject(e, "key-chain", act);
+      }
+    }
+    /* ضغطة بدأت على الشاشة السابقة ووصلت نقرتها بعد الرسم (جهاز بطيء) */
+    if (src === "pointer" && lastDown && act.kind !== "select" && act.name !== "uncover" &&
+        lastDown.t < screenBornAt - 2 && lastDown.tok !== screenSeq &&
+        t - lastDown.t < 3000 &&
+        Math.abs(e.clientX - lastDown.x) <= 40 && Math.abs(e.clientY - lastDown.y) <= 40) {
+      return gateReject(e, "press-before-screen", act);
+    }
+    if (act.kind !== "select") {
+      lastAct = { t: t, x: e.clientX, y: e.clientY, hasPos: hasPos, el: el,
+                  tok: screenSeq, kind: act.kind, name: act.name, src: src, key: key };
+    }
+  }, true);
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
@@ -120,43 +231,95 @@
     S.streak = 0;
     advance();
   }
+  /* تخطي/إنهاء من أدوات الجولة: البوابة أعلاه فحصت النقرة (موضع/سلسلة/
+     ختم شاشة) قبل وصولها هنا، وclaim يحجز مرحلة الجولة الحالية مرة واحدة. */
   document.addEventListener("click", function (e) {
-    if (!e.target) return;
-    /* روابط الانتقال (كل الألعاب/جهازان) تحت درع الانتقال نفسه: نقرة ثانية
-       من مزدوجة «التالي» لا تقع على رابط شاشة النهاية وتنقّل بعيداً. */
-    var a = e.target.closest ? e.target.closest("a[href]") : null;
-    if (a) {
-      var now = Date.now();
-      if (now - lastClaimAt < TRANSITION_GUARD_MS) { e.preventDefault(); e.stopPropagation(); return; }
-      lastClaimAt = now;
-      return;
-    }
-    if (!S) return;
+    if (!e.target || !S) return;
     if (e.target.id === "cpSkipRound") { if (!claim(screenSeq)) return; stopTimer(); skipCurrent(); }
     if (e.target.id === "cpEndSession") { if (!claim(screenSeq)) return; stopTimer(); home(); }
   }, true);
-  /* أزرار الخيارات بالمفاتيح ١–٤ (ريموت/لوحة مفاتيح) — مو أثناء الكتابة */
+  /* بوابة مفاتيح: تنقّل مقصود يفك سلسلة Enter، تكرار مضغوط يُمنع، وغطاء
+     الخصوصية يحصر كل المفاتيح (أرقام/أسهم/Tab/رجوع) في زر الكشف وحده. */
   document.addEventListener("keydown", function (e) {
-    if (!S || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
+    var cover = document.getElementById("cpCover");
+    if (cover) {
+      var uncover = document.getElementById("cpUncover");
+      if (e.key === "Tab" || /^Arrow/.test(e.key) ||
+          ((e.key === "Enter" || e.key === " ") && document.activeElement !== uncover) ||
+          /^[1-4١-٤]$/.test(e.key) ||
+          e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" || e.key === "XF86Back") {
+        e.preventDefault(); e.stopPropagation();
+        if (uncover) uncover.focus();
+        return;
+      }
+    }
+    if (/^Arrow/.test(e.key) || e.key === "Tab") deliberateNav = true;
+    if (e.key === "Enter" || e.key === " " || /^[1-4١-٤]$/.test(e.key) ||
+        e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" || e.key === "XF86Back") {
+      lastKeyAct = { key: e.key, t: e.timeStamp, repeat: !!e.repeat,
+                     el: e.target && e.target.closest ? e.target.closest("button, a[href]") : null };
+      var tgt = e.target && e.target.closest ? e.target.closest("button, a[href]") : null;
+      if (e.repeat && (e.key === "Enter" || e.key === " ") && tgt) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    }
+  }, true);
+  /* نقرة Space الأصلية عند keyup بنفس timestamp؛ تحديث مفتاح التفعيل حتى
+     تُنسب النقرة لمصدرها لا لنقرة برمجية لاحقة على نفس الزر */
+  document.addEventListener("keyup", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      lastKeyAct = { key: e.key, t: e.timeStamp, repeat: false,
+                     el: e.target && e.target.closest ? e.target.closest("button, a[href]") : null };
+    }
+  }, true);
+  /* أزرار الخيارات بالمفاتيح ١–٤ (ريموت/لوحة مفاتيح) — مو أثناء الكتابة
+     ولا خلف غطاء الخصوصية ولا بتكرار مفتاح مضغوط */
+  document.addEventListener("keydown", function (e) {
+    if (!S || e.repeat || document.getElementById("cpCover") ||
+        /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
     var map = { "1": 0, "2": 1, "3": 2, "4": 3, "١": 0, "٢": 1, "٣": 2, "٤": 3 };
     if (!(e.key in map)) return;
     var opts = app.querySelectorAll(".cp-opt:not(:disabled)");
-    if (opts[map[e.key]]) opts[map[e.key]].click();
+    if (opts[map[e.key]]) {
+      pendingKey = { key: e.key, t: performance.now() };
+      opts[map[e.key]].click();
+      pendingKey = null;
+    }
   });
-  /* خصوصية: إذا اختفى التبويب أثناء شاشة سرية، غطاء يخفيها لين يرجع صاحبها */
+  /* خصوصية: إذا اختفى التبويب أثناء شاشة سرية، غطاء يخفيها لين يرجع صاحبها.
+     خلف الغطاء: inert على كل الواجهة (لا نقر ولا تركيز ولا أرقام)، حصر
+     تركيز في زر الكشف، وإعادة التركيز لعنصره قبل الإخفاء بعد الكشف. */
+  var coverPrevFocus = null;
+  function showCover() {
+    if (document.getElementById("cpCover")) return;
+    coverPrevFocus = document.activeElement;
+    var wrap = document.querySelector(".cp-wrap");
+    var c = document.createElement("div");
+    c.id = "cpCover"; c.className = "cp-cover";
+    c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true");
+    c.setAttribute("aria-label", "الشاشة السرية مخفية");
+    c.innerHTML = '<div><div class="big" aria-hidden="true">🔒</div><p>الشاشة السرية مخفية</p>' +
+      '<button type="button" class="cp-btn" id="cpUncover">أنا صاحب الدور، أظهرها</button></div>';
+    document.body.appendChild(c);
+    if (wrap) { wrap.inert = true; wrap.setAttribute("inert", ""); wrap.setAttribute("aria-hidden", "true"); }
+    var uncover = document.getElementById("cpUncover");
+    uncover.dataset.cpTok = screenSeq; uncover.dataset.cpPhase = phaseId();
+    uncover.focus();
+    /* إزالة الغطاء انتقال عبر البوابة: نقرة ثانية بنفس الموضع لا تقع على
+       خيار سري تحته، وبعد الكشف يرجع التركيز لما كان عليه قبل الإخفاء */
+    uncover.onclick = function () {
+      c.remove();
+      if (wrap) { wrap.inert = false; wrap.removeAttribute("inert"); wrap.removeAttribute("aria-hidden"); }
+      var back = coverPrevFocus; coverPrevFocus = null;
+      if (back && document.contains(back) && !back.disabled) back.focus();
+      else focusHead();
+    };
+  }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden && S && S.secret && !document.getElementById("cpCover")) {
-      var c = document.createElement("div");
-      c.id = "cpCover"; c.className = "cp-cover";
-      c.innerHTML = '<div><div class="big" aria-hidden="true">🔒</div><p>الشاشة السرية مخفية</p>' +
-        '<button type="button" class="cp-btn" id="cpUncover">أنا صاحب الدور، أظهرها</button></div>';
-      document.body.appendChild(c);
-      /* إزالة الغطاء انتقال أيضاً: نقرة ثانية سريعة لا تقع على خيار سري تحته */
-      document.getElementById("cpUncover").onclick = function () {
-        var now = Date.now();
-        if (now - lastClaimAt < TRANSITION_GUARD_MS) return;
-        lastClaimAt = now; c.remove();
-      };
+    if (document.hidden && S && S.secret) showCover();
+    else if (!document.hidden) {
+      var uncover = document.getElementById("cpUncover");
+      if (uncover) uncover.focus();
     }
   });
 
@@ -168,6 +331,7 @@
   }
   function home(note, presetLevel) {
     S = null; renderScore(); stopTimer();
+    sessionSeq++;
     var tok = newScreen();
     var n = savedNames(), best = bestHearts(), prefs = store("couples_prefs") || {};
     var len0 = [6, 10, 16, 24].indexOf(prefs.len) >= 0 ? prefs.len : 10;
@@ -345,6 +509,7 @@
   }
 
   function start(mode, len, names, level) {
+    sessionSeq++;
     S = { mode: mode, level: level || "light", names: names, rounds: buildRounds(mode, len, level), idx: 0,
           hearts: 0, pts: [0, 0], timer: null, kindCount: {}, stats: {}, streak: 0, secret: false, maxHearts: 0 };
     S.maxHearts = S.rounds.reduce(function (a, r) { return a + roundWeight(r); }, 0);
@@ -576,7 +741,9 @@
     document.getElementById("cpPlus").onclick = function () { left += 15; paint(); };
     document.getElementById("cpDid").onclick = function () {
       if (!claim(tok)) return;
-      S.resolved = true; addHearts(1); S.pts[0] += 1; S.pts[1] += 1; advance();
+      S.resolved = true; addHearts(1); S.pts[0] += 1; S.pts[1] += 1;
+      if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("score", { source: "couples" });
+      advance();
     };
     document.getElementById("cpSkip").onclick = function () { if (claim(tok)) skipCurrent(); }; // تخطي التحدي يخرج من المقام مثل تخطي الجولة
   }
@@ -587,6 +754,7 @@
     /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): يُبث عند شاشة النهاية فقط،
        لا عند الخروج المبكر. Couples لا تحمّل majlis.js فتبث الرسالة الخام. */
     try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {}
+    if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("finish", { source: "couples" });
     var tok = newScreen();
     var maxHearts = S.maxHearts;
     var pct = maxHearts ? Math.round((S.hearts / maxHearts) * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة أصلاً
@@ -654,11 +822,8 @@
       };
     });
   }
-  if (backEl) backEl.onclick = function () {
-    var now = Date.now();
-    if (transitionLock || now - lastClaimAt < TRANSITION_GUARD_MS) return;
-    lastClaimAt = now; stopTimer(); home();
-  };
+  /* الرجوع انتقال عبر البوابة (نفس العنصر/الموضع/السلسلة) مثل غيره */
+  if (backEl) backEl.onclick = function () { stopTimer(); home(); };
   wireHomeLinks();
   home();
 })();

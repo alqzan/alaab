@@ -129,6 +129,7 @@ button.cp-home{font:inherit;cursor:pointer}
   font-family:"Thmanyah Sans","Segoe UI",Tahoma,sans-serif;padding:24px}
 .cp-cover .big{font-size:64px}
 .cp-cover p{font-size:22px;font-weight:900}
+.cp-cover .cp-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .cp-breakdown span{font-size:15px}
 h1[data-focus]:focus,h2[data-focus]:focus{outline:none}
 @media (max-width:560px){.cp-swap{margin:0 auto}}

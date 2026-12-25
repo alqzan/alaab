@@ -80,6 +80,7 @@
   var ac = null;
   function tone(f, d, type, v, when) {
     if (!settings.sound) return;
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .08) * _g;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);

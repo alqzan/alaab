@@ -102,7 +102,7 @@
   var actx = null;
   function ac() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
   function tone(f, d, type, v, delay, f2) {
-    if (!settings.sound) return; var a = ac(); if (!a) return;
+    if (!settings.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .15) * _g; var a = ac(); if (!a) return;
     try {
       var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
       o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -111,7 +111,7 @@
     } catch (e) {}
   }
   function noise(d, v, delay, freq) {
-    if (!settings.sound) return; var a = ac(); if (!a) return;
+    if (!settings.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .2) * _g; var a = ac(); if (!a) return;
     try {
       var len = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), data = buf.getChannelData(0);
       for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
@@ -136,6 +136,7 @@
   var musicTimer = null, musicStep = 0, musicNext = 0;
   var PROG = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
   function musicTick() {
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return;
     var a = ac(); if (!a || !settings.music) return;
     while (musicNext < a.currentTime + .25) {
       var bar = Math.floor(musicStep / 8) % 4, beat = musicStep % 8, ch = PROG[bar];
@@ -143,9 +144,9 @@
       try {
         var o = a.createOscillator(), g = a.createGain(), at = a.currentTime + Math.max(0, t);
         o.type = "triangle"; o.frequency.value = ch[beat % 3] * (beat >= 4 ? 2 : 1);
-        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.028, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + .28);
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.028 * _g, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + .28);
         o.connect(g); g.connect(a.destination); o.start(at); o.stop(at + .3);
-        if (beat === 0 || beat === 4) { var b = a.createOscillator(), bg = a.createGain(); b.type = "sine"; b.frequency.value = ch[0] / 2; bg.gain.setValueAtTime(.0001, at); bg.gain.exponentialRampToValueAtTime(.06, at + .02); bg.gain.exponentialRampToValueAtTime(.0001, at + .5); b.connect(bg); bg.connect(a.destination); b.start(at); b.stop(at + .55); }
+        if (beat === 0 || beat === 4) { var b = a.createOscillator(), bg = a.createGain(); b.type = "sine"; b.frequency.value = ch[0] / 2; bg.gain.setValueAtTime(.0001, at); bg.gain.exponentialRampToValueAtTime(.06 * _g, at + .02); bg.gain.exponentialRampToValueAtTime(.0001, at + .5); b.connect(bg); bg.connect(a.destination); b.start(at); b.stop(at + .55); }
       } catch (e) {}
       musicNext += .3125; musicStep++;
     }

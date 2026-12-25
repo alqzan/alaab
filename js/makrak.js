@@ -402,10 +402,29 @@
   }
 
   /* ---------- العرض الرئيسي ---------- */
+  var mkPrevSfx = null;
+  function mkSfx(v) { /* أصوات مباشرة من تغيّر الحالة (اللعبة كانت بلا صوت) */
+    if (!window.ALAAB_AUDIO) return;
+    var cur = { phase: v.phase, pts: [v.teams[0].pts, v.teams[1].pts], turn: turnTeam(v),
+      players: v.teams[0].players.length + v.teams[1].players.length, msg: v.msg || "" };
+    var p = mkPrevSfx; mkPrevSfx = cur;
+    if (!p) return;
+    if (cur.phase !== p.phase) {
+      if (cur.phase === "countdown") ALAAB_AUDIO.play("start", { source: "makrak" });
+      else if (cur.phase === "result") ALAAB_AUDIO.play("score", { source: "makrak" });
+      else if (cur.phase === "end") ALAAB_AUDIO.play(cur.pts[0] === cur.pts[1] ? "draw" : "win", { source: "makrak" });
+      return;
+    }
+    if (cur.players > p.players) { ALAAB_AUDIO.play("join", { source: "makrak" }); return; }
+    if (cur.pts[0] > p.pts[0] || cur.pts[1] > p.pts[1]) { ALAAB_AUDIO.play("score", { source: "makrak" }); return; }
+    if (cur.turn !== p.turn && cur.turn >= 0 && (cur.phase === "play" || cur.phase === "sudden")) { ALAAB_AUDIO.play("turn", { source: "makrak" }); return; }
+    if (cur.msg && cur.msg !== p.msg) ALAAB_AUDIO.play("message", { source: "makrak" });
+  }
   function render(v, isHost, prefix) {
     if (!v) return;
     var sig = JSON.stringify(v, function (k, val) { return k === "leftMs" || k === "lastSeen" ? undefined : val; }) + mode + actingAs;
     if (sig === lastSig && !prefix) { paintTimer(); return; }
+    mkSfx(v);
     // حفظ ما يكتبه اللاعب حتى لا يضيع مع تحديث الحالة
     var saved = {}, focusId = null;
     app.querySelectorAll("input.mk-in").forEach(function (i) { if (i.value) saved[i.id] = i.value; if (document.activeElement === i) focusId = i.id; });

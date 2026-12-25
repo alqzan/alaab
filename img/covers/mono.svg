@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="غلاف مونوبولي الرياض"><title>مونوبولي الرياض</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2a32"/><stop offset="1" stop-color="#123c46"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e9"/><stop offset="1" stop-color="#f3e5c3"/></linearGradient>
+</defs>
+<rect width="800" height="500" fill="url(#bg)"/>
+<circle cx="712" cy="60" r="130" fill="#f2b33d" opacity=".14"/>
+<circle cx="70" cy="450" r="120" fill="#177e89" opacity=".25"/>
+<g opacity=".5" fill="#dceeed"><circle cx="120" cy="80" r="3"/><circle cx="250" cy="50" r="2.5"/><circle cx="620" cy="110" r="3"/><circle cx="700" cy="200" r="2.5"/><circle cx="90" cy="190" r="2.5"/></g>
+<!-- لوحة مائلة ثلاثية الإحساس -->
+<g>
+<polygon points="400,120 690,270 400,420 110,270" fill="#0b6e63"/>
+<polygon points="400,105 690,255 400,405 110,255" fill="url(#bd)"/>
+<polygon points="400,150 610,255 400,360 190,255" fill="#dceeed"/>
+<!-- خانات حول اللوحة -->
+<g>
+<polygon points="400,105 460,135 400,165 340,135" fill="#274690"/>
+<polygon points="520,165 580,195 520,225 460,195" fill="#2e9e62"/>
+<polygon points="630,225 690,255 630,285 570,255" fill="#d9a521"/>
+<polygon points="520,345 580,315 520,285 460,315" fill="#d64541"/>
+<polygon points="400,405 460,375 400,345 340,375" fill="#ff6b4a"/>
+<polygon points="280,345 340,375 280,405 220,375" fill="#ef8f3c"/>
+<polygon points="170,285 230,255 170,225 110,255" fill="#8e3b5c"/>
+<polygon points="280,165 340,135 280,105 220,135" fill="#7ec8e3"/>
+</g>
+<!-- بيوت صغيرة -->
+<g fill="#0b6e63"><path d="M505 205 l14-12 14 12 v14 h-28 Z"/><path d="M545 225 l14-12 14 12 v14 h-28 Z"/></g>
+<path d="M612 250 l16-14 16 14 v16 h-32 Z" fill="#c22e1c"/>
+</g>
+<!-- دلة ذهبية وسط اللوحة -->
+<g transform="translate(400 238)">
+<ellipse cx="0" cy="62" rx="58" ry="12" fill="#0b2a32" opacity=".18"/>
+<path d="M-8-58 q4-16 16-18 q-2 12-6 20 q26 8 30 34 q3 30-14 48 q-10 10-24 10 q-16 0-26-12 q-12-16-8-40 q3-22 20-32 q-14-4-30 6 q-10 6-20 4 q14-22 38-26 q8-2 24 6Z" fill="#f2b33d"/>
+<path d="M30-34 q34-6 40 20 q4 22-20 34 q14-26-2-42 q-8-8-18-12Z" fill="#d9a521"/>
+<rect x="-30" y="34" width="52" height="9" rx="4" fill="#92400e"/>
+<circle cx="2" cy="-70" r="7" fill="#ff6b4a"/>
+</g>
+<!-- نردان -->
+<g transform="translate(618 372) rotate(-10)">
+<rect x="-42" y="-42" width="84" height="84" rx="16" fill="#fff6e9"/>
+<g fill="#17323a"><circle cx="-20" cy="-20" r="9"/><circle cx="20" cy="-20" r="9"/><circle cx="0" cy="0" r="9"/><circle cx="-20" cy="20" r="9"/><circle cx="20" cy="20" r="9"/></g>
+</g>
+<g transform="translate(168 128) rotate(12)">
+<rect x="-34" y="-34" width="68" height="68" rx="14" fill="#ff6b4a"/>
+<g fill="#fff6e9"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="15" r="8"/></g>
+</g>
+<!-- نخلة -->
+<g transform="translate(128 392)" stroke="#2e9e62" stroke-width="9" fill="none" stroke-linecap="round">
+<path d="M0 44 q-4-34 4-58" stroke="#8a5a2b"/>
+<path d="M4-58 q-34-20-52-6M4-58 q-16-30-38-32M4-58 q4-34 26-40M4-58 q30-18 46-4"/>
+</g>
+<circle cx="120" cy="338" r="7" fill="#f2b33d"/><circle cx="140" cy="342" r="7" fill="#f2b33d"/>
+</svg>

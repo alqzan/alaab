@@ -3,30 +3,31 @@
 (function () {
   "use strict";
   var META = {
-    mak: { c: ["1", "2", "many"], p: "👥 ١–٦ فرق", d: "📺 شاشة وحدة" },
-    kh: { c: ["2", "many"], p: "👥 ٢–١٦", d: "📺📱 أي جهاز" },
-    hf: { c: ["1", "2", "many"], p: "👥 واحد فأكثر", d: "📺 شاشة وحدة" },
-    hu: { c: ["2", "many"], p: "👥 فريقان", d: "📺+📱 شاشة وجرس جوال" },
-    sw: { c: ["2", "many"], p: "👥 فريقان فأكثر", d: "📺+📱 شاشة وجوالات" },
-    sj: { c: ["2", "many"], p: "👥 ٢–٤ فرق", d: "📺+📱 شاشة وجوالات" },
-    cn: { c: ["2", "many"], p: "👥 ٢ ثنائي / ٤+ فريقان", d: "📺+📱 جوالات أو شاشة" },
-    wsh: { c: ["2", "many"], p: "👥 اثنان فأكثر", d: "📺+📱 تلفزيون وجوالات" },
-    br: { c: ["many"], p: "👥 ٣–١٠", d: "📱 جهاز واحد يتنقّل" },
-    jw: { c: ["2", "many"], p: "👥 اثنان فأكثر", d: "📺+📱 شاشة وجوالات" },
-    maf: { c: ["many"], p: "👥 ٥ فأكثر", d: "📱 جوالات + شاشة اختيارية" },
-    cp: { c: ["2"], p: "👥 شخصان", d: "📱 جهاز / جهازان" },
-    rt: { c: ["1", "2", "many"], p: "👥 ١–٦ فرق", d: "📺 شاشة وحدة" },
-    wv: { c: ["many"], p: "👥 فريقان", d: "📱 جهاز واحد يتنقّل" },
-    aq: { c: ["many"], p: "👥 ٣–١٠", d: "📱 جهاز واحد يتنقّل" },
-    hn: { c: ["many"], p: "👥 ٣–٨ تعاونية صافية", d: "📱 جهاز واحد يتنقّل" },
-    dc: { c: ["many"], p: "👥 ٤–٦", d: "📱 جهاز واحد يتنقّل" },
-    bm: { c: ["many"], p: "👥 ٣–٨ تجار", d: "📱 جهاز واحد يتنقّل" },
-    nh: { c: ["2", "many"], p: "👥 ٢–٨", d: "📱 جهاز واحد يتنقّل" }
+    mak: { c: ["1", "2", "many"], p: "👥 ١–٦ فرق", d: "📺 شاشة وحدة", r: [1, 12], dev: "sb" },
+    kh: { c: ["2", "many"], p: "👥 ٢–١٦", d: "📺📱 أي جهاز", r: [2, 16], dev: "sbp" },
+    hf: { c: ["1", "2", "many"], p: "👥 واحد فأكثر", d: "📺 شاشة وحدة", r: [1, 12], dev: "s" },
+    hu: { c: ["2", "many"], p: "👥 فريقان", d: "📺+📱 شاشة وجرس جوال", r: [4, 12], dev: "b" },
+    sw: { c: ["2", "many"], p: "👥 فريقان فأكثر", d: "📺+📱 شاشة وجوالات", r: [4, 12], dev: "bs" },
+    sj: { c: ["2", "many"], p: "👥 ٢–٤ فرق", d: "📺+📱 شاشة وجوالات", r: [4, 16], dev: "bs" },
+    cn: { c: ["2", "many"], p: "👥 ٢ ثنائي / ٤+ فريقان", d: "📺+📱 جوالات أو شاشة", r: [2, 12], dev: "bsp" },
+    wsh: { c: ["2", "many"], p: "👥 اثنان فأكثر", d: "📺+📱 تلفزيون وجوالات", r: [3, 12], dev: "b" },
+    br: { c: ["many"], p: "👥 ٣–١٠", d: "📱 جهاز واحد يتنقّل", r: [3, 10], dev: "p" },
+    jw: { c: ["2", "many"], p: "👥 اثنان فأكثر", d: "📺+📱 شاشة وجوالات", r: [2, 16], dev: "b" },
+    maf: { c: ["many"], p: "👥 ٥ فأكثر", d: "📱 جوالات + شاشة اختيارية", r: [5, 16], dev: "bp" },
+    cp: { c: ["2"], p: "👥 شخصان", d: "📱 جهاز / جهازان", r: [2, 2], dev: "pt" },
+    rt: { c: ["1", "2", "many"], p: "👥 ١–٦ فرق", d: "📺 شاشة وحدة", r: [1, 12], dev: "s" },
+    wv: { c: ["many"], p: "👥 فريقان", d: "📱 جهاز واحد يتنقّل", r: [4, 10], dev: "p" },
+    aq: { c: ["many"], p: "👥 ٣–١٠", d: "📱 جهاز واحد يتنقّل", r: [3, 10], dev: "p" },
+    hn: { c: ["many"], p: "👥 ٣–٨ تعاونية صافية", d: "📱 جهاز واحد يتنقّل", r: [3, 8], dev: "p" },
+    dc: { c: ["many"], p: "👥 ٤–٦", d: "📱 جهاز واحد يتنقّل", r: [4, 8], dev: "p" },
+    bm: { c: ["many"], p: "👥 ٣–٨ تجار", d: "📱 جهاز واحد يتنقّل", r: [3, 8], dev: "p" },
+    nh: { c: ["2", "many"], p: "👥 ٢–٨", d: "📱 جهاز واحد يتنقّل", r: [2, 8], dev: "p" },
+    mono: { c: ["2", "many"], p: "👥 ٢–٨", d: "📺+📱 شاشة وجوالات / جهاز واحد", r: [2, 8], dev: "bp" }
   };
   /* ألعاب المباراة الـ11 + الكاملة: إدخال صريح لكل بطاقة (META مصدر الحقيقة الواحد) */
   ["mk-reveal", "mk-warret", "mk-impossible",
    "mk-telepathy", "mk-distribute", "mk-trust", "mk-izhalni", "mk-silent", "mk-full"]
-    .forEach(function (id) { META[id] = { c: ["many"], p: "👥 ٤ (٢ ضد ٢)", d: "📺+📱 مضيف وجوالات / جهاز واحد" }; });
+    .forEach(function (id) { META[id] = { c: ["many"], p: "👥 ٤ (٢ ضد ٢)", d: "📺+📱 مضيف وجوالات / جهاز واحد", r: [4, 8], dev: "bp" }; });
   function meta(a) { var g = a.getAttribute("data-g") || ""; return META[g] || { c: ["2", "many"], p: "👥 جماعية", d: "📺📱" }; }
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -110,8 +111,49 @@
     return cards.filter(function (a) { return !a.parentNode.hidden; });
   }
   var note = document.getElementById("catnote");
+  /* v206: ترشيح بعدد/جهاز من خطوات الترحيب + بحث بالاسم، فوق فلتر العدد/المفضلة.
+     البحث والمفضلة يتجاوزان الترشيح مؤقتًا (من يدور على لعبة يعرفها يلقاها)،
+     ونقر فلتر عدد/الكل يدويًا يلغي الترشيح — والـ٢٩ كلها ترجع دائمًا بزر «كل الألعاب». */
+  var suit = { people: null, device: null }, query = "";
+  var PEOPLE_RANGE = { "1": [1, 1], "2": [2, 2], "4": [3, 4], "6": [5, 8], "10": [9, 99] };
+  function suitOk(a) {
+    var m = meta(a);
+    if (suit.people && m.r) {
+      var want = PEOPLE_RANGE[String(suit.people)];
+      if (want && (m.r[1] < want[0] || m.r[0] > want[1])) return false;
+    }
+    if (suit.device && m.dev) {
+      var d = suit.device;
+      /* شاشة وجوالات تشغّل الكل تقريبًا؛ الجوال الواحد شاشة أيضًا فيشغّل ألعاب
+         الشاشة الوحدة (وإلا شخص واحد + جوال = صفر لعبة)، وجهازان يشغّلان
+         ألعاب الجهاز المتنقّل والشاشة الوحدة على أحد الجهازين */
+      if (d === "b") return true;
+      if (m.dev.indexOf(d) >= 0) return true;
+      if ((d === "p" || d === "t") && m.dev.indexOf("s") >= 0) return true;
+      if (d === "t" && m.dev.indexOf("p") >= 0) return true;
+      return false;
+    }
+    return true;
+  }
+  function suitableCount() { return cards.filter(suitOk).length; }
+  /* تطبيع عربي للبحث: تشكيل/تطويل، ة/ه، ي/ى، همزات، و«ال» التعريف بأول الكلمة */
+  function normAr(t) {
+    return String(t || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي").toLowerCase()
+      .split(/\s+/).map(function (w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w; })
+      .join(" ").trim();
+  }
+  function searchOk(a) {
+    if (!query) return true;
+    var hay = normAr(((a.querySelector("h2") || {}).textContent || "") + " " +
+      ((a.querySelector("p") || {}).textContent || ""));
+    return normAr(query).split(/\s+/).every(function (w) { return !w || hay.indexOf(w) >= 0; });
+  }
   function suggestText() {
     var vis = visibleCards();
+    if (query) return vis.length ? "لقينا " + vis.length + " لعبة تطابق بحثكم" :
+      "ما لقينا لعبة بهالاسم — جرّبوا كلمة ثانية أو «كل الألعاب».";
     if (!vis.length) return filter === "fav" ? "المفضلة فاضية — القلب على البطاقة يحفظها هنا." : "";
     var pick = vis.filter(function (a) { return favs.indexOf(a.getAttribute("data-g")) >= 0; })[0] ||
       vis.filter(function (a) { return a.querySelector(".rec-pick"); })[0] || vis[0];
@@ -119,25 +161,58 @@
     var who = { "1": "لشخص واحد", "2": "لشخصين", many: "لأكثر من اثنين / فرق", fav: "من مفضلتكم", all: "لليوم" }[filter] || "";
     return "اقتراحنا " + who + ": <b>" + nm + "</b> · " + vis.length + " لعبة ظاهرة";
   }
-  function applyFilter(f) {
+  function applyFilter(f, manual) {
     filter = f; save("alaab_filter", f);
+    /* نقر يدوي على الكل/عدد = قرار صريح يعرض حسبه ويلغي ترشيح الخطوات؛
+       المفضلة لا تلغيه (تجاوز مؤقت ويرجع الترشيح عند «الكل» من الترحيب) */
+    if (manual && f !== "fav" && (suit.people || suit.device)) suit = { people: null, device: null };
     [].forEach.call(document.querySelectorAll("[data-filter]"), function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-filter") === f));
     });
+    var suitActive = !!(suit.people || suit.device) && !query && f !== "fav";
     cards.forEach(function (a) {
       var show = f === "all" ? true : f === "fav" ? favs.indexOf(a.getAttribute("data-g")) >= 0
         : (" " + a.getAttribute("data-cats") + " ").indexOf(" " + f + " ") >= 0;
+      if (show && suitActive) show = suitOk(a);
+      if (show && query) show = searchOk(a);
       a.parentNode.hidden = !show;
     });
     empty.hidden = visibleCards().length > 0;
+    empty.textContent = query ? "ما لقينا لعبة بهالاسم — جرّبوا كلمة ثانية، أو امسحوا البحث وشوفوا كل الألعاب."
+      : "ما فيه ألعاب هنا بعد — اضغطوا القلب ❤️ على أي بطاقة وتطلع بالمفضلة.";
     if (note) note.innerHTML = suggestText();
     var act = document.activeElement;
     if (act && act.closest && act.closest(".card-wrap[hidden]")) {
       var fb = document.querySelector('[data-filter="' + f + '"]'); if (fb) fb.focus();
     }
+    if (window.__alaabSuitChanged) window.__alaabSuitChanged(
+      { people: suit.people, device: suit.device }, suitableCount(), visibleCards().length);
+    if (window.__alaabSyncNavFirst) window.__alaabSyncNavFirst();
   }
   document.querySelector(".cat-bar").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-filter]"); if (b) applyFilter(b.getAttribute("data-filter"));
+    var b = e.target.closest("[data-filter]"); if (b) applyFilter(b.getAttribute("data-filter"), true);
+  });
+  /* بحث بالاسم: تصفية حية، Enter ينقل التركيز لأول نتيجة (لا يفتح لعبة)، Escape يمسح */
+  var searchIn = document.getElementById("gamesearch"), clearBtn = document.getElementById("clearsearch");
+  if (searchIn) {
+    searchIn.addEventListener("input", function () {
+      query = searchIn.value.trim();
+      if (clearBtn) clearBtn.hidden = !query;
+      applyFilter(filter);
+    });
+    searchIn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var first = visibleCards()[0]; if (first) first.focus();
+      } else if (e.key === "Escape" && query) {
+        e.preventDefault(); e.stopPropagation();
+        searchIn.value = ""; query = ""; if (clearBtn) clearBtn.hidden = true; applyFilter(filter);
+      }
+    });
+  }
+  if (clearBtn) clearBtn.addEventListener("click", function () {
+    if (searchIn) { searchIn.value = ""; searchIn.focus(); }
+    query = ""; clearBtn.hidden = true; applyFilter(filter);
   });
   grid.addEventListener("click", function (e) {
     var card = e.target.closest("a.game");
@@ -348,7 +423,14 @@
   paintFavs(); applyFilter(["all", "1", "2", "many", "fav"].indexOf(filter) >= 0 ? filter : "all");
   if (!advancedOnLoad) paintQueue();
   window.__alaabCatalog = { favs: function () { return favs.slice(); }, queue: function () { return queue.slice(); },
-    filter: function () { return filter; }, setFilter: applyFilter, cards: cards.length,
+    filter: function () { return filter; }, setFilter: function (f) { applyFilter(f); }, cards: cards.length,
+    setSuitability: function (people, device) {
+      suit = { people: people || null, device: device || null }; applyFilter(filter);
+    },
+    clearSuitability: function () { suit = { people: null, device: null }; applyFilter(filter); },
+    suitability: function () { return { people: suit.people, device: suit.device }; },
+    suitableCount: suitableCount, visibleCount: function () { return visibleCards().length; },
+    searchQuery: function () { return query; },
     metaIds: Object.keys(META), queueAt: function () { return queueAt; },
     queueCur: function () { return queueCur; }, queueFinished: function () { return queueFin; },
     queueEarly: function () { return queueEarly; } };

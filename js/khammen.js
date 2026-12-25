@@ -231,6 +231,7 @@
   var actx = null;
   function tone(f, d, type, v, delay) {
     if (!settings.sound) return;
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .16) * _g;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       var t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
@@ -283,7 +284,7 @@
 
   function buildOrder() {
     var n = game.settings.mode === "teams" ? game.teams.length : game.players.length;
-    var o = []; for (var i = 0; i < n; i++) o.push(i);
+    var o = []; for (var i = 0; i < n; i++) o.push((i + game.round - 1) % n);
     if (game.settings.random) { shuffle(o); if (o.length > 1 && o[0] === game.lastPerformer) o.push(o.shift()); }
     game.order = o;
   }

@@ -88,10 +88,11 @@
   var sndOn = Store.get("jw_psnd_v1", true) !== false, actx = null;
   function beep(kind) {
     if (!sndOn) return;
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
       var t = actx.currentTime, SQ = { ok: [[660, 0, .09], [880, .09, .16]], win: [[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .26]], lose: [[392, 0, .16], [294, .16, .28]], start: [[440, 0, .08], [660, .1, .14]], tick: [[900, 0, .05]], go: [[1100, 0, .22]], board: [[587, 0, .09], [740, .1, .09], [880, .2, .2]] }, seq = SQ[kind] || [[kind === "undo" ? 330 : 520, 0, .07]];
-      seq.forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]); o.connect(g); g.connect(actx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02); });
+      seq.forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18 * _g, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]); o.connect(g); g.connect(actx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02); });
     } catch (e) {}
   }
   var SEND_A = { yrok: 1, ordsend: 1, whsend: 1, send: 1, sug: 1, guess: 1, desc: 1, rate: 1, done: 1, fdc: 1, hlgo: 1, hlsend: 1 };

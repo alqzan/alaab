@@ -385,7 +385,7 @@
     Object.keys(S.votes).forEach(function (vid) {
       var o = optById(S.votes[vid]); if (!o || !pts[vid]) return;
       if (o.kind === "truth") { pts[vid].truth += 2 * m; var v = player(vid); if (v) v.truths++; }
-      else if (o.kind === "lie") o.authors.forEach(function (a) { if (pts[a] && a !== vid) { pts[a].fool += 1 * m; var ap = player(a); if (ap) ap.fooled++; } });
+      else if (o.kind === "lie") o.authors.forEach(function (a) { if (pts[a] && a !== vid) { pts[a].fool += m / o.authors.length; var ap = player(a); if (ap) ap.fooled++; } });
     });
     S.players.forEach(function (p) { var r = pts[p.id]; p.score += r.truth + r.fool; });
     S.roundPts = pts;
@@ -435,6 +435,7 @@
   function teamBoard() {
     var t = []; for (var i = 0; i < S.settings.teamsN; i++) t.push({ i: i, name: TEAMS[i].name, icon: TEAMS[i].icon, color: TEAMS[i].color, score: 0, members: [] });
     S.players.forEach(function (p) { if (t[p.team]) { t[p.team].score += p.score; t[p.team].members.push(p); } });
+    t.forEach(function (x) { x.score = x.members.length ? Math.round(x.score / x.members.length * 10) / 10 : 0; });
     return t.sort(function (a, b) { return b.score - a.score; });
   }
 
@@ -849,8 +850,8 @@
   var AC = null;
   function ac() { if (!S.settings.sound) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC.state === "running" ? AC : null; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} });
-  function tone(f, d, at, type, vol) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
-  function slide(f1, f2, d, type, vol) { var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
+  function tone(f, d, at, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
+  function slide(f1, f2, d, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
   var sfx = {
     join: function () { tone(660, 0.12, 0, "triangle"); tone(990, 0.15, 0.08, "triangle"); },
     start: function () { [523, 659, 784].forEach(function (f, i) { tone(f, 0.18, i * 0.1, "triangle", 0.18); }); },

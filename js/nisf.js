@@ -78,11 +78,16 @@
   /* توزيع الأزواج: تدوير ترتيب اللاعبين كل جولة فيتغيّر الشركاء، وعند عدد
      فردي لاعب واحد ينتظر (حكم) ويدخل الجولة الجاية — الانتظار يدور على الكل. */
   function makePairs(n, round) {
-    var order = [], i;
-    for (i = 0; i < n; i++) order.push((i + (round - 1)) % n);
+    /* خوارزمية الدائرة (عدالة 06): كل لاعب يقابل كل الآخرين قبل أي تكرار */
+    var m = n % 2 ? n + 1 : n, arr = [], i;
+    for (i = 0; i < m; i++) arr.push(i);
+    var rest = arr.slice(1), rot = (round - 1) % (m - 1);
+    arr = [0].concat(rest.slice(rot).concat(rest.slice(0, rot)));
     var pairs = [], bye = null;
-    for (i = 0; i + 1 < order.length; i += 2) pairs.push([order[i], order[i + 1]]);
-    if (order.length % 2) bye = order[order.length - 1];
+    for (i = 0; i < m / 2; i++) {
+      var a = arr[i], b = arr[m - 1 - i];
+      if (a === n) bye = b; else if (b === n) bye = a; else pairs.push([a, b]);
+    }
     return { pairs: pairs, bye: bye };
   }
   function scorebar() {

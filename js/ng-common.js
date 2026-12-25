@@ -89,13 +89,19 @@
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
     } catch (e) {}
   }
-  var SFX = {
-    tap: function () { tone(660, .07, "triangle", .05); },
-    good: function () { tone(660, .12, "triangle", .08); tone(880, .16, "triangle", .08, .1); },
-    bad: function () { tone(220, .22, "sawtooth", .05); },
-    tick: function () { tone(990, .05, "square", .035); },
-    fanfare: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .22, "triangle", .09, i * .13); }); }
-  };
+  var SFX = {};
+  ["tap", "good", "bad", "tick", "fanfare"].forEach(function (n) {
+    SFX[n] = function () {
+      if (!soundOn) return;
+      if (window.ALAAB_AUDIO) { ALAAB_AUDIO.play(n, { source: "ng" }); return; }
+      ({ tap: function () { tone(660, .07, "triangle", .05); },
+         good: function () { tone(660, .12, "triangle", .08); tone(880, .16, "triangle", .08, .1); },
+         bad: function () { tone(220, .22, "sawtooth", .05); },
+         tick: function () { tone(990, .05, "square", .035); },
+         fanfare: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, .22, "triangle", .09, i * .13); }); }
+      })[n]();
+    };
+  });
 
   /* مؤقت: onTick(secLeft) كل ثانية، onEnd عند الصفر. يرجّع دالة إيقاف */
   function timer(seconds, onTick, onEnd) {

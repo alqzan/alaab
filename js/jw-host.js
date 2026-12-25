@@ -32,8 +32,9 @@
     return c;
   }
   function saveCustom(c) { if (!Store.set(CKEY, c)) toast("⚠️ التخزين ممتلئ — صغّروا الصور أو احذفوا شي"); }
-  var YEAR = 365 * 864e5;
-  function stale(x) { var t = Date.parse(x && x.ck); return !t || Date.now() - t > YEAR; }
+  /* انتهاء الأسعار: exp/vd بالسجل الموحّد (jw-data.js) — المنتهي يُستبعد من اللعب لين يُعاد التحقق منه.
+     سجلات المقدّم المخصصة بلا exp ترجع لـck + vd (افتراضي 365 يومًا). */
+  function stale(x) { return window.JW_PRICE_STALE ? JW_PRICE_STALE(x) : !(x && Date.parse(x.ck)) || Date.now() - Date.parse(x.ck) > 365 * 864e5; }
   /* كل عناصر النوع مع حالتها: _b أصلي، _ed معدّل، _st منشور/مسودة، _hid مخفي */
   /* (1.18) «رتّبها» تاخذ أسئلتها من بنك «رتّبها» (RT_QUESTIONS) — ٤–٦ بطاقات */
   if (window.JW_BANK && window.RT_QUESTIONS && !window.JW_BANK.order) window.JW_BANK.order = window.RT_QUESTIONS.filter(function (q) { return q.items && q.items.length >= 4 && q.items.length <= 6; }).map(function (q) {
@@ -512,15 +513,19 @@
     var pool = whPool(), used = S.used.wh || (S.used.wh = []), kind = whKinds()[S.ri] || "world", st = S.settings;
     if (!pool.length) pool = whAll(); if (!pool.length) return { id: "x", kind: kind, empty: 1 };
     var ss = S.whSess || (S.whSess = []); // مقاطع هالجلسة: ما تتكرر أبداً (حتى لو انتهت ذاكرة الجلسات السابقة)
-    var ex = kind === "radius" || kind === "final", okc = function (c) { return !ex || c.prec !== "country"; };
+    /* تحدي الدول = تخمين دولة التصوير: بطاقة بلا shotCountry موثقة (wh41 إغوازو/wh42 نياغارا، معالم حدودية
+       وموضع كاميرا غير محسوم) ما تدخله لين تتوثق — وتبقى بأوضاع الدبوس (عالم/بدون تحرك/وقت محدود) بتقييم حدود الدولة. */
+    var ex = kind === "radius" || kind === "final", okc = function (c) { return (!ex || c.prec !== "country") && (kind !== "country" || !!c.shotCountry); };
     if (ex && !pool.some(function (c) { return okc(c) && ss.indexOf(c.id) < 0; })) { kind = "world"; ex = false; } // مقاطع الدولة ما تصلح لنصف القطر ولا للجولة الختامية — نلعبها عالمي
     var fresh = pool.filter(function (c) { return okc(c) && used.indexOf(c.id) < 0 && ss.indexOf(c.id) < 0; });
-    if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return okc(c) && ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.filter(okc); if (!fresh.length) fresh = pool.slice(); }
+    if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return okc(c) && ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.filter(okc); }
+    if (!fresh.length && kind === "country") fresh = whAll().filter(function (c) { return okc(c) && ss.indexOf(c.id) < 0; }); // مرشح ضيّق ما فيه موثّق: نوسّع ولا نكسر الاستبعاد
+    if (!fresh.length) { if (kind === "country") { kind = "world"; ex = false; } fresh = pool.slice(); }
     var cnt = S.whCnt || (S.whCnt = { c: {}, k: {} }), want = kind === "final" ? 4 : st.whLvl || (S.ri < 2 ? 2 : 3);
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
     used.push(c.id); ss.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
-    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, img2: c.img2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0 };
+    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, desc: c.desc || "", shotCountry: c.shotCountry || null, shotPlace: c.shotPlace || null, landmark: c.landmark || null, landmarkCountry: c.landmarkCountry || null, img2: c.img2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0 };
   }
   /* موازنة بالجلسة المختلطة: سقف الجولة (٥٠٠٠/١٠٠٠) يتحول لحوالي ١٠٠ × (جولات الألعاب العادية ÷ جولات المقاطع) مثل «وش سنة الصورة؟» */
   function whF(max) { if (!(S.plan || []).some(function (g) { return g !== "wh"; })) return 1; return (100 / max) * Math.min(1, (S.settings.rounds || 1) / (roundsOf("wh") || 1)); }
@@ -1033,7 +1038,7 @@
         var a = S.ans["t" + i]; if (!a) { setT(i, 0, { miss: 1 }); return; }
         var c, exact = false, closest = dist[i] === best;
         if (k === "pin") { c = Math.exp(-dist[i] / (it.sc || 300)); exact = dist[i] <= (it.sc || 300) * 0.15; }
-        else if (k === "price") { c = closeness(a.v, it.p, "ratio"); exact = Math.abs(a.v - it.p) <= it.p * 0.02; }
+        else if (k === "price") { c = closeness(a.v, it.p, "ratio"); exact = Math.abs(a.v - it.p) <= it.p * (+it.mg > 0 ? +it.mg : 0.02); } // mg = هامش الإصابة بالسجل
         else { c = closeness(a.v, it.a, it.t, it.r); exact = it.t === "abs" ? a.v === it.a : Math.abs(a.v - it.a) <= Math.abs(it.a) * 0.005; }
         var sp = spd(k, a.ms), pts = (60 * c + (closest ? 25 : 0) + (B && exact ? 15 : 0)) * sp; // (1.21) أقصى ١٠٠ مثل باقي الألعاب · (1.48) × السرعة
         setT(i, pts, { v: a.v, d: dist[i], best: closest, exact: exact, sp: Math.round(sp * 100) });

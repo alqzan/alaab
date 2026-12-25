@@ -113,7 +113,7 @@
   function ring() { return !G.S.time || G.S.phase !== "q" ? "" : '<button type="button" class="s2-time' + (T.left <= 0 ? " out" : T.run ? "" : " hold") + '" id="s2-time" data-a="pause" style="--p:' + (T.left / (G.S.time * 1000)).toFixed(3) + '" aria-label="' + (T.run ? "وقّف الوقت" : "كمّل الوقت") + '"><b class="s2-tk">' + secs() + "</b></button>"; }
   function paintQ() {
     var S = G.S, tie = S.phase === "tie", q = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : S.phase === "a", c = cat(q.c), a = ART(q.c, c.icon), cur = S.cur, t = S.turn, foot;
-    var who = tie ? '<span class="s2-who tie">أول فريق يجاوب صح يفوز</span>' : '<span class="s2-who" style="' + col(t) + '">يجاوب: <b>' + esc(team(t).name) + "</b></span>";
+    var who = tie ? '<span class="s2-who tie">أول فريق يجاوب صح يفوز · الحسم للفوز بس، بدون نقاط (وتنحسب إجابة صحيحة)</span>' : '<span class="s2-who" style="' + col(t) + '">يجاوب: <b>' + esc(team(t).name) + "</b></span>";
     var head = '<header><span class="s2-from"><i style="background:' + a.bg + '">' + a.svg + "</i>" + esc(c.name) + '</span><span class="s2-gr g' + (tie ? 60 : q.p) + '">' + (tie ? "صعب" : "<b>" + q.p + "</b> " + C.NAME[q.p]) + "</span>" + (cur && cur.dbl ? '<span class="s2-x2">×2 دبل</span>' : "") + (cur && cur.two ? '<span class="s2-x2 b">المحاولة ' + cur.attempt + " من 2</span>" : "") + who + (rv ? '<button type="button" class="s2-flag" data-a="askrep"' + (X.reported(q.id) ? " disabled>🚩 وصل البلاغ" : ">🚩 بلّغ عن السؤال") + "</button>" : ring()) + "</header>";
     if (!rv) {
       var sw = G.canSwap && !tie && G.canSwap();
@@ -143,8 +143,9 @@
   /* ---------- النتيجة ---------- */
   function paintEnd() {
     var S = G.S, w = S.win, st = G.stats(), HN = window.MAJLIS_HONOR, tw = S.tie && S.tie.won != null, top = Math.max.apply(null, S.teams.map(function (t) { return t.score; })) || 1;
-    if (HN) HN.record({ game: "sj", uid: S.id, winner: tw ? team(S.tie.won).name : w >= 0 && G.leaders().length > 1 ? team(w).name : null, allowZero: w >= 0, standings: S.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: [] });
-    $("end").innerHTML = '<div class="s2-win"' + (w >= 0 ? ' style="' + col(w) + '"' : "") + '><i class="win" hidden></i>' + (w >= 0 ? face(w) + "<h2>فاز " + esc(team(w).name) + "</h2>" : "<h2>تعادل</h2>") + (S.note ? "<p>" + esc(S.note) + "</p>" : tw ? "<p>حسمها سؤال التعادل</p>" : "") +
+    /* «لم تُلعب جولة» وصفر بلا فائز ما يتسجلون بسجل الشرف؛ فائز حسم بعد لوحة كاملة صفرية يتسجل (allowZero) */
+    if (HN && !S.noRound && (w >= 0 || Math.max.apply(null, S.teams.map(function (t) { return t.score; })) > 0)) HN.record({ game: "sj", uid: S.id, winner: tw ? team(S.tie.won).name : w >= 0 && G.leaders().length > 1 ? team(w).name : null, allowZero: w >= 0, standings: S.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: [] });
+    $("end").innerHTML = '<div class="s2-win"' + (w >= 0 ? ' style="' + col(w) + '"' : "") + '><i class="win" hidden></i>' + (S.noRound ? "<h2>لم تُلعب جولة</h2>" : w >= 0 ? face(w) + "<h2>فاز " + esc(team(w).name) + "</h2>" : "<h2>تعادل</h2>") + (S.noRound ? "<p>انتهت قبل ما ينحسب أي سؤال — لا فائز ولا نقاط</p>" : S.note ? "<p>" + esc(S.note) + "</p>" : tw ? "<p>حسمها سؤال التعادل — إجابته انحسبت «صح» وبدون نقاط إضافية</p>" : "") +
       '<div class="s2-fs">' + S.teams.map(function (t, i) { return '<div class="' + (i === w ? "w" : "") + '" style="' + col(i) + ";--h:" + (t.score / top).toFixed(3) + '"><span>' + esc(t.name) + "</span><b>" + t.score + "</b><small>" + t.correct + " صح" + (st.streak[i] > 1 ? " · " + st.streak[i] + " ورا بعض" : "") + "</small></div>"; }).join("") + "</div>" +
       '<div class="s2-more"><button type="button" class="s2-cta" data-a="again">جولة ثانية</button><a class="s2-s" href="index.html" data-hub>رجوع للألعاب</a>' + (G.canUndo() ? '<button type="button" class="s2-s" data-a="undo">↩ تراجع</button>' : "") + "</div></div>";
   }
@@ -232,7 +233,7 @@
     var h = "", S = G && G.S;
     if (modal === "menu") h = "<h2>القائمة</h2>" + (view === "play" ? '<div class="s2-adj"><p>تعديل النقاط</p>' + S.teams.map(function (t, i) { return '<div style="' + col(i) + '"><b>' + esc(t.name) + '</b><button type="button" data-a="adj" data-t="' + i + '" data-v="-10" aria-label="نقّص 10">−</button><output>' + t.score + '</output><button type="button" data-a="adj" data-t="' + i + '" data-v="10" aria-label="زوّد 10">+</button></div>'; }).join("") + "</div>" : "") +
       '<div class="s2-more">' + (view === "play" && G.canUndo() ? '<button type="button" class="s2-s" data-a="undo">↩ تراجع عن آخر سؤال</button>' : "") + '<button type="button" class="s2-s" data-a="music" aria-pressed="' + set.music + '">🎵 الموسيقى: ' + (set.music ? "شغّالة" : "مطفية") + '</button><button type="button" class="s2-s" data-a="fs">⛶ شاشة كاملة</button><button type="button" class="s2-s" data-a="qr">📱 جوال المقدم</button>' + (view === "play" && S.phase !== "end" ? '<button type="button" class="s2-s bad" data-a="askstop">إنهاء اللعبة</button>' : "") + '</div><button type="button" class="s2-cta sm" data-a="close" data-f>تم</button>';
-    if (modal === "stop") h = '<h2>ننهي اللعبة؟</h2><p>تنحسب النتيجة الحين ونعلن الفايز.</p><div class="s2-more"><button type="button" class="s2-cta sm" data-a="close" data-f>لا، نكمل</button><button type="button" class="s2-s bad" data-a="stop">إيه، أنهوها</button></div>';
+    if (modal === "stop") h = '<h2>ننهي اللعبة؟</h2><p>' + (S && !S.log.length ? "ما انحسب أي سؤال بعد — بتنتهي «لم تُلعب جولة» بدون فائز." : "تنحسب النتيجة الحين ونعلن الفايز.") + '</p><div class="s2-more"><button type="button" class="s2-cta sm" data-a="close" data-f>لا، نكمل</button><button type="button" class="s2-s bad" data-a="stop">إيه، أنهوها</button></div>';
     if (modal === "exit") h = '<h2>تطلعون من اللعبة؟</h2><p>اللعبة محفوظة، وتكملونها متى ما بغيتوا.</p><div class="s2-more"><button type="button" class="s2-cta sm" data-a="close" data-f>نكمل اللعب</button><button type="button" class="s2-s bad" data-a="leave">إيه، نطلع</button></div>';
     if (modal === "look") { var o = set.looks, me = pickT; h = "<h2>وجه ولون " + esc(set.names[me]) + '</h2><div class="s2-cols">' + COL.map(function (c, i) { var t = o.slice(0, set.names.length).some(function (l, k) { return k !== me && l.col === i; }); return '<button type="button" data-a="setcol" data-v="' + i + '" style="--c:' + c + '" aria-label="' + COLN[i] + '" aria-pressed="' + (o[me].col === i) + '"' + (t ? " disabled" : "") + "></button>"; }).join("") + '</div><div class="s2-faces">' + AV.map(function (f) { var t = o.slice(0, set.names.length).some(function (l, k) { return k !== me && l.face === f; }); return '<button type="button" data-a="setface" data-v="' + f + '" aria-label="' + f + '" aria-pressed="' + (o[me].face === f) + '"' + (t ? " disabled" : "") + ">" + pic(f) + "</button>"; }).join("") + '</div><button type="button" class="s2-cta sm" data-a="close" data-f>تم</button>'; }
     if (!h && modal) h = X.modal(modal);
@@ -259,8 +260,8 @@
     var b = t >= 0 ? team(t).score : 0, r = G.award(t); if (!r.ok) return; T.run = false;
     if (!r.tie) { undoAt = Date.now() + 5000; clearTimeout(undoT); undoT = setTimeout(function () { var u = root.querySelector(".s2-undo"); if (u) { var f = u === document.activeElement; u.remove(); if (f) focus(); } }, 5000); }
     if (G.S.phase === "tie") mark(G.S.tie.id);
-    A.play(t < 0 ? "none" : r.x2 ? "dbl" : "correct"); var fin = G.S.phase === "end"; if (fin) { undoAt = 0; setTimeout(function () { A.play("win"); }, 350); }
-    save(); paint(); if (fin) party(); if (t >= 0 && !r.tie) count(t, b, team(t).score, r.x2);
+    A.play(t < 0 ? "none" : r.x2 ? "dbl" : "correct"); var fin = G.S.phase === "end"; if (fin) { undoAt = 0; if (G.S.win >= 0) setTimeout(function () { A.play("win"); }, 350); }
+    save(); paint(); if (fin && G.S.win >= 0) party(); if (t >= 0 && !r.tie) count(t, b, team(t).score, r.x2);
   }
   function undo() { var was = G.S.phase === "end"; if (!G.undo().ok) return; if (was) unhonor(G.S.id); undoAt = 0; modal = ""; view = "play"; T.run = false; A.play("tap"); save(); paint(); }
   function unhonor(uid) { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = get(k, []); if (Array.isArray(h)) put(k, h.filter(function (e) { return !(e && e.uid === uid); })); }
@@ -319,7 +320,7 @@
       case "tiestat": var st = G.stats(), d = MAJLIS_TIE.decide(G.leaders(), function (t) { return team(t).name; }, [{ label: "أكثر إجابات صحيحة", get: function (t) { return team(t).correct; } }, { label: "أطول سلسلة", get: function (t) { return st.streak[t]; } }]); G.tieSet(d.winner == null ? -1 : d.winner, d.note); A.play("win"); save(); paint(); break;
       case "menu": modal = "menu"; drawModal(); focus(); break;
       case "askstop": modal = "stop"; drawModal(); focus(); break;
-      case "stop": modal = ""; undoAt = 0; G.stop(); if (G.S.phase === "tie") mark(G.S.tie.id); T.run = false; A.play("win"); save(); paint(); if (G.S.phase === "end") party(); break;
+      case "stop": modal = ""; undoAt = 0; G.stop(); if (G.S.phase === "tie") mark(G.S.tie.id); T.run = false; if (G.S.win >= 0) A.play("win"); save(); paint(); if (G.S.phase === "end" && G.S.win >= 0) party(); break;
       case "close": r = modal; modal = ""; drawModal(); if (r === "look") { paintSetup(); el = $("setup").querySelector('[data-a="look"][data-v="' + pickT + '"]'); if (el) { el.focus({ preventScroll: true }); break; } } focus(); break;
       case "adj": var t = +el.getAttribute("data-t"), b = team(t).score; if (G.adjust(t, +v).ok) { save(); paintTeams(); count(t, b, team(t).score); var sel = '[data-a="adj"][data-t="' + t + '"][data-v="' + v + '"]'; drawModal(); var bt = $("modal").querySelector(sel); if (bt) bt.focus(); } break;
       case "sfx": set.sound = !set.sound; A.enable(set.sound); if (!set.sound) { set.music = false; A.music(false); } saveSound(); paintTop(); break;
@@ -353,7 +354,7 @@
   function state() {
     if (view !== "play" || !G) return { t: "state", v: 2, k: shown, phase: "idle" };
     var S = G.S, ph = S.phase, tie = ph === "tie", c = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : ph === "a", un = Date.now() < undoAt;
-    var o = { t: "state", v: 2, k: shown, phase: ph, turn: S.turn, win: S.win, undo: un, teams: S.teams.map(function (t, i) { return { n: t.name, s: t.score, c: COL[t.col] || COL[i], f: AV.indexOf(t.face) >= 0 ? t.face : FACE[i] }; }) };
+    var o = { t: "state", v: 2, k: shown, phase: ph, turn: S.turn, win: S.win, undo: un, noRound: !!S.noRound, note: S.note || "", teams: S.teams.map(function (t, i) { return { n: t.name, s: t.score, cr: t.correct, c: COL[t.col] || COL[i], f: AV.indexOf(t.face) >= 0 ? t.face : FACE[i] }; }) };
     if (ph === "board") { o.cats = S.cats.map(function (id) { return { id: id, n: cat(id).name }; }); o.cells = S.cells.map(function (x) { return { c: x.c, p: x.p, st: x.st }; }); }
     if (c) { o.cur = { c: cat(c.c).name, p: tie ? 60 : c.p, q: c.q, time: tie ? 0 : S.time, left: T.left, run: T.run }; if (rv) { o.cur.a = c.a; o.cur.who = tie ? G.leaders() : S.teams.map(function (_, i) { return i; }); } if (S.cur) { o.cur.dbl = S.cur.dbl; o.cur.helps = S.helps.map(function (h) { return { k: h, i: HELP[h][0], t: HELP[h][1], on: G.canHelp(h) }; }); o.cur.wrong = S.cur.two && S.cur.attempt === 1; o.cur.swaps = S.swaps; o.cur.swap = !rv && G.canSwap(); o.cur.close = G.canClose(); } }
     o.sig = [o.teams, o.turn, un, o.cells ? o.cells.map(function (x) { return x.st; }).join("") : "", c ? [c.q, rv, T.run, S.cur, S.swaps] : 0]; return o;
@@ -373,7 +374,7 @@
         { t: "اختاروا السؤال 👆", p: "صاحب الدور يختار الفئة والدرجة: <b>20 سهل</b> أو <b>40 متوسط</b> أو <b>60 صعب</b>.", art: h.r(h.g(1, [["20", "a"], ["40", "a glow pop", .5], ["60", "a"]], "big") + h.x("←", "arrow", 1) + h.c("🌍 جغرافيا<small>40 متوسط</small>", "w fl", 1.5), "nw") },
         { t: "اكشفوا وحددوا مين جاوب ✅", p: "اضغطوا <b>«اكشف الإجابة»</b> ثم الفريق اللي جاوب صح. أي فريق يقدر ياخذ النقاط، والدور يروح للي بعده.", tip: "غلطتوا بالضغطة؟ «تراجع» يطلع 5 ثواني، وباقي بالقائمة ☰.", art: h.v(h.c("اكشف الإجابة", "k", 0) + h.r(h.p("الفريق الأول", "", .8) + h.p("الفريق الثاني ✓", "g", 1.1) + h.p("محد جاوب", "", 1.4))) },
         { t: "وسائل المساعدة 🛟", p: "لكل فريق مرة وحدة: <b>② جاوب جوابين</b> و<b>×2 دبل النقاط</b>، قبل كشف الإجابة. ولكم <b>تبديل السؤال</b> مرتين باللعبة.", art: h.r(h.c(h.x("②", "big") + "جاوب جوابين", "", 0) + h.c(h.x("×2", "big") + "دبل النقاط", "y", .8), "nw wide") },
-        { t: "الأعلى نقاط يفوز 🏆", p: "تعادلتوا؟ يطلع <b>سؤال حسم</b> صعب، وأول فريق يجاوب صح يفوز.", art: h.e("🏆", "xl pop", .3) }
+        { t: "الأعلى نقاط يفوز 🏆", p: "تعادلتوا؟ يطلع <b>سؤال حسم</b> صعب، وأول فريق يجاوب صح يفوز — الحسم للفوز بس وبدون نقاط، وتنحسب إجابة صحيحة.", art: h.e("🏆", "xl pop", .3) }
       ];
     }
   });

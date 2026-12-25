@@ -125,6 +125,7 @@
   var actx = null;
   function tone(freq, dur, type, vol, delay) {
     if (!settings.sound) return;
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.18) * _g;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       var t = actx.currentTime + (delay || 0);
@@ -220,7 +221,7 @@
       settings: clone(settings),
       teams: teams,
       plan: plan,
-      idx: 0,
+      idx: 0, startAt: Math.floor(Math.random() * teams.length),
       round: null,
       finalQ: finalQ,
       final: null,
@@ -234,7 +235,7 @@
     markUsed(p.qid);
     game.round = {
       revealed: 1, phase: "main", locked: [], winner: null, points: 0, done: false, startedAt: Date.now(),
-      active: game.idx % game.teams.length, timeLeft: null, timedOut: false, msg: "", msgType: ""
+      active: ((game.startAt || 0) + game.idx) % game.teams.length, timeLeft: null, timedOut: false, msg: "", msgType: ""
     };
     // the first clue opens by itself
     freshClue = 0;

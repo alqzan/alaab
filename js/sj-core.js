@@ -113,14 +113,20 @@
       if (!r) return false;
       k = r.q; S.out.push(k.id); S.tie = fill({ c: k.c, rev: false, n: ((S.tie && S.tie.n) || 0) + 1 }, k); return true;
     }
+    /* سياسة النتيجة (2.06): جولة محسوبة = سؤال انحسب بالسجل (log) حتى لو محد جاوبه.
+       إنهاء مبكر بلا أي جولة محسوبة = «لم تُلعب جولة» (noRound): لا فائز ولا حسم ولا تسجيل، حتى لو عُدّلت النقاط يدويًا.
+       إنهاء مبكر بعد جولات محسوبة وصفر للكل = لا فائز ولا حسم. أما لوحة كاملة (18/36) محد جاوبها فهي لعبة محسوبة
+       ويحسمها سؤال الحسم؛ وإجابته الصحيحة تنحسب «صح» بالإحصاء وبدون أي نقاط (النقاط ما تتغير بالحسم). */
+    function counted() { return S.log.length > 0; }
     function finish(early) {
       var L = leaders(); S.cur = null;
+      if (early && !counted()) { S.phase = "end"; S.win = -1; S.noRound = true; S.note = "لم تُلعب جولة"; return; }
       if (L.length === 1) { S.phase = "end"; S.win = L[0]; return; }
-      if ((early && !S.teams[L[0]].score) || !tieQ()) { S.phase = "end"; S.win = -1; return; }
+      if ((early && !S.teams[L[0]].score) || !tieQ()) { S.phase = "end"; S.win = -1; if (!S.teams[L[0]].score) S.note = "صفر للكل — لا فائز"; return; }
       S.phase = "tie";
     }
     var api = {
-      S: S, cell: cell, left: left, leaders: leaders,
+      S: S, cell: cell, left: left, leaders: leaders, counted: counted,
       catLeft: function (c) { return S.cells.filter(function (x) { return x.c === c && !x.st; }).length; },
       open: function (i) {
         var c = S.cells[i]; if (S.phase !== "board" || !c || c.st) return { ok: false };
@@ -146,8 +152,9 @@
         if (t !== -1 && !S.teams[t]) return { ok: false };
         if (S.phase === "tie") {
           if (!S.tie.rev || (t >= 0 && leaders().indexOf(t) < 0)) return { ok: false };
-          if (t >= 0) { S.win = t; S.phase = "end"; S.tie.won = t; } else if (!tieQ()) { S.phase = "end"; S.win = -1; }
-          return { ok: true, tie: true };
+          /* الحسم للفوز بس: pts=0 دايمًا، لكن الإجابة الصحيحة تنحسب «صح» (correct + إحصاء) */
+          if (t >= 0) { S.win = t; S.phase = "end"; S.tie.won = t; S.teams[t].correct++; } else if (!tieQ()) { S.phase = "end"; S.win = -1; }
+          return { ok: true, tie: true, pts: 0, t: t };
         }
         if (S.phase !== "a") return { ok: false };
         var c = cell(), x2 = t >= 0 && S.cur.dbl && t === S.turn, pts = t < 0 ? 0 : c.p * (x2 ? 2 : 1);
@@ -162,7 +169,8 @@
         if (!api.canUndo()) return { ok: false };
         var e = S.log.pop(), c = S.cells[e.i]; c.st = 0; c.by = -1;
         if (e.t >= 0) { S.teams[e.t].score = Math.max(0, S.teams[e.t].score - e.pts); S.teams[e.t].correct--; }
-        S.turn = e.turn; S.cur = e.cur; S.phase = "a"; S.tie = null; S.win = null; delete S.note; return { ok: true };
+        if (S.tie && S.tie.won != null && S.teams[S.tie.won]) S.teams[S.tie.won].correct = Math.max(0, S.teams[S.tie.won].correct - 1); // «صح» الحسم تتراجع معه
+        S.turn = e.turn; S.cur = e.cur; S.phase = "a"; S.tie = null; S.win = null; delete S.note; delete S.noRound; return { ok: true };
       },
       adjust: function (t, d) { if (!S.teams[t] || !isFinite(d)) return { ok: false }; S.teams[t].score = Math.max(0, S.teams[t].score + Math.round(d)); return { ok: true }; },
       tieSet: function (win, note) { if (S.phase !== "tie") return { ok: false }; S.phase = "end"; S.win = win; S.note = note || ""; return { ok: true }; }, // «نخليها تعادل» أو بالإحصاء
@@ -170,7 +178,8 @@
       stats: function () {
         var z = function (v) { return S.teams.map(function () { return v; }); }, streak = z(0), run = z(0), best = z(null), x2 = z(0);
         S.log.forEach(function (e) { S.teams.forEach(function (_, t) { if (e.t !== t) { run[t] = 0; return; } streak[t] = Math.max(streak[t], ++run[t]); if (!best[t] || e.pts > best[t].pts) best[t] = { pts: e.pts, c: S.cells[e.i].c, x2: e.x2 }; if (e.x2) x2[t]++; }); });
-        return { streak: streak, best: best, x2: x2, none: S.cells.filter(function (c) { return !c.st || c.by < 0; }).length };
+        var tieWon = S.tie && S.tie.won != null ? S.tie.won : -1;
+        return { streak: streak, best: best, x2: x2, correct: S.teams.map(function (t) { return t.correct; }), tieWon: tieWon, tiePts: 0, counted: S.log.length, none: S.cells.filter(function (c) { return !c.st || c.by < 0; }).length };
       }
     };
     return api;

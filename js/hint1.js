@@ -81,7 +81,7 @@
   }
   function newWord() {
     game.word = game.deck.next();
-    game.guesser = (game.round - 1) % game.players.length;
+    game.guesser = ((game.startAt || 0) + game.round - 1) % game.players.length;
     game.clueOrder = game.players.map(function (_, i) { return i; }).filter(function (i) { return i !== game.guesser; });
     game.at = 0; game.clues = []; game.phase = "pass"; render();
   }
@@ -89,7 +89,7 @@
   function save() {
     if (!game || game.phase === "over") return;
     NG.saveState(STATE_KEY, { uid: game.uid, players: game.players, round: game.round, correct: game.correct,
-      word: game.word, guesser: game.guesser, clueOrder: game.clueOrder, at: game.at,
+      word: game.word, guesser: game.guesser, startAt: game.startAt || 0, clueOrder: game.clueOrder, at: game.at,
       clues: game.clues, phase: game.phase, lastOk: game.lastOk, lastGuess: game.lastGuess });
   }
   function render() {
@@ -262,7 +262,7 @@
     NG.saveNames(names);
     game = { uid: NG.uid("hn"), deck: NG.deck("hn_used_v1", pool(), function (x) { return x.id; }),
       players: names.map(function (n) { return { name: n, points: 0, survived: 0, guessed: 0 }; }),
-      round: 1, correct: 0, tiePending: false, phase: "pass" };
+      round: 1, correct: 0, tiePending: false, phase: "pass", startAt: Math.floor(Math.random() * names.length) };
     newWord();
   }
 

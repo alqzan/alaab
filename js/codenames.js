@@ -91,7 +91,7 @@
   var AC = null;
   function ctx() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} } return AC; }
   function tone(f, d, type, vol, when) {
-    if (!st.sound) return; var a = ctx(); if (!a) return;
+    if (!st.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || .15) * _g; var a = ctx(); if (!a) return;
     try {
       var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (when || 0);
       o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .15, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);

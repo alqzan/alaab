@@ -9,6 +9,7 @@
   }
   function tone(f, d, type, vol, when, slideTo, force) {
     if ((!sfxOn && !force) || !ac()) return;
+    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || .12) * _g;
     var t = ctx.currentTime + (when || 0), o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .12, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
@@ -44,7 +45,7 @@
   root.SJ_AUDIO = {
     enable: function (on) { sfxOn = !!on; },
     unlock: function () { ac(); },
-    play: function (n) { if (!sfxOn) return; try { (SFX[n] || function () {})(); } catch (e) {} },
+    play: function (n) { if (!sfxOn) return; if (window.ALAAB_AUDIO) { ALAAB_AUDIO.play(n, { source: "seenjeem" }); return; } try { (SFX[n] || function () {})(); } catch (e) {} },
     music: function (on) { musicOn = !!on; clearInterval(musicT); musicT = null; if (musicOn && ac()) { step = 0; musicT = setInterval(musicStep, 420); } },
     names: Object.keys(SFX)
   };

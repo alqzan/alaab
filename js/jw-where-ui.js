@@ -74,7 +74,8 @@
       return '<li style="--c:' + h.C.tInfo(p.team).color + '"><i class="jw-rn">' + x.n + '</i><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + right + "</span><b>" + (R.p[p.id] != null ? R.p[p.id] : 0) + "</b></li>";
     }).join("") : "<li><span>ما أحد خمّن 😅</span></li>";
     return '<div class="fd-rev wh-rev"><div class="wh-rl">' + vbox(it, s, "rev") + '<div class="wh-info"><h2 class="fd-ans">' + flag(it.country) + " " + e(it.name) + '</h2><p class="fd-hist">📍 ' + e(cn(it.country)) + (it.city ? " · " + e(it.city) : "") + (it.region ? " · " + e(it.region) : "") + "</p>" +
-      '<p class="fd-fact">🧭 ' + (it.prec === "country" ? "الدولة موثّقة من مصدر المقطع — النقاط بالقرب من حدودها" : it.prec === "city" ? "الإحداثيات لوسط المدينة" : "إحداثيات المقطع") + (it.note ? " · " + e(it.note) : "") + "</p>" + credit(it, h) + '</div></div><div class="wh-rr"><div class="fd-map wh-map">' + svg + '</div><ol class="fd-res">' + list + "</ol></div></div>";
+      (it.desc ? '<p class="fd-fact">👁️ ' + e(it.desc) + (it.landmark ? " · المعلم: " + e(it.landmark) + (it.landmarkCountry ? " (" + e(it.landmarkCountry) + ")" : "") : "") + "</p>" : "") +
+      '<p class="fd-fact">🧭 ' + (it.prec === "country" ? (it.shotCountry ? "دولة التصوير موثّقة من مصدر المقطع — النقاط بالقرب من حدودها" : "موضع الكاميرا غير موثّق من المصدر (معلم حدودي) — ما تدخل تحدي الدول، والنقاط هنا بالقرب من حدود دولة الإجابة") : it.prec === "city" ? "الإحداثيات لوسط المدينة" : "إحداثيات المقطع") + (it.note ? " · " + e(it.note) : "") + "</p>" + credit(it, h) + '</div></div><div class="wh-rr"><div class="fd-map wh-map">' + svg + '</div><ol class="fd-res">' + list + "</ol></div></div>";
   }
   function fit(pins, U, view) {
     var W = view || (window.JW_VIEWS || {}).w || [-170, -58, 180, 80]; if (!pins.length) return U.box(W);
