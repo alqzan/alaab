@@ -407,6 +407,7 @@ body.g-hf .btn{min-height:44px}
 }
 </style>
 <link rel="stylesheet" href="css/majlis-theme.css">
+<script src="js/alaab-util.js"></script>
 <script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
@@ -556,7 +557,7 @@ body.g-hf .btn{min-height:44px}
     if (window.Intl && Intl.Segmenter) return [...new Intl.Segmenter('ar', { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
     return Array.from(s);
   }
-  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffle(a) { return window.ALAAB_UTIL.shuffle(a); }
   function scramble(w) {
     const words = clean(w).split(' ');
     if (words.length > 1) return words.reduce((out, word, i) => out.concat(i ? [' '] : [], scrambleOne(word)), []);
@@ -695,6 +696,7 @@ body.g-hf .btn{min-height:44px}
   }
   const A = {
     start(after) {
+      if (!S.players.length) { toast('أضيفوا متسابقًا واحدًا على الأقل قبل البدء ✍️'); const inp = $('#in-player'); if (inp) inp.focus(); return; }
       const lv = S.settings.level;
       if (!S.words.some((w) => lv === 'all' || w.level === lv)) return toast('لا توجد كلمات في المستوى المختار');
       const go = () => { commit((s) => { s.players.forEach((p) => (p.score = 0)); Object.assign(s.game, { tb: null, tie: null, tbr: 0, used: [], round: 0, reason: '', maxRounds: 0, log: [], uid: Date.now() }); advance(s); }); if (typeof after === 'function') after(); };
@@ -1036,7 +1038,7 @@ body.g-hf .btn{min-height:44px}
 
   /* ---------- أدوات الواجهة ---------- */
   let toastT;
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
+  function toast(msg) { window.ALAAB_UTIL.toast(msg, { selector: '#toast', ms: 2600 }); }
   let onYes = null;
   function ask(text, fn) { $('#modal-text').textContent = text; onYes = fn; $('#modal').hidden = false; $('#modal-no').focus(); }
   $('#modal-yes').onclick = () => { $('#modal').hidden = true; const f = onYes; onYes = null; f && f(); };

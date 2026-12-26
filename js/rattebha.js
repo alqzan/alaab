@@ -1,6 +1,7 @@
 /* «رتّبها» — محرك اللعبة: لوحة أرقام مخفية، ترتيب بالسحب أو الأزرار أو لوحة المفاتيح، جولات خاصة، مضيف أو تلقائي. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
 
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -28,8 +29,8 @@
   document.addEventListener("pointerdown", woke, true); document.addEventListener("keydown", woke, true);
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
+  function shuffle(a) { return U.shuffleInPlace(a); } /* خلط بالمكان كما كان */
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function q(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
   function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { name: id, icon: "" }; }
@@ -106,15 +107,7 @@
   /* ---------- audio ---------- */
   var actx = null;
   function ac() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
-  function tone(f, d, type, v, delay, f2) {
-    if (!settings.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .15) * _g; var a = ac(); if (!a) return;
-    try {
-      var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
-      o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05);
-    } catch (e) {}
-  }
+  function tone(f, d, type, v, delay, f2) { if (settings.sound) U.tone(f, d, type, v || .15, delay, f2); }
   function noise(d, v, delay, freq) {
     if (!settings.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .2) * _g; var a = ac(); if (!a) return;
     try {
@@ -667,7 +660,7 @@
     }
   }
 
-  function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2000); }
+  function toast(t) { U.toast(t, { ms: 2000 }); }
 
   function confetti(ms) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

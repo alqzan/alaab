@@ -609,10 +609,15 @@
     game.honorHTML = NG.record("wv", game.uid,
       game.teams.map(function (t) { return { name: t.name, score: t.score }; }),
       { team: true, winner: sorted[0].score === sorted[1].score ? null : sorted[0].name,
-        awards: [{ icon: "📻", title: "على نفس الموجة", who: sorted[0].name, note: NG.arNum(sorted[0].score) + " نقطة" }]
-          .concat(game.teams.some(function (t) { return t.bullseyes > 0; })
-            ? [{ icon: "🎯", title: "قلب الهدف", who: game.teams.slice().sort(function (x, y) { return (y.bullseyes || 0) - (x.bullseyes || 0); })[0].name,
-                 note: NG.arNum(Math.max.apply(null, game.teams.map(function (t) { return t.bullseyes || 0; }))) + " إصابة كاملة" }] : []) });
+        /* جوائز بلا أول-بالترتيب: topAward يرجع null عند تعادل الكل */
+        awards: [NG.topAward(game.teams, function (t) { return t.name; },
+                    function (t) { return t.score; }, 0),
+                 NG.topAward(game.teams, function (t) { return t.name; },
+                    function (t) { return t.bullseyes || 0; }, 0)]
+          .map(function (a, i) { return a && { icon: i ? "🎯" : "📻",
+            title: i ? "قلب الهدف" : "على نفس الموجة", who: a.who,
+            note: NG.arNum(a.v) + (i ? " إصابة كاملة" : " نقطة") }; })
+          .filter(Boolean) });
     NG.SFX.fanfare(); render();
   }
   /* أسماء مكتوبة ولم تبدأ اللعبة بعد: أي إعادة رسم (شريحة/شرح) كانت تمسحها */

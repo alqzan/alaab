@@ -1,8 +1,9 @@
 /* «المافيا» — أدوات مشتركة بين شاشة العرض والجوال: النصوص، الرموز، الباركود، الأصوات، شريط الأحداث. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var E = window.MAFIA, params = new URLSearchParams(location.search);
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var esc = AU.esc;
   var AVATARS = ["🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
   /* سؤال الليل: سطر واحد قصير، وهو الفرق الوحيد بين الجوالات */
   var ASK = { kill: "مين الضحية الليلة؟", protect: "مين تحمي الليلة؟", ask: "مين تسأل عنه الليلة؟", shoot: "على مين طلقتك الليلة؟", suspect: "مين أكثر واحد تشك فيه؟", ghost: "مين تتوقع القاتل؟" };
@@ -14,7 +15,7 @@
   ];
   var LANTERN = '<svg class="mf-lamp" viewBox="0 0 120 190" aria-hidden="true"><path d="M60 4v16" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="24" r="9" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M34 58 60 34l26 24z" fill="#b0392b" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/><path d="M30 60h60l-7 88H37z" fill="#ffd873" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/><path class="fl" d="M60 82c14 16 16 26 16 35a16 16 0 0 1-32 0c0-9 2-19 16-35z" fill="#f08a24"/><path class="fl" d="M60 100c7 9 8 14 8 19a8 8 0 0 1-16 0c0-5 1-10 8-19z" fill="#fff3c4"/><path d="M46 60l-3 88M74 60l3 88" stroke="#2a1d14" stroke-width="3"/><path d="M28 148h64l6 16H22z" fill="#2f5d46" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/></svg>';
 
-  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qr(text) { return AU.qrSvg(text, 6, 24); }
   function keep() { var s = ""; ["ps", "mq", "local"].forEach(function (k) { if (params.get(k)) s += "&" + k + "=" + encodeURIComponent(params.get(k)); }); return s; } // خوادم مخصصة/تجربة محلية تنتقل مع الرابط
   function joinUrl(code, k, i) { var srv = i && window.WshNet ? WshNet.ns("maf").chanServerPart(code, i) : "";
     return location.origin.replace(/^null$/, "file://") + location.pathname + "?room=" + code + keep() + (k || i ? "#" + [k ? "k=" + k : "", i ? "i=" + i : ""].filter(Boolean).join("&") + srv : ""); } // r/j اعتماد خادم الغرفة في الـfragment متى جهز
@@ -114,7 +115,7 @@
   var AC = null, mute = false; try { mute = localStorage.getItem("maf_mute") === "1"; } catch (e) {}
   function ac() { if (mute) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { ac(); });
-  function tone(f, at, d, g, type) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; g = (g || 0.18) * _g; var c = ac(); if (!c || c.state !== "running") return; var o = c.createOscillator(), a = c.createGain(), t = c.currentTime + at; o.type = type || "sine"; o.frequency.value = f; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g || 0.18, t + 0.04); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + d + 0.05); }
+  function tone(f, at, d, g, type) { if (!mute) AU.tone(f, d, type, g || 0.18, at); }
   var SFX = {
     NIGHT: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, i * 0.32, 0.9, 0.14); }); },
     DAWN: function () { [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.2, 0.7, 0.14, "triangle"); }); },
@@ -123,7 +124,7 @@
     GAME_OVER: function () { [392, 494, 587, 784, 587, 784].forEach(function (f, i) { tone(f, i * 0.17, 0.5, 0.16, "triangle"); }); }
   };
   SFX.RUNOFF = SFX.VOTING; SFX.ROLE_REVEAL = function () { tone(330, 0, 0.3, 0.14); tone(494, 0.2, 0.5, 0.14); };
-  function toast(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
+  function toast(t) { AU.toast(t, { selector: "#toast", ms: 2600 }); }
   function wake() { // الشاشة ما تنام وقت اللعب
     var lock = null, ask = function () { if (document.hidden || !navigator.wakeLock) return; try { navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} };
     ask(); document.addEventListener("visibilitychange", ask); document.addEventListener("pointerdown", function f() { if (!lock || lock.released) ask(); });

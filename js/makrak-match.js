@@ -234,7 +234,7 @@
       var bi = ps.findIndex(function (x) { return x.pid === g.bidderPid; });
       g.namer = ps.length > 1 ? ps[(bi + 1) % ps.length].pid : g.bidderPid;
       g.step = "naming"; setTimer(60, "تسمية " + player(g.namer).name);
-      say("انتهت المزايدة عند " + g.bid + "! " + player(g.namer).name + " يسمّي الآن من جواله ⏱️");
+      say("انتهت المزايدة عند " + g.bid + "! " + player(g.namer).name + " يسمّي الآن ⏱️");
     }
     function warretPass(team, timedOut) {
       var g = S.g; g.passed[team] = true;
@@ -404,7 +404,7 @@
       var g = S.g, valid = g.items.filter(function (x) { return x.valid; }).length;
       var ok = valid >= g.bid, winner = ok ? g.bidder : 1 - g.bidder;
       g.sub[winner]++; clearTimer();
-      say((ok ? "وفّى بالوعد! " : "ورّطه وما وفّى! ") + valid + " صحيحة من " + g.bid + " — نقطة جولة لـ" + S.teams[winner].name);
+      say((ok ? "وفّى بالوعد! " : "ورّطه وما وفّى! ") + valid + " مقبولة بعد تحكيم الحكم من " + g.bid + " — نقطة جولة لـ" + S.teams[winner].name);
       roundEnd(function () { afterRound(R(3), startWarretRound); });
     }
     function impossibleCount() { // كشف على مرحلتين: عدّ ٣ث والإجابات مقفلة، ثم الانكشاف والتحكيم بلا مؤقت
@@ -598,6 +598,8 @@
         say("↩️ تراجع الحكم عن تعديله: «" + S.teams[top.team].name + "» (" + cur + " ← " + back + ")");
         return done();
       }
+      if (S.paused && isHost && ["skipGame","nextGame","nextRound","judge","judgeTeam","toggleMatch","confirmTele","endDiscuss","clueJudge","acceptGuess","ruleViolation","strike","endNaming"].indexOf(a.t) >= 0)
+        return no("موقوفة مؤقتاً — استأنف أولاً ثم قرّر");
       if (isHost && a.t === "skipGame" && (S.phase === "play" || S.phase === "countdown")) {
         if (S.phase === "countdown") { // تخطي قبل بدء اللعب لا يمنح تعادلاً تلقائياً: قرار حكم صريح
           if (a.winner !== 0 && a.winner !== 1 && a.winner !== "tie") return no("اختر نتيجة التخطي صراحة: نقطة لفريق أو تعادل بقرارك");
@@ -632,7 +634,10 @@
           if (!a.accept && g.step === "answer") lastRevealRejectAt = rjNow;
           revealJudge(!!a.accept); return done();
         }
+        if ((g.id === "oskari" || g.id === "silent") && g.step === "mime" && g.violation)
+          return no("فيه مخالفة مرصودة — احسمها أولاً بزرّي المخالفة");
         if ((g.id === "oskari" || g.id === "silent") && g.step === "mime" && !g.violation) {
+          if (!a.accept && !g.pending) return no("ما فيه تخمين معلّق عند الحكم — كمّلوا التمثيل، والقبول بس إذا قالها بصوت");
           if (a.accept) {
             /* حارس نقر مزدوج كتعديل الحكم: قبول ثانٍ خلال ٧٠٠ms بلا تخمين معلّق جديد
                لا يصنع بطاقة ثانية (الزر يُعاد رسمه فيقع النقر على البطاقة التالية) */
@@ -642,7 +647,7 @@
             g.lastMimeJudgeAt = mjNow; g.pending = null;
             mimeGot(); if (S.phase !== "end") thawTimer();
           }
-          else { g.pending = null; thawTimer(); say("الحكم رفض التخمين — كمّلوا التمثيل! (المؤقت كمّل من وقفته)"); }
+          else { g.pending = null; thawTimer(); say("الحكم ما احتسب التخمين — كمّلوا التمثيل! (المؤقت كمّل من وقفته)"); }
           return done();
         }
         return no("لا شيء للتحكيم");
@@ -708,6 +713,10 @@
           }
           if (a.t === "item" && g.step === "naming" && pid === g.namer) { // قناة إدخال واحدة: المسمّي بس، الحكم يشطب
             var txt = String(a.text || "").trim().slice(0, 40); if (!txt) return no("فارغ");
+            var letters = txt.replace(/[^\u0621-\u064Aa-zA-Z]/g, "");
+            if (letters.length < 2 || /(..)\1{2,}/.test(letters)) return no("هذي ما تبدو إجابة — سمِّ عنصرًا حقيقيًا من القائمة");
+            if (g.list.ex && g.list.ex.split(/[،,]/).some(function (e) { return norm(e.trim()) === norm(txt); }))
+              return no("هذا من أمثلة الحكم — ما ينحسب");
             var dup = g.items.some(function (x) { return norm(x.text) === norm(txt); });
             g.items.push({ text: txt, valid: !dup, dup: dup });
             return done();
@@ -969,7 +978,38 @@
       return v;
     }
 
-    return { state: S, act: act, tick: tick, viewFor: viewFor, games: GAMES };
+    /* لقطة استئناف بعد تحديث الصفحة (جهاز واحد/مضيف): الحالة كاملة بلا
+       دوال، والمؤقت يُحفظ متبقيًا لا موعدًا، و_next يُعاد بناؤه من اللعبة */
+    function snapshot() {
+      var st = clone(S); if (st.g) delete st.g._next; delete st._left;
+      return { v: 1, state: st, used: clone(used), adjustSeen: clone(adjustSeen), adjustSeq: adjustSeq,
+        refereeToggleAt: clone(refereeToggleAt), rngState: rngState,
+        leftMs: S.deadline ? Math.max(0, S.deadline - nowFn()) : (S._left != null ? S._left : null) };
+    }
+    function restore(snap) {
+      if (!snap || snap.v !== 1 || !snap.state) return false;
+      Object.keys(S).forEach(function (k) { delete S[k]; });
+      Object.assign(S, clone(snap.state));
+      used = snap.used || {}; adjustSeen = snap.adjustSeen || {}; adjustSeq = snap.adjustSeq || 0;
+      refereeToggleAt = snap.refereeToggleAt || {}; rngState = (snap.rngState || rngState) >>> 0;
+      S._left = snap.leftMs != null ? snap.leftMs : null; S.deadline = null;
+      if (!S.paused && !timerHeld() && S.timerTotal && S._left != null) S.deadline = nowFn() + S._left;
+      var g = S.g;
+      if (g && g.step === "roundEnd") {
+        var adv = function (max, starter) { return function () {
+          if (g.round + 1 >= max) finishBySub(); else { g.round++; starter(); } }; };
+        g._next = g.id === "reveal" ? function () { afterRound(R(3), startRevealRound); }
+          : g.id === "warret" ? function () { afterRound(R(3), startWarretRound); }
+          : g.id === "impossible" ? adv(R(3), startImpossibleRound)
+          : g.id === "telepathy" ? adv(R(4), startTeleRound)
+          : g.id === "distribute" ? adv(R(3), startDistRound)
+          : g.id === "trust" ? adv(g.totalRounds || 5, startTrustRound)
+          : g.id === "izhalni" ? adv(R(4), startIzhRound) : null;
+      }
+      return true;
+    }
+    if (opts.restore) restore(opts.restore);
+    return { state: S, act: act, tick: tick, viewFor: viewFor, games: GAMES, snapshot: snapshot, restore: restore };
   }
 
   root.MakrakMatch = { create: create, GAMES: GAMES, norm: norm, dedupeWords: dedupeWords };

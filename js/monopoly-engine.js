@@ -233,6 +233,9 @@
   }
   function resume(S) {
     if (S.phase === "gameover") return;
+    /* صاحب الدور خرج نهائيًا بالدين (تعثر ثانٍ بالطويل): لا يبقى الدور
+       عند ميت بلا إجراء — يتقدم للحي التالي (محاكاة 25: 3/1800 عالقة) */
+    if (!cur(S).alive && alive(S).length > 1) { S.afterPending = "awaitEnd"; advanceTurn(S); return; }
     S.stage = S.afterPending === "awaitRoll" ? "awaitRoll" : "awaitEnd";
     S.afterPending = "awaitEnd";
   }
@@ -333,7 +336,7 @@
     log(S, "market", null, "جولة " + S.round + " — السوق الآن: " + DATA.MARKET[S.market].name +
       " (إيجار ×" + DATA.MARKET[S.market].rentMult + ")، والمؤشرات تشير إلى " + DATA.MARKET[S.marketNext].name +
       "، ويبدأ " + cur(S).name, { market: S.market, marketNext: S.marketNext });
-    /* دعم المتأخر: سيولة + خصم تطوير لمن ثروته أقل من ٥٥٪ من المتصدر */
+    /* دعم المتأخر: سيولة + خصم تطوير لمن ثروته أقل من ٦٢٪ من المتصدر */
     if (S.round > 2) {
       var ws = alive(S).map(function (p) { return netWorth(S, p.id); });
       var lead = Math.max.apply(null, ws);
@@ -914,11 +917,11 @@
 
   /* ---------- الذكاء الاصطناعي: تقييم اقتصادي + استراتيجيات ---------- */
   var PROFILE = {
-    developer:  { reserve: 130, buyAt: 1.02, buildBias: 1.35, auction: 1.0, tradePremium: 1.1 },
-    collector:  { reserve: 160, buyAt: 1.0,  buildBias: 0.9,  auction: 1.08, tradePremium: 1.3 },
-    liquidity:  { reserve: 300, buyAt: 0.88, buildBias: 0.75, auction: 0.9, tradePremium: 1.0 },
-    speculator: { reserve: 110, buyAt: 1.0,  buildBias: 0.95, auction: 1.02, tradePremium: 1.08 },
-    balanced:   { reserve: 190, buyAt: 0.96, buildBias: 1.1,  auction: 1.0, tradePremium: 1.15 }
+    developer:  { reserve: 170, buyAt: 0.92, buildBias: 1.0, auction: 1.0, tradePremium: 1.1 },
+    collector:  { reserve: 140, buyAt: 0.9,  buildBias: 0.9,  auction: 1.0, tradePremium: 1.15 },
+    liquidity:  { reserve: 200, buyAt: 0.8, buildBias: 0.95, auction: 0.9, tradePremium: 1.0 },
+    speculator: { reserve: 110, buyAt: 0.9,  buildBias: 0.95, auction: 1.02, tradePremium: 1.08 },
+    balanced:   { reserve: 150, buyAt: 0.86, buildBias: 1.05,  auction: 1.0, tradePremium: 1.15 }
   };
   function remainingRounds(S) {
     if (S.settings.rounds) return Math.max(1, S.settings.rounds - S.round + 1);
@@ -964,7 +967,7 @@
       if (pend.type === "buy" && pend.player === pid) {
         var v = propValue(S, pid, pend.tile);
         var reserve = prof.reserve * (S.market === 0 ? 0.7 : 1);
-        if (p.cash >= pend.price && v >= pend.price * prof.buyAt && p.cash - pend.price >= reserve * 0.55)
+        if (p.cash >= pend.price && v >= pend.price * prof.buyAt && p.cash - pend.price >= reserve * 0.35)
           return { type: "buy" };
         if (p.cash >= pend.price && v >= pend.price * 1.25) return { type: "buy" }; /* صفقة لا تفوّت */
         return { type: "decline" };
@@ -974,7 +977,7 @@
           propValue(S, pid, pend.tile) * prof.auction * (S.market === 0 ? 1.12 : 1));
         var minBid = pend.high ? pend.bid + 10 : pend.bid;
         if (minBid <= maxBid) {
-          var jump = Math.min(Math.floor(maxBid / 5) * 5, minBid + (rndPeek(S) < 0.3 ? 30 : 0));
+          var jump = Math.min(Math.floor(maxBid / 5) * 5, minBid);
           return { type: "bid", amount: Math.max(minBid, Math.min(jump, Math.floor(maxBid / 5) * 5)) };
         }
         return { type: "passAuction" };
@@ -1037,9 +1040,9 @@
       var expected = (rentNext - rentNow) * 0.05 * LAND_W[i] * opponents * remainingRounds(S)
         + cost * DATA.YIELD_RATE * remainingRounds(S);
       return { tile: i, cost: cost, roi: expected / cost };
-    }).filter(function (c) { return p.cash - c.cost >= prof.reserve * 0.6; })
+    }).filter(function (c) { return p.cash - c.cost >= prof.reserve * 1.25; })
       .sort(function (a, b) { return b.roi - a.roi; });
-    if (cands.length && cands[0].roi > 0.3 / prof.buildBias) /* الدخل المتوقع مقابل خسارة التصفية ١٥٪ */
+    if (cands.length && cands[0].roi > 0.7 / prof.buildBias) /* الدخل المتوقع مقابل خسارة التصفية ١٥٪ */
       return { type: "build", tile: cands[0].tile };
     return null;
   }
@@ -1141,6 +1144,9 @@
     var S = typeof json === "string" ? JSON.parse(json) : clone(json);
     var errs = validateState(S);
     if (errs.length) throw new Error("حالة غير صالحة: " + errs.join("؛ "));
+    /* إصلاح حالة محفوظة عالقة من قبل إصلاح resume: دور عند لاعب خارج */
+    if (S.phase === "playing" && !S.pending && S.players[S.current] && !S.players[S.current].alive && alive(S).length > 1)
+      advanceTurn(S);
     return S;
   }
   function validateState(S) {

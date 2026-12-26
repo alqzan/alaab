@@ -136,8 +136,8 @@
 
   /* أنماط اللعب: سريع ١٥–٢٠د، متوسط ٣٠–٤٥د، طويل آخر باقٍ، جولات/وقت مخصص. */
   var MODES = {
-    quick:  { name: "سريع", desc: "٨ جولات · ١٥–٢٠ دقيقة", rounds: 8, cash: 1050, salary: 190 },
-    medium: { name: "متوسط", desc: "١٤ جولة · ٣٠–٤٥ دقيقة", rounds: 14, cash: 1250, salary: 200 },
+    quick:  { name: "سريع", desc: "٨ جولات · ١٥–٢٠ دقيقة لأربعة (أطول مع العدد)", rounds: 8, cash: 1050, salary: 190 },
+    medium: { name: "متوسط", desc: "١٤ جولة · ٣٠–٤٥ دقيقة لأربعة (أطول مع العدد)", rounds: 14, cash: 1250, salary: 200 },
     long:   { name: "طويل", desc: "آخر باقٍ بلا إقصاء مبكر — تعثر وإعادة هيكلة", rounds: 0, cash: 1400, salary: 210 },
     rounds: { name: "جولات", desc: "عدد جولات تختارونه", rounds: 10, cash: 1200, salary: 200 },
     time:   { name: "بالوقت", desc: "ينتهي بعد وقت تختارونه وإكمال الجولة", rounds: 0, cash: 1200, salary: 200 }
@@ -147,7 +147,7 @@
   function startingCash(mode, n, seat) {
     var base = (MODES[mode] || MODES.medium).cash;
     if (n >= 7) base -= 150; else if (n >= 5) base -= 75;
-    var step = n === 2 ? 0 : n === 3 ? 15 : 12;
+    var step = n === 2 ? 0 : n === 3 ? -12 : n === 4 ? 5 : n === 5 ? 10 : n === 6 ? 18 : 20; /* معايرة محاكاة 25: ندرة الأصول عند ٧–٨ تقلب الأفضلية للأوائل */
     return base + step * (seat || 0);
   }
 

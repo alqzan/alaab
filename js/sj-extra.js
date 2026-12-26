@@ -2,6 +2,7 @@
    الأسئلة المضافة تنحفظ بنفس مفتاح النسخة الحالية (sj_custom_v1) وبنفس الدرجات 200/400/600، فتشتغل بالنسختين. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   window.SJ_EXTRA = function (X) { // X: {esc,get,put,K,D,C,custom(),setCustom(),cats(),cat(),paint(),toast(),modal(),state(),cmd(),key()}
     var esc = X.esc, C = X.C, PTS = [200, 400, 600], REP = "sj2_reports_v1", WHY = { a: "الإجابة غلط", q: "السؤال مو واضح", d: "مكرر", o: "شي ثاني" };
     var ed = { f: "mine", id: null, msg: "", arm: "", pack: "", packMsg: "" }, armT = 0;
@@ -73,7 +74,7 @@
     function newCode() { return "9" + String(10000 + Math.floor(Math.random() * 90000)); }
     function count() { return Object.keys(roster).length; }
     var roomKey = null, rejectNote = "";
-    function netText() { return ({ online: "🟢 الغرفة جاهزة", connecting: "🟡 نجهّز الغرفة… تأكدوا من النت", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", local: "🔵 وضع محلي" }[st] || "🟡 …") + " · " + Net.encLabel(roomKey) + (count() ? " · الجوال متصل" : "") + (rejectNote ? " " + rejectNote : ""); }
+    function netText() { return ({ online: "🟢 الغرفة جاهزة", connecting: "🟡 نجهّز الغرفة… تأكدوا من النت", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", local: "🔵 وضع محلي" }[st] || "🟡 …") + " · " + Net.encLabel(roomKey, undefined, true) + (count() ? " · الجوال متصل" : "") + (rejectNote ? " " + rejectNote : ""); }
     function netPaint() { var el = $("s2-net"); if (el) el.textContent = netText(); }
     function startNet() {
       if (net || !Net) return; if (!room) { room = X.get(X.K.room, null) || newCode(); X.put(X.K.room, room); }
@@ -87,7 +88,7 @@
       return Net.withHs(Net.invite(b + "?room=" + room + "&v=2" + (q.get("local") ? "&local=1" : ""), roomKey), Net.presenterSecret("sj_presenter_v1"));
     }
     if (Net && Net.identityReady) Net.identityReady.then(function () { if (X.modal() === "qr") X.modal("qr"); }); // QR يحمل بصمة المضيف متى جهزت الهوية
-    function qr(t) { try { var q = window.qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+    function qr(t) { return AU.qrSvg(t, 6, 24); }
     function send(pid, m) { try { net.send(pid, m); } catch (e) {} }
     function push() { if (net && count()) { var v = X.state(); Object.keys(roster).forEach(function (p) { send(p, v); }); } }
     function onPhone(pid, m) {

@@ -1,6 +1,7 @@
 /* «خمّن وش هو؟» — محرك اللعبة. يدير الأدوار والوقت والنقاط بدون مقدّم. يعمل محلياً ويحفظ في localStorage. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
 
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -26,8 +27,8 @@
   function gVoc(name) { name = String(name == null ? "" : name); return gOf(name).length > 1 ? name.replace(/^ال(?=\S{2})/, "") : name; } // «يا بنات» بدل «يا البنات»
   function gAtt(n) { return n === 1 ? "محاولة وحدة" : n === 2 ? "محاولتين" : n + (n <= 10 ? " محاولات" : " محاولة"); }
   function curName() { var c = game && game.cur, p = c && game.players[c.player]; return p ? p.name : ""; }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
+  function shuffle(a) { return U.shuffleInPlace(a); } /* خلط بالمكان كما كان */
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, name: id, icon: "❓" }; }
   function lvl(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === +id) return LEVELS[i]; return { id: 0, name: "منوّع" }; }
@@ -138,6 +139,13 @@
     });
     if (Store.raw(K.bank)) Store.set(K.bank, bank);
     Store.set("kh_bank_ver", 10);
+  }
+  /* bank v11 (نفض 25): «مسبح سباق» كان بفئة معالم سعودية وهو رياضة — ينقل
+     للرياضة والألعاب في البنك المحفوظ إن لم تغيّره العائلة عن فئته الأصلية. */
+  if (Store.get("kh_bank_ver", 1) < 11) {
+    bank.forEach(function (it) { if (it.name === "مسبح سباق" && it.cat === "places") it.cat = "games"; });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 11);
   }
   /* المتشابهات: اسم ← أسماء من نفس مجموعاته (KH_SIM)، مع عدد المجموعات المشتركة للترتيب */
   var SIM = {};
@@ -319,7 +327,7 @@
   /* names: the list registered on the entrance screen (shared across games), else common names */
   var BOYS = ["محمد", "أحمد", "عبدالله", "عبدالرحمن", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "بدر", "نواف", "عبدالعزيز", "إبراهيم"];
   var GIRLS = ["نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود", "كادي", "ترف", "أسماء"];
-  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function shuf(a) { return U.shuffle(a); }
   var COMMON = shuf(BOYS).concat(shuf(GIRLS));
   function regNames() { try { var r = JSON.parse(localStorage.getItem("majlis_names") || "[]"); return Array.isArray(r) ? r.map(function (x) { return (x == null || typeof x === "object" ? "" : String(x)).trim().slice(0, 16); }).filter(Boolean).slice(0, 16) : []; } catch (e) { return []; } }
   // «مين بيلعب؟» من «ألعاب»: الفرق تلعب كأنها لاعبين (كل فريق دور)، والأفراد قائمة اللاعبين
@@ -346,18 +354,7 @@
   saveGame();
 
   /* ---------- sound ---------- */
-  var actx = null;
-  function tone(f, d, type, v, delay) {
-    if (!settings.sound) return;
-    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .16) * _g;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      var t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || "sine"; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + .05);
-    } catch (e) {}
-  }
+  function tone(f, d, type, v, delay) { if (settings.sound) U.tone(f, d, type, v || .16, delay); }
   var SFX = {
     pop: function () { tone(520, .12, "triangle", .14); tone(780, .16, "triangle", .1, .07); },
     go: function () { [440, 660, 880].forEach(function (f, i) { tone(f, .15, "square", .07, i * .09); }); },
@@ -675,7 +672,7 @@
 
   function itemVisual(it, cls) {
     var ph = shownPhoto(it.id);
-    return ph ? '<img class="big-photo ' + (cls || "") + '" src="' + ph + '" alt="صورة الشيء" decoding="async">' : '<div class="big-emoji ' + (cls || "") + '" aria-hidden="true">' + it.emoji + "</div>";
+    return ph ? '<img class="big-photo ' + (cls || "") + '" src="' + ph + '" alt="صورة الشيء" decoding="async">' : '<div class="big-emoji ' + (cls || "") + '" aria-hidden="true">' + (it.emoji || "❓") + "</div>";
   }
 
   function rankedPlayers() { return game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score || b.p.wins - a.p.wins; }); }
@@ -995,7 +992,7 @@
     if (view === "game" && game && game.phase === "over") confetti();
   }
 
-  function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+  function toast(t) { U.toast(t, { ms: 2200 }); }
 
   function confetti() {
     var c = document.getElementById("confetti");

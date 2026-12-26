@@ -193,7 +193,7 @@
             game.groups.filter(function (x) { return x.members.length === 1; }).length === 1;
           return '<div class="ng-group aq-static' + (win ? " aq-win" : "") + '">' +
             '<span class="g-ans">' + (win ? "🏆 " : "") + NG.esc(g.label) + ' <span class="g-count">×' + NG.arNum(g.members.length) + "</span>" +
-            (win ? ' <span class="aq-plus">+١ لكل واحد</span>' : "") +
+            (win ? ' <span class="aq-plus">+' + NG.arNum(g.members.length * 2 > game.players.length ? 2 : 1) + ' لكل واحد</span>' : "") +
             (lone ? ' <span class="aq-lone">🌀 الغريب</span>' : "") + "</span>" +
             '<span class="g-who">' + g.members.map(function (m) { return NG.esc(game.players[m].name); }).join("، ") +
             "</span></div>";
@@ -202,8 +202,9 @@
         '<button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
         (game.round >= (game.totalRounds || settings.rounds) ? "🏁 النتيجة النهائية" : "الجولة الجاية ←") + "</button></section>";
     } else if (game.phase === "over") {
-      var rows = game.players.map(function (p) { return { name: p.name, score: p.score, badge: p.odd ? "🌀 غريب" : "" }; });
       var ei = endInfo();
+      var rows = game.players.map(function (p) { return { name: p.name, score: p.score,
+        badge: p.odd ? "🌀 غريب" : "", noMedal: !!(p.odd && p.score > 0 && p.score >= ei.best) }; });
       h += '<section class="ng-screen"><div class="ng-hero-ic" aria-hidden="true">' +
         (ei.best > 0 ? "🏆" : "🤷") + '</div>' +
         '<p class="ng-verdict">' + NG.esc(game.winnerNote) + "</p>" +
@@ -328,20 +329,25 @@
     if (!once.claim("end:" + game.uid + ":" + game.round)) return;
     game.phase = "over"; game.tieNote = "";
     var ei = endInfo();
+    var excluded = game.players.filter(function (p) { return p.odd && p.score > 0 && p.score >= ei.best; });
+    var exNames = excluded.map(function (p) { return p.name; }).join(" و ");
+    var exNote = excluded.length ? " (" + exNames +
+      (ei.topAll > ei.best ? " الأعلى نقاطًا لكن حامل علامة الغريب 🌀 فخارج التتويج لين يتخلص منها"
+                           : " بنفس الصدارة نقاطًا لكن حامل علامة الغريب 🌀 فخارج التتويج لين يتخلص منها") + ")" : "";
     if (ei.best <= 0) {
-      game.winnerNote = "صفر الكل… ما فيه فائز هالمرة — عقلية المجلس ما انقرأت!" +
-        (ei.topAll > ei.best ? " (الأعلى نقاطًا حامل علامة الغريب 🌀 فما يُتوَّج)" : "");
+      game.winnerNote = (ei.topAll > 0
+        ? "ما فيه فائز هالمرة — المؤهلون للتتويج صفر نقاط" + exNote
+        : "صفر الكل… ما فيه فائز هالمرة — عقلية المجلس ما انقرأت!");
       finalize(null, "");
     } else if (ei.leaders.length === 1) {
-      game.winnerNote = ei.leaders[0].name + " يقرأ عقلية المجلس وفاز!" +
-        (ei.topAll > ei.best ? " (الأعلى نقاطًا حامل علامة الغريب 🌀 فما يُتوَّج)" : "");
+      game.winnerNote = ei.leaders[0].name + " يقرأ عقلية المجلس وفاز!" + exNote;
       finalize(ei.leaders[0], "", true);
     } else if (ei.allTied) {
       game.winnerNote = "تعادل الكل بـ" + NG.arNum(ei.best) + " نقطة — عقلية وحدة، ما فيه فائز فردي!";
       finalize(null, "");
     } else {
       game.winnerNote = "تعادل على الصدارة: " +
-        ei.leaders.map(function (x) { return x.name; }).join(" و ") + " — عقلية وحدة!";
+        ei.leaders.map(function (x) { return x.name; }).join(" و ") + " — عقلية وحدة!" + exNote;
       game.tiePending = true;
       game.honorHTML = doRecord(null); /* مؤقت مشترك، يُحدَّث عند الحسم */
       NG.SFX.good();

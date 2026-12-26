@@ -4,20 +4,13 @@
    وتسجيل نتيجة في شيخ الجلسة/بطولة ألعاب عبر MAJLIS_HONOR. */
 (function () {
   "use strict";
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  function shuf(a) {
-    a = a.slice();
-    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
+  function shuf(a) { return AU.shuffle(a); }
   function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
   var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; }); }
@@ -100,17 +93,7 @@
 
   /* صوت خفيف (WebAudio) — ينطفئ من الإعدادات */
   var ac = null, soundOn = true;
-  function tone(f, d, type, v, delay) {
-    if (!soundOn) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === "suspended") ac.resume();
-      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (delay || 0);
-      o.type = type || "sine"; o.frequency.value = f;
-      g.gain.setValueAtTime(v || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
-    } catch (e) {}
-  }
+  function tone(f, d, type, v, delay) { if (soundOn) AU.tone(f, d, type, v || .07, delay); }
   var SFX = {};
   ["tap", "good", "bad", "tick", "fanfare"].forEach(function (n) {
     SFX[n] = function () {
@@ -147,7 +130,7 @@
     var rank = 0, prev = null;
     return sorted.map(function (r, i) {
       if (prev === null || r.score !== prev) { rank = i + 1; prev = r.score; }
-      return { name: r.name, score: r.score, badge: r.badge, rank: rank };
+      return { name: r.name, score: r.score, badge: r.badge, noMedal: !!r.noMedal, rank: rank };
     });
   }
   function tieInfo(rows) {
@@ -329,8 +312,8 @@
     var counts = {};
     ranked.forEach(function (r) { counts[r.rank] = (counts[r.rank] || 0) + 1; });
     return '<ol class="ng-stand">' + ranked.map(function (r) {
-      var medal = r.score > 0 && r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : arNum(r.rank) + ".";
-      return '<li class="' + (r.rank === 1 && r.score > 0 ? "top" : "") +
+      var medal = r.score > 0 && r.rank <= 3 && !r.noMedal ? ["🥇", "🥈", "🥉"][r.rank - 1] : arNum(r.rank) + ".";
+      return '<li class="' + (r.rank === 1 && r.score > 0 && !r.noMedal ? "top" : "") +
         (counts[r.rank] > 1 ? " tied" : "") + '" data-rank="' + r.rank +
         '" aria-label="المركز ' + arNum(r.rank) + (counts[r.rank] > 1 ? " (متعادل)" : "") + ": " + esc(r.name) + '">' +
         '<span class="ng-medal" aria-hidden="true">' + medal + "</span>" +

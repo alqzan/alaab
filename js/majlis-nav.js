@@ -89,7 +89,7 @@
     var typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !/^(checkbox|radio|button|submit)$/.test(t.type || "")) || (t && t.isContentEditable);
     // خانة كتابة بسطر واحد: ▲▼ تطلّع منها لأقرب زر (الريموت ما فيه Tab — كان اللاعب يعلق بخانة «التخمين» بخمّن وما يوصل «قلتها بصوت»).
     // ◀▶ تبقى لتحريك المؤشر، وخانات الأرقام/التاريخ والخانات اللي فيها اقتراحات (list) تبقى أسهمها لها.
-    var leave = typing && dir[1] && t.tagName === "INPUT" && !t.hasAttribute("list") && !/^(number|range|date|time|datetime-local|month|week)$/.test(t.type || "");
+    var leave = typing && dir[1] && t.tagName === "INPUT" && (!t.hasAttribute("list") || document.documentElement.getAttribute("data-tv") === "1") && /* 25: حقل datalist (أسماء برا) كان يحبس ريموت TV بلا Tab؛ خارج TV تبقى أسهم الاقتراحات */ !/^(number|range|date|time|datetime-local|month|week)$/.test(t.type || "");
     if (typing && !leave) return;
     var list = [].slice.call(scope().querySelectorAll(SEL)).filter(visible);
     if (!list.length) return;
@@ -265,6 +265,13 @@
       }
     }
     if (closed.length) setTimeout(restoreFocus, 30);
+    /* 25: إعادة رسم بلا نافذة كانت تُسقط التركيز لـbody في hurouf-lab/
+       min-akoon (فقد 45/50 مرة بمسار ريموت كامل) ولا يرجع إلا بسهم.
+       بمستخدم كيبورد/ريموت فقط: نستعيد للتوأم/الأساسي الآمن فورًا. */
+    else if (kbUsed && !now.length && lastOutside &&
+        (!document.activeElement || document.activeElement === document.body) &&
+        (!document.contains(lastOutside) || !visible(lastOutside)))
+      setTimeout(restoreFocus, 30);
   }
   function startWatch() {
     if (!window.MutationObserver || !document.body) return;
@@ -398,4 +405,32 @@
   applyZ();
   window.addEventListener("storage", function (e) { if (e.key === ZK) applyZ(); });
   window.MAJLIS_ZOOM = { min: ZMIN, max: ZMAX, get: getZ, set: function (z) { z = Math.max(ZMIN, Math.min(ZMAX, Math.round(z * 10) / 10)); try { localStorage.setItem(ZK, String(z)); } catch (e) {} applyZ(); return z; }, step: function (d) { return this.set(getZ() + d * ZSTEP); } };
+})();
+
+/* 25: حالة انقطاع/عودة موحدة لكل الصفحات (كانت الغرف فقط تُظهرها وبعضها
+   صامتًا في الردهة؛ قياس 25-offline: لا شريط في 12/12 صفحة عينة).
+   حارس مفرد يمنع الازدواج عند اجتماع majlis-nav وalaab-remote. */
+(function () {
+  "use strict";
+  if (window.__alaabNetBanner) return; window.__alaabNetBanner = true;
+  var el = null, hideT = 0;
+  function show(ok) {
+    if (!document.body) return;
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "alaab-net-banner"; el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.className = "alaab-net-banner" + (ok ? " ok" : "");
+    el.textContent = ok ? "رجع الاتصال ✓"
+      : "انقطع الاتصال — اللعب على هذا الجهاز يكمل، والغرف تعيد الاتصال أول ما يرجع النت";
+    el.hidden = false;
+    clearTimeout(hideT);
+    hideT = setTimeout(function () { if (el) el.hidden = true; }, ok ? 3500 : 8000); /* لا يحجب أسفل الشاشة طوال جلسة محلية بلا نت */
+  }
+  window.addEventListener("offline", function () { show(false); });
+  window.addEventListener("online", function () { show(true); });
+  /* لا شريط عند الفتح بلا نت: اللعب المحلي مقصود بلا اتصال والغرف تعرض
+     حالتها بنفسها؛ الشريط لانقطاع يحدث أثناء الجلسة فقط. */
 })();

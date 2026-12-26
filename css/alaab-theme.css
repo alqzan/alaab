@@ -480,3 +480,32 @@ html[data-tv="1"] body .foot a{min-height:60px !important}
 html{scroll-padding-bottom:120px}
 body[data-game="aq"] .ng-card:has(.aq-cta){padding-bottom:170px}
 html[data-tv="1"] body a.w-scrollhint{min-height:60px !important;display:inline-flex;align-items:center}
+
+/* 25: حالة اتصال موحدة (انقطاع/عودة) — حبة سفلية لا تسرق تركيز الريموت
+   ولا النقر، ونصها يفرّق اللعب المحلي (يكمل) عن الغرف (تعيد الاتصال). */
+.alaab-net-banner{position:fixed;inset-inline:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  margin-inline:auto;width:fit-content;max-width:min(92vw,640px);z-index:2147483000;
+  background:#7a2d1d;color:#fff6e9;border:2px solid #f2b33d;border-radius:999px;
+  padding:10px 20px;font-size:clamp(15px,2.2vw,19px);font-weight:700;text-align:center;
+  box-shadow:0 10px 30px rgba(11,42,50,.45);pointer-events:none}
+.alaab-net-banner.ok{background:#14532d;border-color:#7ee2a8}
+html[data-tv="1"] .alaab-net-banner{font-size:24px;padding:14px 28px;bottom:28px}
+
+/* 25: توحيد فوز/خسارة/تعادل بصريًا عبر الألعاب: لغة النص موحدة أصلًا
+   (🏆 فوز، 🤝/⚔️ تعادل) لكن أصناف الحكم متفرقة (ng/cp/bara/cn/win…).
+   نوحّد الخط والتوازن وكسر الأسماء الطويلة وحد الكأس في TV، ونبقي
+   حجم كل لعبة المصمم لها (برا 90px تلفزيونيًا مثلًا) بلا سحق. */
+html body :is(.ng-verdict,.cp-verdict,.verdict,.cn-over h2,.win .txt h2,.mj-tie-h,.winner-name){
+  font-family:"Thmanyah Serif Display","Thmanyah Sans",sans-serif;
+  text-wrap:balance;overflow-wrap:anywhere;line-height:1.25}
+html body :is(.cn-trophy,.win .trophy,.trophy,.crown,.ng-hero-ic){text-align:center}
+html[data-tv="1"] body :is(.ng-verdict,.cp-verdict){font-size:clamp(40px,4.5vw,72px)}
+html[data-tv="1"] body :is(.cn-trophy,.win .trophy,.ng-hero-ic){font-size:clamp(64px,7vw,120px)}
+
+/* 25: 4K حقيقي (3840 CSS px) في وضع TV: أغلب الصفحات بخط px ثابت فتبقى
+   بنفس حجم 1920 نسبيًا (قياس 25-tv: وسيط خط الأزرار 22px بالمقاسين،
+   ومحتوى Couples ‏37% من العرض). تكبير موحد يعيد نسبة قراءة المجلس؛
+   أغلب تلفزيونات 4K تعلن 1920 CSS أصلًا فلا يمسها. */
+@media (min-width:2560px){
+  html[data-tv="1"]{zoom:1.6}
+}

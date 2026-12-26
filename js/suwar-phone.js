@@ -10,7 +10,7 @@
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment QR
   try { var rk0 = sessionStorage.getItem("sw_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; var hk0 = sessionStorage.getItem("sw_hostkey_" + code); if (hk0 && /^[0-9a-f]{32}$/.test(hk0)) hostKey = hk0; } catch (e) {} // تدوير بعد طرد ينجو من تحديث الصفحة
   var $ = function (s) { return document.querySelector(s); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var esc = window.ALAAB_UTIL.esc;
   var Store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   var AVS = ["🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
   var meKey = "sw_me_v1" + (params.get("p") ? "_" + params.get("p") : "");

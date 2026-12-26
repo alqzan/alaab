@@ -1,6 +1,7 @@
 /* «من أنا؟» — محرك اللعبة. يعمل محلياً بالكامل، ويحفظ في localStorage. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
 
   /* ---------- storage ---------- */
   var Store = {
@@ -20,12 +21,8 @@
   var GOLD_POINTS = [6, 5, 4, 3];
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
+  function shuffle(a) { return U.shuffleInPlace(a); } /* خلط بالمكان كما كان */
   function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name; return id; }
   function lvlName(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === +id) return LEVELS[i].name; return id; }
   function pointsWord(n) { return n === 1 ? "نقطة" : n === 2 ? "نقطتان" : (n >= 3 && n <= 10 ? "نقاط" : "نقطة"); }
@@ -140,21 +137,7 @@
   function saveGame() { if (game) Store.set(K.game, game); else Store.del(K.game); }
 
   /* ---------- sound (WebAudio, no files) ---------- */
-  var actx = null;
-  function tone(freq, dur, type, vol, delay) {
-    if (!settings.sound) return;
-    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.18) * _g;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      var t = actx.currentTime + (delay || 0);
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || "sine"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.05);
-    } catch (e) {}
-  }
+  function tone(freq, dur, type, vol, delay) { if (settings.sound) U.tone(freq, dur, type, vol || 0.18, delay); }
   var SFX = {
     reveal: function () { tone(660, 0.18, "triangle", 0.15); tone(990, 0.22, "triangle", 0.1, 0.08); },
     correct: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.3, "triangle", 0.18, i * 0.1); }); },
@@ -798,11 +781,7 @@
     if (view === "game" && game && game.status === "over") startConfetti();
   }
 
-  function toast(msg) {
-    var t = document.createElement("div");
-    t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2200);
-  }
+  function toast(msg) { U.toast(msg, { ms: 2200 }); }
 
   /* ---------- confetti ---------- */
   var confettiRaf = null;

@@ -2,10 +2,11 @@
    الإجابة ما توصل للجوال أصلاً إلا بعد الكشف (js/sj-ui.js → state). */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs = new URLSearchParams(location.search); if ((!qs.has("room") && !qs.has("join")) || qs.get("v") !== "2") return;
   var H = document.documentElement, Net = window.WshNet, C = window.SJ_CORE, code = (qs.get("room") || "").replace(/\D/g, "").slice(0, 7), tab = qs.get("p") ? "_" + qs.get("p") : "";
   H.classList.add("sj2", "s2-ph"); document.body.classList.add("phone");
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var me = {}; try { me = JSON.parse(localStorage.getItem("sj_me_v1" + tab) || "{}") || {}; } catch (e) {}
   var pid = me.pid || (me.pid = Net.newPid("s")); try { localStorage.setItem("sj_me_v1" + tab, JSON.stringify(me)); } catch (e) {}
   var root = document.createElement("div"), app = document.getElementById("app"); root.id = "sj2"; app.parentNode.insertBefore(root, app); app.hidden = true;

@@ -2,9 +2,10 @@
    Works fully offline, one shared screen (pass it around for the secret), saved in localStorage. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var K = { game: "br_game_v1", settings: "br_settings_v1", used: "br_used_v1" };
   var BANK = window.BR_BANK || [], CATS = window.BR_CATS || [];
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -98,7 +99,7 @@
       "b185 b370 b629 b630 b631 b632 b638 b639 b640 b785 b786",
       "b178 b372 b446 b447 b448 b633 b634 b635 b636 b637 b787 b788 b789 b790 b791 b792"]
   };
-  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function shuf(a) { return U.shuffle(a); }
   function groupOf(w) {
     var gs = NEAR[w.cat] || [];
     for (var i = 0; i < gs.length; i++) if ((" " + gs[i] + " ").indexOf(" " + w.id + " ") >= 0) return gs[i].split(" ");
@@ -136,17 +137,7 @@
   }
   window.__bara = { makeOptions: makeOptions, groupOf: groupOf, NEAR: NEAR };
   /* ---------- sound ---------- */
-  var ac = null;
-  function tone(f, d, type, v, when) {
-    if (!settings.sound) return;
-    var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; v = (v || .08) * _g;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
-      o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(v || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
-    } catch (e) {}
-  }
+  function tone(f, d, type, v, when) { if (settings.sound) U.tone(f, d, type, v || .08, when); }
   var SFX = {
     tap: function () { tone(520, .08, "triangle"); },
     reveal: function () { tone(440, .12, "triangle"); tone(660, .18, "triangle", .08, .1); },
@@ -159,12 +150,12 @@
   /* ---------- settings / state ---------- */
   var BOYS = ["محمد", "أحمد", "عبدالله", "عبدالرحمن", "فهد", "خالد", "سلطان", "سعود", "تركي", "فيصل", "ناصر", "يوسف", "عمر", "بدر", "نواف", "عبدالعزيز", "إبراهيم"];
   var GIRLS = ["نورة", "سارة", "ريم", "لمى", "هيا", "منى", "مها", "العنود", "دانة", "جود", "كادي", "ترف", "أسماء"];
-  function mixed(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mixed(a) { return U.shuffle(a); }
   // الأولاد أولاً ثم البنات (ترتيب كل مجموعة يتلخبط مرة وحدة عند فتح اللعبة)
   var COMMON = mixed(BOYS).concat(mixed(GIRLS));
   function regNames() { try { var r = JSON.parse(localStorage.getItem("majlis_names") || "[]"); return Array.isArray(r) ? r.map(function (x) { return (x == null || typeof x === "object" ? "" : String(x)).trim().slice(0, 16); }).filter(Boolean).slice(0, 16) : []; } catch (e) { return []; } }
   var REG = regNames(); if (REG.length) COMMON = REG;
-  function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
+  function toast(t) { U.toast(t, { ms: 2200 }); }
   function isDefaultName(n) { return !String(n).trim() || /^لاعب \d+$/.test(String(n).trim()); }
   var DEF = { players: ["لاعب 1", "لاعب 2", "لاعب 3", "لاعب 4"], rounds: 0, talk: 120, sound: true, ask: true };
   var settings = Object.assign(clone(DEF), Store.get(K.settings, {}) || {});

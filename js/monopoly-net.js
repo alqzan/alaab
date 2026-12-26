@@ -10,6 +10,7 @@
  * وضع local=1 (نوافذ نفس المتصفح) بلا مفتاح وبلا شبكة — للتجربة فقط. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var Net = window.WshNet ? window.WshNet.ns("mono") : null;
 
   function newCode() {
@@ -17,13 +18,7 @@
     for (var i = 0; i < 5; i++) c += Math.floor(Math.random() * 10);
     return c;
   }
-  function qrSvg(text) {
-    try {
-      var q = window.qrcode(0, "M");
-      q.addData(text); q.make();
-      return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
-    } catch (e) { return ""; }
-  }
+  function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   /* رابط دعوة الجوال: نفس الصفحة + room في query والمفتاح/البصمة في fragment */
   function inviteUrl(code, key, fp) {
     var base = location.href.split("#")[0].split("?")[0];

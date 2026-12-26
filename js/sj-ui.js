@@ -2,11 +2,12 @@
    ثلاث ضغطات للسؤال: افتح ← اكشف ← مين جاوب صح؟ ثم ترجع اللوحة لحالها. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs = new URLSearchParams(location.search);
   if (qs.has("room") || qs.has("join") || !(window.SJ_NEW && SJ_NEW.on)) return;
   var C = window.SJ_CORE, D = window.SJ_DATA, A = window.SJ_AUDIO, ART = window.SJ_ART, H = document.documentElement;
   H.classList.add("sj2");
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null || (d && typeof d === "object" && typeof v !== "object") ? d : v; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var K = { set: "sj2_settings_v1", match: "sj2_match_v1", old: "sj_settings_v1", used: "sj_used_v1", custom: "sj_custom_v1", backup: "sj2_backup_v1", room: "sj_room_v1" };
@@ -67,7 +68,7 @@
   function face(t) { return pic(AV.indexOf(team(t).face) >= 0 ? team(t).face : FACE[t]); }
   function col(t) { return "--c:" + (COL[team(t).col] || COL[t]); }
   function lcol(t) { return "--c:" + COL[looks()[t].col]; } // قبل ما تبدأ اللعبة
-  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2200); }
+  function toast(t) { AU.toast(t, { el: $("toast"), ms: 2200 }); }
 
   function paintTop() {
     var S = G && G.S, on = view === "play", n = on ? G.left() - (S.phase === "q" || S.phase === "a" ? 1 : 0) : 0;

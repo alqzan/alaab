@@ -323,6 +323,10 @@
   var TV_AV = ["🦅", "🐪", "🌴", "🐎", "🌙", "🔥", "🦁", "🐬", "🌵", "⭐", "🍉", "🎯"]; // صور مميزة عشان تنفرق على خط السنين
   function canStart() { var pl = plan(); return liveTeams().length >= 2 || pl.indexOf("year") >= 0; }
   function startSession() {
+    /* حضور الجلسة الجديدة من آخر ping فعلي: من صمت >٧ث (ping كل ٣ث) منقطع
+       ولو لم تبلغ عتبة الإعلان العامة ١٥ث، فلا تنتظره الجلسة الجديدة */
+    var nowP = Date.now();
+    S.players.forEach(function (p) { if (p.online && !p.tv && nowP - (lastSeen[p.id] || 0) > 7000) p.online = false; });
     ensureTeams();
     var pl = plan(); if (!pl.length) { toast("اختاروا لعبة وحدة على الأقل من الإعدادات"); return; }
     var hasYr = pl.indexOf("year") >= 0;

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var U = function () { return window.JW_UI; };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var esc = window.ALAAB_UTIL.esc; /* يضيف هروب ' أيضًا */
   var TM = [["الصقور", "🦅", "#dc2626"], ["النخيل", "🌴", "#15803d"], ["الهيل", "☕", "#1d4ed8"]];
   var F = '<i class="dm-f" aria-hidden="true">👆</i>';
   function find(list, re, key) { var a = (list || []).filter(function (x) { return re.test(x[key || "n"] || ""); }); return a[0] || (list || [])[0] || {}; }

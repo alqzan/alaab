@@ -3,10 +3,11 @@
    للمشتركين (القفل في majlis-pass.js). نفس نظام الغرف والجوالات اللي في «وش الصح؟». */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var params = new URLSearchParams(location.search);
   if (params.has("room") || params.has("join")) return; // this page is a phone (player or host)
   var $ = function (s) { return document.querySelector(s); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var esc = AU.esc;
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -24,7 +25,7 @@
   };
   var ANS_MS = 7000, MAXH = 5;
   var CD_MS = window.__SW_CD === 0 ? 0 : 1500;                                   // عدّ ١٫٥ث، والكامل ٣ث أول لغز بس (الصفر للاختبارات)
-  var NEXT_MS = window.__SW_NEXT_MS != null ? window.__SW_NEXT_MS : 2500;        // عرض الإجابة ٢٫٥ث ثم التالي (ضغطة تتجاوز، ≤0 يعطّله)
+  var NEXT_MS = window.__SW_NEXT_MS != null ? window.__SW_NEXT_MS : 8000;        // عرض الإجابة ٨ث لمنح النقاط براحة ثم التالي (ضغطة تتجاوز، ≤0 يعطّله، والتثبيت يوقفه)
   var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15, bonus: 25 }, joinBase: "" };
 
   /* ---------------- bank (built-in + custom) ---------------- */
@@ -48,7 +49,7 @@
   function byId(id) { if (id.indexOf("d:") === 0) return pairOf(id); var a = allPuzzles(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function catOf(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, name: id, icon: "❔" }; }
   function lvlName(l) { return l === 1 ? "سهل" : l === 2 ? "متوسط" : l === 3 ? "صعب" : "خبير"; }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function shuffle(a) { return AU.shuffle(a); }
 
   /* ---------------- state ---------------- */
   var KEY = "sw_host_v1";
@@ -209,7 +210,9 @@
       var want = { 1: Math.round(n * .2), 2: Math.round(n * .4), 3: Math.round(n * .3), 4: 0 }; want[4] = Math.max(0, n - want[1] - want[2] - want[3]);
       [4, 3, 2, 1].forEach(function (l) { var f = shuffle(fresh.filter(function (p) { return p.l === l; })); pick = pick.concat(f.slice(0, want[l])); });
       if (pick.length < n) { var left = shuffle(fresh.filter(function (p) { return pick.indexOf(p) < 0; })); pick = pick.concat(left.slice(0, n - pick.length)); }
-      pick.sort(function (a, b) { return a.l - b.l || Math.random() - .5; });
+      /* ترتيب ثابت بالمستوى فقط: داخل المستوى ترتيب shuffle السابق (Fisher–Yates)
+         منتظم؛ مقارن sort عشوائي كان يوزّع بغير انتظام (عدالة 4.8) */
+      pick.sort(function (a, b) { return a.l - b.l; });
     } else pick = shuffle(fresh).slice(0, n);
     if (S.settings.finalRound && mode() !== "double" && pick.length > 2) { // آخر لغز: الأصعب
       var hard = pick.slice().sort(function (a, b) { return b.l - a.l; })[0];
@@ -427,10 +430,10 @@
   function extra() { var l = params.get("local"); return l ? "&local=1" : ""; }
   function joinUrl() { return window.WshNet.invite(joinBase() + "?room=" + S.code + extra(), S.roomKey); }
   function hostUrl() { var u = window.WshNet.invite(joinBase() + "?room=" + S.code + extra(), S.roomKey); return u + (u.indexOf("#") >= 0 ? "&" : "#") + "host=" + S.hostKey; } // سر المقدّم في الـfragment أيضاً لا query
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   function statusText() {
     var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة" }[netStatus] || "";
-    return t ? t + " · " + window.WshNet.encLabel(S.roomKey) + (rejectNote ? " " + rejectNote : "") : "";
+    return t ? t + " · " + window.WshNet.encLabel(S.roomKey, undefined, true) + (rejectNote ? " " + rejectNote : "") : "";
   }
   function renderStatus() { var el = $("#net"); if (el) el.textContent = statusText(); }
   function picHtml(p, i, cap, hidden) {
@@ -789,13 +792,13 @@
   });
 
   var toastT;
-  function toast(msg) { var t = $("#toast"); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3000); }
+  function toast(msg) { AU.toast(msg, { selector: "#toast", ms: 3000 }); }
 
   /* ---------------- sound & confetti ---------------- */
   var AC = null;
   function ac() { if (!S.settings.sound) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC.state === "running" ? AC : null; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} });
-  function tone(f, d, at, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); }
+  function tone(f, d, at, type, vol) { if (S.settings.sound) AU.tone(f, d, type, vol || 0.15, at); }
   function slide(f1, f2, d, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); }
   var sfx = {
     join: function () { tone(660, .12, 0, "triangle"); tone(990, .15, .08, "triangle"); },

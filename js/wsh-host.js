@@ -1,12 +1,13 @@
 /* «وش الصح؟» — شاشة التلفزيون: تنشئ الغرفة، تدير الجولات، تحسب النقاط، وترسل لكل جوال ما يخصّه فقط. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs0 = new URLSearchParams(location.search);
   if (qs0.has("room") || qs0.has("join")) return; // this page is a phone
   var AV = window.WSH_AV;
   var CATS = window.WSH_CATS, LEVELS = window.WSH_LEVELS, BANK = window.WSH_QUESTIONS;
   var $ = function (s) { return document.querySelector(s); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var esc = AU.esc;
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -560,7 +561,7 @@
   }
   function teamsWithOnline() { var t = {}; onlinePlayers().forEach(function (p) { t[p.team] = 1; }); return Object.keys(t); }
 
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function shuffle(a) { return AU.shuffleInPlace(a); }
   function buildOptions() {
     var q = curQ(), opts = [], seen = {};
     /* معرّفات معتمة عشوائية لكل جولة: id يصل الجوالات (تصويت/DOM) فلا يحمل
@@ -788,9 +789,7 @@
     var local = params.get("local");
     return window.WshNet.invite(base + "?room=" + S.code + (local ? "&local=1" : ""), S.roomKey);
   }
-  function qrSvg(text) {
-    try { var qr = window.qrcode(0, "M"); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; }
-  }
+  function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   function avatar(p, extra) {
     return '<span class="av' + (p.online ? "" : " off") + (extra || "") + '" style="--c:' + p.color + '"><i>' + AV(p.av) + "</i><b>" + esc(p.name) + "</b></span>";
   }
@@ -1146,13 +1145,13 @@
   }
 
   var toastT;
-  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3000); }
+  function toast(msg) { AU.toast(msg, { selector: "#toast", ms: 3000 }); }
 
   /* ---------------- sound (generated, no files) ---------------- */
   var AC = null;
   function ac() { if (!S.settings.sound) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC.state === "running" ? AC : null; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} });
-  function tone(f, d, at, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
+  function tone(f, d, at, type, vol) { if (S.settings.sound) AU.tone(f, d, type, vol || 0.15, at); }
   function slide(f1, f2, d, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
   var sfx = {
     join: function () { tone(660, 0.12, 0, "triangle"); tone(990, 0.15, 0.08, "triangle"); },

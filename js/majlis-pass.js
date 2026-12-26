@@ -46,7 +46,9 @@
   }
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  /* كسول: هذا الملف يُحمَّل بالرأس قبل alaab-util.js في أغلب الصفحات،
+     فقراءة window.ALAAB_UTIL.esc وقت التحميل ترمي وتقتل الملف كله */
+  var esc = function (s) { return window.ALAAB_UTIL.esc(s); };
   /* ---------------- available sets ---------------- */
   function setsInfo(game) {
     var d = get(SETS_KEY, {}), e = d && d[game], size = SIZE[game] || 8;

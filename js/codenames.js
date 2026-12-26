@@ -3,6 +3,7 @@
  * المفتاح ما ينكتب في الـDOM إلا بعد كشف البطاقة، أو داخل نافذة «خريطة القادة» المؤقتة. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   if (window.SHAFRA_CFG && window.SHAFRA_CFG.on) return; // النسخة الجديدة شغالة (js/shafra-*.js)
   var LABEL = (window.SHAFRA_CFG || {}).label || "كود نيمز"; document.title = LABEL;
   var D = window.CN_DATA, ALL = D.ALL, CL = D.CLUSTERS;
@@ -19,10 +20,10 @@
   var INF = 99;
 
   /* ---------- أدوات ---------- */
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
   function ld(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function shuffle(a) { return U.shuffle(a); } /* نسخ ثم خلط */
   function other(t) { return t === "r" ? "b" : "r"; }
   /* حدود المعنى (6.5): «ال» لا تُنزع من الله/الآن، همزة أخيرة تُحذف من الطويل
      فقط (مساء=مسا، ماء≠ما)، وبدائل لهجية حتى «شاهي» ما يمر تلميحًا لـ«شاي» */
@@ -104,14 +105,7 @@
   /* ---------- الصوت (مولّد بالكود بدون ملفات) ---------- */
   var AC = null;
   function ctx() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} } return AC; }
-  function tone(f, d, type, vol, when) {
-    if (!st.sound) return; var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || .15) * _g; var a = ctx(); if (!a) return;
-    try {
-      var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (when || 0);
-      o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || .15, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + .05);
-    } catch (e) {}
-  }
+  function tone(f, d, type, vol, when) { if (st.sound) U.tone(f, d, type, vol || .15, when); }
   var SFX = {
     sel: function () { tone(520, .06, "sine", .08); },
     heart: function () { tone(62, .16, "sine", .5); tone(58, .18, "sine", .32, .2); },
@@ -351,7 +345,7 @@
     for (var i = 0; i < 25; i++) { var part = code.slice(27 + i * 2, 29 + i * 2); if (!/^[0-9a-z]{2}$/.test(part)) return null; var ix = parseInt(part, 36); if (!(ix >= 0 && ix < ALL.length) || words.indexOf(ix) >= 0) return null; words.push(ix); }
     return { start: start, key: key, words: words };
   }
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { return U.qrSvg(text, 4, 16); }
 
   /* ---------- العرض ---------- */
   function banner(t) {

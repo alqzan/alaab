@@ -1597,3 +1597,57 @@ window.RT_LEVELS = [{ id: 1, name: "متوسط" }, { id: 2, name: "صعب" }, { 
     q.ex = 'فازت الأرجنتين بنهائي 2022 بركلات الترجيح أمام فرنسا بعد تعادل 3-3، ثم فازت إسبانيا بنهائي 2026 على الأرجنتين.';
   });
 })();
+
+/* مصادر دفعة ب (2026-12-26): توثيق فردي فقط لأسئلة قوبلت عناصرها وترتيبها
+ * فعليًا بالمصدر المذكور في هذا المسار؛ بقية الأسئلة بلا src ولا تُدّعى موثقة.
+ * src = [اسم المصدر، رابط قابل للفتح] وsrcDate = تاريخ المقابلة. */
+(function () {
+  var WB_AREA = 'https://api.worldbank.org/v2/country/RUS;CAN;BRA;AUS;IND;SAU;DZA;SDN;LBY;EGY;CHN;USA;IDN;PAK;ARE;KWT;BHR;YEM;IRQ;OMN;JOR/indicator/AG.SRF.TOTL.K2?date=2024&format=json&per_page=100';
+  var WB_POP = 'https://api.worldbank.org/v2/country/RUS;CAN;BRA;AUS;IND;SAU;DZA;SDN;LBY;EGY;CHN;USA;IDN;PAK;ARE;KWT;BHR;YEM;IRQ;OMN;JOR/indicator/SP.POP.TOTL?date=2024&format=json&per_page=100';
+  var S = {
+    quran: ['Quran.com API — قائمة السور وعدد الآيات', 'https://api.quran.com/api/v4/chapters?language=ar'],
+    wbArea: ['البنك الدولي — مساحة السطح 2024 (AG.SRF.TOTL.K2)', WB_AREA],
+    wbPop: ['البنك الدولي — عدد السكان 2024 (SP.POP.TOTL)', WB_POP],
+    nasa: ['NASA Planetary Fact Sheet', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html'],
+    nist: ['NIST Special Publication 1038 — عوامل تحويل الوحدات', 'https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1038.pdf']
+  };
+  var M = {
+    r22: S.quran, r23: S.quran, r24: S.quran, r205: S.quran, r206: S.quran,
+    r207: S.quran, r208: S.quran, r209: S.quran, r210: S.quran,
+    r82: S.wbArea, r83: S.wbArea, r330: S.wbArea, r130: S.wbPop, r176: S.wbPop,
+    r68: S.nasa, r69: S.nasa, r70: S.nasa, r303: S.nasa, r314: S.nasa, r434: S.nasa,
+    r104: S.nist, r373: S.nist, r374: S.nist,
+    r30: ['سعوديبيديا — ملوك المملكة العربية السعودية', 'https://saudipedia.com/كم-عدد-ملوك-المملكة-العربية-السعودية؟'],
+    r33: ['UNESCO World Heritage Centre — Saudi Arabia', 'https://whc.unesco.org/en/statesparties/SA'],
+    r41: ['البنك المركزي السعودي (ساما) — الإصدار السادس من العملة', 'https://www.sama.gov.sa/ar-sa/currency/pages/sixthissue.aspx'],
+    r185: ['البنك المركزي السعودي (ساما) — الإصدار السادس من العملة', 'https://www.sama.gov.sa/ar-sa/currency/pages/sixthissue.aspx'],
+    r61: ['NASA Science — Moon Phases', 'https://science.nasa.gov/moon/moon-phases'],
+    r298: ['NASA Science — Moon Phases', 'https://science.nasa.gov/moon/moon-phases'],
+    r78: ['IUPAC Commission — Atomic Weights of the Elements (الأعداد الذرية)', 'https://iupac.qmul.ac.uk/AtWt/AtWt99.html'],
+    r85: ['NOAA JetStream — The Ocean (مساحات المحيطات)', 'https://www.noaa.gov/jetstream/ocean'],
+    r90: ['Olympics.com — قائمة دورات الألعاب الأولمبية', 'https://www.olympics.com/en/news/olympic-basketball-complete-list-winners-medallists'],
+    r134: ['BIPM — قرار المؤتمر العام للأوزان والمقاييس (بادئات SI)', 'https://www.bipm.org/en/-/resolution-cgpm-11-12'],
+    r143: ['Worldometers نقلًا عن الهيئة العامة للإحصاء — تعداد السعودية 2022 (مصدر ثانوي)', 'https://www.worldometers.info/population/largest-cities-in-saudi-arabia/'],
+    r178: ['اللجنة الأولمبية الدولية — Factsheet: The Games of the Olympiad', 'https://stillmed.olympics.com/media/Documents/Olympic-Games/Factsheets/The-Games-of-the-Olympiad.pdf'],
+    r246: ['GLMM نقلًا عن تعداد السعودية 2022 — سكان المناطق (مصدر ثانوي)', 'https://gulfmigration.grc.net/saudi-arabia-population-by-nationality-saudi-non-saudi-and-administrative-region-governorate-of-residence-2022/'],
+    r251: ['المنصة الوطنية الموحدة (my.gov.sa) — أرقام الطوارئ', 'https://my.gov.sa/ar/emergency-contact'],
+    r258: ['الهيئة العامة للنقل — قطار الحرمين السريع ومحطاته', 'https://tga.gov.sa/ar/activities-services/activities/8'],
+    r302: ['NASA Kennedy Space Center — Apollo 11 (منشور تاريخي)', 'https://www3.nasa.gov/centers/kennedy/pdf/167718main_early_years.pdf'],
+    r343: ['FIFA — تعيين مستضيفي كأس العالم 2030 و2034', 'https://legal.fifa.com/organisation/congress/media-releases/extraordinary-congress-appoints-hosts-of-2030-and-2034-editions-of-fifa-world-cup']
+  };
+  window.RT_QUESTIONS.forEach(function (q) {
+    if (M[q.id]) { q.src = M[q.id]; q.srcDate = '2026-12-26'; }
+    /* تصحيحات ظهرت أثناء المقابلة بالمصادر (الترتيب لم يتغير في أيٍّ منها) */
+    if (q.id === 'r33') q.title = 'مواقع سعودية في قائمة التراث العالمي (مختارة)';
+    if (q.id === 'r41') q.title = 'العملة السعودية (فئات مختارة)';
+    if (q.id === 'r185') q.title = 'العملات المعدنية السعودية (فئات مختارة)';
+    if (q.id === 'r83') q.items[2] = ['السودان', 'نحو 1.88 مليون كم²'];
+    if (q.id === 'r246') q.items[3] = ['منطقة المدينة المنورة', 'نحو 2.14 مليون'];
+    if (q.id === 'r85') {
+      q.items = [['المحيط الهادئ', 'نحو 166 مليون كم²'], ['المحيط الأطلسي', 'نحو 82 مليون كم²'],
+        ['المحيط الهندي', 'نحو 73.6 مليون كم²'], ['المحيط الجنوبي', 'نحو 35 مليون كم²'],
+        ['المحيط المتجمد الشمالي', 'نحو 12.2 مليون كم²']];
+      q.ex = 'المحيط الهادئ وحده أكبر من مساحة اليابسة كلها، وتختلف مساحات المحيطات باختلاف حدودها المعتمدة بين الجهات (أرقام NOAA هنا).';
+    }
+  });
+})();

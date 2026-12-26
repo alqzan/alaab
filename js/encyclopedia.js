@@ -1,9 +1,10 @@
 /* «موسوعة الأسئلة» — تصفّح أسئلة حروف وألوف: بالحرف، بالموضوع، بالصعوبة، بالبحث، أو سؤال عشوائي. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var D = window.HU_DATA, E = window.HU_ENGINE;
   var $ = function (s) { return document.querySelector(s); };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
   /* تطبيع البحث: فوق تطبيع المحرك نحوّل الأرقام العربية (٢٠٢٢) للاتينية عشان «2022» تلقى «٢٠٢٢» والعكس */
   function normQ(s) { return E.norm(s).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }); }
   /* بدائل تُعرض فقط إذا اختلفت فعلاً عن الجواب (إبريل/أبريل صيغ إملائية للعرض مكررة) وبدون تكرار */

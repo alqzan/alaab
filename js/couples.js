@@ -5,6 +5,7 @@
    الجلسات لين يخلص البنك؛ والبيانات المحفوظة وزر مسحها معلنة بالواجهة. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var D = window.COUPLES_DATA;
   var app = document.getElementById("cpApp");
   var scoreEl = document.getElementById("cpScore");
@@ -164,20 +165,33 @@
                 tok: screenSeq, kind: act.kind, name: act.name, src: src, key: key };
   }, true);
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function shuffle(a) {
-    a = a.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
+  function shuffle(a) { return AU.shuffle(a); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function savedNames() { var n = store("couples_names"); return (n && n[0] && n[1]) ? n : ["", ""]; }
+  /* استئناف جهاز واحد: لقطة بذاكرة التبويب (sessionStorage) فقط — أسماء
+     وجولة وقلوب وبطاقات الجلسة، بلا أي إجابة/اختيار سري (تعيش بالذاكرة
+     الحية فقط). تحديث منتصف جولة يرجع لبداية نفس الجولة ببطاقة جديدة
+     التمرير، فلا ينكشف سر ولا تضيع السهرة. الجريء يطلب موافقة جديدة. */
+  var RESUME_KEY = "cp_local_resume_v1";
+  function saveResume() {
+    if (!S || S.idx >= S.rounds.length) return;
+    try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({
+      mode: S.mode, level: S.level, names: S.names, rounds: S.rounds,
+      idx: S.idx, hearts: S.hearts, streak: S.streak, maxHearts: S.maxHearts,
+      stats: S.stats, kindCount: S.kindCount })); } catch (e) {}
+  }
+  function loadResume() {
+    try {
+      var r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || "null");
+      if (!r || !MODES[r.mode] || !LEVELS[r.level] || !Array.isArray(r.names) ||
+          r.names.length !== 2 || !Array.isArray(r.rounds) || !r.rounds.length ||
+          !(r.idx >= 0 && r.idx < r.rounds.length) ||
+          r.rounds.some(function (x) { return !x || !MODES[x.kind]; })) return null;
+      return r;
+    } catch (e) { return null; }
+  }
+  function clearResume() { try { sessionStorage.removeItem(RESUME_KEY); } catch (e) {} }
   function bestHearts() { try { var v = +localStorage.getItem("couples_best") || 0; return v <= 100 ? v : 0; } catch (e) { return 0; } }
   function announce(msg) { if (statusEl) statusEl.textContent = msg; }
   function focusHead() {
@@ -279,7 +293,7 @@
       var sdead = [];
       for (var j = 0; j < sessionStorage.length; j++) {
         var sk = sessionStorage.key(j);
-        if (sk && (sk === "cp_host_resume_v1" || sk.indexOf("cp_seat_") === 0 ||
+        if (sk && (sk === "cp_host_resume_v1" || sk === RESUME_KEY || sk.indexOf("cp_seat_") === 0 ||
                    sk.indexOf("wsh_seat_majlis-couples/v1/") === 0)) sdead.push(sk);
       }
       sdead.forEach(function (k) { sessionStorage.removeItem(k); });
@@ -327,7 +341,7 @@
       '<div class="cp-meta"><span>' + MODES[S.mode].ic + " " + MODES[S.mode].name + " · " + LEVELS[S.level] + "</span>" +
       "<span>الجولة " + (S.idx + 1) + " من " + S.rounds.length + "</span></div>";
   }
-  /* تخطي جولة ما انحسمت نتيجتها يخرجها من مقام التوافق — ما يعاقب النسبة.
+  /* تخطي جولة ما انحسمت نتيجتها يخرجها من سقف القلوب — بلا عقوبة.
      جولة انكشفت/انحسبت (resolved) تبقى بالمقام حتى لو ضغطوا تخطي بدل التالي. */
   function skipCurrent() {
     var r = S.rounds[S.idx];
@@ -343,7 +357,7 @@
   document.addEventListener("click", function (e) {
     if (!e.target || !S) return;
     if (e.target.id === "cpSkipRound") { if (!claim(screenSeq)) return; stopTimer(); skipCurrent(); }
-    if (e.target.id === "cpEndSession") { if (!claim(screenSeq)) return; stopTimer(); home(); }
+    if (e.target.id === "cpEndSession") { if (!claim(screenSeq)) return; stopTimer(); clearResume(); home(); }
   }, true);
   /* بوابة مفاتيح: تنقّل مقصود يفك سلسلة Enter، تكرار مضغوط يُمنع، وغطاء
      الخصوصية يحصر كل المفاتيح (أرقام/أسهم/Tab/رجوع) في زر الكشف وحده. */
@@ -475,6 +489,10 @@
       "<p>سهرة لاثنين بس: تخمين وذكريات وضحك وقرب. جهاز واحد يتنقل بينكم، وكل جولة تقرّبكم خطوة.</p></div>" +
       '<div class="cp-card"><h2 data-focus>مين يلعب الليلة؟</h2>' +
       (note ? '<p class="cp-sub" role="status">' + esc(note) + '</p>' : '') +
+      (loadResume() ? '<div class="cp-row" style="justify-content:center">' +
+        '<button type="button" class="cp-btn gold" id="cpResume">▶ كمّلوا من وين وقفتوا — الجولة ' +
+        (loadResume().idx + 1) + ' من ' + loadResume().rounds.length + '</button>' +
+        '<button type="button" class="cp-btn ghost sm" id="cpDiscardResume">بداية جديدة</button></div>' : '') +
       '<div class="cp-names">' +
       '<div><label for="cpN1">الاسم الأول</label><input id="cpN1" maxlength="20" autocomplete="off" placeholder="مثال: عبدالرحمن" value="' + esc(n[0]) + '"></div>' +
       '<button type="button" class="cp-swap" id="cpSwap" aria-label="تبديل الاسمين" title="تبديل الاسمين">⇄</button>' +
@@ -495,7 +513,8 @@
         '<button type="button" class="cp-link" id="cpResetSeen">تصفير الذاكرة</button></p>' : "") +
       '<p class="cp-sub">🔒 وش ينحفظ على هذا الجهاز؟ الاسمين، طول الجلسة ومستوى «خفيف/رومانسي» (الجريء ما ينحفظ افتراضياً أبداً)، ' +
       'بصمات رقمية للبطاقات المشاهدة — مو نصها ولا إجاباتكم؛ البصمة تمنع القراءة العابرة، لكن من عنده تخزين الجهاز والبنك العام يقدر يطابقها ببطاقتها. ' +
-      'الإجابات السرية تعيش بذاكرة الجلسة بس ولا تُحفظ بعدها. أي بطاقة تقدرون تتخطونها بدون عقوبة.</p>' +
+      'الإجابات السرية تعيش بذاكرة الجلسة بس ولا تُحفظ بعدها. لقطة استئناف بذاكرة هذا التبويب (جولة وقلوب وبطاقات، بلا إجابات) ' +
+      'تخليكم تكملون بعد تحديث عرضي وتموت بإغلاق التبويب أو إنهاء الجلسة. أي بطاقة تقدرون تتخطونها بدون عقوبة.</p>' +
       '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="cpClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
       '<p class="cp-sub">المسح يشيل الأسماء والتفضيلات وبصمات البطاقات، واستكمال/مقعد غرفة الأونلاين بهذا التبويب. ' +
       'ما يمسح جهاز الشريك ولا سجل المتصفح ولا لقطات الشاشة، ولا يبطل دعوة سبق شاركتوها — الإبطال من «إنهاء للجميع» داخل الغرفة.</p></div>';
@@ -508,6 +527,23 @@
         " بنك هالمستوى: " + bankTotal(level) + " بطاقة.";
     }
     levelNote();
+    var rbtn = document.getElementById("cpResume");
+    if (rbtn) rbtn.onclick = function () {
+      if (!claim(tok)) return;
+      var r = loadResume(); if (!r) { home(); return; }
+      function go() {
+        sessionSeq++;
+        S = { mode: r.mode, level: r.level, names: r.names, rounds: r.rounds,
+              idx: r.idx, hearts: r.hearts || 0, pts: [0, 0], timer: null,
+              kindCount: r.kindCount || {}, stats: r.stats || {},
+              streak: r.streak || 0, secret: false, maxHearts: r.maxHearts || 0 };
+        renderScore(); next();
+      }
+      if (r.level === "bold") boldConsent(r.mode, r.rounds.length, r.names, go);
+      else go();
+    };
+    var dbtn = document.getElementById("cpDiscardResume");
+    if (dbtn) dbtn.onclick = function () { if (!claim(tok)) return; clearResume(); home(); };
     document.getElementById("cpSwap").onclick = function () {
       var a = document.getElementById("cpN1"), b = document.getElementById("cpN2"), t = a.value; a.value = b.value; b.value = t;
     };
@@ -578,7 +614,7 @@
         app.innerHTML =
           '<div class="cp-card"><span class="cp-tag">🔥 موافقة — ' + esc(names[who]) + " بس</span>" +
           '<h2 class="cp-q" data-focus>توافق على المستوى الجريء الليلة؟</h2>' +
-          '<p class="cp-sub">أسئلة وتحديات قرب للبالغين بتلميح ذكي. بضغطك «أوافق» أنت تقرّ إنك بالغ/ة وموافق/ة على هالمستوى الليلة. تقدر تتخطى أي بطاقة بدون ما تنقص نسبتكم ولا تنكسر سلسلتكم، ' +
+          '<p class="cp-sub">أسئلة وتحديات قرب للبالغين بتلميح ذكي. بضغطك «أوافق» أنت تقرّ إنك بالغ/ة وموافق/ة على هالمستوى الليلة. تقدر تتخطى أي بطاقة بدون عقوبة ولا تنكسر سلسلتكم، ' +
           "وتقدر توقف الجلسة بأي وقت، وحدودك محترمة دايمًا. قرارك ما يظهر لشريكك: بنسأله لوحده بعدك، " +
           "والجريء ما يبدأ إلا بموافقتكم الاثنين.</p>" +
           '<div class="cp-row"><button type="button" class="cp-btn" id="cpConsentYes">✅ أنا بالغ/ة وأوافق على الجريء</button>' +
@@ -657,7 +693,7 @@
       S.stats[r.kind] = S.stats[r.kind] || { hearts: 0, max: 0 };
       S.stats[r.kind].max += roundWeight(r);
     });
-    renderScore(); next();
+    renderScore(); saveResume(); next();
   }
   function stopTimer() { if (S && S.timer) { clearInterval(S.timer); S.timer = null; } }
   function addHearts(n) { var add = Math.max(0, Math.min(n, S.maxHearts - S.hearts)); S.hearts += add; var k = S.rounds[S.idx].kind; if (S.stats[k]) S.stats[k].hearts += add; } // قلوب إكمال بسقف الجلسة
@@ -669,7 +705,7 @@
     announce("الجولة " + (S.idx + 1) + " من " + S.rounds.length + ": " + MODES[r.kind].name);
     ({ guess: guessSecret, either: eitherSecret, more: moreSecret, talk: talkWrite, challenge: challengeCard })[r.kind](r);
   }
-  function advance() { S.idx++; renderScore(); next(); }
+  function advance() { S.idx++; renderScore(); saveResume(); next(); }
 
   function passScreen(toIdx, note, cb) {
     S.secret = false; privacyScreen = false;
@@ -830,7 +866,7 @@
   }
   function talkReveal(r, answers) {
     /* انكشفت الإجابتان: الجولة انحسبت مثل كشف guess/either، فتخطي التقييم
-       بعد الكشف ما يخرجها من المقام ويرفع النسبة. التخطي قبل الكشف (أثناء
+       بعد الكشف ما يخرجها من سقف القلوب. التخطي قبل الكشف (أثناء
        الكتابة) يبقى بلا عقوبة ويخرج من المقام. */
     S.resolved = true;
     S.secret = false; privacyScreen = false;
@@ -901,12 +937,12 @@
       if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("score", { source: "couples" });
       advance();
     };
-    document.getElementById("cpSkip").onclick = function () { if (claim(tok)) skipCurrent(); }; // تخطي التحدي يخرج من المقام مثل تخطي الجولة
+    document.getElementById("cpSkip").onclick = function () { if (claim(tok)) skipCurrent(); }; // تخطي التحدي يخرج من سقف القلوب مثل تخطي الجولة
   }
 
   /* ---------- النهاية ---------- */
   function end() {
-    stopTimer(); S.secret = false; privacyScreen = false;
+    stopTimer(); clearResume(); S.secret = false; privacyScreen = false;
     /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): يُبث عند شاشة النهاية فقط،
        لا عند الخروج المبكر. Couples لا تحمّل majlis.js فتبث الرسالة الخام. */
     try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {}
@@ -971,7 +1007,7 @@
     });
   }
   /* الرجوع انتقال عبر البوابة (نفس العنصر/الموضع/السلسلة) مثل غيره */
-  if (backEl) backEl.onclick = function () { stopTimer(); home(); };
+  if (backEl) backEl.onclick = function () { stopTimer(); clearResume(); home(); };
   wireHomeLinks();
   home();
 })();

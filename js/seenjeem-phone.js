@@ -2,6 +2,7 @@
    الإجابة الصحيحة تظهر على الجوال فقط، والتلفزيون يكشفها عند الضغط على «كشف الإجابة». */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs = new URLSearchParams(location.search);
   if (!qs.has("room")) return; // هذه الصفحة التلفزيون
   if (qs.get("v") === "2") return; // جوال النسخة الجديدة → sj-phone.js
@@ -9,7 +10,7 @@
   var Net = window.WshNet, code = (qs.get("room") || "").replace(/\D/g, "").slice(0, 7), roomKey = Net.keyFromHash();
   function netText() { return { online: "🟢 متصل · " + Net.encLabel(roomKey), connecting: "🟡 جاري الاتصال بالتلفزيون…", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال تلقائياً…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع" }[tstat] || "🟡 جاري الاتصال…"; }
   var $ = function (s) { return document.querySelector(s); };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var Store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   var tab = qs.get("p") ? "_" + qs.get("p") : "";
   var me = Store.get("sj_me_v1" + tab, {}) || {};

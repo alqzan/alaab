@@ -627,7 +627,7 @@
     } catch (e) { return null; }
   }
   /* جوائز: [{icon, title, who, note}] → شريط شارات يُضاف في شاشة النتيجة */
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(t) { return window.ALAAB_UTIL.esc(t); }
   function awardsHTML(list) {
     list = (list || []).filter(function (a) { return a && a.who; });
     if (!list.length) return !lastSaved ? "" : '<p class="mj-note" style="margin:.3em 0;font-weight:900;text-align:center">🏅 انحسبت النتيجة في «شيخ الجلسة»</p>';
@@ -695,7 +695,7 @@
   "use strict";
   if (window.MAJLIS_HOWTO) return;
   var REG = {}, key = null, list = [], idx = 0, back = null, prevFocus = null, fitT = 0, wheelAt = 0, openedAt = 0, downOnBack = false, endOpt = null;
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(t) { return window.ALAAB_UTIL.esc(t); }
 
   /* ---- أدوات الرسم: (محتوى، كلاس، ترتيب الظهور) — الترتيب يعطي حركة دخول متتابعة ---- */
   var ENTRY = /(^|\s)(in|pop|fl|sh|dr|gone)(\s|$)/;
@@ -1106,7 +1106,7 @@
   "use strict";
   if (window.__majlisGate) return; window.__majlisGate = true;
   var WIN = 1100, FLOOR = 300, KEYWIN = 1000;
-  var last = null, lastDown = null, lastKey = null, nav = false;
+  var last = null, lastDown = null, lastKey = null, nav = false, lastEdit = 0;
   /* اختيار/إعدادات/أدوات: لا تُرفض أبداً (لكن بعضها يُسجَّل لأنه قد
      ينقل الشاشة، فالنقرة الحساسة تحت الإصبع بعده تُرفض بالموضع).
      وانتقالات التركيز التلقائي بالريموت (tocats/start/leave): الشاشة
@@ -1208,6 +1208,14 @@
   document.addEventListener("keyup", function (e) {
     if (e.key === " ") lastKey = { t: e.timeStamp, repeat: false };
   }, true);
+  /* تعديل حقل بعد نقرة مقبولة = قصد إعادة إرسال (تصحيح تلميح مرفوض مثلًا):
+     النقرة التالية لا تُبتلع كارتداد، والخطأ القديم يزول لحظة الكتابة
+     بدل اتهام قيمة لم تعد بالحقل. ارتداد بلا كتابة بين النقرتين يبقى محجوبًا. */
+  document.addEventListener("input", function (e) {
+    lastEdit = e.timeStamp;
+    var errs = document.querySelectorAll(".ng-err");
+    for (var i = 0; i < errs.length; i++) if (errs[i].textContent) errs[i].textContent = "";
+  }, true);
   document.addEventListener("pointerdown", function (e) {
     if (e.isPrimary === false) return;
     lastDown = { t: e.timeStamp, x: e.clientX, y: e.clientY };
@@ -1232,7 +1240,7 @@
        باقٍ كما هو (سلاسل سين جيم المقصودة ٦٦٧–٨٩٦ms). */
     if (ex && hasPos && /^(leave|start|tocats|name-del|local-del|tdel)$/.test(idn.name)) ex = false;
     var destructive = hasPos && /^(leave|name-del|local-del|tdel)$/.test(idn.name);
-    if (!ex && last) {
+    if (!ex && last && lastEdit <= last.t) {
       var dt = e.timeStamp - last.t, reason = "";
       if (dt <= WIN) {
         var bothPos = hasPos && last.hasPos;

@@ -1,6 +1,7 @@
 /* «جولات» — رسم شاشة التلفزيون وأزرار المقدّم ولوحة المحتوى (المحرّك في jw-host.js). */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs0 = new URLSearchParams(location.search);
   if (qs0.has("room") || qs0.has("join")) return;
   var C = window.JW_CORE, U = window.JW_UI, esc = U.esc, AV = U.AV, GM = C.GM;
@@ -53,13 +54,13 @@
   }
   function statusText() {
     var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[C.netStatus()] || "";
-    return t ? t + " · " + window.WshNet.encLabel(S().roomKey) + (C.rejectNote() ? " " + C.rejectNote() : "") : "";
+    return t ? t + " · " + window.WshNet.encLabel(S().roomKey, undefined, true) + (C.rejectNote() ? " " + C.rejectNote() : "") : "";
   }
   function joinUrl() {
     var s = S(), base = window.WshNet.validJoinBase(s.settings.joinBase) || (location.origin + location.pathname), local = qs0.get("local");
     return window.WshNet.invite(base + "?room=" + s.code + (local ? "&local=1" : ""), s.roomKey);
   }
-  function qrSvg(text) { try { var qr = window.qrcode(0, "M"); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   function avatar(p, extra) { return '<span class="av' + (p.online ? "" : " off") + (extra || "") + '" style="--c:' + C.tInfo(p.team).color + '"><i>' + AV(p.av) + "</i><b>" + esc(p.name) + "</b></span>"; }
   /* شريط حالة الفرق وقت اللعب (بدون كشف الأجوبة) */
   function strip() {
@@ -666,7 +667,7 @@
   }
   function status() { var el = $("#net"); if (el) el.textContent = statusText(); }
   var toastT;
-  function toast(msg) { var t = $("#toast"); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
+  function toast(msg) { AU.toast(msg, { selector: "#toast", ms: 3200 }); }
 
   /* ================= الأوامر ================= */
   function act(a, v, id, el) {
@@ -836,7 +837,7 @@
   var AC = null;
   function ac() { if (!S().settings.sound) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC.state === "running" ? AC : null; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} });
-  function tone(f, d, at, type, vol) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
+  function tone(f, d, at, type, vol) { if (S().settings.sound) AU.tone(f, d, type, vol || 0.15, at); }
   function slide(f1, f2, d, type, vol, at) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; vol = (vol || 0.15) * _g; var a = ac(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); }
   var sfx = {
     join: function () { tone(660, 0.12, 0, "triangle"); tone(990, 0.15, 0.08, "triangle"); },

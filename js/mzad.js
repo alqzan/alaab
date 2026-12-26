@@ -17,7 +17,7 @@
      الثانية الواقعة على الزر الجديد تحت الإصبع (كشف سر/تخطي كشف/صفقة ثانية)،
      وقفل للنقرات الاصطناعية المتكررة — نفس نمط عقلية/تلميح/النصف. */
   var guard = NG.transitionGuard(app);
-  var ADV = ["bid", "pass", "skip-round", "add", "strike", "giveup", "next", "start", "again", "resume", "discard", "home", "how"];
+  var ADV = ["bid", "pass", "skip-round", "add", "strike", "giveup", "confirm", "back-name", "next", "start", "again", "resume", "discard", "home", "how"];
   /* مؤقت اللوحة = سقف وقت المزايدة الافتتاحي */
   var TIMES = [90, 60, 45, 30].filter(function (t) { return !adminSet.timer || t <= adminSet.timer; });
   if (!TIMES.length) TIMES = [30];
@@ -73,7 +73,7 @@
     return { players: game.players, round: game.round, totalRounds: totalRounds(),
       level: game.level || settings.level, card: game.card, bid: game.bid, skips: game.skips || 0,
       bidder: game.bidder, alive: game.alive, turn: game.turn, answers: game.answers, off: game.off || 0,
-      endsAt: game.endsAt || 0, bidEndsAt: game.bidEndsAt || 0,
+      endsAt: game.endsAt || 0, bidEndsAt: game.bidEndsAt || 0, leftMs: game.leftMs || 0,
       phase: game.phase, lastOk: game.lastOk };
   }
   function resumeGame() {
@@ -91,7 +91,7 @@
       { count: Math.min(+s.card.cap, +s.bid.count), sec: +s.bid.sec } : null;
     var bidder = bid && s.bidder >= 0 && s.bidder < s.players.length ? s.bidder : -1;
     if (!bid) bidder = -1;
-    var phase = s.phase === "reveal" && bid ? "reveal" : s.phase === "name" && bid ? "name" : "bid";
+    var phase = s.phase === "reveal" && bid ? "reveal" : s.phase === "review" && bid ? "review" : s.phase === "name" && bid ? "name" : "bid";
     /* لقطات قديمة: التسمية حُفظت «bid» وباقٍ واحد، والانسحاب بعدها كان يفرّغ
        alive ويكسر الرسم؛ وبشكل عام باقٍ واحد مع مزايدة = تسمية لا مزايدة */
     if (phase === "bid" && bid && alive.length === 1) phase = "name";
@@ -106,7 +106,7 @@
       turn: alive.indexOf(s.turn) >= 0 ? s.turn : alive[0],
       answers: Array.isArray(s.answers) ? s.answers.filter(function (a) { return a && a.text; }) : [],
       skips: Math.max(0, Math.min(2, +s.skips || 0)), phase: phase, lastOk: s.lastOk,
-      endsAt: +s.endsAt || 0, bidEndsAt: +s.bidEndsAt || 0 };
+      endsAt: +s.endsAt || 0, bidEndsAt: +s.bidEndsAt || 0, leftMs: Math.max(0, +s.leftMs || 0) };
     if (phase === "name" && !game.endsAt) game.endsAt = Date.now() + bid.sec * 1000;
     if (phase === "bid" && !game.bidEndsAt) game.bidEndsAt = Date.now() + 20000;
     ALAAB_STATS.event("mz", "resumeOk"); render();
@@ -165,7 +165,7 @@
     app.innerHTML = '<div class="ng-wrap"><section class="ng-screen"><h1 class="ng-title">كيف نلعب؟</h1>' +
       '<div class="ng-card wide"><ol class="ng-rules">' +
       "<li>تظهر فئة (مثل: فواكه). بالتناوب: <b>ارفع المزايدة</b> بعدد أكبر، أو نفس العدد بوقت أقصر (" + TIMES.map(function (t) { return NG.arNum(t); }).join(" ← ") + " ثانية)، أو <b>انسحب</b>. لكل دور مزايدة ٢٠ ثانية — انتهاؤها انسحاب تلقائي. تخطي الفئة مرتين بس بالمباراة كلها وقبل أول مزايدة.</li>" +
-      "<li>آخر مزايد باقي هو المنفّذ: يسمّي العدد اللي زايد عليه قبل انتهاء وقته، بكتابة كل إجابة. المكرر لا يُحسب، والباقون حكّام: زر «اشطب آخر إجابة» للخاطئ.</li>" +
+      "<li>آخر مزايد باقي هو المنفّذ: يسمّي العدد اللي زايد عليه قبل انتهاء وقته، بكتابة كل إجابة. الإجابة «مسجّلة» لا «صحيحة» حتى يحكّم الباقون: يشطبون الخاطئ، ولا يُحسم شيء إلا باعتماد الحكم. المكرر والمثالان والهراء لا تُسجَّل.</li>" +
       "<li>نجح؟ نقاطه = العدد + مكافأة وقت نسبة منه (٦٠ث:+٢٥٪، ٤٥ث:+٥٠٪، ٣٠ث:+٧٥٪ من العدد). فشل؟ كل منافس يأخذ ربع قيمة مزايدته (العدد + المكافأة) بحد أدنى +٢ — المبالغة صارت لها ثمن.</li>" +
       "<li>في «ورّط خويك» الأصلية زميلك هو من يسمّي؛ هنا أنت تراهن على نفسك وعلى الوقت.</li>" +
       '</ol><button type="button" class="ng-btn big" data-a="home" data-remote-first data-remote-safe data-nav-first>فهمت — يلا</button></div></section></div>';
@@ -213,8 +213,17 @@
   function startNaming() { game.phase = "name"; game.left = game.bid.sec;
     game.endsAt = Date.now() + game.bid.sec * 1000; render(); }
   function validAnswers() { return game.answers.filter(function (a) { return !a.struck; }).length; }
+  /* بلوغ العدد/الإنهاء/انتهاء الوقت لا يحسم: مرحلة تحكيم يشطب فيها الحكّام
+     أي إجابة (بما فيها الأخيرة) ثم يعتمدون؛ إن نقص العدد وبقي وقت رجع المنفّذ
+     للتسمية بالوقت المتبقي نفسه كما كان لحظة بلوغ العدد. */
+  function enterReview() {
+    if (!game || game.phase !== "name") return;
+    if (stopTimer) { stopTimer(); stopTimer = null; }
+    game.leftMs = Math.max(0, (game.endsAt || Date.now()) - Date.now());
+    game.phase = "review"; err = ""; render();
+  }
   function settle() {
-    if (!game || game.phase !== "name") return; /* سباق مؤقت/نقر لا يحسب مرتين */
+    if (!game || (game.phase !== "name" && game.phase !== "review")) return; /* سباق مؤقت/نقر لا يحسب مرتين */
     if (stopTimer) { stopTimer(); stopTimer = null; }
     var ok = validAnswers() >= game.bid.count;
     game.lastOk = ok;
@@ -289,20 +298,33 @@
         '<p class="ng-bid">' + NG.esc(game.players[game.bidder].name) + ": سمّ " + NG.arNum(game.bid.count) + " إجابة!</p>" +
         '<span class="ng-timer" id="timer" role="timer">' +
         NG.arNum(Math.max(0, Math.ceil(((game.endsAt || Date.now()) - Date.now()) / 1000))) + "</span>" +
-        '<p class="ng-sub">صحيحة حتى الآن: <b>' + NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count) + "</b></p>" +
+        '<p class="ng-sub">مسجّلة غير مشطوبة: <b>' + NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count) + "</b> — الحكّام يشطبون الخاطئ، والحسم بعد اعتمادهم</p>" +
         '<div class="ng-answers">' + game.answers.map(function (a) {
           return '<span class="ans' + (a.struck ? " struck" : "") + '">' + NG.esc(a.text) + "</span>";
         }).join("") + "</div>" +
         '<div class="ng-card"><input class="ng-input" id="ans" maxlength="40" autocomplete="off" placeholder="إجابة واحدة ثم Enter…" aria-label="إجابتك">' +
         '<p class="ng-err" role="alert">' + NG.esc(err) + "</p>" +
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="add" data-remote-first data-nav-first>➕ أضف</button>' +
-        '<button type="button" class="ng-btn ghost" data-a="strike">✂️ اشطب آخر إجابة (الحكّام)</button>' +
+        '<button type="button" class="ng-btn ghost" data-a="strike"' + (validAnswers() ? "" : " disabled") + '>✂️ اشطب آخر إجابة (الحكّام)</button>' +
         '<button type="button" class="ng-btn ghost" data-a="giveup">🏁 أنهِ الآن</button></div></div></section>';
+    } else if (game.phase === "review") {
+      h += '<section class="ng-screen">' + scorebar() + cardHTML() +
+        '<p class="ng-bid">⚖️ تحكيم الحكّام — ما انحسم شيء بعد</p>' +
+        '<p class="ng-sub">مسجّلة غير مشطوبة: <b>' + NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count) +
+        "</b> · اضغطوا أي إجابة لشطبها أو إرجاعها، ثم اعتمدوا الحكم</p>" +
+        '<div class="ng-answers">' + game.answers.map(function (a, i) {
+          return '<button type="button" class="ans' + (a.struck ? " struck" : "") + '" data-a="strike" data-v="' + i + '">' + NG.esc(a.text) + (a.struck ? " ✗" : " ✓") + "</button>";
+        }).join("") + "</div>" +
+        '<p class="ng-err" role="alert">' + NG.esc(err) + "</p>" +
+        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="confirm" data-remote-first data-nav-first>⚖️ اعتمدوا الحكم</button>' +
+        (validAnswers() < game.bid.count && (game.leftMs || 0) > 1000 ?
+          '<button type="button" class="ng-btn ghost" data-a="back-name">↩️ نقص العدد — رجوع للتسمية (' + NG.arNum(Math.ceil(game.leftMs / 1000)) + 'ث باقية)</button>' : "") +
+        "</div></section>";
     } else if (game.phase === "reveal") {
       h += '<section class="ng-screen">' + scorebar() +
         '<p class="ng-verdict">' + (game.lastOk ? "🔨 وفّى بالمزايدة!" : "💨 ما وفّى!") + "</p>" +
         '<p class="ng-sub">' + NG.esc(game.players[game.bidder].name) + " سمّى " + NG.arNum(validAnswers()) +
-        " صحيحة من " + NG.arNum(game.bid.count) + " في " + NG.arNum(game.bid.sec) + " ثانية" +
+        " مقبولة بعد التحكيم من " + NG.arNum(game.bid.count) + " في " + NG.arNum(game.bid.sec) + " ثانية" +
         (game.lastOk ? " — أخذ " + NG.arNum(game.bid.count + timeBonus(game.bid.sec, game.bid.count)) + " نقطة" : " — المنافسون +" + NG.arNum(failPenalty(game.bid)) + " لكل واحد") + "</p>" +
         '<div class="ng-answers">' + game.answers.map(function (a) {
           return '<span class="ans' + (a.struck ? " struck" : "") + '">' + NG.esc(a.text) + "</span>";
@@ -332,13 +354,16 @@
       if (inp) { if (keepAns) inp.value = keepAns; inp.focus(); }
       if (!game.endsAt) game.endsAt = Date.now() + game.bid.sec * 1000;
       stopTimer = deadlineTimer(game.endsAt, "timer", function () {
-        if (game && game.phase === "name") settle(); });
+        if (game && game.phase === "name") enterReview(); });
     } else NG.focusFirst(app); /* focusFirst كان يسرق التركيز من حقل الإجابة لزر «أضف» */
   }
   function addAnswer() {
     if (!game || game.phase !== "name") return;
     var inp = document.getElementById("ans"), text = inp ? inp.value.trim() : "";
     if (!text) { err = "اكتب إجابة أولًا"; render(); return; }
+    var letters = text.replace(/[^\u0621-\u064Aa-zA-Z]/g, "");
+    if (letters.length < 2 || /(..)\1{2,}/.test(letters)) {
+      err = "هذي ما تبدو إجابة — اكتب عنصرًا حقيقيًا من الفئة"; render(); return; }
     var flat = function (s) { return NG.norm(s).replace(/ /g, ""); }; // عبد الله=عبدالله تكرار
     var dup = game.answers.some(function (a) { return flat(a.text) === flat(text); });
     if (dup) { err = "مكررة أو مشطوبة قبل — ما تنحسب"; render(); return; }
@@ -347,7 +372,7 @@
     }
     err = ""; if (inp) inp.value = "";
     game.answers.push({ text: text, struck: false }); NG.SFX.tap();
-    if (validAnswers() >= game.bid.count) settle(); else render();
+    if (validAnswers() >= game.bid.count) enterReview(); else render();
   }
   function startGame(replay) {
     if (!bank().length) { /* بنك فارغ بعد تعطيل/حساسية: رسالة صريحة لا عودة للمعطّل */
@@ -396,12 +421,19 @@
     }
     else if (a === "add") addAnswer();
     else if (a === "strike") {
+      if (game.phase === "review" && v != null && game.answers[+v]) {
+        game.answers[+v].struck = !game.answers[+v].struck; err = ""; render(); return; }
       if (game.phase !== "name") return;
       for (var i = game.answers.length - 1; i >= 0; i--)
         if (!game.answers[i].struck) { game.answers[i].struck = true; break; }
       err = ""; render();
     }
-    else if (a === "giveup") settle();
+    else if (a === "giveup") enterReview();
+    else if (a === "confirm") { if (game.phase === "review") settle(); }
+    else if (a === "back-name") {
+      if (game.phase !== "review" || validAnswers() >= game.bid.count || (game.leftMs || 0) <= 1000) return;
+      game.phase = "name"; game.endsAt = Date.now() + game.leftMs; err = ""; render();
+    }
     else if (a === "report") {
       if (game.phase !== "reveal") return;
       ALAAB_CONTENT.report("mz", game.card.id, "بلاغ من لعبة المزاد", game.card.cat);

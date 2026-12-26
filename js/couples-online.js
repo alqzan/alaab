@@ -16,6 +16,7 @@
    الجهاز وزر مسحه بشاشة الدخول. */
 (function () {
   "use strict";
+  var U = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var D = window.COUPLES_DATA, LV = window.COUPLES_LEVELS || {};
   var app = document.getElementById("cpApp"), scoreEl = document.getElementById("cpScore");
   var params = new URLSearchParams(location.search);
@@ -435,10 +436,10 @@
     paintConn();
   }
 
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return U.esc(s); } /* ALAAB_UTIL */
+  function shuffle(a) { return U.shuffle(a); } /* نسخ ثم خلط */
   function code5() { var a = window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000 : Math.floor(Math.random() * 900000); return String(100000 + a); }
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { return U.qrSvg(text, 6, 24); }
 
   /* تركيبة المستويات موحّدة مع couples.js حرفياً (نفس البنوك لكل نوع):
      خفيف = الأساسي فقط. رومانسي = الأساسي + الرومانسي (guess/either/challenge
@@ -732,7 +733,7 @@
       '<p class="cp-sub"><b>المضيف:</b> جهازه هو مرجع اللعبة، فإجابات الشريك السرية توصله وتقعد بذاكرة جهازه قبل الكشف (ما تظهر بواجهته قبل وقتها، لكنها عنده). التشفير يحميكم من الوسيط والغرباء، لا من الشريك المضيف نفسه.</p>' +
       '<p class="cp-sub"><b>الوسيط:</b> رسائلكم تمر مشفّرة عبر وسطاء MQTT عامين (HiveMQ/EMQX) وربما اتصال مباشر WebRTC (PeerJS/STUN). ما يقدرون يقرأون المحتوى، لكنهم يشوفون عنوان IP، وقناة مشتقة من مفتاح الغرفة (مو رمزها)، ومعرّفاً عشوائياً للضيف، وتوقيت وحجم وتكرار الرسائل — يعني يقدرون يعرفون أن جلسة صارت ومتى وكم طولت، لا وش انقال فيها.</p>' +
       '<p class="cp-sub"><b>الرابط:</b> رابط الدعوة/QR هو العضوية نفسها. المفتاح في جزء الرابط اللي ما يُرسل لأي خادم، لكن الرابط يبقى بسجل المتصفح والحافظة ولقطات الشاشة؛ من يوصله يقدر يدخل أو يطلب المقعد، لكنه ما يقدر يقرأ رسائل مقعد شريكك ولا سرّ مقعده ولا إجاباته: كل مقعد له قناة مشفّرة خاصة بجهازه فوق مفتاح الغرفة، وقفل المقعد يمنع اللعب والاستبدال بلا موافقة المضيف. استبدال الشريك يدوّر مفتاح الغرفة ويسلّم الجديد للشريك الجديد بقناة مقعده الخاصة، فحامل دعوة قديمة يتنصّت لحظة التدوير لا يلتقطه؛ و«إنهاء للجميع» يبطل الدعوة والمقعد معاً.</p>' +
-      '<p class="cp-sub"><b>المحفوظ على الجهاز:</b> عند المضيف لقطة استكمال بهذا التبويب فقط (sessionStorage، تنتهي بعد ٦ ساعات أو بإغلاق التبويب) فيها الأسماء ورمز الغرفة ومفتاحها وسرّ المقعد ومعرّف الضيف والإعدادات والنقاط ومراجع البطاقات — بلا إجابات/اختيارات، وبلا نص أسئلة إلا بطاقة قديمة ما عادت تطابق البنك الحالي فتبقى بنصها بهذا التبويب حتى تنتهي اللقطة أو تُمسح. وعند الضيف سرّ مقعده بهذا التبويب فقط. ولو لعبتوا على جهاز واحد، الاسمين والتفضيلات وبصمات البطاقات تنحفظ دائماً لين تمسحونها. هوية جهاز «ألعاب» المشتركة لكل الألعاب (مفتاح توقيع غير قابل للاستخراج بـIndexedDB) ما يمسحها زر Couples.</p>' +
+      '<p class="cp-sub"><b>المحفوظ على الجهاز:</b> عند المضيف لقطة استكمال بهذا التبويب فقط (sessionStorage، تنتهي بعد ٦ ساعات أو بإغلاق التبويب) فيها الأسماء ورمز الغرفة ومفتاحها وسرّ المقعد ومعرّف الضيف والإعدادات والقلوب ومراجع البطاقات — بلا إجابات/اختيارات، وبلا نص أسئلة إلا بطاقة قديمة ما عادت تطابق البنك الحالي فتبقى بنصها بهذا التبويب حتى تنتهي اللقطة أو تُمسح. وعند الضيف سرّ مقعده بهذا التبويب فقط. ولو لعبتوا على جهاز واحد، الاسمين والتفضيلات وبصمات البطاقات تنحفظ دائماً لين تمسحونها. هوية جهاز «ألعاب» المشتركة لكل الألعاب (مفتاح توقيع غير قابل للاستخراج بـIndexedDB) ما يمسحها زر Couples.</p>' +
       '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="coClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
       '<p class="cp-sub">المسح يشيل بيانات Couples من هذا المتصفح واستكمال/مقعد هذا التبويب ورابط الدعوة من شريط العنوان. ما يمسح جهاز الشريك، ولا غرفة مفتوحة بتبويب ثانٍ، ولا سجل المتصفح/الحافظة/اللقطات، ولا سجلات الوسيط، ولا يبطل دعوة سبق وصلت شريكك.</p></div>';
     homeNote = "";
@@ -792,7 +793,7 @@
     /* الجاهزية/موافقة الجريء لا تُستعاد من لقطة: استكمال المضيف جلسة
        جديدة للموافقة، فالشريك يضغط «أوافق، جاهز» من جديد على الإعدادات
        نفسها قبل أي بدء — الموافقة لا تعيش محفوظة عبر الجلسات. */
-    st.guestReadyVer = 0;
+    st.guestReadyVer = 0; st.guestDeclinedVer = 0;
     st.ridEpoch = (st.ridEpoch || 0) + 1; // أفعال ما قبل التحديث تصير بمعرّف قديم فتُرفض
     if (st.phase === "play" && st.rounds && st.rounds[st.idx]) {
       var r = st.rounds[st.idx];
@@ -813,7 +814,7 @@
     seatToken = seat;
     S = restored || { code: code, names: [myName, ""], phase: "lobby", mode: "mix", len: 10, level: "light",
           rounds: [], idx: 0, hearts: 0, pts: [0, 0], subject: 0, step: "", picks: [null, null], answers: [null, null],
-          settingsVer: 1, guestReadyVer: 0, gameSeq: 0, ridEpoch: 0, seatEverFilled: false };
+          settingsVer: 1, guestReadyVer: 0, guestDeclinedVer: 0, gameSeq: 0, ridEpoch: 0, seatEverFilled: false };
     if (!S.picks) S.picks = [null, null];
     if (!S.answers) S.answers = [null, null];
     net = window.WshNet.ns("couples").host(code, {
@@ -846,7 +847,7 @@
             persistHost(); sendGuest(); render(); return;
           }
           if (!guestPid && !S.seatEverFilled) { // أول انضمام: المقعد يُقفل على هذا المعرّف/الجهاز
-            guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = nm; S.guestReadyVer = 0; S.seatEverFilled = true;
+            guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = nm; S.guestReadyVer = 0; S.guestDeclinedVer = 0; S.seatEverFilled = true;
             persistHost(); sendGuest(); render(); return;
           }
           /* مقعد سبق شغله ثم تحرّر (مغادرة/استكمال مضيف): الرجوع بسر المقعد
@@ -883,7 +884,7 @@
     var nm = S.names[1];
     guestPid = null; farewellGuestPid = null; guestSeenAt = 0; seatToken = window.WshNet.rid();
     appliedAids[1] = {}; lastApplied[1] = null; lastActAt[1] = 0; // مقعد جديد: هويات أفعال الضيف السابق لا تحجب البديل
-    S.names[1] = ""; S.guestReadyVer = 0; pendingGuest = null;
+    S.names[1] = ""; S.guestReadyVer = 0; S.guestDeclinedVer = 0; pendingGuest = null;
     if (S.phase !== "lobby") {
       S.phase = "lobby"; S.step = ""; S.rounds = []; S.idx = 0; S.hearts = 0; S.pts = [0, 0];
       S.picks = [null, null]; S.answers = [null, null]; S.recoveredReveal = false; S.recoveredRound = false;
@@ -959,6 +960,7 @@
     var v = { phase: S.phase, names: S.names, mode: S.mode, level: S.level, len: S.len,
               settingsVer: S.settingsVer || 1,
               guestReady: (S.guestReadyVer || 0) > 0 && (S.guestReadyVer || 0) === (S.settingsVer || 1) && !!S.names[1],
+              guestDeclined: (S.guestDeclinedVer || 0) > 0 && (S.guestDeclinedVer || 0) === (S.settingsVer || 1) && !!S.names[1],
               rid: currentRid(), recoveredReveal: !!S.recoveredReveal, recoveredRound: !!S.recoveredRound, idx: S.idx,
               total: S.rounds.length, maxHearts: S.maxHearts || 0, hearts: S.hearts, pts: S.pts, subject: S.subject, step: S.step,
               round: r ? sanitizeRounds([r])[0] : null, you: player, // بلا ref داخلي للضيف
@@ -1060,6 +1062,7 @@
      يقفز خطوة، ولا يقيّم مرتين، ولا ينهي تحدياً لم يبدأ، ولا يتخطى من الكشف. */
   var PERMS = {
     ready:     { phase: "lobby", role: "guest" },
+    decline:   { phase: "lobby", role: "guest" },
     pick:      { kinds: ["guess", "either"], steps: ["secret", "guess", "both"] },
     write:     { kinds: ["talk"], steps: ["both"] },
     rate:      { kinds: ["talk"], steps: ["reveal"] },
@@ -1109,12 +1112,14 @@
        ونردّ بالحالة الحالية حتى يصفّي الضيف فعله المعلّق. */
     var aid = (meta && meta.aid) || (a + ":" + (v == null ? "" : (a === "write" ? "" : v)) + "@" + (rid != null ? rid : currentRid()));
     if (appliedAids[player][aid]) { if (player === 1) sendGuest(); return true; }
-    if (a === "ready") {
-      /* الجاهزية مربوطة بإصدار الإعدادات اللي شافها الضيف: جاهزية متأخرة
-         لإعدادات تغيّرت تُرفض ولا تفعّل البدء. */
+    if (a === "ready" || a === "decline") {
+      /* الجاهزية/الرفض مربوطان بإصدار الإعدادات اللي شافها الضيف: قرار
+         متأخر لإعدادات تغيّرت يُرفض ولا يفعّل البدء ولا يرفض الجديد. */
       if (+v !== (S.settingsVer || 1)) { sendGuest(); return false; }
       markApplied(player, aid, rid, a);
-      S.guestReadyVer = S.settingsVer || 1; presenceNote = ""; sync(); return true; // جاهزية جديدة تمسح شرح فشل سابق
+      if (a === "ready") { S.guestReadyVer = S.settingsVer || 1; S.guestDeclinedVer = 0; }
+      else { S.guestDeclinedVer = S.settingsVer || 1; S.guestReadyVer = 0; cancelPresenceCheck(""); }
+      presenceNote = ""; sync(); return true; // قرار جديد يمسح شرح فشل سابق
     }
     if (rid != null && rid !== currentRid()) return false; // فعل من شاشة/جولة سابقة (نقر مزدوج/تأخر شبكة)
     /* فعل لاحق مختلف من اللاعب نفسه: rid وحده لا يصدّ نقرة ثانية وقعت
@@ -1132,7 +1137,7 @@
       if (dtAct < 1100 && (!meta || meta.chain !== false)) return false;
     }
     var r = S.rounds[S.idx]; if (!r) return false;
-    if (a === "skipround") { // تخطي جولة قبل حسمها يخرجها من مقام التوافق — ما يعاقب النسبة
+    if (a === "skipround") { // تخطي جولة قبل حسمها يخرجها من سقف القلوب — بلا عقوبة
       markApplied(player, aid, rid, a);
       S.maxHearts = Math.max(0, (S.maxHearts || 0) - roundWeight(r)); advance(); return true;
     }
@@ -1297,7 +1302,7 @@
     var r = rid != null ? rid : (me === 0 ? currentRid() : (V ? V.rid : null));
     /* هوية قانونية: إجراء:قيمة@جولة/مرحلة (write بلا نصها في الهوية).
        chain من بوابة النقر: بلا نقرة مقبولة للتو = مصدر مجهول = سلسلة. */
-    var aid = a + ":" + (v == null || a === "write" ? "" : v) + "@" + (a === "ready" ? "lobby:" + v : r);
+    var aid = a + ":" + (v == null || a === "write" ? "" : v) + "@" + ((a === "ready" || a === "decline") ? "lobby:" + v : r);
     var chain = !(gm && performance.now() - gm.at < 100) || gm.chain;
     if (me === 0) return act(0, a, v, r, { aid: aid, chain: chain }); // مرفوض عند المضيف (انقطاع/سلسلة): الأزرار ترجع فوراً لا بعد ٣ث
     if (!net) return false;
@@ -1329,7 +1334,7 @@
       cancelPresenceCheck(""); // استبدال المقعد يلغي تأكيد الشريك السابق
       guestPid = pid; farewellGuestPid = pid; guestSeenAt = Date.now(); S.names[1] = pendingGuest.name;
       appliedAids[1] = {}; lastApplied[1] = null; lastActAt[1] = 0; // بديل مقعد: هويات سلفه لا تحجبه
-      S.guestReadyVer = 0; S.seatEverFilled = true; pendingGuest = null; partnerLeftNote = "";
+      S.guestReadyVer = 0; S.guestDeclinedVer = 0; S.seatEverFilled = true; pendingGuest = null; partnerLeftNote = "";
       seatToken = window.WshNet.rid(); // سر جديد: جلسة الضيف السابق لا تستعيد المقعد
       /* الاستبدال يدوّر مفتاح الغرفة أيضاً: المستبدَل يحتفظ بالدعوة القديمة،
          فبلا تدوير يقدر يفك حالة الشريك الجديد. نسلّم الجديد المفتاح وسر
@@ -1413,7 +1418,7 @@
             r.opts.map(function (o, i) { return '<button type="button" class="cp-opt" data-act="pick" data-rid="' + esc(v.rid) + '" data-v="' + i + '"><span class="cp-key" aria-hidden="true">' + (i + 1) + "</span>" + esc(o) + "</button>"; }).join("") + "</div>"
           : '<div class="cp-pass"><div class="big">🎯</div><h2>' + esc(v.names[other]) + " يخمّن إجابتك…</h2><p class=\"cp-sub\">يعرفك زين؟ نشوف.</p></div>";
       } else if (v.recoveredReveal) {
-        h += '<p class="cp-verdict">♻️ انحسمت هالجولة قبل تحديث المضيف</p><p class="cp-sub" style="text-align:center">نقاطها محسوبة، وإجاباتها ما انحفظت فما نعرضها من جديد.</p>' + nextBtn();
+        h += '<p class="cp-verdict">♻️ انحسمت هالجولة قبل تحديث المضيف</p><p class="cp-sub" style="text-align:center">قلوبها محسوبة، وإجاباتها ما انحفظت فما نعرضها من جديد.</p>' + nextBtn();
       } else {
         var ok = v.picks[other] === v.picks[v.subject] || v.picks[0] === v.picks[1];
         h += '<p class="cp-verdict">' + (ok ? "🎯 عرفها! قلب لكم 💗" : "🙈 ما عرفها هالمرة") + '</p><p class="cp-q" style="text-align:center">' + esc(r.q) + "</p>" +
@@ -1534,16 +1539,20 @@
       var levelNames = { light: "🌤️ خفيف", romantic: "🌹 رومانسي", bold: "🔥 جريء (للبالغين)" };
       app.innerHTML = '<div class="cp-card cp-pass"><div class="big">💗</div><h2>أنت داخل غرفة ' + esc(v.names[0]) + "</h2>" +
         '<p class="cp-q">' + esc(modeNames[v.mode] || v.mode) + " · " + esc(levelNames[v.level] || v.level) + " · " + (v.len || 10) + " جولات</p>" +
-        (v.mode === "either" || v.mode === "mix" ? '<p class="cp-sub">⚖️ «هذا ولا ذاك»: التطابق = قلبا توافق (+٢) ونقطة لكل واحد، والاختلاف بلا قلوب.</p>' : "") +
+        (v.mode === "either" || v.mode === "mix" ? '<p class="cp-sub">⚖️ «هذا ولا ذاك»: التطابق = قلبان (+٢) لكم معًا، والاختلاف بلا قلوب وبلا عقوبة.</p>' : "") +
         (v.guestReady
           ? '<p class="cp-sub">✅ أنت جاهز على هالإعدادات — ننتظر المضيف يبدأ. لو تغيّرت الإعدادات بنطلب جاهزيتك من جديد.</p>'
           :  (v.level === "bold" ? '<p class="cp-sub">🔥 المستوى الجريء للبالغين ويحتاج موافقة الطرفين: بضغطك الزر تحت أنت تقرّ صراحةً إنك بالغ/ة وموافق/ة على هالمستوى الليلة، وبدء المضيف إقراره وموافقته؛ وتقدر تتخطى أو توقف أي جولة.</p>' : "") +
             '<p class="cp-sub">راجع اللعبة والمستوى، وإذا مناسبك اضغط جاهز. جاهزيتك مربوطة بهالإعدادات بالذات، وتقدر تتخطى أي جولة أثناء اللعب.</p>' +
-            '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="coReady">' + (v.level === "bold" ? "✅ أنا بالغ/ة وأوافق على الجريء، جاهز نبدأ" : "✅ أوافق، جاهز نبدأ") + "</button></div>") +
+            (v.guestDeclined ? '<p class="cp-sub" role="status">قلت إنك تفضّل مستوى ثاني على هالإعدادات — ما بيبدأ شي إلا بموافقتك. ننتظر المضيف يخفّض المستوى أو يغيّر الإعدادات، وبتوصلك من جديد للمراجعة؛ وتقدر تغيّر رأيك وتضغط جاهز.</p>' : "") +
+            '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="coReady">' + (v.level === "bold" ? "✅ أنا بالغ/ة وأوافق على الجريء، جاهز نبدأ" : "✅ أوافق، جاهز نبدأ") + '</button>' +
+            (v.guestDeclined ? "" : '<button type="button" class="cp-btn ghost" id="coDecline">لا، أفضّل مستوى ثاني</button>') + "</div>") +
         (guestPresenceNote ? '<p class="cp-sub" id="coPresence" role="status">' + esc(guestPresenceNote) + "</p>" : "") +
         connLine() + '<div class="cp-row" style="justify-content:center">' + leaveButtonsHtml() + "</div></div>";
       var rb = document.getElementById("coReady");
       if (rb) rb.onclick = function () { if (rb.disabled) return; rb.disabled = true; if (!sendAct("ready", v.settingsVer)) rb.disabled = false; };
+      var db = document.getElementById("coDecline");
+      if (db) db.onclick = function () { if (db.disabled) return; db.disabled = true; if (!sendAct("decline", v.settingsVer)) db.disabled = false; };
       bindLeaveButtons();
       return;
     }
@@ -1571,6 +1580,7 @@
       (presenceCheck
         ? '<p class="cp-sub" id="coPresence" role="status">⏳ أرسلنا تأكيد حضور جديد لشريكك على هالإعدادات بالذات وننتظر رده — ما تبدأ اللعبة إلا إذا رد الحين؛ لو ما رد بنبقى بالردهة.</p>'
         : presenceNote ? '<p class="cp-sub" id="coPresence" role="alert">' + esc(presenceNote) + "</p>" : "") +
+      ((S.guestDeclinedVer || 0) === (S.settingsVer || 1) && S.names[1] ? '<p class="cp-sub" role="alert">شريكك قال إنه يفضّل مستوى ثاني على هالإعدادات — خفّض المستوى أو غيّر الإعدادات، وبيحتاج يوافق من جديد قبل البدء. ما بيبدأ شي بدون موافقته.</p>' : "") +
       (S.names[1] && !guestPresentNow() ? '<p class="cp-sub">شريكك غير حاضر الآن (انقطع أو أغلق الصفحة) — البدء معطّل حتى يرجع نبضه، ولو كان ضاغط «جاهز» قبل انقطاعه.</p>' :
        S.names[1] && !guestReadyNow() ? '<p class="cp-sub">ننتظر شريكك يضغط «جاهز» على هالإعدادات بالذات بعد ما يشوف اللعبة والمستوى.</p>' : "") +
       (S.names[1] && guestReadyNow() && !presenceCheck ? '<p class="cp-sub">✅ شريكك جاهز على هالإعدادات — البدء بيتحقق من حضوره الحين قبل ما تبدأ اللعبة.</p>' : "") +
@@ -1601,7 +1611,7 @@
     var ag = document.getElementById("coAgain");
     if (ag) ag.onclick = function () {
       if (ag.disabled || S.phase !== "end" || !claimLocalTransition()) return; ag.disabled = true;
-      S.phase = "lobby"; S.step = ""; S.guestReadyVer = 0; bumpSettings(); sync(); // سهرة ثانية = إصدار إعدادات وجاهزية جديدان
+      S.phase = "lobby"; S.step = ""; S.guestReadyVer = 0; S.guestDeclinedVer = 0; bumpSettings(); sync(); // سهرة ثانية = إصدار إعدادات وجاهزية جديدان
     };
     bindLeaveButtons();
   }

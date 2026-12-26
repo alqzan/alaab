@@ -1,6 +1,7 @@
 /* «حروف وألوف» — جوال اللاعب/المقدم: الجرس الكبير أو لوحة تحكم المقدم. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs = new URLSearchParams(location.search);
   if (!qs.has("room") && !qs.has("join")) return; // هذه الصفحة التلفزيون
   document.body.classList.add("phone");
@@ -9,7 +10,7 @@
   var code = (qs.get("room") || "").replace(/\D/g, "").slice(0, 7);
   function tc(hex) { var h = String(hex).replace("#", ""), r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? "#111827" : "#ffffff"; }
   var $ = function (s) { return document.querySelector(s); };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var Store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   var tab = qs.get("p") ? "_" + qs.get("p") : "";
   var me = Store.get("hu_me_v1" + tab, {}) || {};

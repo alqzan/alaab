@@ -2,6 +2,7 @@
    المنطق في hurouf-game.js والمحرك في hurouf-engine.js؛ هذا الملف للعرض والتحكم فقط. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var qs = new URLSearchParams(location.search);
   if (qs.has("room") || qs.has("join")) return; // هذه الصفحة جوّال لاعب → hurouf-phone.js
   var D = window.HU_DATA, E = window.HU_ENGINE, G = window.HU_GAME, A = window.HU_AUDIO, Net = window.WshNet;
@@ -9,7 +10,7 @@
   function deep(hex) { var h = String(hex).replace("#", ""), f = function (i) { return Math.round(parseInt(h.substr(i, 2), 16) * 0.68).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(2) + f(4); }
   function cs(hex) { return "--c:" + hex + ";--cd:" + deep(hex) + ";--tc:" + tc(hex); }
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var Store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -91,7 +92,7 @@
   }
   /* سر المقدم: دور يرى الإجابات لا يُدّعى من رابط اللاعبين — QR خاص بالمقدم */
   function presenterUrl() { return Net.withHs(joinUrl(), Net.presenterSecret("hu_presenter_v1")); }
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   function startNet() {
     if (net) { try { net.close(); } catch (e) {} net = null; }
     if (settings.mode !== "phones" || !Net) return;
@@ -103,7 +104,7 @@
   }
   var roomKey = null, rejectNote = "";
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function () { try { render(); } catch (e) {} }); // QR يحمل بصمة المضيف متى جهزت الهوية
-  function netText() { var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", local: "🔵 وضع محلي" }[netStatus] || "🟡 …"; return t + " · " + Net.encLabel(roomKey) + (rejectNote ? " " + rejectNote : ""); }
+  function netText() { var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", local: "🔵 وضع محلي" }[netStatus] || "🟡 …"; return t + " · " + Net.encLabel(roomKey, undefined, true) + (rejectNote ? " " + rejectNote : ""); }
   function rosterList(team) { return Object.keys(roster).map(function (k) { return roster[k]; }).filter(function (p) { return p.role === "player" && p.team === team; }); }
   function presenter() { var k = Object.keys(roster).filter(function (x) { return roster[x].role === "host"; })[0]; return k ? roster[k] : null; }
   function onPhone(pid, m) {
@@ -402,7 +403,7 @@
     var f = 0;
     (function step() { cx.clearRect(0, 0, cv.width, cv.height); P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += .05; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }); if (++f < 240) requestAnimationFrame(step); else cx.clearRect(0, 0, cv.width, cv.height); })();
   }
-  function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2200); }
+  function toast(t) { AU.toast(t, { selector: "#toast", ms: 2200 }); }
 
   /* ---------- الإجراءات ---------- */
   function finishStats() {

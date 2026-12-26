@@ -5,6 +5,7 @@
  * كل النصوص والقطع SVG أصلية؛ لا أصول من أي لعبة تجارية. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var D = window.MONOPOLY_DATA, M = window.MONOPOLY, NET = window.MONO_NET;
   var app = document.getElementById("app");
   var params = new URLSearchParams(location.search);
@@ -13,17 +14,12 @@
   if (params.get("tv") === "1" || (window.innerWidth >= 1600 && params.get("tv") !== "0"))
     document.body.setAttribute("data-tv", "1");
 
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>\"]/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(t) { return window.ALAAB_UTIL.esc(t); } /* يضيف هروب ' أيضًا */
   function fmt(n) { return Number(Math.round(n || 0)).toLocaleString("en-US"); }
   function money(n) { return fmt(n) + " ألف"; }
   function arNum(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function $(s, r) { return (r || document).querySelector(s); }
-  function toast(msg) {
-    var t = document.getElementById("toast");
-    t.textContent = msg; t.hidden = false;
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 4200);
-  }
+  function toast(msg) { AU.toast(msg, { selector: "#toast", ms: 4200 }); }
   function snd(name) { try { if (window.ALAAB_AUDIO && ALAAB_AUDIO.play) ALAAB_AUDIO.play(name); } catch (e) {} }
   function uid() { return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
   function cleanName(s, fb) { s = String(s || "").replace(/\s+/g, " ").trim().slice(0, 24); return s || fb; }
@@ -312,7 +308,7 @@
       ["١ · اشترِ وطوّر", "قف عند حي واشتره، ثم طوّره: فيلا ← عمارة ← برج ← معلم الحي. امتلاك نصف الجهة أو كلها يرفع الإيجار."],
       ["٢ · دورة السوق", "كل جولة حالة سوق: ركود/استقرار/نمو/ازدهار تضرب الإيجارات والأسعار — والمؤشرات تخبرك بالجولة القادمة. اشترِ في الركود وابنِ قبل الازدهار."],
       ["٣ · عوائد وسيولة", "كل لفة: راتب + عوائد محفظتك − صيانة مبانيك. راقب سيولتك: رهن وتمويل وتفاوض ومزاد أدواتك. التفاوض لازم يشمل أصلًا وقيمة أي طرف لا تتجاوز ضعف الآخر + ١٥٠ (لا هدايا). التعثر الحقيقي يعيد هيكلتك بحزمة ٢٠٠ ثم ١٠٠ ثم بلا حزمة، والانسحاب خروج نهائي بلا سيولة."],
-      ["٤ · الفوز بالثروة", "عند نهاية الجولات أو الوقت: الأعلى ثروة يفوز. المتأخر يأخذ دعم سيولة وخصم تطوير، وبادئ الجولة يدوّر بينكم."]
+      ["٤ · الفوز بالثروة", "عند نهاية الجولات أو الوقت: الأعلى ثروة يفوز. الثروة = النقد − رصيد التمويل + قيمة الأصول (الحي بسعره + ٩٠٪ من كلفة مبانيه، والمرهون بنصف سعره). تساوت الثروة؟ النقد الأعلى يحسم، وتساويا معًا = تعادل معلن بلا فائز وهمي. السيولة المعروضة = نقد + رهن متاح + ٥٥٪ من كلفة المباني عند بيعها + حد تمويل متاح (حتى ٤٥٪ من سعر الأصول غير المرهونة + ٢٥٪ من كلفة مبانيها، بسقف ٦٥٠، وفائدة ٦٪ كل جولة). من ثروته أقل من ٦٢٪ من المتصدر بعد الجولة الثانية يأخذ دعم ٩٠ ألف وخصم تطوير ٢٠٪، وبادئ الجولة يدوّر، والمقاعد بعد الأول تبدأ بتعويض نقدي صغير."]
     ];
     return '<section class="panel"><h2>كيف تُلعب؟</h2><div class="guide-grid">' +
       steps.map(function (x) { return "<div><h3>" + x[0] + "</h3><p>" + x[1] + "</p></div>"; }).join("") +

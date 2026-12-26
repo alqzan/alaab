@@ -1,10 +1,11 @@
 /* «شفرة ألعاب» — أدوات مشتركة بين الجوال والشاشة: اللوحة، النصوص، السجل، الإعدادات، الأصوات. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var C = window.SHAFRA_CFG; if (!C || !C.on) return;
   var E = window.SHAFRA, W = window.SHAFRA_WORDS, params = new URLSearchParams(location.search);
   document.documentElement.classList.add("shf"); document.title = C.name;
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var AV = E.AV;
   var TEAM = { r: { n: "الأحمر", s: "◆" }, b: { n: "الأزرق", s: "●" } };
   /* لكل نوع شكل مع اللون، فما نعتمد على اللون وحده */
@@ -96,18 +97,18 @@
   function parseOwn(t) { return String(t).split(/[\n,،؛;]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 400); }
   function setMsg(b) { var k = b.getAttribute("data-set"), v = b.getAttribute("data-v"); return { a: "set", k: k, v: k === "pack" || k === "mode" ? v : k === "major" ? v === "1" : +v }; }
 
-  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
+  function qr(text) { return AU.qrSvg(text, 6, 24); }
   function keep() { var s = ""; ["ps", "mq", "local"].forEach(function (k) { if (params.get(k)) s += "&" + k + "=" + encodeURIComponent(params.get(k)); }); return s; }
   function joinUrl(code, k, i) { var srv = i && window.WshNet ? WshNet.ns("shf").chanServerPart(code, i) : "";
     return location.origin.replace(/^null$/, "file://") + location.pathname.replace(/[^/]*$/, C.page) + "?room=" + code + keep() + (k || i ? "#" + [k ? "k=" + k : "", i ? "i=" + i : ""].filter(Boolean).join("&") + srv : ""); } // r/j اعتماد خادم الغرفة في الـfragment متى جهز
-  function toast(t) { var el = document.getElementById("s-toast"); if (!el) { el = document.createElement("div"); el.id = "s-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
+  function toast(t) { AU.toast(t, { createId: "s-toast", ms: 2600 }); }
   function wake() { var lock = null, ask = function () { if (document.hidden || !navigator.wakeLock || lock && !lock.released) return; try { navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} }; ask(); document.addEventListener("visibilitychange", ask); document.addEventListener("pointerdown", ask); }
 
   /* ---- أصوات قصيرة: الشاشة أو جوال المضيف. الكشف نفسه للكل، فما يفضح شي قبل اللون ---- */
   var AC = null, mute = false; try { mute = localStorage.getItem("shf_mute") === "1"; } catch (e) {}
   function ac() { if (mute) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } }
   document.addEventListener("pointerdown", function () { ac(); });
-  function tone(f, at, d, g, type) { var _g = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate() : 1; if (!_g) return; g = (g || .15) * _g; var c = ac(); if (!c || c.state !== "running") return; var o = c.createOscillator(), a = c.createGain(), t = c.currentTime + at; o.type = type || "triangle"; o.frequency.value = f; a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g || .15, t + .02); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + d + .05); }
+  function tone(f, at, d, g, type) { if (!mute) AU.tone(f, d, type || "triangle", g || .15, at); }
   var SFX = { clue: function () { tone(523, 0, .16); tone(784, .12, .28); }, good: function () { tone(659, 0, .14); tone(988, .1, .26); }, miss: function () { tone(294, 0, .3); }, black: function () { tone(196, 0, .6, .22, "sawtooth"); tone(110, .35, 1, .2, "sawtooth"); }, win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .14, .4); }); } };
   var SW = { nom: function () { tone(880, 0, .06, .06); }, turn: function () { tone(392, 0, .12, .08); tone(523, .09, .16, .08); } };
   function sounds(a, b) { // من نسخة لنسخة

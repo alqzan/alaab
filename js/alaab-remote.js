@@ -298,7 +298,7 @@
     if (!dir || e.shiftKey) return;
     /* الكتابة: ◀▶ للمؤشر، و▲▼ تخرج من حقل سطر واحد لأقرب عنصر (لا Tab بالريموت).
        textarea والأرقام/القوائم تبقى أسهمها لها. */
-    var leave = typing && dir[1] && t.tagName === "INPUT" && !t.hasAttribute("list") &&
+    var leave = typing && dir[1] && t.tagName === "INPUT" && (!t.hasAttribute("list") || document.documentElement.getAttribute("data-tv") === "1") && /* 25: حقل datalist (أسماء برا) كان يحبس ريموت TV بلا Tab؛ خارج TV تبقى أسهم الاقتراحات */
       !/^(number|range|date|time|datetime-local|month|week)$/.test(t.type || "");
     if (typing && !leave) return;
     var list = candidates();
@@ -337,4 +337,32 @@
   function init() { statusEl(); hadFocus = true; focusFirst(); announce(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+})();
+
+/* 25: حالة انقطاع/عودة موحدة لكل الصفحات (كانت الغرف فقط تُظهرها وبعضها
+   صامتًا في الردهة؛ قياس 25-offline: لا شريط في 12/12 صفحة عينة).
+   حارس مفرد يمنع الازدواج عند اجتماع majlis-nav وalaab-remote. */
+(function () {
+  "use strict";
+  if (window.__alaabNetBanner) return; window.__alaabNetBanner = true;
+  var el = null, hideT = 0;
+  function show(ok) {
+    if (!document.body) return;
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "alaab-net-banner"; el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.className = "alaab-net-banner" + (ok ? " ok" : "");
+    el.textContent = ok ? "رجع الاتصال ✓"
+      : "انقطع الاتصال — اللعب على هذا الجهاز يكمل، والغرف تعيد الاتصال أول ما يرجع النت";
+    el.hidden = false;
+    clearTimeout(hideT);
+    hideT = setTimeout(function () { if (el) el.hidden = true; }, ok ? 3500 : 8000); /* لا يحجب أسفل الشاشة طوال جلسة محلية بلا نت */
+  }
+  window.addEventListener("offline", function () { show(false); });
+  window.addEventListener("online", function () { show(true); });
+  /* لا شريط عند الفتح بلا نت: اللعب المحلي مقصود بلا اتصال والغرف تعرض
+     حالتها بنفسها؛ الشريط لانقطاع يحدث أثناء الجلسة فقط. */
 })();

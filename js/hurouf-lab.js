@@ -3,12 +3,13 @@
    يستخدم نفس الأسئلة والحروف من HU_DATA / HU_ENGINE، وكل منطقه هنا بدون ما يلمس اللعبة الأصلية. */
 (function () {
   "use strict";
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
   var E = window.HU_ENGINE, D = window.HU_DATA;
   // مدمج داخل hurouf.html (بدون class="lab" على body): نايم لين يختارون «ثلاث جهات/مستعمرات» من إعدادات حروف وألوف،
   // والتبديل يصير بنفس الصفحة (كان ينتقل لصفحة ثانية = الشاشة توقف وتعيد التحميل). بصفحته المستقلة hurouf-lab.html شغّال دايماً
   var EMB = !document.body.classList.contains("lab"), on = !EMB;
   var $ = function (s) { return document.querySelector(s); };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return AU.esc(s); } /* ALAAB_UTIL */
   var COL = ["#3b82f6", "#f97316", "#16a34a", "#a855f7", "#ec4899", "#0d9488"];
   var DEFN = ["فريق الصقور", "فريق النخيل", "فريق الدلّة", "فريق الكبسة", "فريق الهيل", "فريق السنافر"];
   var R3 = 0.8660254, COLN = ["الأزرق", "البرتقالي", "الأخضر"];

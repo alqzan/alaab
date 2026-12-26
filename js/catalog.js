@@ -322,7 +322,7 @@
      خرجوا قبل النهاية بقينا على نفس الخانة بخيارات صريحة: استكمال /
      تخطي / إعادة القائمة من الأول / إنهاء القائمة. الخروج وحده لا يقدّم. */
   var qBtn = document.getElementById("queuebtn"), qBar = document.getElementById("queuebar");
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(t) { return window.ALAAB_UTIL.esc(t); } /* يضيف هروب ' أيضًا */
   function cardOf(href) { return cards.filter(function (a) { return a.getAttribute("href") === href; })[0] || null; }
   function nameOf(href) { var a = cardOf(href); return a ? a.querySelector("h2").textContent.trim() : href; }
   function paintQueue(msg, force) {

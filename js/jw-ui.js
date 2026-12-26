@@ -1,7 +1,8 @@
 /* «جولات» — أدوات مشتركة بين شاشة التلفزيون والجوال: الخريطة، أشكال «سرعة البديهة»، الرسمات، المطابقة. */
 (function () {
   "use strict";
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var AU = window.ALAAB_UTIL; /* esc/shuffle/qr/toast/tone المشتركة */
+  var esc = AU.esc;
   var AVS = { "@dabb": "ضب", "@jerboa": "جربوع", "@dove": "حمامة", "@dukhal": "دخل", "@fennec": "حصني", "@camel": "بعير", "@falcon": "صقر", "@cat": "قطو", "@oryx": "مها", "@gazelle": "غزال", "@horse": "حصان", "@wolf": "ذيب", "@hedgehog": "قنفذ", "@turtle": "سلحفاة", "@bee": "نحلة", "@owl": "بومة", "@dolphin": "دلفين", "@leopard": "نمر", "@hoopoe": "هدهد", "@goat": "تيس", "@sheep": "خروف", "@rabbit": "أرنب", "@hubara": "حبارى", "@hamour": "هامور", "@ibex": "وعل" }; // (1.44) كلها رسم بنفس أسلوب الضب والجربوع بدل إيموجي الجهاز
   function AV(av) {
     av = String(av == null ? "" : av);
