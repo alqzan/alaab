@@ -7,11 +7,11 @@
     WE = "غرب أوروبا", SO = "جنوب أوروبا", EE = "شرق أوروبا", NE = "شمال أوروبا", AF = "أفريقيا جنوب الصحراء", NM = "أمريكا الشمالية", CM = "أمريكا الوسطى والكاريبي", SM = "أمريكا الجنوبية", OC = "أوقيانوسيا";
   var L = [
     ["SA", "السعودية", 24.0, 45.0, A, AP, "المملكة العربية السعودية|saudi|ksa|سعودية"], ["AE", "الإمارات", 24.0, 54.0, A, AP, "الامارات|uae|emirates|دبي|ابوظبي"], ["KW", "الكويت", 29.3, 47.6, A, AP, "kuwait"],
-    ["BH", "البحرين", 26.0, 50.55, A, AP, "bahrain"], ["QA", "قطر", 25.3, 51.2, A, AP, "qatar"], ["OM", "عُمان", 21.0, 57.0, A, AP, "عمان|oman|سلطنة عمان"], ["YE", "اليمن", 15.5, 47.5, A, AP, "yemen|يمني"],
-    ["IQ", "العراق", 33.0, 44.0, A, LV, "iraq"], ["SY", "سوريا", 35.0, 38.5, A, LV, "syria|سورية"], ["LB", "لبنان", 33.9, 35.9, A, LV, "lebanon"], ["JO", "الأردن", 31.0, 36.5, A, LV, "jordan|الاردن"], ["PS", "فلسطين", 31.9, 35.2, A, LV, "palestine"],
+    ["BH", "البحرين", 26.0, 50.55, A, AP, "bahrain"], ["QA", "قطر", 25.3, 51.2, A, AP, "qatar"], ["OM", "عُمان", 21.0, 57.0, A, AP, "oman|سلطنة عمان"], ["YE", "اليمن", 15.5, 47.5, A, AP, "yemen|يمني"],
+    ["IQ", "العراق", 33.0, 44.0, A, LV, "iraq"], ["SY", "سوريا", 35.0, 38.5, A, LV, "syria|سورية"], ["LB", "لبنان", 33.9, 35.9, A, LV, "lebanon"], ["JO", "الأردن", 31.0, 36.5, A, LV, "jordan|الاردن|عمان"], ["PS", "فلسطين", 31.9, 35.2, A, LV, "palestine"],
     ["EG", "مصر", 26.5, 30.0, F, NA, "egypt"], ["MA", "المغرب", 31.8, -7.1, F, NA, "morocco"], ["DZ", "الجزائر", 28.0, 2.6, F, NA, "algeria"], ["TN", "تونس", 34.0, 9.5, F, NA, "tunisia"], ["LY", "ليبيا", 27.0, 17.0, F, NA, "libya"], ["SD", "السودان", 15.5, 30.0, F, NA, "sudan"],
     ["TR", "تركيا", 39.0, 35.0, A, WA, "turkey|turkiye|تركية"], ["IR", "إيران", 32.0, 53.0, A, WA, "ايران|iran|persia|فارس"], ["GE", "جورجيا", 42.0, 43.5, A, CA, "georgia"], ["AM", "أرمينيا", 40.2, 45.0, A, CA, "ارمينيا|armenia"], ["AZ", "أذربيجان", 40.3, 47.7, A, CA, "اذربيجان|azerbaijan"],
-    ["KZ", "كازاخستان", 48.0, 67.0, A, CE, "kazakhstan"], ["UZ", "أوزبكستان", 41.4, 64.6, A, CE, "uzbekistan|اوزبكستان"], ["AF", "أفغانستان", 33.9, 67.7, A, CE, "افغانستان|afghanistan"],
+    ["KZ", "كازاخستان", 48.0, 67.0, A, CE, "kazakhstan"], ["UZ", "أوزبكستان", 41.4, 64.6, A, CE, "uzbekistan|اوزبكستان"], ["AF", "أفغانستان", 33.9, 67.7, A, SA, "افغانستان|afghanistan"],
     ["IN", "الهند", 22.0, 79.0, A, SA, "india"], ["PK", "باكستان", 30.0, 70.0, A, SA, "pakistan"], ["BD", "بنغلاديش", 23.7, 90.3, A, SA, "bangladesh"], ["LK", "سريلانكا", 7.8, 80.7, A, SA, "sri lanka|srilanka"], ["NP", "نيبال", 28.4, 84.1, A, SA, "nepal"],
     ["CN", "الصين", 35.0, 103.0, A, EA, "china"], ["JP", "اليابان", 36.5, 138.0, A, EA, "japan"], ["KR", "كوريا الجنوبية", 36.5, 127.8, A, EA, "كوريا|korea|south korea"], ["TW", "تايوان", 23.7, 121.0, A, EA, "taiwan"], ["MN", "منغوليا", 46.8, 103.0, A, EA, "mongolia"],
     ["TH", "تايلاند", 15.0, 101.0, A, SE, "thailand|تايلند"], ["VN", "فيتنام", 16.0, 107.0, A, SE, "vietnam"], ["ID", "إندونيسيا", -2.5, 118.0, A, SE, "اندونيسيا|indonesia"], ["MY", "ماليزيا", 4.2, 102.0, A, SE, "malaysia"], ["SG", "سنغافورة", 1.35, 103.8, A, SE, "singapore"],
@@ -44,7 +44,7 @@
     ["TD", "تشاد", 15.5, 18.7, F, AF, "chad"], ["KM", "جزر القمر", -11.9, 43.3, F, AF, "comoros"], ["CG", "الكونغو", -0.7, 15.2, F, AF, "congo|brazzaville"], ["CD", "الكونغو الديمقراطية", -2.9, 23.7, F, AF, "dem. rep. congo|drc|kinshasa"],
     ["DJ", "جيبوتي", 11.8, 42.6, F, AF, "djibouti"], ["GQ", "غينيا الاستوائية", 1.7, 10.5, F, AF, "eq. guinea|equatorial guinea"], ["SZ", "إسواتيني", -26.5, 31.5, F, AF, "eswatini|swaziland|سوازيلاند"], ["GA", "الغابون", -0.8, 11.6, F, AF, "gabon"],
     ["GM", "غامبيا", 13.4, -15.4, F, AF, "gambia"], ["GN", "غينيا", 10.9, -10.9, F, AF, "guinea"], ["GW", "غينيا بيساو", 12.0, -15.0, F, AF, "guinea-bissau"], ["LS", "ليسوتو", -29.6, 28.2, F, AF, "lesotho"],
-    ["LR", "ليبيريا", 6.4, -9.4, F, AF, "liberia"], ["MW", "مالاوي", -13.3, 34.3, F, AF, "malawi"], ["ML", "مالي", 17.6, -4.0, F, AF, "mali"], ["MR", "موريتانيا", 20.3, -10.3, F, AF, "mauritania"],
+    ["LR", "ليبيريا", 6.4, -9.4, F, AF, "liberia"], ["MW", "مالاوي", -13.3, 34.3, F, AF, "malawi"], ["ML", "مالي", 17.6, -4.0, F, AF, "mali"], ["MR", "موريتانيا", 20.3, -10.3, F, NA, "mauritania"],
     ["MU", "موريشيوس", -20.3, 57.6, F, AF, "mauritius"], ["NA", "ناميبيا", -22.6, 17.1, F, AF, "namibia"], ["NE", "النيجر", 17.6, 8.1, F, AF, "niger"], ["RW", "رواندا", -1.9, 29.9, F, AF, "rwanda"],
     ["ST", "ساو تومي وبرينسيبي", 0.2, 6.6, F, AF, "sao tome and principe|são tomé and principe"], ["SC", "سيشل", -4.7, 55.5, F, AF, "seychelles"], ["SL", "سيراليون", 8.5, -11.8, F, AF, "sierra leone"], ["SS", "جنوب السودان", 7.3, 30.0, F, AF, "s. sudan|south sudan"],
     ["TG", "توغو", 8.6, 0.8, F, AF, "togo"], ["ZM", "زامبيا", -13.1, 27.8, F, AF, "zambia"], ["ZW", "زيمبابوي", -19.0, 29.2, F, AF, "zimbabwe"],
@@ -57,7 +57,7 @@
   L.forEach(function (c) { M[c[0]] = { c: c[0], n: c[1], lat: c[2], lon: c[3], cont: c[4], reg: c[5], al: c[6] ? c[6].toLowerCase().split("|") : [] }; ORD.push(c[0]); });
   window.FD_COUNTRIES = M; window.FD_CORDER = ORD;
   function flag(c) { return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65, 0x1F1E6 + c.charCodeAt(1) - 65); }
-  function norm(s) { return String(s || "").toLowerCase().replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim(); }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim(); }
   /* مسافة الدائرة الكبرى (كم) واتجاه البوصلة من أ إلى ب (درجات، 0 = شمال) */
   function dist(a, b) {
     var R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r, h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);

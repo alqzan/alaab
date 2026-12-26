@@ -103,3 +103,101 @@ label.mk-lab{display:block;margin:10px 0 4px;font-weight:700;color:#d9ecec}
 .mk-alert{background:rgba(229,72,77,.18);border:2px solid #e5484d;color:#ffe3e3;border-radius:16px;
   padding:10px 14px;font-weight:900;line-height:1.7;margin:10px 0}
 .mk-opt[aria-pressed="true"]{outline:4px solid var(--mk-gold);outline-offset:2px}
+
+/* «وزّع يا الحبيب» فقط (mkd-): صناديق بتوكنات مرئية + كشف مقارنة — هوية DESIGN.md */
+.mkd-head{text-align:center;margin:6px 0 2px}
+.mkd-round{display:inline-block;background:rgba(242,179,61,.16);border:2px solid var(--mk-gold);
+  color:var(--mk-cream);border-radius:999px;padding:.15em 1em;font-weight:900;font-size:.95rem}
+.mkd-theme{font-family:var(--th-display,"Thmanyah Serif Display",serif);font-size:clamp(1.7rem,5.5vw,2.6rem);
+  font-weight:900;line-height:1.35;margin:.25em 0 .1em;color:var(--mk-cream);overflow-wrap:anywhere}
+.mkd-status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.mkd-chip{background:rgba(11,42,50,.65);border:2px solid var(--mk-line);border-radius:999px;
+  padding:.35em .8em;font-weight:700;font-size:.9rem;color:#d9ecec;flex:1 1 42%;text-align:center}
+.mkd-chip.done{border-color:var(--mk-gold);color:var(--mk-cream)}
+.mkd-role{border-radius:18px;padding:12px 16px;margin:12px 0;text-align:center;line-height:1.7;
+  font-size:1.2rem;font-weight:900;border:2px solid var(--mk-gold);background:rgba(242,179,61,.14)}
+.mkd-role.pred{border-color:#35c4d8;background:rgba(53,196,216,.14)}
+.mkd-role small{display:block;font-size:.98rem;font-weight:700;color:#d9ecec}
+.mkd-boxes{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+@media(min-width:760px){.mkd-boxes{grid-template-columns:repeat(3,1fr)}}
+.mkd-box{background:rgba(255,246,233,.07);border:2px solid var(--mk-line);border-radius:20px;
+  padding:14px;text-align:center}
+.mkd-box .bn{font-size:1.3rem;font-weight:900;line-height:1.5;min-height:1.5em;overflow-wrap:anywhere}
+.mkd-pips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:22px;margin:10px auto;max-width:190px}
+.mkd-pips i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd98a,var(--mk-gold) 60%,#c98a1b);
+  border:2px solid #92400e;box-sizing:border-box}
+.mkd-pips i.off{background:transparent;border:2px dashed rgba(255,246,233,.35)}
+.mkd-ctl{display:flex;align-items:center;justify-content:center;gap:12px}
+.mkd-ctl button{width:52px;height:52px;border-radius:50%;border:none;background:var(--mk-gold);
+  color:#4a3203;font-size:1.5rem;font-weight:900;cursor:pointer;flex:none}
+.mkd-ctl button:disabled{opacity:.35;cursor:not-allowed}
+.mkd-ctl .val{font-size:2.1rem;font-weight:900;min-width:1.6ch;text-align:center;line-height:1}
+.mkd-sum{text-align:center;font-size:1.25rem;font-weight:900;margin:12px 0}
+.mkd-sum .pill{display:inline-block;border-radius:999px;padding:.3em 1.2em;border:2px solid var(--mk-line);
+  background:rgba(11,42,50,.65);color:#d9ecec}
+.mkd-sum.ok .pill{border-color:#2fd27e;color:var(--mk-cream);background:rgba(47,210,126,.18)}
+.mkd-sum.bad .pill{border-color:var(--mk-coral);color:#ffe3e3;background:rgba(255,107,74,.16)}
+.mkd-lock{display:flex;justify-content:center;margin:6px 0 2px}
+.mkd-lock .mk-btn{min-width:min(320px,85%);font-size:1.2rem}
+.mkd-hint{text-align:center;color:#cfe4e2;line-height:1.8;margin:8px 0}
+.mkd-pay{margin:14px 0 2px;text-align:center}
+.mkd-pay summary{cursor:pointer;color:#cfe4e2;font-weight:700;min-height:44px;display:flex;
+  align-items:center;justify-content:center}
+.mkd-pay p{color:#d9ecec;line-height:1.9;margin:6px auto;max-width:640px}
+.mkd-reveal{border:2px solid var(--mk-line);border-radius:20px;padding:14px 16px;margin:12px 0;
+  background:rgba(11,42,50,.45)}
+.mkd-reveal h3{margin:.1em 0 .6em;font-size:1.25rem;text-align:center}
+.mkd-reveal h3 .gain{color:var(--mk-gold)}
+.mkd-rrow{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:center;
+  padding:8px 4px;border-top:2px solid rgba(255,246,233,.14);text-align:center}
+.mkd-rrow.head{border-top:none;color:#cfe4e2;font-weight:700;font-size:.92rem}
+.mkd-rrow .bn{font-weight:900;text-align:start;overflow-wrap:anywhere}
+.mkd-rrow .num{font-size:1.45rem;font-weight:900}
+.mkd-rrow .hit{background:rgba(242,179,61,.2);border:2px solid var(--mk-gold);color:var(--mk-cream);
+  border-radius:999px;padding:.1em .7em;font-weight:900;min-width:3.2em}
+@media(max-width:480px){.mkd-rrow{grid-template-columns:1.3fr .8fr .8fr auto;gap:5px}
+  .mkd-rrow .num{font-size:1.2rem}}
+@media(min-width:1600px){.mkd-theme{font-size:3rem}.mkd-box .bn{font-size:1.5rem}
+  .mkd-ctl button{width:60px;height:60px}.mkd-role{font-size:1.35rem}}
+
+/* ===== visual-final/group-b: لعب فعلي 390/1920 ===== */
+.mk-home { min-height: 44px; display: inline-flex; align-items: center; }
+.mk-cover { max-width: 720px; margin: 8vh auto; display: grid; justify-items: center; gap: 14px; padding: 36px 24px; }
+.mk-cover .mk-btn { min-width: min(420px, 88%); font-size: 1.25rem; }
+/* جوال: العنوان والنص كانا يبتلعان الشاشة واللعبة تحت الطيّ */
+@media (max-width: 640px) {
+  h1.mk-title { font-size: clamp(36px, 11vw, 54px); }
+  .mk-sub { line-height: 1.65; }
+  .mk-card { padding: 16px; margin: 10px 0; border-radius: 20px; }
+  .mk-row .mk-btn { flex: 1 1 44%; }
+  .mk-road .cell { min-height: 48px; }
+  .mk-team { padding: 10px 12px; } .mk-team .pts { font-size: 2rem; }
+  .mk-wrap { padding-bottom: 84px; } /* زر الصوت العائم لا يغطي آخر إجراء */
+}
+/* تلفزيون: ما كان فيه أي تدرّج — نفس مقاسات الجوال على 1920 */
+@media (min-width: 1600px) {
+  body { font-size: 20px; }
+  .mk-wrap { max-width: 1500px; padding-inline: 3.5vw; }
+  h1.mk-title { font-size: clamp(64px, 5vw, 96px); }
+  .mk-btn { min-height: 64px; font-size: 1.3rem; padding-inline: 1.8em; }
+  .mk-btn.small { min-height: 56px; font-size: 1.1rem; }
+  .mk-card { padding: 28px; }
+  input.mk-in { min-height: 64px; font-size: 1.3rem; }
+  .mk-road .cell { min-height: 84px; font-size: .95rem; } .mk-road .cell b { font-size: 1.3rem; }
+  .mk-team .pts { font-size: 3.6rem; } .mk-team .nm { font-size: 1.5rem; }
+  .mk-home { min-height: 56px; font-size: 1.2rem; }
+  .mk-opt { min-height: 84px; font-size: 1.35rem; }
+}
+@media (min-width: 1100px) {
+  .mk-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+  .mk-home-grid .mk-card { margin: 14px 0; }
+}
+
+/* «ازهلني» فقط (mki-): سؤال أوضح، خيارات لمس أكبر، وكشف يميّز التطابق من عدمه */
+.mki-round{font-weight:900;color:var(--mk-gold);margin:.2em 0}
+.mki-q{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.4;margin:.25em 0;overflow-wrap:anywhere}
+.mki-opts .mk-opt{min-height:64px;font-size:1.15rem;overflow-wrap:anywhere}
+.mki-match{border-color:#2fd27e;background:rgba(47,210,126,.16)}
+.mki-miss{border-color:var(--mk-line);opacity:.92}
+@media(max-width:640px){.mki-opts{grid-template-columns:1fr 1fr}.mki-opts .mk-opt{min-height:60px;padding:12px 8px}}
+@media(min-width:1600px){.mki-q{font-size:3rem}.mki-opts .mk-opt{min-height:92px;font-size:1.4rem}}

@@ -61,6 +61,24 @@
     if (Store.get(K.bank, null)) Store.set(K.bank, bank);
     Store.set("mak_bank_ver", 4);
   }
+  /* bank v5 (v208-19): إصلاحات جودة «من أنا؟» تصل البنوك المحفوظة —
+     تُزامَن البطاقة من الافتراضي فقط إذا بقي جوابها كما هو (لم يحرّرها المستخدم)،
+     وبطاقات المستخدم الخاصة والمحذوفة لا تُلمس */
+  if (Store.get("mak_bank_ver", 1) < 5) {
+    var def5 = {};
+    clone(window.DEFAULT_QUESTIONS).forEach(function (q) { def5[q.id] = q; });
+    var fix5 = {};
+    (window.MAK_QUALITY_V5 || []).forEach(function (id) { fix5[id] = 1; });
+    bank.forEach(function (q) {
+      var d = def5[q.id];
+      if (!d || q.answer !== d.answer) return;
+      if (fix5[q.id]) { q.clues = d.clues; q.explain = d.explain; }
+      if (!String(q.extra || "").trim() || q.extra === q.explain) q.extra = d.extra;
+      if (!String(q.source || "").trim() || String(q.source).trim() === "معلومة عامة") q.source = d.source;
+    });
+    if (Store.get(K.bank, null)) Store.set(K.bank, bank);
+    Store.set("mak_bank_ver", 5);
+  }
   function saveBank() { Store.set(K.bank, bank); }
   function findQ(id) { for (var i = 0; i < bank.length; i++) if (bank[i].id === id) return bank[i]; return null; }
 
@@ -68,7 +86,7 @@
   var defaultSettings = {
     format: "2",            // "players" | "2".."6"
     names: DEFAULT_NAMES.slice(),
-    rounds: 8,
+    rounds: 6, // افتراضي قصير (2.08 متعة): ٨ كانت تطيل تشغيل المضيف؛ ٨+ بالخطّاط/طول الجلسة
     level: 2,
     cats: CATS.map(function (c) { return c.id; }),
     answerMode: "turn",     // turn | open
@@ -76,7 +94,7 @@
     timer: false, timerSec: 45, sound: true
   };
   var settings = Object.assign(clone(defaultSettings), Store.get(K.settings, {}) || {});
-  (function () { var P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; var pick = function (k, m) { return m[P[k]]; }; if (P.teams) { settings.format = String(Math.min(6, P.teams.length)); settings.names = P.teams.concat((settings.names || []).slice(P.teams.length)); } settings.level = pick("level", { easy: 1, mix: 2, hard: 3 }); settings.rounds = pick("length", { short: 5, normal: 8, long: 12 }); settings.timerSec = pick("time", { fast: 30, normal: 45, slow: 60 }); })(); // إعدادات المجلس
+  (function () { var P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; var pick = function (k, m) { return m[P[k]]; }; if (P.teams) { settings.format = String(Math.min(6, P.teams.length)); settings.names = P.teams.concat((settings.names || []).slice(P.teams.length)); } settings.level = pick("level", { easy: 1, mix: 2, hard: 3 }); settings.rounds = pick("length", { short: 4, normal: 6, long: 10 }); settings.timerSec = pick("time", { fast: 30, normal: 45, slow: 60 }); })(); // إعدادات المجلس
   (function () { var FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT) { var t = FT.slice(0, 6); settings.format = String(t.length); settings.names = t.concat((settings.names || []).slice(t.length)); } })(); // فرق بطولة ألعاب
   (function () { var W = window.MAJLIS_WHO && MAJLIS_WHO(); if (!W) return; var t = W.names.slice(0, 6); settings.format = W.kind === "players" && t.length === 2 ? "players" : String(t.length); settings.names = t.concat((settings.names || []).slice(t.length)); })(); // «مين بيلعب؟» من «ألعاب»
   if (["players", "2", "3", "4", "5", "6"].indexOf(String(settings.format)) < 0) settings.format = "2"; settings.format = String(settings.format);
@@ -96,7 +114,7 @@
       Store.set("mak_cats_v", 2);
     }
   })();
-  settings.rounds = Math.min(30, Math.max(3, Math.round(+settings.rounds) || 8));
+  settings.rounds = Math.min(30, Math.max(3, Math.round(+settings.rounds) || 6));
   settings.level = [1, 2, 3].indexOf(+settings.level) >= 0 ? +settings.level : 2;
   settings.modes = Object.assign(clone(defaultSettings.modes), settings.modes || {});
   for (var ni = 0; ni < 6; ni++) if (typeof settings.names[ni] !== "string") settings.names[ni] = DEFAULT_NAMES[ni];
@@ -563,6 +581,14 @@
       '<button class="btn ghost" data-act="end-confirm" title="إنهاء اللعبة">✕<span class="lbl"> إنهاء</span></button></div></div>';
   }
 
+  /* صناديق الكشف: لا صندوق فارغ (extra فاضية في 76 بطاقة) ولا «مصدر» وهمي (معلومة عامة) */
+  function infoGridHTML(q) {
+    var h = '<div class="info-grid"><div class="info"><h4>الشرح</h4><p>' + esc(q.explain) + '</p></div>';
+    if (String(q.extra || "").trim()) h += '<div class="info"><h4>معلومة إضافية</h4><p>' + esc(q.extra) + '</p></div>';
+    if (String(q.source || "").trim() && String(q.source).trim() !== "معلومة عامة") h += '<div class="info"><h4>المصدر</h4><p>' + esc(q.source) + '</p></div>';
+    return h + "</div>";
+  }
+
   function vGame() {
     var p = game.plan[game.idx], q = findQ(p.qid), r = game.round;
     if (!q) return '<section class="screen"><div class="panel"><p>تعذر العثور على سؤال هذه الجولة (ربما حُذف من البنك).</p></div><div class="hostbar"><button class="btn primary" data-act="skip">تخطي الجولة</button></div></section>';
@@ -579,9 +605,7 @@
         ? '<div class="award good">' + esc(game.teams[r.winner].name) + " + " + r.points + " " + pointsWord(r.points) + " (بعد المعلومة " + r.revealed + ")</div>"
         : '<div class="award muted">محد جابها — ما فيه نقاط بهذي الجولة</div>';
       inner = '<div class="reveal-box' + (freshDone ? " fresh" : "") + '"><div class="muted">الإجابة الصحيحة</div><div class="answer">' + esc(q.answer) + "</div>" + award +
-        '<div class="info-grid"><div class="info"><h4>الشرح</h4><p>' + esc(q.explain) + '</p></div>' +
-        '<div class="info"><h4>معلومة إضافية</h4><p>' + esc(q.extra) + '</p></div>' +
-        '<div class="info"><h4>المصدر</h4><p>' + esc(q.source) + "</p></div></div>" + rankingChips(game.teams) + "</div>";
+        infoGridHTML(q) + rankingChips(game.teams) + "</div>";
       var last = game.idx + 1 >= game.plan.length;
       bar = r.judge
         ? game.teams.map(function (t, i) { return '<button class="btn big award-btn" data-award="' + i + '" style="--team:' + t.color + '">✅ <span class="dot" style="background:' + t.color + '"></span>' + esc(t.name) + ' <b dir="ltr">+' + jp + "</b></button>"; }).join("") + '<button class="btn big" data-award="-1">❌ محد جابها</button>'
@@ -619,13 +643,13 @@
     if (!q) return '<section class="screen">' + head + '<div class="hostbar"><button class="btn primary" data-act="finish">عرض النتائج</button></div></section>';
     if (f.stage === "wager") {
       var rows = game.teams.map(function (t, i) {
-        var max = Math.max(0, t.score);
+        var max = Math.ceil(Math.max(0, t.score) / 2); // سقف رهان النهائية: نصف الرصيد (تجربة 24)
         return '<div class="wager" style="--team:' + t.color + '"><div><b>' + esc(t.name) + '</b> <span class="muted">— الرصيد ' + t.score + "</span></div>" +
           '<div class="w-controls"><label class="muted" for="wager-' + i + '">الرهان</label><input id="wager-' + i + '" type="number" min="0" max="' + max + '" value="' + f.wagers[i] + '" data-wager="' + i + '">' +
-          '<button class="btn small ghost" data-wager-set="' + i + ':0">0</button><button class="btn small ghost" data-wager-set="' + i + ":" + Math.floor(max / 2) + '">النصف</button>' +
+          '<button class="btn small ghost" data-wager-set="' + i + ':0">0</button><button class="btn small ghost" data-wager-set="' + i + ":" + Math.floor(max / 2) + '">الربع</button>' +
           '<button class="btn small ghost" data-wager-set="' + i + ":" + max + '">الكل</button></div></div>';
       }).join("");
-      return '<section class="screen">' + head + '<div class="panel scroll"><h2 class="gold">حدّدوا رهاناتكم</h2><p class="muted">كل فريق يراهن بعدد من نقاطه (حتى رصيده الحالي). الإجابة الصحيحة تضيف الرهان، والخاطئة تخصمه.</p>' +
+      return '<section class="screen">' + head + '<div class="panel scroll"><h2 class="gold">حدّدوا رهاناتكم</h2><p class="muted">كل فريق يراهن بعدد من نقاطه (حتى نصف رصيده الحالي). الإجابة الصحيحة تضيف الرهان، والخاطئة تخصمه.</p>' +
         '<div class="wager-list" style="margin-top:10px">' + rows + '</div></div><div class="hostbar"><button class="btn primary big" data-act="final-start">اعتماد الرهانات وبدء السؤال</button></div></section>';
     }
     if (f.stage === "play") {
@@ -647,8 +671,7 @@
     return '<section class="screen">' + topbarHTML('<span class="pill gold-pill">الجولة النهائية</span><span class="pill">' + esc(catName(q.cat)) + "</span>") + board +
       '<article class="qcard golden"><div class="reveal-box">' +
       '<div class="muted">الإجابة الصحيحة</div><div class="answer">' + esc(q.answer) + "</div>" +
-      '<div class="info-grid"><div class="info"><h4>الشرح</h4><p>' + esc(q.explain) + '</p></div><div class="info"><h4>معلومة إضافية</h4><p>' + esc(q.extra) + '</p></div>' +
-      '<div class="info"><h4>المصدر</h4><p>' + esc(q.source) + "</p></div></div>" +
+      infoGridHTML(q) +
       '<div class="status gold">سجّل نتيجة كل فريق بالضغط على ✓ أو ✗ في بطاقته أعلى الشاشة</div></div></article>' +
       '<div class="hostbar"><button class="btn primary big" data-act="final-apply"' + (allMarked ? "" : " disabled") + ">اعتماد النتائج وإعلان الفائز</button></div></section>";
   }
@@ -892,7 +915,7 @@
       case "final-start":
         if (!game || game.status !== "final" || game.final.stage !== "wager") break;
         document.querySelectorAll("[data-wager]").forEach(function (inp) {
-          var i = +inp.getAttribute("data-wager"), max = Math.max(0, game.teams[i].score);
+          var i = +inp.getAttribute("data-wager"), max = Math.ceil(Math.max(0, game.teams[i].score) / 2);
           game.final.wagers[i] = Math.min(max, Math.max(0, Math.floor(+inp.value || 0)));
         });
         game.final.stage = "play"; game.final.revealed = Math.max(1, game.final.revealed); freshClue = 0; SFX.reveal(); commit(); break;
@@ -925,8 +948,9 @@
       case "download-export":
         try {
           var blob = new Blob([JSON.stringify(bank, null, 1)], { type: "application/json" });
-          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "min-akoon-questions.json";
+          var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = "min-akoon-questions.json";
           document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
         } catch (e) { toast("تعذر التنزيل — استخدم النسخ"); }
         break;
       case "do-import": doImport(); break;
@@ -1024,7 +1048,7 @@
     else if (el.hasAttribute("data-opt")) { collectNames(); settings[el.getAttribute("data-opt")] = el.checked; saveSettings(); render(); }
     else if (el.hasAttribute("data-team-name")) { collectNames(); saveSettings(); }
     else if (el.hasAttribute("data-wager")) {
-      var i = +el.getAttribute("data-wager"), max = Math.max(0, game.teams[i].score);
+      var i = +el.getAttribute("data-wager"), max = Math.ceil(Math.max(0, game.teams[i].score) / 2);
       var v = Math.min(max, Math.max(0, Math.floor(+el.value || 0))); el.value = v; game.final.wagers[i] = v; saveGame();
     }
     else if (el.id === "import-file" && el.files && el.files[0]) {

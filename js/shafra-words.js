@@ -54,3 +54,14 @@ if(api.packs.dera){var w=api.packs.dera.w;api.packs.dera.w=w.filter(function(x){
   var synAdd = [['قط','قطة'],['سمك','سمكة'],['دجاج','دجاجة'],['هاتف','جوال'],['طائرة','طيارة'],['رز','أرز'],['حليب','لبن'],['زبدة','سمن'],['ملك','سلطان'],['ملكة','أميرة'],['معلم','أستاذ'],['شرطي','ضابط'],['بائع','تاجر'],['طيار','قبطان'],['جراح','طبيب'],['ممرض','مسعف'],['طريق','شارع'],['كتاب','مجلد'],['باب','بوابة'],['نهر','جدول'],['ليمون','ليموناضة'],['طويل','قصير'],['ثقيل','خفيف'],['جاف','رطب'],['ناعم','خشن'],['حاد','لين'],['شفاف','معتم'],['مضيء','مظلم'],['واسع','ضيق'],['عميق','سطحي'],['ممتلئ','فارغ'],['نظيف','متسخ'],['جميل','قبيح'],['شجاع','جبان'],['كريم','بخيل'],['صادق','كاذب'],['هادئ','صاخب'],['أسود','أبيض'],['ذهبي','فضي']];
   if (Array.isArray(api.syn)) api.syn = api.syn.concat(synAdd); else if (typeof api.syn === 'string') api.syn += '|' + synAdd.map(function (p) { return p.join(' '); }).join('|');
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* موجة بصرية 2026-12-25 (cn): «حجاز/قصيم/باحة/جوف» بديرتنا مكررة مع صيغ «الـ» بالأساسية
+   (نفس المكان بصيغتين)، وكلمات syn غير الموجودة بأي حزمة تُحذف من مجموعاتها. */
+(function (root) {
+  var api = root.SHAFRA_WORDS || (typeof module !== 'undefined' ? module.exports : null); if (!api || !api.packs) return;
+  if (api.packs.dera) api.packs.dera.w = api.packs.dera.w.filter(function (w) { return ['حجاز','قصيم','باحة','جوف'].indexOf(w) < 0; });
+  if (Array.isArray(api.syn)) {
+    var pool = {}; Object.keys(api.packs).forEach(function (k) { api.packs[k].w.forEach(function (w) { pool[w] = 1; }); });
+    api.syn = api.syn.map(function (g) { return g.filter(function (w) { return pool[w]; }); }).filter(function (g) { return g.length > 1; });
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

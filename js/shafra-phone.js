@@ -7,12 +7,13 @@
   document.body.classList.add("phone", "s-phone");
   var code = String(params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), ME = "shf_me_v1" + (params.get("p") ? "_" + params.get("p") : ""), me = {}; try { me = JSON.parse(localStorage.getItem(ME) || "{}") || {}; } catch (e) {}
   if (typeof me !== "object" || Array.isArray(me)) me = {}; if (!me.rooms || typeof me.rooms !== "object" || Array.isArray(me.rooms)) me.rooms = {}; if (typeof me.name !== "string") me.name = ""; if (U.AV.indexOf(me.av) < 0) me.av = U.AV[E.rand(U.AV.length)]; if (!me.size) me.size = 2;
-  function saveMe() { var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
+  function saveMe() { /* (P2-4) مقعد/سرّ دعوة كل غرفة ينتهي بعد ٦ ساعات من آخر نشاط فيها؛ المنتهي يُمسح عند أي حفظ/فتح */ var now = Date.now(); Object.keys(me.rooms).forEach(function (c) { var r = me.rooms[c]; if (c === code && r) r.exp = now + 6 * 36e5; else if (!r || !(r.exp > now)) delete me.rooms[c]; }); var k = Object.keys(me.rooms); if (k.length > 6) k.slice(0, k.length - 6).forEach(function (c) { if (c !== code) delete me.rooms[c]; }); try { localStorage.setItem(ME, JSON.stringify(me)); } catch (e) {} }
+  Object.keys(me.rooms).forEach(function (c) { var r = me.rooms[c]; if (r && r.exp && !(r.exp > Date.now())) delete me.rooms[c]; }); // منتهٍ عند الفتح لا يُبعث
   var V = null, endsAt = 0, room = null, cl = null, ring = null, tstat = "connecting", mode = "wait", err = "", sheet = "", armed = "", bak = null, part = null, to = null, seat = null, busy = false, home = false, wide = false;
   var cover = false, clueW = "", clueN = 1, warned = "", holdT = null, holdI = -1, dirty = false, late = 0, marks = { r: -1, m: [] };
   try { cover = sessionStorage.getItem("shf_cover") === "1"; var mk = JSON.parse(sessionStorage.getItem("shf_marks") || "null"); if (mk && Array.isArray(mk.m)) marks = mk; } catch (e) {}
   var hosting = params.get("host") === "1" && RM.load() && RM.load().code === code && RM.load().mode === "phone";
-  var fpIn = ""; // بصمة مضيف مؤكدة (QR/محفوظة/يدوية) — بلا بصمة ما نبدأ الاتصال
+  var fpIn = "", invIn = "", lastHs = 0; // بصمة مضيف (هوية) + سرّ دعوة (إذن وقناة) + ختم مضيف ضد إعادة الرسائل
   function send(o) { if (room) room.local(o); else if (cl) cl.send(o); }
   function act(m) { m.pn = V.pn; send({ t: "act", m: m }); if (m.a === "clue" && cl && !room) sent = { m: m, r: V.round }; }
   /* التلميح لو انرسل والمضيف مقطوع: ينعاد أول ما يرجع، والرقم pn يمنع يتكرر أو يوصل متأخر لدور ثاني */
@@ -20,36 +21,42 @@
   function resend(m) { if (!sent) return; if (m.round !== sent.r || m.pn !== sent.m.pn || m.phase !== "CLUE") { sent = null; return; } if (Date.now() - sentAt > 1500) { sentAt = Date.now(); send({ t: "act", m: sent.m }); } }
 
   function onMsg(m) {
+    if (m.hs != null) { if (!Number.isSafeInteger(m.hs) || m.hs <= lastHs) return; lastHs = m.hs; if (seat) { seat.hs = m.hs; saveMe(); } }
     if (m.t === "state") {
+      if (seat && m.k && seat.fp !== m.k) { seat.fp = m.k; fpIn = m.k; }
+      if (!room && m.i && invIn && m.i !== invIn) { invIn = m.i; if (seat) { seat.inv = invIn; saveMe(); } if (cl) { cl.close(); cl = null; setTimeout(startClient, 1600); } }
       if (V && m.seq < V.seq && !room) return; var old = V; V = m; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.rest || 0);
       if (!old || old.phase !== m.phase || old.turn !== m.turn) { armed = ""; if (m.phase !== "LOBBY") { if (sheet !== "log") sheet = ""; } if (m.phase === "CLUE") { clueN = 1; clueW = ""; warned = ""; } }
       if (old && old.pn !== m.pn) endHold(); if (marks.r !== m.round) { marks = { r: m.round, m: [] }; keepMarks(); }
       if (room) { if (old && old.phase !== "OVER") U.honor(m); U.sounds(old, m); if (old && !m.paused && old.paused) home = false; }
       if (m.phase === "OVER" && old && old.phase !== "OVER" && old.phase !== "LOBBY") { late = Date.now() + (m.win.why === "black" ? 2400 : 1300); setTimeout(render, late - Date.now() + 20); if (navigator.vibrate && m.win.why === "black") try { navigator.vibrate([200, 100, 400]); } catch (e) {} }
       ring.state(m); render(); resend(m);
-    } else if (m.t === "nojoin") { if (mode !== "kicked") { mode = "join"; V = null; if (busy || !err && me.name && hosting) { busy = false; doJoin(); } render(); } }
+    } else if (m.t === "badinv") { busy = false; err = "رابط الدعوة منتهي أو تغيّر — امسح الباركود الحالي أو اكتب سرّ الدخول الجديد"; mode = "needfp"; V = null; render(); }
+    else if (m.t === "nojoin") { if (mode !== "kicked") { mode = "join"; V = null; if (busy || !err && me.name && hosting) { busy = false; doJoin(); } render(); } }
     else if (m.t === "err") { busy = false; sent = null; if (mode === "in") U.toast(m.m); else { err = m.m; mode = "join"; render(); } }
-    else if (m.t === "kicked") { mode = "kicked"; V = null; render(); } else if (m.t === "closed") { mode = "closed"; V = null; render(); }
-    else if (m.t === "bak") bak = m.e; else if (m.t === "part") part = m; else if (ring) ring.msg(m);
+    else if (m.t === "kicked") { mode = "kicked"; V = null; if (ring) ring.drop(); render(); } else if (m.t === "closed") { mode = "closed"; V = null; if (ring) ring.drop(); render(); }
+    else if (m.t === "bak") bak = m; else if (m.t === "part") part = m; else if (ring) ring.msg(m);
   }
-  function doJoin() { busy = true; send({ t: "join", name: me.name, av: me.av, pub: seat.pub }); }
+  function doJoin() { busy = true; send({ t: "join", name: me.name, av: me.av, pub: seat.pub, inv: invIn }); }
   function keepMarks() { try { sessionStorage.setItem("shf_marks", JSON.stringify(marks)); } catch (e) {} }
 
   /* ---------------- التشغيل ---------------- */
   function boot() {
     if (!N.ok) { mode = "nocrypto"; render(); return; }
     fpIn = hostPrint() || (me.rooms[code] && me.rooms[code].fp) || "";
-    var go = function () { if (fpIn && seat && seat.fp !== fpIn) { seat.fp = fpIn; me.rooms[code] = seat; saveMe(); } ring = RM.ring(code + (params.get("p") ? "_" + params.get("p") : ""), seat, send); ring.onChange(function () { render(); }); if (hosting) startHost(); else if (fpIn) startClient(); else { mode = "needfp"; render(); } };
-    if (me.rooms[code] && me.rooms[code].priv) { seat = me.rooms[code]; go(); return; }
+    invIn = inviteIn() || (me.rooms[code] && me.rooms[code].inv) || "";
+    var go = function () { if (seat && (fpIn && seat.fp !== fpIn || invIn && seat.inv !== invIn)) { if (fpIn) seat.fp = fpIn; if (invIn) seat.inv = invIn; me.rooms[code] = seat; saveMe(); } ring = RM.ring(code + (params.get("p") ? "_" + params.get("p") : ""), seat, send); ring.onChange(function () { render(); }); if (hosting) startHost(); else if (invIn) startClient(); else { mode = "needfp"; render(); } };
+    if (me.rooms[code] && me.rooms[code].priv) { seat = me.rooms[code]; lastHs = seat.hs || 0; go(); return; }
     N.newKeys().then(function (k) { seat = { pid: N.rid(16), priv: k.priv, pub: k.pub }; me.rooms[code] = seat; saveMe(); go(); });
   }
-  function startClient() { cl = RM.client(code, seat, fpIn, { onMsg: onMsg, onStatus: function (s) { tstat = s; net(); }, onNeed: function (pub, raw) {
+  function startClient() { cl = RM.client(code, seat, fpIn, { inv: invIn, hello: { t: "hello", inv: invIn }, seq0: seat.sq || 0, onSeq: function (q) { seat.sq = q; saveMe(); }, onMsg: onMsg, onStatus: function (s) { tstat = s; net(); }, onNeed: function (pub, raw) {
     // الوارث يطلب مفتاح فك النسخة: ما نعطيه إلا لو المضيف ساكت عندنا إحنا بعد
     if (!part || part.pub !== pub || !cl || Date.now() - cl.last() < RM.T.quiet) return;
-    N.shared(seat, pub).then(function (k) { return N.seal(k, { k: part.k }, "part"); }).then(function (e) { raw({ t: "part", pub: seat.pub, e: e }); }).catch(function () {});
+    N.shared(seat, pub).then(function (k) { return N.seal(k, { share: part.share, kid: part.kid }, "part"); }).then(function (e) { raw({ t: "part", pub: seat.pub, e: e }); }).catch(function () {});
   } }); }
   /* بصمة المضيف من الـfragment فقط — query يمر عبر خوادم/سجلات فلا يُقبل منها */
   function hostPrint() { return (location.hash.match(/[#&]k=([A-Za-z0-9]{12})/) || [])[1] || ""; }
+  function inviteIn() { return (location.hash.match(/[#&]i=([A-Z0-9]{10})/) || [])[1] || ""; }
   function startHost() {
     var R = RM.load(), fresh = Date.now() - R.at < 15000; R.local = R.local || seat.pid;
     var run = function () {
@@ -63,12 +70,12 @@
   function lost() { if (room) { room.close(); room = null; } RM.drop(); hosting = false; V = null; mode = "wait"; render(); startClient(); }
   setInterval(function () { // المضيف ساكت ٣٠ ث: لو النسخة عندي أستلم الغرفة
     if (room || !cl || mode !== "in" || !V || !cl.last()) return; var q = Date.now() - cl.last();
-    if (bak && q > RM.T.take && !to && !document.hidden) to = RM.takeover(code, { pid: seat.pid, priv: seat.priv, pub: seat.pub }, bak, function () { cl.close(); location.replace(location.pathname + "?room=" + code + "&host=1" + (params.get("p") ? "&p=" + params.get("p") : "") + U.keep()); });
+    if (bak && q > RM.T.take && !to && !document.hidden) to = RM.takeover(code, { pid: seat.pid, priv: seat.priv, pub: seat.pub }, bak, function () { cl.close(); location.replace(location.pathname + "?room=" + code + "&host=1" + (params.get("p") ? "&p=" + params.get("p") : "") + U.keep()); }, invIn);
     if (to && q < 5000) { to.close(); to = null; }
   }, 1000);
 
   /* ---------------- الواجهة ---------------- */
-  function status() { if (!room && !fpIn && mode !== "kicked" && mode !== "closed") return "⚠️ بلا بصمة مضيف ما ندخل: أي جهاز يدّعي الغرفة يقدر يرد عليك — اكتب البصمة الظاهرة على الشاشة أو امسح QR"; if (tstat === "offline") return "🔴 ما فيه إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع…"; if (tstat === "reconnecting") return "🟡 انقطع الاتصال — جاري إعادة الاتصال تلقائياً…"; if (tstat === "badkey") return "🔴 الرمز قديم. امسح الباركود من جديد"; if (mode === "in" && !room && cl && cl.last() && Date.now() - cl.last() > 12000) return "🟡 انقطع المضيف، ننتظره شوي…"; return ""; }
+  function status() { if (!room && !invIn && mode !== "kicked" && mode !== "closed") return "⚠️ بلا سرّ دخول ما ندخل: اكتب سرّ الدخول الظاهر على الشاشة أو امسح الباركود"; if (tstat === "offline") return "🔴 ما فيه إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع…"; if (tstat === "reconnecting") return "🟡 انقطع الاتصال — جاري إعادة الاتصال تلقائياً…"; if (tstat === "badkey") return "🔴 الرمز قديم. امسح الباركود من جديد"; if (mode === "in" && !room && cl && cl.last() && Date.now() - cl.last() > 12000) return "🟡 انقطع المضيف، ننتظره شوي…"; return ""; }
   function net() { var e = $("#s-net"); if (e) { e.textContent = status(); e.hidden = !e.textContent; } }
   setInterval(net, 1500);
   setInterval(function () { var t = $("#s-time"); if (!t || !V || V.hold) return; t.textContent = U.clock(endsAt - Date.now()); t.classList.toggle("hot", endsAt - Date.now() < 11000); }, 250);
@@ -87,7 +94,7 @@
     var c = U.team(V, t, function (p) { return p.cap; })[0], g = U.team(V, t, function (p) { return !p.cap; }), m = V.me, L = V.phase === "LOBBY";
     return '<div class="s-side ' + t + '"><h3><i>' + U.TEAM[t].s + "</i>" + U.TEAM[t].n + '</h3><div class="s-slot"><small>الكابتن</small>' + (c ? man(c) : L ? '<button type="button" class="s-seat" data-seat="' + t + '1">+ أنا الكابتن</button>' : "") + '</div><div class="s-slot"><small>المخمّنون</small>' + g.map(man).join("") + (L && !(m.team === t && !m.cap) ? '<button type="button" class="s-seat" data-seat="' + t + '0">+ أخمّن هنا</button>' : "") + "</div></div>";
   }
-  function qrBox() { var url = U.joinUrl(V.code, V.k); return '<div class="s-qr">' + (V.k ? U.qr(url) : "") + '<div><b class="s-code" dir="ltr">' + esc(V.code) + '</b><small>امسحوا الباركود، أو اكتبوا الرمز + بصمة المضيف <b dir="ltr">' + esc(V.k || "") + '</b></small>' + btn("copy", "📋 انسخ الرابط", "sm") + "</div></div>"; }
+  function qrBox() { var url = U.joinUrl(V.code, V.k, V.i); return '<div class="s-qr">' + (V.k ? U.qr(url) : "") + '<div><b class="s-code" dir="ltr">' + esc(V.code) + '</b><small>امسحوا الباركود، أو اكتبوا الرمز + سرّ الدخول <b dir="ltr">' + esc(V.i || "") + '</b></small>' + btn("copy", "📋 انسخ الرابط", "sm") + "</div></div>"; }
   function vLobby() {
     var h = V.me.host, free = V.players.filter(function (p) { return !p.team; }), n = V.players.length;
     if (sheet === "set" && h) return '<section class="s-sheet"><h2>الإعدادات</h2>' + U.settings(V) + U.custom(V) + btn("close", "تمام", "go big") + "</section>";
@@ -149,7 +156,7 @@
   function vHome() { return '<section class="home mj-home" data-mjhome="cn"><h1 class="logo mj-title">' + U.cfg.name + "<small>غرفة " + esc(code) + "</small></h1>" + MAJLIS_HOME.acts({ key: "cn", resume: { a: 'data-a="goon"', t: "كمّل الغرفة" }, start: { a: 'data-a="newroom"' } }) + "</section>"; }
   function screen() {
     if (home) return vHome(); if (mode === "join") return vJoin();
-    if (mode === "needfp") return '<section class="s-join"><h1>' + U.cfg.name + '</h1><p>غرفة <b dir="ltr">' + esc(code) + '</b></p><form id="s-fpf" autocomplete="off"><label for="s-fpin">بصمة المضيف (١٢ خانة، ظاهرة على الشاشة جنب الرمز)</label><input id="s-fpin" maxlength="14" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="Ab3dEf6hJk9m">' + (err ? '<p class="s-err" role="alert">' + esc(err) + "</p>" : "") + '<button class="btn go big" type="submit">تحقق وادخل</button></form><p class="s-dim">بدون البصمة أي جهاز يعرف الرمز يقدر يدّعي أنه المضيف — عشان كذا ما ندخل بالرمز وحده. أو امسح الباركود من الشاشة.</p></section>';
+    if (mode === "needfp") return '<section class="s-join"><h1>' + U.cfg.name + '</h1><p>غرفة <b dir="ltr">' + esc(code) + '</b></p><form id="s-fpf" autocomplete="off"><label for="s-fpin">سرّ الدخول (١٠ خانات، ظاهر على الشاشة جنب الرمز)</label><input id="s-fpin" maxlength="14" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="K7WD3F9H2M">' + (err ? '<p class="s-err" role="alert">' + esc(err) + "</p>" : "") + '<button class="btn go big" type="submit">تحقق وادخل</button></form><p class="s-dim">بدون سرّ الدخول ما أحد يقدر يدخل الغرفة ولو عرف رمزها — عشان كذا ما ندخل بالرمز وحده. أو امسح الباركود من الشاشة.</p></section>';
     if (mode !== "in" || !V) return '<section class="s-msg"><div>' + { wait: "🔑", check: "🔑", kicked: "👋", closed: "🚪", nocrypto: "🔒" }[mode] + "</div><h2>" + { wait: "ندخل الغرفة " + esc(code) + "…", check: "نتأكد من الغرفة…", kicked: "المضيف أخرجك من الغرفة", closed: "انقفلت الغرفة", nocrypto: "افتح الموقع برابط https" }[mode] + "</h2>" + (mode === "kicked" || mode === "closed" ? btn("tohome", "الصفحة الأولى", "go") : "") + "</section>";
     if (V.phase === "LOBBY") return vLobby(); if (V.phase === "OVER" && Date.now() >= late) return vOver(); return vGame();
   }
@@ -195,7 +202,7 @@
       case "nopen": act({ a: "pen", i: -1 }); break; case "cover": cover = !cover; try { sessionStorage.setItem("shf_cover", cover ? "1" : "0"); } catch (x) {} render(); break;
       case "menu": case "log": case "qr": case "set": sheet = d.a; render(); break; case "close": sheet = ""; render(); break; case "mute": U.setMute(!U.muted()); render(); break;
       case "own": var ow = U.parseOwn($("#s-own").value), okw = E.cleanCustom(ow); $("#s-own").blur(); act({ a: "set", k: "custom", v: okw }); if (okw.length >= 25) U.toast("انحفظت " + okw.length + " كلمة" + (ow.length > okw.length ? "، وشلنا " + (ow.length - okw.length) + " (مكررة أو طويلة أو أكثر من كلمة)" : "")); break;
-      case "copy": try { navigator.clipboard.writeText(U.joinUrl(V.code, V.k)).then(function () { U.toast("انسخ الرابط"); }, function () { U.toast("ما قدرت أنسخ"); }); } catch (x) { U.toast("ما قدرت أنسخ"); } break;
+      case "copy": try { navigator.clipboard.writeText(U.joinUrl(V.code, V.k, V.i)).then(function () { U.toast("انسخ الرابط"); }, function () { U.toast("ما قدرت أنسخ"); }); } catch (x) { U.toast("ما قدرت أنسخ"); } break;
       case "wide": sheet = ""; render(); goWide(); break; case "tohome": case "home": toHome(); break; case "goon": home = false; if (V && V.paused) act({ a: "resume" }); render(); break;
       case "newroom": arm("newroom", function () { if (room) room.close(true); setTimeout(function () { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); }, 750); }); U.toast("تنقفل الغرفة الحالية. اضغط مرة ثانية"); break;
     }
@@ -206,7 +213,7 @@
   document.addEventListener("input", function (e) { if (e.target.id === "s-cw") { clueW = e.target.value; warned = ""; err = ""; var w = $("#s-warn"); if (w) w.hidden = true; } });
   document.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (e.target.id === "s-fpf") { var fpv = $("#s-fpin").value.replace(/[^A-Za-z0-9]/g, ""); if (fpv.length !== 12) { err = "البصمة ١٢ خانة — انسخها من الشاشة مثل ما هي"; render(); return; } fpIn = fpv; err = ""; if (seat) { seat.fp = fpIn; me.rooms[code] = seat; saveMe(); } mode = "wait"; render(); startClient(); return; }
+    if (e.target.id === "s-fpf") { var fpv = $("#s-fpin").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (fpv.length !== 10) { err = "سرّ الدخول ١٠ خانات — انسخه من الشاشة مثل ما هو"; render(); return; } invIn = fpv; err = ""; if (seat) { seat.inv = invIn; me.rooms[code] = seat; saveMe(); } if (cl) { cl.close(); cl = null; } mode = "wait"; render(); startClient(); return; }
     if (e.target.id === "s-jf") { me.name = $("#s-jn").value.trim(); if (!me.name) { err = "اكتب اسمك"; render(); return; } err = ""; saveMe(); doJoin(); render(); return; }
     if (e.target.id !== "s-cf") return; clueW = $("#s-cw").value;
     var r = E.TX.check(clueW, V.words.filter(function (w, i) { return !V.open[i]; })); // التنبيه يطلع هنا بس: ما ينرسل لأحد
@@ -214,6 +221,11 @@
   });
   /* لوحة المفاتيح ما تغطي التلميح: ارتفاع الصفحة = الجزء الظاهر فعلاً */
   var vv = window.visualViewport; function vh() { document.documentElement.style.setProperty("--s-vh", (vv ? vv.height : window.innerHeight) + "px"); if (vv && document.activeElement && document.activeElement.id === "s-cw") window.scrollTo(0, 0); U.fit(); } if (vv) { vv.addEventListener("resize", vh); vv.addEventListener("scroll", vh); } window.addEventListener("resize", vh); vh();
+  /* المفتاح ما يبقى مكشوفًا عند تبديل التطبيق/قفل الشاشة/مكالمة: تغطية فورية
+     ولا تنفك إلا بضغطة الكابتن «أظهرها» (لقطة مبدّل التطبيقات ما تفضح الألوان) */
+  function autoCover() { if (cover || !V || !live() || !ring || !ring.key()) return; cover = true; try { sessionStorage.setItem("shf_cover", "1"); } catch (x) {} render(); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) autoCover(); });
+  window.addEventListener("pagehide", autoCover); window.addEventListener("blur", autoCover);
   window.SHAFRA_PHONE = { room: null, view: function () { return V; }, key: function () { return ring ? ring.key() : ""; } };
   U.wake(); render(); boot();
 })();

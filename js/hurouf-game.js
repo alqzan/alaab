@@ -31,9 +31,11 @@
     function answerSecs() { return st.decider && S.final7 ? 7 : S.time; }
 
     function fresh(roundNo, roundWins, points, firstTurn, mlog, mid) {
-      return { phase: "board", board: newBoard(), turn: firstTurn, round: roundNo, wins: roundWins || [0, 0], points: points || [0, 0], cur: null, winPath: null, winTeam: -1, decider: false, paused: false, timeLeft: 0, readyLeft: 0, openLeft: 0, resultLeft: 0, log: [], mlog: mlog || [], mid: mid || Date.now() };
+      return { phase: "board", board: newBoard(), turn: firstTurn, first: firstTurn, round: roundNo, wins: roundWins || [0, 0], points: points || [0, 0], cur: null, winPath: null, winTeam: -1, decider: false, paused: false, timeLeft: 0, readyLeft: 0, openLeft: 0, resultLeft: 0, log: [], mlog: mlog || [], mid: mid || Date.now() };
     }
-    if (!st) { st = fresh(1, [0, 0], [0, 0], 0); }
+    /* عدالة: بادئ الجولة الأولى عشوائي (كان فريق 0 دائمًا؛ محاكاة ادعاء 5×5
+       تعطي البادئ ~56٪ — docs/v208/02-fairness.md)، ثم يتبدل كل جولة */
+    if (!st) { st = fresh(1, [0, 0], [0, 0], Math.random() < .5 ? 0 : 1); }
     else if (st.phase === "answering" || st.phase === "open") st.paused = true;
     else if (st.phase === "ready") st.paused = false; // مرحلة «جاهزين» ما فيها زر استئناف، فلا نجمّدها
 
@@ -167,12 +169,12 @@
     function next() {
       if (st.phase === "result") { st.resultLeft = 0; afterResult(); return; }
       if (st.phase === "roundwin") {
-        var firstTurn = (st.round % 2) === 0 ? 0 : 1;
+        var firstTurn = st.first != null ? 1 - st.first : ((st.round % 2) === 0 ? 0 : 1);
         st = fresh(st.round + 1, st.wins, st.points, firstTurn, st.mlog, st.mid); say("start"); changed(); return;
       }
     }
     function rematch() {
-      st = fresh(1, [0, 0], [0, 0], 0); say("start"); changed();
+      st = fresh(1, [0, 0], [0, 0], Math.random() < .5 ? 0 : 1); say("start"); changed();
     }
 
     /* ---------- الوقت ---------- */

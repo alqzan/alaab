@@ -47,8 +47,17 @@
     var fresh = list.filter(function (x) { return !isSeen(getAnswer(x)); });
     return fresh.length >= Math.max(1, min || 1) ? fresh : list;
   }
+  /* (P2-6) السؤال نفسه عبر البنوك (75 مجموعة متطابقة حرفياً): مفتاح q:
+     بنفس الذاكرة/الانتهاء، فتفضيل سؤال لم يُرَ نصّه في لعبة ثانية. */
+  function markQ(q) { var k = norm(q); if (!k) return; load(); mem["q:" + k] = Date.now(); save(); }
+  function isSeenQ(q) { var k = norm(q); return !!k && !!load()["q:" + k]; }
+  function preferQ(list, getQ, min) {
+    if (!list || !list.length) return list;
+    var fresh = list.filter(function (x) { return !isSeenQ(getQ(x)); });
+    return fresh.length >= Math.max(1, min || 1) ? fresh : list;
+  }
   function count() { return Object.keys(load()).length; }
   function clear() { mem = {}; try { if (root.localStorage) root.localStorage.removeItem(KEY); } catch (e) {} }
-  var api = { norm: norm, mark: mark, markMany: markMany, isSeen: isSeen, prefer: prefer, count: count, clear: clear };
+  var api = { norm: norm, mark: mark, markMany: markMany, isSeen: isSeen, prefer: prefer, markQ: markQ, isSeenQ: isSeenQ, preferQ: preferQ, count: count, clear: clear };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ALAAB_SEEN = api;
 })(typeof window !== "undefined" ? window : globalThis);

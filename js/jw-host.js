@@ -59,7 +59,7 @@
     var tries = [function (x) { return inPack(x) && fresh(x) && (!level || x.l === level); }, function (x) { return inPack(x) && fresh(x); }, function (x) { return fresh(x) && (!level || x.l === level); }, fresh];
     var pool = [];
     for (var i = 0; i < tries.length && !pool.length; i++) pool = all.filter(tries[i]);
-    if (!pool.length) { S.used[type] = used = []; pool = all.slice(); }
+    if (!pool.length) { var lastId = used[used.length - 1]; S.used[type] = used = []; pool = all.length > 1 ? all.filter(function (x) { return x.id !== lastId; }) : all.slice(); } // نفاد البنك: ما نعيد آخر عنصر لُعب فورًا
     if (!pool.length) return null;
     var it = pickOne(pool); used.push(it.id); return JSON.parse(JSON.stringify(it));
   }
@@ -198,6 +198,20 @@
   function playOn(p) { return !!p && p.online; }
   function phoneOn(p) { return !!p && p.online && !p.tv; }
   function isLead(p) { return !!p && S.teams[p.team] && S.teams[p.team].lead === p.id; }
+  /* نافذة اقتراحات محمية: القائد ما يعتمد قبل ما زملاؤه يقترحون (أو تنتهي النافذة)
+     — أسرع إصبع ما يلغي التشاور. تنفتح بدري إذا اقترح كل المتصلين. */
+  function sugWinMs(k) { return k === "snap" ? 5000 : Math.min(10000, Math.round(dur(k) * 250)); }
+  /* قفل فريق واحد لكل الشاشات (قائد/زملاء/تلفزيون): ينفتح بانتهاء النافذة أو اقتراح كل الزملاء المتصلين */
+  function teamLockLeft(i) {
+    if (solo() || S.phase !== "play" || !S.okAt) return 0;
+    var leadId = S.teams[i] && S.teams[i].lead;
+    var others = onlineIn(i).filter(function (x) { return x.id !== leadId && !x.tv; });
+    if (!others.length) return 0;
+    var sg = (S.sug && S.sug["t" + i]) || [];
+    if (others.every(function (x) { return sg.some(function (y) { return y.by === x.id; }); })) return 0;
+    return Math.max(0, S.okAt - Date.now());
+  }
+  function leadLockLeft(p) { return isLead(p) ? teamLockLeft(p.team) : 0; }
   function smallestTeam() {
     var n = S.settings.teamsN, c = [], i; for (i = 0; i < n; i++) c[i] = 0;
     S.players.forEach(function (p) { if (p.team >= 0 && p.team < n) c[p.team]++; });
@@ -218,6 +232,7 @@
       if (!p) {
         if (S.kicked.indexOf(pid) >= 0) { net.send(pid, { t: "kicked" }); return; }
         if (solo() && S.players.length >= SOLO_MAX) { net.send(pid, { t: "full", n: SOLO_MAX }); return; }
+        if (!solo() && S.players.length >= 24) { net.send(pid, { t: "full", n: 24 }); return; } // سقف أمان للفرق (v208)
         var tvp = S.players.filter(function (x) { return x.tv && x.name === name; })[0];
         if (tvp && S.kicked.indexOf(pid) < 0) { S.teams.forEach(function (t) { if (t.lead === tvp.id) t.lead = pid; }); tvp.id = pid; delete tvp.tv; tvp.av = av; tvp.online = true; ensureTeams(); sfx.join(); save(); render(); broadcast(); sendTo(tvp); return; }
         if (S.players.some(function (x) { return x.name === name; })) { var k = 2; while (S.players.some(function (x) { return x.name === name + " " + k; })) k++; name = name + " " + k; }
@@ -242,17 +257,39 @@
     else if (m.t === "rep") { if (cur() === "hl" && S.phase === "play" && S.flash && m.q === hlKey()) hlReport(S.item.st[S.stage].b.id, p.name); sendTo(p); }
     else if (m.t === "drawer") chooseDrawer(p, m.id);
   }
-  function onLeave(pid) { var p = player(pid); if (p) { p.online = false; render(); hlDone(); } }
+  /* انقطاع لاعب: القيادة تنتقل فورًا (لا بعد دورة الفحص)، ولو اكتملت الجولة
+     بانقطاع آخر غير مجيب — خصوصًا بلا مؤقّت (وين حنا/سفرة) — نمشي للكشف ولا تعلق */
+  function presenceChanged() {
+    var changed = false, now = Date.now();
+    /* الشبكة ما فيها onLeave: الحضور صمت ping (كل ٣ث). عتبة الانقطاع العامة ١٥ث
+       تبقى، لكن قائدًا صامتًا ٧ث أثناء اللعب يجمّد فريقه (لقطة مرحلتها ٨-١٤ث)
+       فتنتقل القيادة لزميل متصل دون إعلان انقطاعه */
+    if (S.phase !== "lobby" && S.phase !== "final") S.teams.forEach(function (t, i) {
+      var lp = player(t.lead);
+      if (lp && lp.online && !(S.phase === "play" && !lp.tv && now - (lastSeen[lp.id] || 0) > 7000)) return;
+      /* المرشّح لازم يكون حاضرًا فعلًا (ping حديث أو لاعب تلفزيون): لو الزميل صامت
+         مثل القائد، النقل له يبدّل القيادة رايح جاي كل فحص مع تنبيه كل مرة */
+      var on = onlineIn(i).filter(function (x) { return (!lp || x.id !== lp.id) && (x.tv || now - (lastSeen[x.id] || 0) <= 7000); })[0]; if (!on) return;
+      t.lead = on.id; changed = true; toast("👑 " + on.name + " صار قائد " + tInfo(i).name);
+    });
+    var doneNow = function () { return allIn() || (cur() === "draw" && drawAllDone()); };
+    if (S.phase === "play" && !S.flash && !doneNow() && !S.timer) {
+      /* بلا مؤقّت (وين حنا/سفرة بلا وقت): صامت ٧ث هو الحاجز الوحيد؟ يُعدّ منقطعًا
+         وتمشي الجولة بدل تعليق أبدي؛ الألعاب المؤقّتة ما تتأثر */
+      var silent = S.players.filter(function (p) { return p.online && !p.tv && now - (lastSeen[p.id] || 0) > 7000; });
+      if (silent.length) { silent.forEach(function (p) { p.online = false; });
+        if (doneNow()) changed = true; else silent.forEach(function (p) { p.online = true; }); }
+    }
+    if (S.phase === "play" && !S.flash && doneNow()) soon(function () { return !S.flash && doneNow(); }, 900);
+    return changed;
+  }
+  function onLeave(pid) { var p = player(pid); if (p && p.online) { p.online = false; presenceChanged(); save(); render(); broadcast(); hlDone(); } }
   setInterval(function () {
     var now = Date.now(), changed = false;
     S.players.forEach(function (p) { if (p.online && !p.tv && now - (lastSeen[p.id] || 0) > 15000) { p.online = false; changed = true; } });
-    // القائد طلع؟ أول واحد متصل من فريقه يصير القائد (عشان ما يوقف الفريق)
-    if (S.phase !== "lobby" && S.phase !== "final") S.teams.forEach(function (t, i) {
-      var lp = player(t.lead); if (lp && lp.online) return; var on = onlineIn(i)[0]; if (!on) return;
-      t.lead = on.id; changed = true; toast("👑 " + on.name + " صار قائد " + tInfo(i).name);
-    });
+    if (presenceChanged()) changed = true;
     if (changed) { save(); render(); broadcast(); hlDone(); }
-  }, 5000);
+  }, 2000);
 
   /* ================= مجرى الجلسة ================= */
   function planAll() { return S.settings.games.filter(function (k) { return !S.settings.off[k] && !(k === "draw" && solo()) && !(k === "hl" && !(window.JW_BANK || {}).hl); }); } // (1.27) بدون فرق (كل واحد لحاله) ما فيه لعبة رسم
@@ -355,7 +392,7 @@
   function hold(on) {
     var n = Date.now(), d;
     if (on && !S.paused) { if (S.timer) S.timer.left = Math.max(0, S.timer.endsAt - n); S.paused = true; S.pAt = n; }
-    else if (!on && S.paused) { d = S.pAt ? n - S.pAt : 0; S.paused = false; S.pAt = 0; if (S.timer) S.timer.endsAt = n + S.timer.left; if (S.t0) S.t0 += d; if (S.yr && S.yr.phEnd) S.yr.phEnd += d; }
+    else if (!on && S.paused) { d = S.pAt ? n - S.pAt : 0; S.paused = false; S.pAt = 0; if (S.timer) S.timer.endsAt = n + S.timer.left; if (S.t0) S.t0 += d; if (S.okAt) S.okAt += d; if (S.yr && S.yr.phEnd) S.yr.phEnd += d; }
     save(); render(); broadcast();
   }
   var lastTickSec = -1;
@@ -384,6 +421,7 @@
     var k = cur();
     S.ans = {}; S.sug = {}; S.stage = 0; S.flash = null; S.res = null; S.look = false; S.draw = {}; S.got = {}; S.solved = {}; S.gl = {}; S.lastG = {}; S.open = {}; S.qa = [{}, {}, {}]; S.hide = false;
     S.snap = S.teams.map(function (t) { return t.score; }); S.snapG = S.grp ? S.grp.score : null;
+    S.snapAw = JSON.parse(JSON.stringify({ aw: S.aw || {}, rwin: S.rwin || {}, drawCnt: S.drawCnt || {}, lastDrawer: S.lastDrawer || {} })); // إعادة الجولة ترجع العدّادات لما قبلها
     if (k === "quick") S.item = { st: [genQuick(level(0)), genQuick(level(1)), genQuick(level(2))] };
     else if (k === "quiz") { var q = pickItem("quiz", level()) || { id: "x", q: "؟", o: ["-", "-", "-", "-"], c: "gen", l: 1 }; var opts = q.o.slice(0, 4).map(function (t, i) { return { t: t, ok: i === 0 }; }); shuffle(opts); S.item = { id: q.id, q: q.q, c: q.c, l: q.l, opts: opts.map(function (o) { return o.t; }), ok: opts.map(function (o) { return o.ok; }).indexOf(true) }; }
     else if (k === "desc") { var sc = pickItem("desc", 0) || JSON.parse(JSON.stringify((window.JW_SCENES || [])[0])); S.item = { id: sc.id, n: sc.n, bg: sc.bg, it: sc.it, st: eyeQs(sc, level()) }; }
@@ -416,6 +454,7 @@
     else if (k === "order" && S.item && S.item.unk) { S.hide = true; setTimer(Math.round(UNK_SEC * pace())); }
     else if (k === "draw") { S.open = {}; Object.keys((S.item && S.item.boards) || {}).forEach(function (i) { if (!solo() && !members(+i).some(function (p) { return p.online && p.id !== S.drawers[i]; })) S.open[i] = 1; }); setTimer(drawDur()); }
     else setTimer(dur(k));
+    S.okAt = GM[k] && GM[k].mode === "lead" && !solo() ? Date.now() + sugWinMs(k) : 0;
     sfx.start();
   }
   function lookDur() { var L = level(); return Math.round((L >= 3 ? 8 : L === 2 ? 11 : 14) * pace()); }
@@ -509,13 +548,30 @@
     if (m === "tour") { var t = WH_TOUR[st.whLen]; ["world", "country", "radius", "final"].forEach(function (k, j) { for (i = 0; i < t[j]; i++) out.push(k); }); return out.slice(0, n); }
     for (i = 0; i < Math.min(len, n); i++) out.push(m === "nomove" || m === "limit" ? "world" : m); return out;
   }
+  /* خيارات تحدي الدول: الإجابة + ٤ من near البطاقة حصرًا (أقرب مشتّت — دولة المعلم المختلفة إن وجدت — دايمًا داخل،
+     والباقي من بقية near)؛ لو near ناقصة/تالفة نرتّب كل الدول بنفس قرب المنطقة/القارة/المسافة، ما فيه عشوائي بعيد.
+     بطاقة مستبعدة من تحدي الدول (exclude) ما لها خيارات أصلًا. */
+  function whOpts(c) {
+    if (!c || (c.exclude || []).indexOf("country") >= 0) return [];
+    var M = window.FD_COUNTRIES || {}, G = window.FD_GEO || {}, seen = {}, out = [], acc = (c.acceptCountries && c.acceptCountries.length) ? c.acceptCountries.slice() : [c.country];
+    acc.forEach(function (code) { seen[code] = 1; });
+    var near = (c.near || []).filter(function (code) { return M[code] && !seen[code] && (seen[code] = 1); });
+    near.slice(0, 1).concat(shuffle(near.slice(1))).slice(0, 5 - acc.length).forEach(function (code) { out.push(code); });
+    if (out.length < 5 - acc.length) {
+      var a = M[c.country], score = function (code) { var b = M[code]; return !a || !b ? -99 : (a.reg === b.reg ? 3 : 0) + (a.cont === b.cont ? 2 : 0) - (G.dist ? G.dist(a, b) / 4000 : 0); };
+      Object.keys(M).filter(function (code) { return code !== c.country && out.indexOf(code) < 0; })
+        .sort(function (x, y) { return score(y) - score(x) || (x < y ? -1 : 1); })
+        .forEach(function (code) { if (out.length < 5 - acc.length) out.push(code); });
+    }
+    return shuffle(acc.concat(out));
+  }
   function whSetup() {
     var pool = whPool(), used = S.used.wh || (S.used.wh = []), kind = whKinds()[S.ri] || "world", st = S.settings;
     if (!pool.length) pool = whAll(); if (!pool.length) return { id: "x", kind: kind, empty: 1 };
     var ss = S.whSess || (S.whSess = []); // مقاطع هالجلسة: ما تتكرر أبداً (حتى لو انتهت ذاكرة الجلسات السابقة)
-    /* تحدي الدول = تخمين دولة التصوير: بطاقة بلا shotCountry موثقة (wh41 إغوازو/wh42 نياغارا، معالم حدودية
-       وموضع كاميرا غير محسوم) ما تدخله لين تتوثق — وتبقى بأوضاع الدبوس (عالم/بدون تحرك/وقت محدود) بتقييم حدود الدولة. */
-    var ex = kind === "radius" || kind === "final", okc = function (c) { return (!ex || c.prec !== "country") && (kind !== "country" || !!c.shotCountry); };
+    /* تحدي الدول = تخمين دولة التصوير: بطاقة بلا shotCountry موثقة وبلا acceptCountries صريحة (معلم حدودي
+       أي جانبيه صح، مثل wh41 إغوازو AR/BR) أو مستبعدة صراحةً (exclude) ما تدخله — وتبقى بأوضاع الدبوس بتقييم حدود الدولة. */
+    var ex = kind === "radius" || kind === "final", okc = function (c) { return (!ex || c.prec !== "country") && (kind !== "country" || ((!!c.shotCountry || (c.acceptCountries && c.acceptCountries.length > 1)) && (c.exclude || []).indexOf("country") < 0)); };
     if (ex && !pool.some(function (c) { return okc(c) && ss.indexOf(c.id) < 0; })) { kind = "world"; ex = false; } // مقاطع الدولة ما تصلح لنصف القطر ولا للجولة الختامية — نلعبها عالمي
     var fresh = pool.filter(function (c) { return okc(c) && used.indexOf(c.id) < 0 && ss.indexOf(c.id) < 0; });
     if (!fresh.length) { S.used.wh = used = []; fresh = pool.filter(function (c) { return okc(c) && ss.indexOf(c.id) < 0; }); if (!fresh.length) fresh = pool.filter(okc); }
@@ -525,7 +581,7 @@
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
     used.push(c.id); ss.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
-    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, desc: c.desc || "", shotCountry: c.shotCountry || null, shotPlace: c.shotPlace || null, landmark: c.landmark || null, landmarkCountry: c.landmarkCountry || null, img2: c.img2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0 };
+    return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, desc: c.desc || "", shotCountry: c.shotCountry || null, shotPlace: c.shotPlace || null, landmark: c.landmark || null, landmarkCountry: c.landmarkCountry || null, acceptCountries: (c.acceptCountries || []).slice(), img2: c.img2 || "", desc2: c.desc2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0, near: (c.near || []).slice(), opts: kind === "country" ? whOpts(c) : [] };
   }
   /* موازنة بالجلسة المختلطة: سقف الجولة (٥٠٠٠/١٠٠٠) يتحول لحوالي ١٠٠ × (جولات الألعاب العادية ÷ جولات المقاطع) مثل «وش سنة الصورة؟» */
   function whF(max) { if (!(S.plan || []).some(function (g) { return g !== "wh"; })) return 1; return (100 / max) * Math.min(1, (S.settings.rounds || 1) / (roundsOf("wh") || 1)); }
@@ -554,9 +610,9 @@
     var rec = {}, kind = it.kind, streak = kind === "country" || kind === "radius", F = whF(streak ? 1000 : kind === "final" ? 6000 : 5000);
     S.players.forEach(function (p) {
       var x = S.ans[p.id]; if (!x) return; var r;
-      if (kind === "country") { var ok = x.c === it.country, run = ok ? whRunBefore(p.id) + 1 : 0; r = { ok: ok, run: run, raw: ok ? 1000 + 100 * Math.min(5, run - 1) : 0, c: x.c }; }
+      if (kind === "country") { var ok = x.c === it.country || (it.acceptCountries || []).indexOf(x.c) >= 0, run = ok ? whRunBefore(p.id) + 1 : 0; r = { ok: ok, run: run, raw: ok ? 1000 + 100 * Math.min(5, run - 1) : 0, c: x.c }; }
       else {
-        var cp = it.prec === "country", d = cp ? whCD(x.lat, x.lon, it.country) : U.km({ lat: x.lat, lon: x.lon }, it); r = { d: d, lat: x.lat, lon: x.lon, raw: cp ? Math.round(whPts(d) * 0.9) : whPts(d), cp: cp ? 1 : 0 };
+        var cp = it.prec === "country", d = cp ? Math.min.apply(null, ((it.acceptCountries && it.acceptCountries.length) ? it.acceptCountries : [it.country]).map(function (code) { return whCD(x.lat, x.lon, code); })) : U.km({ lat: x.lat, lon: x.lon }, it); r = { d: d, lat: x.lat, lon: x.lon, raw: cp ? Math.round(whPts(d) * 0.9) : whPts(d), cp: cp ? 1 : 0 };
         if (cp) r.ok = d === 0; else if (kind === "radius") { var hit = d <= it.R, run2 = hit ? whRunBefore(p.id) + 1 : 0; r.ok = hit; r.run = run2; r.raw = hit ? 1000 + 100 * Math.min(5, run2 - 1) : 0; }
         else { r.ok = d <= 50; if (kind === "final" && d <= 50) r.raw += 1000; }
       }
@@ -567,10 +623,16 @@
   }
   function whView(it, p) {
     var x = S.ans[p.id], st = S.settings, M = window.JW_VIEWS || {}, vb = M[st.whCont && M[st.whCont] ? st.whCont : "w"] || M.w || [-170, -58, 180, 80];
-    return { kind: it.kind, R: it.R, lim: it.lim, nomove: it.nomove, vb: U.box(vb), done: x ? 1 : 0, sentC: x && x.c ? x.c : "", sent: x && x.lat != null ? { lat: x.lat, lon: x.lon } : null, tries: [], hint: it.nomove ? "" : ((window.WH_THEMES || {})[it.type] || "") };
+    /* تحدي الدول: الخيارات القريبة (near) توصل الجوال خياراتٍ صريحة وبتلميحه — المنتقي الحر يبقى، بس الخيارات المعروضة قريبة دلاليًا دايمًا.
+       جولة محفوظة من قبل التحديث بلا opts: نبنيها من بطاقتها الحين. أوضاع الدبوس ما تاخذ خيارات دول (تحرق الدولة) وتلميحها الموضوع بس. */
+    var opts = it.kind === "country" ? (it.opts && it.opts.length ? it.opts : whOpts(whAll().filter(function (c) { return c.id === it.id; })[0] || it)) : [];
+    var C = window.FD_COUNTRIES || {}, G = window.FD_GEO || {};
+    var hint = it.nomove ? "" : ((window.WH_THEMES || {})[it.type] || "");
+    if (!it.nomove && opts.length) hint += (hint ? " · " : "") + "🏳️ وحدة من هالدول القريبة: " + opts.map(function (code) { return (G.flag ? G.flag(code) + " " : "") + ((C[code] || {}).n || code); }).join(" · ");
+    return { kind: it.kind, R: it.R, lim: it.lim, nomove: it.nomove, vb: U.box(vb), done: x ? 1 : 0, sentC: x && x.c ? x.c : "", sent: x && x.lat != null ? { lat: x.lat, lon: x.lon } : null, tries: [], opts: opts, hint: hint };
   }
   function whLine(it, p) {
-    var r = ((S.whRes || {})[S.gi + "." + S.ri] || { p: {} }).p[p.id], base = it.name + " — " + ((window.FD_COUNTRIES || {})[it.country] || {}).n;
+    var r = ((S.whRes || {})[S.gi + "." + S.ri] || { p: {} }).p[p.id], CN = window.FD_COUNTRIES || {}, base = it.name + " — " + ((it.acceptCountries && it.acceptCountries.length > 1) ? it.acceptCountries.map(function (code) { return (CN[code] || {}).n || code; }).join(" / ") + " (معلم حدودي — أي الجانبين صح)" : (CN[it.country] || {}).n);
     if (!r) return base + " · ما خمّنت";
     if (it.kind === "country") return base + " · " + (r.ok ? "عرفت الدولة ✅" + (r.run > 1 ? " 🔥 " + r.run + " ورا بعض" : "") : "غلط ❌");
     if (r.cp) return base + " · " + (r.ok ? "داخل الدولة ✅" : "بعدك " + U.fmtNum(Math.round(r.d)) + " كم عن الدولة");
@@ -601,22 +663,53 @@
     var all = fdAll().filter(filter || function () { return true; }), used = S.used.fd || (S.used.fd = []), L = S.settings.fdLvl, cnt = S.fdCnt || (S.fdCnt = { c: {}, k: {} });
     var fresh = all.filter(function (x) { return used.indexOf(x.id) < 0 && !(avoid && avoid.indexOf(x.id) >= 0); });
     var pool = [0, 1, 2, 3].reduce(function (acc, w) { return acc.length ? acc : fresh.filter(function (x) { return Math.abs(x.d - L) <= w; }); }, []);
-    if (!pool.length) { S.used.fd = used = []; pool = all.filter(function (x) { return !(avoid && avoid.indexOf(x.id) >= 0) && Math.abs(x.d - L) <= 1; }); if (!pool.length) pool = all.length ? all : fdAll().filter(function (x) { return !(avoid && avoid.indexOf(x.id) >= 0); }); }
+    if (!pool.length) { var lastFd = used[used.length - 1]; S.used.fd = used = []; pool = all.filter(function (x) { return x.id !== lastFd && !(avoid && avoid.indexOf(x.id) >= 0) && Math.abs(x.d - L) <= 1; }); if (!pool.length) pool = all.filter(function (x) { return x.id !== lastFd; }); if (!pool.length) pool = all.length ? all : fdAll().filter(function (x) { return !(avoid && avoid.indexOf(x.id) >= 0); }); } // نفاد: لا إعادة فورية لآخر طبق
     var M = window.FD_COUNTRIES || {}, sc = function (x) { var ct = M[x.c] ? M[x.c].cont : ""; return (cnt.k[ct] || 0) * 2 + (cnt.c[x.c] || 0) * 5 + Math.abs(x.d - L) * 1.5 + Math.random() * 3; };
     var best = pool.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
     used.push(best.id); var ct0 = M[best.c] ? M[best.c].cont : ""; cnt.k[ct0] = (cnt.k[ct0] || 0) + 1; cnt.c[best.c] = (cnt.c[best.c] || 0) + 1;
     return best;
   }
   function fdCard(d) { return { id: d.id, ar: d.ar, orig: d.orig, img: d.img, r: d.r, c: d.c }; }
+  /* مشتّت ممنوع بـfd2: صحيح دلاليًا بأي وجه — دولة الهدف أو تقاطع also، أو صورة المشتّت مصوّرة بدولة الهدف/also
+     (imgC)، أو صورة الهدف مصوّرة بدولة المشتّت/also حقته، أو نفس صورة المصدر (dup كبسة/مجبوس)، أو مستبعد (exclude). */
+  function fdBad(t, x) {
+    var ta = t.also || [], xa = x.also || [];
+    return x.id === t.id || x.c === t.c || xa.indexOf(t.c) >= 0 || ta.indexOf(x.c) >= 0
+      || (t.id === "kabsa" && x.id === "machboos") || (t.id === "machboos" && x.id === "kabsa") // كبسة/مجبوس لا تجتمعان خيارين أبدًا ولو تغيّرت also
+      || x.dup === t.id || t.dup === x.id || (x.exclude || []).indexOf("fd2") >= 0
+      || (x.imgC && (x.imgC === t.c || ta.indexOf(x.imgC) >= 0 || x.imgC === t.imgC))
+      || (t.imgC && (x.c === t.imgC || xa.indexOf(t.imgC) >= 0));
+  }
+  /* مشتّتات fd2 الأربعة: من near الهدف حصرًا (نفس العائلة دلاليًا، مرتّبة منطقة/قارة/مسافة بالبنك) بعد إعادة فحص
+     also/imgC/dup/exclude؛ لو نقصت near عن ٤ بعد الفحص نكمّل بنفس العائلة ثم الأقرب منطقة/قارة/مسافة — ما فيه عشوائي بعيد. */
+  function fdOpts(t) {
+    var by = {}, out = [], cs = {}; fdAll().forEach(function (d) { by[d.id] = d; }); cs[t.c] = 1;
+    var take = function (x) { if (x && out.length < 4 && !cs[x.c] && !fdBad(t, x)) { cs[x.c] = 1; out.push(x); } };
+    shuffle((t.near || []).map(function (id) { return by[id]; }).filter(Boolean)).forEach(take);
+    if (out.length < 4) {
+      var M = window.FD_COUNTRIES || {}, G = window.FD_GEO || {}, a = M[t.c];
+      var score = function (x) { var b = M[x.c]; return !a || !b ? 0 : (a.reg === b.reg ? 3 : 0) + (a.cont === b.cont ? 2 : 0) - (G.dist ? G.dist(a, b) / 8000 : 0); };
+      fdAll().filter(function (x) { return !fdBad(t, x); })
+        .sort(function (x, y) { return (y.fam === t.fam ? 1 : 0) - (x.fam === t.fam ? 1 : 0) || score(y) - score(x) || Math.abs(x.d - t.d) - Math.abs(y.d - t.d) || (x.id < y.id ? -1 : 1); })
+        .forEach(take);
+    }
+    return out;
+  }
+  /* (P2-8) تنبيه تحريري صريح: أطباق وصفتها التقليدية فيها كحول/خنزير تُعرض
+     بمعلومتها الواقعية مع تنبيه واضح، لا تُحذف ولا تمرّ صامتة بمجلس عائلي. */
+  function fdWarn(ing) {
+    var t = (ing || []).join("، "), hits = [];
+    if (/نبيذ|بيرة|كحول/.test(t)) hits.push("كحول في الوصفة التقليدية");
+    if (/خنزير|لحم مقدد/.test(t)) hits.push("لحم خنزير في الوصفة التقليدية");
+    return hits.length ? "⚠️ تنبيه: " + hits.join(" و") + " — معلومة عن الطبق الأصلي، مو توصية بأكله" : "";
+  }
   function fdSetup(k) {
     if (!fdAll().length) return { id: "x", ar: "؟", c: "SA", also: [], ing: [], desc: "", hist: "", fact: "", img: "", opts: [], ok: 0 };
-    if (k === "fd1") { var d = fdPick(); return { id: d.id, ar: d.ar, orig: d.orig, c: d.c, also: d.also, ing: d.ing, desc: d.desc, hist: d.hist, fact: d.fact, img: d.img, src: d.src, lic: d.lic, by: d.by, page: d.page, d: d.d, alts: d.alts }; }
+    if (k === "fd1") { var d = fdPick(function (x) { return (x.exclude || []).indexOf("fd1") < 0; }); return { id: d.id, ar: d.ar, orig: d.orig, c: d.c, also: d.also, imgC: d.imgC || "", ing: d.ing, desc: d.desc, hist: d.hist, fact: d.fact, img: d.img, src: d.src, lic: d.lic, by: d.by, page: d.page, d: d.d, alts: d.alts, warn: fdWarn(d.ing) }; }
     if (k === "fd2") {
-      var t = fdPick(), M = window.FD_COUNTRIES || {}, bad = function (x) { return x.c === t.c || x.also.indexOf(t.c) >= 0 || t.also.indexOf(x.c) >= 0 || x.id === t.id; };
-      var cand = fdAll().filter(function (x) { return !bad(x); }), opts = [t], cs = {}; cs[t.c] = 1; shuffle(cand);
-      cand.sort(function (a, b) { return Math.abs(a.d - t.d) - Math.abs(b.d - t.d) + (Math.random() - 0.5) * 2.2; });
-      cand.forEach(function (x) { if (opts.length < 5 && !cs[x.c]) { cs[x.c] = 1; opts.push(x); } });
-      shuffle(opts); return { id: t.id, c: t.c, cn: M[t.c] ? M[t.c].n : "", d: t.d, opts: opts.map(fdCard), ok: opts.indexOf(t), t: { ar: t.ar, orig: t.orig, hist: t.hist, fact: t.fact, desc: t.desc, ing: t.ing, src: t.src, lic: t.lic, by: t.by, page: t.page } };
+      var t = fdPick(function (x) { return (x.exclude || []).indexOf("fd2") < 0; }), M = window.FD_COUNTRIES || {};
+      var opts = shuffle([t].concat(fdOpts(t)));
+      return { id: t.id, c: t.c, cn: M[t.c] ? M[t.c].n : "", d: t.d, opts: opts.map(fdCard), ok: opts.indexOf(t), t: { ar: t.ar, orig: t.orig, hist: t.hist, fact: t.fact, desc: t.desc, ing: t.ing, src: t.src, lic: t.lic, by: t.by, page: t.page, warn: fdWarn(t.ing) } };
     }
     return { id: "x", ar: "؟", c: "SA", also: [], ing: [], desc: "", hist: "", fact: "", img: "", opts: [], ok: 0 };
   }
@@ -630,7 +723,8 @@
     var km = G.dist(a, b), dr = G.dir(G.bearing(a, b));
     return { c: code, n: a.n, km: km, b: Math.round(G.bearing(a, b)), dir: dr[0], ar: dr[1], near: fdCloseTxt(km), reg: a.reg === b.reg ? "🧭 نفس المنطقة" : a.cont === b.cont ? "🌍 نفس القارة" : "🌐 قارة ثانية" };
   }
-  function fdOk(it, code) { return code === it.c || (it.also || []).indexOf(code) >= 0; }
+  /* fd1: تُقبل دولة الإجابة وalso ودولة الصورة نفسها imgC لو اختلفت (مندي مصوّر بالهند: «الهند» ما تنحسب غلط) */
+  function fdOk(it, code) { return code === it.c || code === it.imgC || (it.also || []).indexOf(code) >= 0; }
   function fdGuess(p, m) {
     var M = window.FD_COUNTRIES || {}, code = String(m.v || ""), it = S.item; if (!M[code] || !it) return;
     var a = S.ans[p.id] || (S.ans[p.id] = { tries: [], done: false, ms: 0 }); if (a.done) { sendTo(p); return; }
@@ -643,7 +737,7 @@
   function fdView(k, it, p) {
     if (k === "fd1") {
       var a = S.ans[p.id] || { tries: [], done: false }, M = window.FD_COUNTRIES || {};
-      return { img: it.img, ing: it.ing, desc: it.desc, tries: a.tries, done: a.done ? 1 : 0, left: FD_MAXTRY - a.tries.length, name: a.tries.length >= 2 || a.done ? it.ar : "", okc: a.done && a.tries.length && a.tries[a.tries.length - 1].ok ? it.c : "" };
+      return { img: it.img, ing: it.ing, desc: it.desc, warn: it.warn || "", tries: a.tries, done: a.done ? 1 : 0, left: FD_MAXTRY - a.tries.length, name: a.tries.length >= 2 || a.done ? it.ar : "", okc: a.done && a.tries.length && a.tries[a.tries.length - 1].ok ? it.c : "" };
     }
     var mine = S.ans[p.id] ? S.ans[p.id].i : null;
     return { c: it.c, cn: it.cn, opts: it.opts.map(function (o) { return { t: o.ar, img: o.img }; }), mine: mine };
@@ -768,6 +862,7 @@
     var k = cur(), g = GM[k]; if (!g || !S.item) return;
     if (g.mode === "lead") {
       if (!isLead(p)) { suggest(p, m.v); return; }
+      if (leadLockLeft(p) > 0) { sendTo(p); return; } // نافذة الاقتراحات لسه مفتوحة
       var key = "t" + p.team; if (S.ans[key]) { sendTo(p); return; }
       var v = cleanVal(k, m.v); if (v == null) { sendTo(p); return; }
       S.ans[key] = { v: v, by: p.id, ms: msFor(m), stage: S.stage };
@@ -803,7 +898,8 @@
   function suggest(p, v) {
     if (S.phase !== "play") return; var k = cur(); if (!GM[k] || GM[k].mode !== "lead" || isLead(p)) return;
     var c = cleanVal(k, v); if (c == null) return;
-    var key = "t" + p.team; S.sug[key] = (S.sug[key] || []).filter(function (x) { return x.by !== p.id; }).concat([{ by: p.id, n: p.name, v: c }]).slice(-8);
+    var key = "t" + p.team; if (S.ans[key]) { sendTo(p); return; } // اعتمد القائد خلاص — الاقتراحات تقفل
+    S.sug[key] = (S.sug[key] || []).filter(function (x) { return x.by !== p.id; }).concat([{ by: p.id, n: p.name, v: c }]).slice(-8);
     sfx.sug(); save(); render(); broadcastTeam(p.team);
   }
   function allIn() {
@@ -917,7 +1013,7 @@
     var pool = fresh.concat(old), out = [];
     while (pool.length) {
       var last = out[out.length - 1], pick = 0;
-      for (var i = 0; i < Math.min(pool.length, fresh.length > out.length ? 8 : 4); i++) { var c = pool[i]; if (!last || (c.cat !== last.cat && Math.abs(c.y - last.y) >= 8)) { pick = i; break; } }
+      for (var i = 0; i < Math.min(pool.length, fresh.length > out.length ? 8 : 4); i++) { var c = pool[i]; if (!last || (c.cat !== last.cat && Math.abs(c.y - last.y) >= 8 && (last.near || []).indexOf(c.id) < 0 && (c.near || []).indexOf(last.id) < 0)) { pick = i; break; } } // ولا صورتين متتاليتين من near بعض
       out.push(pool.splice(pick, 1)[0]);
     }
     var ys = L.map(function (x) { return x.y; }), n = Math.min(S.settings.yrN, out.length);
@@ -933,10 +1029,40 @@
   function yrHi(ys) { var m = ys.length ? Math.max.apply(null, ys) : 2025; return Math.max(m, new Date().getFullYear()); }
   function yrMid() { return Math.round((S.yr.lo + S.yr.hi) / 2); }
   function yrEnts() { if (S.grp) return ["g"]; if (S.tbRound) return leaders().map(function (t) { return t.i; }); return liveTeams(); }
+  /* خيارات سنة الصورة: السنة الصح + ٤ سنوات من near الصورة حصرًا (نفس الفئة أولًا ثم الأقرب سنة بالبنك)، بسنوات مختلفة؛
+     لو نقصت near نكمّل بنفس الفئة والأقرب سنة — ما فيه سنة عشوائية بعيدة. تُعرض رقائق اختيار سريع على
+     التلفزيون والجوال (المنزلق الحر يبقى، والرقاقة تضبط القيمة بس ولا تأكّد). حدود المنزلق ما تتغيّر (تضييقها يحرق الحقبة). */
+  function yrOpts(r) {
+    if (!r) return [];
+    var out = [r.y], seen = {}; seen[r.y] = 1;
+    var take = function (o) { if (o && out.length < 5 && !seen[o.y]) { seen[o.y] = 1; out.push(o.y); } };
+    /* near الأقرب سنةً أولاً (خلطها كان يجيب أبعدها أحياناً) */
+    shuffle((r.near || []).map(yrRec).filter(Boolean))
+      .sort(function (a, b) { return Math.abs(a.y - r.y) - Math.abs(b.y - r.y); }).forEach(take);
+    if (out.length < 5) (window.JW_YEARS || []).filter(function (o) { return o.id !== r.id; })
+      .sort(function (a, b) { return (b.cat === r.cat ? 1 : 0) - (a.cat === r.cat ? 1 : 0) || Math.abs(a.y - r.y) - Math.abs(b.y - r.y) || (a.id < b.id ? -1 : 1); })
+      .forEach(take);
+    /* (P2-7) أطراف رقيقة (y10 1862 أقرب near ‏52 سنة، y3 ‏52، y9 ‏28): الصح
+       شاذ يُخمَّن بالاستبعاد. نضمن خيارين ضمن ٢٥ سنة على الأقل، باستبدال
+       الأبعد بسنوات قريبة مولّدة (رقائق ضبط منزلق) بحدود التصوير/اليوم. */
+    var closeN = function () { return out.slice(1).filter(function (y) { return Math.abs(y - r.y) <= 25; }).length; };
+    if (closeN() < 2) {
+      var offs = shuffle([-21, -16, -12, -8, -5, 5, 8, 12, 16, 21]);
+      for (var i = 0; i < offs.length && closeN() < 2; i++) {
+        var y = r.y + offs[i];
+        if (y < 1839 || y > new Date().getFullYear() || seen[y]) continue;
+        var farIdx = -1, farD = -1;
+        out.forEach(function (v, j) { if (j && Math.abs(v - r.y) > farD) { farD = Math.abs(v - r.y); farIdx = j; } });
+        if (farIdx < 0) break;
+        delete seen[out[farIdx]]; out[farIdx] = y; seen[y] = 1;
+      }
+    }
+    return shuffle(out);
+  }
   function yrSetup() {
     if (!S.yr) yrInit();
     var id = S.tbRound ? (S.yr.tbId || (S.yr.tbId = S.yr.spare.shift() || S.yr.order[0])) : S.yr.order[S.ri];
-    var r = yrRec(id); S.item = r ? { id: r.id, yr: 1 } : null; S.yr.turns = []; S.yr.turn = 0; S.yr.val = yrMid();
+    var r = yrRec(id); S.item = r ? { id: r.id, yr: 1, near: (r.near || []).slice(), opts: yrOpts(r) } : null; S.yr.turns = []; S.yr.turn = 0; S.yr.val = yrMid();
   }
   function yrImgSrc() { var r = yrItem(); return r && r.img ? r.img : ""; } // (1.48) الصورة تطلع بجوال اللاعب كمان
   function yrItem() { return S.item && S.item.yr ? yrRec(S.item.id) : null; }
@@ -958,7 +1084,13 @@
   /* (1.45) مع بعض: كل خانة فيها جوال متصل تجاوب من الجوال بنفس الوقت؛ الخانات اللي بدون جوال (لاعبين التلفزيون) بس هي اللي بالدور على التلفزيون */
   function yrTvEnt(e) { return e === "g" || !members(+e).some(phoneOn); }
   function yrTurnKey() { if (!S.yr) return undefined; for (var i = 0; i < S.yr.turns.length; i++) { var e = S.yr.turns[i]; if (!S.ans["y" + e] && !(S.yr.skip && S.yr.skip[e]) && yrTvEnt(e)) return e; } return undefined; }
-  function yrEntOf(p) { if (!S.yr || !p) return undefined; var e = S.grp ? "g" : p.team; return S.yr.turns.indexOf(e) >= 0 ? e : undefined; }
+  /* قمنم بالسنة أيضًا: جواب الفريق واحد، فتأكيده عند القائد المدوّر (الزملاء يتشاورون) — إلا «الكل فريق واحد» وفريق التلفزيون بالريموت */
+  function yrEntOf(p) {
+    if (!S.yr || !p) return undefined; var e = S.grp ? "g" : p.team;
+    if (S.yr.turns.indexOf(e) < 0) return undefined;
+    if (!S.grp && !solo() && !yrTvEnt(e)) { var lp = player(S.teams[e] && S.teams[e].lead); if (lp && phoneOn(lp) && lp.id !== p.id) return undefined; }
+    return e;
+  }
   function yrAllIn() { return !!S.yr && S.yr.turns.length > 0 && S.yr.turns.every(function (e) { return S.ans["y" + e] || (S.yr.skip && S.yr.skip[e]); }); }
   /* التأكيد: الدور الحالي بس، ومرة وحدة (ما تنعدّل بعد التأكيد)، والسنة لازم تكون داخل مدى المكتبة */
   function yrOk(v, e) {
@@ -996,9 +1128,34 @@
     if (g <= 0 || a <= 0) return g === a ? 1 : 0;
     return Math.max(0, 1 - Math.abs(Math.log(g / a)) / Math.log(2.5));
   }
+  /* القائد ما اعتمد (انقطع/انشغل) والزملاء اقترحوا؟ ما يروح تعبهم صفر: يُعتمد إجماع حتمي
+     (وسيط الأرقام/الدبابيس، وأكثر نص مكرر باللقطة — التعادل بأصغر نص، مو بأسرع وصول) */
+  function autoAdopt(k, T) {
+    if (solo() || ["price", "num", "pin", "snap"].indexOf(k) < 0) return;
+    T.forEach(function (i) {
+      var key = "t" + i; if (S.ans[key]) return;
+      var sg = ((S.sug && S.sug[key]) || []).filter(function (x) { return x && x.v != null; });
+      if (!sg.length) return;
+      var v, by = sg[0].by;
+      if (k === "snap") {
+        var cnt = {}; sg.forEach(function (x) { var n = U.normSp(String(x.v)); cnt[n] = (cnt[n] || 0) + 1; });
+        var best = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || (a < b ? -1 : 1); })[0];
+        var hit = sg.filter(function (x) { return U.normSp(String(x.v)) === best; })[0]; v = hit.v; by = hit.by;
+      } else if (k === "pin") {
+        var med = function (arr) { arr = arr.slice().sort(function (a, b) { return a - b; }); return arr[Math.floor((arr.length - 1) / 2)]; };
+        v = { lat: med(sg.map(function (x) { return x.v.lat; })), lon: med(sg.map(function (x) { return x.v.lon; })) };
+      } else {
+        var vs = sg.map(function (x) { return +x.v; }).sort(function (a, b) { return a - b; });
+        v = vs[Math.floor((vs.length - 1) / 2)];
+        by = sg.filter(function (x) { return +x.v === v; })[0].by;
+      }
+      S.ans[key] = { v: v, by: by, ms: dur(k) * 1000, stage: S.stage, auto: 1 };
+    });
+  }
   function scoreRound() {
     var k = cur(), it = S.item || {}, T = liveTeams(), res = { k: k, t: {}, p: {}, note: "" }, B = S.settings.bonus, P = S.settings.penalty;
     var setT = function (i, pts, d) { res.t[i] = Object.assign({ pts: Math.round(pts) }, d || {}); };
+    autoAdopt(k, T);
     if (k === "quick") {
       var ms = dur("quick") * 1000;
       S.players.forEach(function (p) {
@@ -1041,11 +1198,11 @@
         else if (k === "price") { c = closeness(a.v, it.p, "ratio"); exact = Math.abs(a.v - it.p) <= it.p * (+it.mg > 0 ? +it.mg : 0.02); } // mg = هامش الإصابة بالسجل
         else { c = closeness(a.v, it.a, it.t, it.r); exact = it.t === "abs" ? a.v === it.a : Math.abs(a.v - it.a) <= Math.abs(it.a) * 0.005; }
         var sp = spd(k, a.ms), pts = (60 * c + (closest ? 25 : 0) + (B && exact ? 15 : 0)) * sp; // (1.21) أقصى ١٠٠ مثل باقي الألعاب · (1.48) × السرعة
-        setT(i, pts, { v: a.v, d: dist[i], best: closest, exact: exact, sp: Math.round(sp * 100) });
+        setT(i, pts, { v: a.v, d: dist[i], best: closest, exact: exact, sp: Math.round(sp * 100), auto: a.auto ? 1 : 0 });
         if (closest) S.aw.close = S.aw.close || {}, S.aw.close[i] = (S.aw.close[i] || 0) + 1;
       });
     } else if (k === "snap") {
-      T.forEach(function (i) { var a = S.ans["t" + i]; if (!a) { setT(i, 0, { miss: 1 }); return; } var ok = U.same(a.v, [it.a].concat(it.alts || [])); var sps = ok ? spd("snap", a.ms) : 1; setT(i, ok ? [100, 70, 40][a.stage || 0] * sps : 0, { v: a.v, ok: ok, stage: a.stage || 0, sp: Math.round(sps * 100) }); });
+      T.forEach(function (i) { var a = S.ans["t" + i]; if (!a) { setT(i, 0, { miss: 1 }); return; } var ok = U.same(a.v, [it.a].concat(it.alts || [])); var sps = ok ? spd("snap", a.ms) : 1; setT(i, ok ? [100, 70, 40][a.stage || 0] * sps : 0, { v: a.v, ok: ok, stage: a.stage || 0, sp: Math.round(sps * 100), auto: a.auto ? 1 : 0 }); });
     } else if (k === "draw") {
       var dT = drawDur() * 1000, sp = function (ms) { return Math.round(40 + 60 * Math.max(0, 1 - ms / dT)); }, bd = it.boards || {};
       S.aw.art = S.aw.art || {};
@@ -1083,7 +1240,6 @@
     }
     applyRes(res);
     var max = Math.max.apply(null, Object.keys(res.t).map(function (i) { return res.t[i] ? res.t[i].pts : 0; }));
-    S.rwin = S.rwin || {}; if (max > 0) T.forEach(function (i) { if (res.t[i] && res.t[i].pts === max) S.rwin[i] = (S.rwin[i] || 0) + 1; });
     sfx[max > 0 ? "reveal" : "bad"]();
     if (max > 0) confetti(false);
   }
@@ -1095,6 +1251,12 @@
   function applyRes(res) {
     var tg = function (i) { return i === "g" ? S.grp : S.teams[i]; };
     var old = S.res; if (old) Object.keys(old.t).forEach(function (i) { if (tg(i)) tg(i).score -= old.t[i].pts; });
+    /* «أكثر جولات فوز» يتبع النتيجة الحالية: القديمة تنشال قبل ما تنضاف الجديدة
+       (تصحيح لقطة/إعادة حساب ما يضاعف العدّاد اللي يحسم التعادل) */
+    S.rwin = S.rwin || {};
+    var winOf = function (r) { if (!r) return []; var ks = Object.keys(r.t).filter(function (i) { return i !== "g"; }), mx = ks.length ? Math.max.apply(null, ks.map(function (i) { return r.t[i].pts; })) : 0; return mx > 0 ? ks.filter(function (i) { return r.t[i].pts === mx; }) : []; };
+    winOf(old).forEach(function (i) { S.rwin[i] = Math.max(0, (S.rwin[i] || 0) - 1); });
+    winOf(res).forEach(function (i) { S.rwin[i] = (S.rwin[i] || 0) + 1; });
     Object.keys(res.t).forEach(function (i) { if (tg(i)) tg(i).score += res.t[i].pts; });
     S.res = res;
     var h = S.hist.filter(function (x) { return !(x.gi === S.gi && x.ri === S.ri); });
@@ -1107,6 +1269,9 @@
     S.teams.forEach(function (t, i) { if (S.snap[i] != null) t.score = S.snap[i]; });
     if (S.grp && S.snapG != null) S.grp.score = S.snapG;
     if (cur() === "year") yrSwap();
+    if (S.snapAw) { S.aw = S.snapAw.aw; S.rwin = S.snapAw.rwin; S.drawCnt = S.snapAw.drawCnt; S.lastDrawer = S.snapAw.lastDrawer; }
+    ["fdRes", "whRes", "hlRes"].forEach(function (k) { if (S[k]) delete S[k][S.gi + "." + S.ri]; });
+    if (S.yr && S.yr.log) S.yr.log = S.yr.log.filter(function (x) { return !(x.ri === S.ri && x.tb === !!S.tbRound); });
     S.hist = S.hist.filter(function (x) { return !(x.gi === S.gi && x.ri === S.ri); });
     S.res = null; S.log.push({ at: Date.now(), t: -1, d: 0, why: "🔁 إعادة " + GM[cur()].name + " — الجولة " + (S.ri + 1) });
     go("ready"); toast("🔁 انعادت الجولة بمحتوى جديد");
@@ -1145,12 +1310,15 @@
     if (S.grp) { S.result = [{ name: "كلنا", score: S.grp.score }]; sfx.win(); confetti(true); return; } // «الكل فريق واحد»: ما فيه فايز ولا سجل شيخ
     S.result = standings(); // البطولة تقرا {name, score} من هنا
     record(); whSave();
-    var L = leaders(); if (!(L.length > 1 && !S.tie)) { sfx.win(); confetti(true); }
-    if (S.plan && S.plan.length && S.plan.every(function (k) { return FD_LEN[k]; }) && L.length === 1 && S.fdBestGu !== S.gameUid) { S.fdBestGu = S.gameUid; fdBest({ n: L[0].name, pts: L[0].score, t: Date.now(), m: S.plan.length === 3 ? "all" : S.plan[0] }); } // أفضل نتائج «سفرة حول العالم» بالجهاز
+    var L = leaders(), topV = L[0] ? (duel() ? L[0].gw : L[0].score) : 0;
+    if ((S.hist || []).length && topV > 0 && !(L.length > 1 && !S.tie)) { sfx.win(); confetti(true); } // صفر/بلا جولة محسوبة = لا فائز يُحتفل به
+    if (S.plan && S.plan.length && S.plan.every(function (k) { return FD_LEN[k]; }) && L.length === 1 && L[0].score > 0 && S.fdBestGu !== S.gameUid) { S.fdBestGu = S.gameUid; fdBest({ n: L[0].name, pts: L[0].score, t: Date.now(), m: S.plan.length === 3 ? "all" : S.plan[0] }); } // أفضل نتائج «سفرة حول العالم» بالجهاز
   }
-  function whSave() { if (S.plan && S.plan.length === 1 && S.plan[0] === "wh" && S.whBestGu !== S.gameUid) { var L = leaders(); if (L.length === 1) { S.whBestGu = S.gameUid; whBest({ n: L[0].name, pts: L[0].score, t: Date.now(), m: S.settings.whMode }); } } }
+  function whSave() { if (S.plan && S.plan.length === 1 && S.plan[0] === "wh" && S.whBestGu !== S.gameUid) { var L = leaders(); if (L.length === 1 && L[0].score > 0) { S.whBestGu = S.gameUid; whBest({ n: L[0].name, pts: L[0].score, t: Date.now(), m: S.settings.whMode }); } } }
   function record() {
     if (!window.MAJLIS_HONOR || S.recorded === S.gameUid) return;
+    var Lr = leaders(), topR = Lr[0] ? (duel() ? Lr[0].gw : Lr[0].score) : 0;
+    if (!(S.hist || []).length || !(topR > 0)) return; // صفر للكل/ما انحسبت جولة: ما فيه فائز يدخل السجل
     var aw = [];
     if (S.aw && S.aw.fast) aw.push({ icon: "⚡", title: "أسرع يد", who: S.aw.fast.n, note: (S.aw.fast.ms / 1000).toFixed(1) + " ث" });
     var ob = ordBest(); if (ob) aw.push({ icon: "🧠", title: "العقل المرتّب", who: ob.n, note: ob.v + (ob.v === 1 ? " ترتيب كامل" : " ترتيبات كاملة") });
@@ -1183,8 +1351,10 @@
     }
     if (k === "year" && ["play", "reveal"].indexOf(S.phase) >= 0) { v.p = { tv: 1 };
       if (S.phase === "play" && S.yr) { var tk = yrEntOf(p); // (1.45) كل واحد يختار من جواله بنفس الوقت
-        if (tk != null && !S.ans["y" + tk] && !yrLocked(tk)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: yrMid(), grp: tk === "g" ? 1 : 0, img: yrImgSrc() };
-        else v.p = { tv: 1, wait: "", yw: 1, done: tk != null ? 1 : 0, lo: S.yr.lo, hi: S.yr.hi, img: yrImgSrc() }; } if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
+        if (tk != null && !S.ans["y" + tk] && !yrLocked(tk)) v.p = { yr: 1, lo: S.yr.lo, hi: S.yr.hi, val: yrMid(), grp: tk === "g" ? 1 : 0, img: yrImgSrc(), opts: (S.item && S.item.opts || []).slice() };
+        else { var ylp = !S.grp && !solo() ? player(S.teams[p.team] && S.teams[p.team].lead) : null;
+          v.p = { tv: 1, wait: "", yw: 1, done: S.ans["y" + p.team] ? 1 : 0, leadName: ylp && ylp.id !== p.id ? ylp.name : "", lo: S.yr.lo, hi: S.yr.hi, img: yrImgSrc() }; } }
+      if (S.phase === "reveal" && S.res) { var yr0 = S.res.t[S.grp ? "g" : p.team]; v.p.pts = yr0 ? yr0.pts : 0; v.p.line = "السنة: " + S.res.y + (yr0 && yr0.v != null ? " — اخترتوا " + yr0.v : ""); } return v; }
     if (S.phase === "play" && S.item) {
       if (k === "quick") { var stg = it.st[S.stage], mine = S.qa[S.stage][p.id]; v.p = { stage: S.stage, cond: stg.cond, cells: stg.cells, cols: stg.cols, mine: mine ? { i: mine.i, ok: mine.ok } : null, flash: S.flash ? stg.ok : null }; }
       else if (k === "order") { var ma = S.ans[p.id]; v.p = { t: it.t, r: S.hide ? "" : it.r, top: S.hide ? "" : it.top, bot: S.hide ? "" : it.bot, hide: S.hide ? 1 : 0, unk: it.unk ? 1 : 0, cards: it.sh.map(function (ci) { return it.it[ci][0]; }), mine: ma ? ma.d : null }; }
@@ -1213,24 +1383,32 @@
         if (k === "num") { v.p.q = it.q; v.p.u = it.u; }
         if (k === "snap") { v.p.kind = it.k; v.p.hint = snapHint(); }
         if (k === "pin") { v.p.q = it.q; v.p.vb = U.box((window.JW_VIEWS || {})[it.v] || [-170, -58, 180, 80]); }
-        if (lead) v.p.sug = (S.sug[key] || []).map(function (x) { return { n: x.n, v: x.v }; });
-        else { var my = (S.sug[key] || []).filter(function (x) { return x.by === p.id; })[0]; v.p.my = my ? my.v : null; }
+        // اقتراحات الفريق تظهر للفريق كله (لا للخصوم) + حالة نافذة الاعتماد
+        v.p.sug = (S.sug[key] || []).map(function (x) { return { n: x.n, v: x.v, mine: x.by === p.id }; });
+        var my = (S.sug[key] || []).filter(function (x) { return x.by === p.id; })[0]; v.p.my = my ? my.v : null;
+        v.p.sugOf = onlineIn(p.team).filter(function (x) { return !isLead(x) && !x.tv; }).length;
+        v.p.lock = teamLockLeft(p.team);
       }
     }
     if (S.phase === "reveal" && S.res) { var r = S.res.t[p.team]; v.p = { pts: r ? r.pts : 0, mine: S.res.p && S.res.p[p.id] != null ? S.res.p[p.id] : null, line: revealLine(p) }; }
     if (S.phase === "board" || S.phase === "final") {
       v.board = ranked().map(function (x) { return { i: x.i, name: x.name, icon: x.icon, av: x.av, color: x.color, score: x.score, gw: x.gw }; }); if (duel()) v.duel = 1;
       if (S.phase === "final") { v.gt = (S.plan || []).map(function (k, gi) { var o = {}, any = false; (S.hist || []).forEach(function (h) { if (h.gi === gi) Object.keys(h.pts).forEach(function (i) { o[i] = (o[i] || 0) + h.pts[i]; any = true; }); }); return any ? { n: GM[k].icon + " " + GM[k].name, o: o } : null; }).filter(Boolean); }
-      if (S.phase === "final") { var L = leaders(); v.win = L.length > 1 && !(S.tie && S.tie.winKey != null) ? null : (S.tie && S.tie.winKey != null ? S.tie.winKey : L[0] && L[0].i); v.tied = L.length > 1 && !(S.tie && S.tie.winKey != null); }
+      if (S.phase === "final") { var L = leaders(), met = function (t) { return duel() ? t.gw : t.score; }, topF = L[0] ? met(L[0]) : 0;
+        v.counted = (S.hist || []).length > 0;
+        v.end = !v.counted || !(topF > 0) ? "none" : L.length > 1 ? (S.tie ? (S.tie.winKey != null ? "win" : "shared") : "tie") : "win";
+        v.win = v.end === "win" ? (S.tie && S.tie.winKey != null ? S.tie.winKey : L[0] && L[0].i) : null;
+        v.tied = v.end === "tie"; }
     }
     return v;
   }
   function revealLine(p) {
     var k = cur(), it = S.item || {}, r = S.res && S.res.t[p.team];
-    if (k === "price") return "السعر: " + U.fmtNum(it.p) + " ريال" + (r && r.v != null ? " — تقديركم " + U.fmtNum(r.v) : "");
-    if (k === "num") return "الجواب: " + U.fmtNum(it.a) + " " + (it.u || "") + (r && r.v != null ? " — تقديركم " + U.fmtNum(r.v) : "");
-    if (k === "pin") return r && r.d != null ? "بعدكم عن المكان: " + U.fmtNum(Math.round(r.d)) + " كم" : "ما ثبّتوا دبوس";
-    if (k === "snap") return "الجواب: " + it.a + (r && r.v ? " — جوابكم «" + r.v + "» " + (r.ok ? "✅" : "❌") : "");
+    var autoTx = r && r.auto ? " (اعتمدنا اقتراحاتكم لأن القائد ما اعتمد)" : "";
+    if (k === "price") return "السعر: " + U.fmtNum(it.p) + " ريال" + (r && r.v != null ? " — تقديركم " + U.fmtNum(r.v) : "") + autoTx;
+    if (k === "num") return "الجواب: " + U.fmtNum(it.a) + " " + (it.u || "") + (r && r.v != null ? " — تقديركم " + U.fmtNum(r.v) : "") + autoTx;
+    if (k === "pin") return (r && r.d != null ? "بعدكم عن المكان: " + U.fmtNum(Math.round(r.d)) + " كم" : "ما ثبّتوا دبوس") + autoTx;
+    if (k === "snap") return "الجواب: " + it.a + (r && r.v ? " — جوابكم «" + r.v + "» " + (r.ok ? "✅" : "❌") : "") + autoTx;
     if (k === "quiz") return "الصح: " + (it.opts ? it.opts[it.ok] : "");
     if (FD_LEN[k]) return fdLine(k, it, p);
     if (k === "wh") return whLine(it, p);
@@ -1271,11 +1449,11 @@
     S: function () { return S; }, save: save, hold: hold, go: go, advance: advance, next: next, startSession: startSession, redoRound: redoRound, adjust: adjust, applyRes: applyRes,
     bank: bank, playable: playable, custom: custom, saveCustom: saveCustom, stale: stale, packs: packs, TYPES: TYPES,
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
-    cur: cur, plan: plan, planAll: planAll, rotateLeads: rotateLeads, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
+    cur: cur, plan: plan, planAll: planAll, rotateLeads: rotateLeads, teamLockLeft: teamLockLeft, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; }, rejectNote: function () { return rejectNote; }, ensureRoomKey: ensureRoomKey, rotateRoomKey: rotateRoomKey,
-    whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup,
+    whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup, fdOpts: fdOpts, fdBad: fdBad, fdOk: fdOk, whOpts: whOpts, whSetup: whSetup, whView: whView,
     hlTitles: hlTitles, viewFor: viewFor, hlReport: hlReport, hlReps: hlReps, hlRepDone: hlRepDone, hlCount: hlCount, hlSureLeft: hlSureLeft, hlIn: hlIn, HL_T: HL_T,
-    yrF: yrF, yrPts: yrPts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
+    yrF: yrF, yrPts: yrPts, yrOpts: yrOpts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
     names: function () { return NAMES_IN; }, setSolo: setSolo, setTName: setTName, locked: function () { return !!(OUT && OUT.fam); }, newer: function () { return newer; }, PROTO: PROTO, outside: function () { return OUT; }, nT: nT, LV: LV, GM: GM, ORDER: ORDER, net: function () { return net; }
   };
   var render = function () { if (window.JW_VIEW) window.JW_VIEW.render(); };

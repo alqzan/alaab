@@ -13,14 +13,18 @@
   var DEFAULTS = ["سارة", "محمد", "نورة", "خالد", "ريم", "فهد", "لمى", "عمر"];
   var SKEY = "nh_settings_v1";
   var adminSet = (window.ALAAB_CONTENT && ALAAB_CONTENT.gameSettings("nh")) || {};
-  var settings = Object.assign({ rounds: 10, timer: 30, sound: 1, mode: "pairs" }, NG.Store.get(SKEY, {}),
+  /* متعة 2.08 (مراجعة عدائية): ٨ جولات أزواج ×٤ لاعبين = ٤٨ إدخالًا سريًا
+     و١٠٧ ضغطات مقاسة حتى النهاية — طويلة على مجلس. الافتراضي ٦ وخيار ٥ قصير. */
+  var settings = Object.assign({ rounds: 6, timer: 30, sound: 1, mode: "pairs" }, NG.Store.get(SKEY, {}),
     adminSet.rounds ? { rounds: adminSet.rounds } : {},
     adminSet.timer != null ? { timer: adminSet.timer } : {});
   if (settings.mode !== "solo") settings.mode = "pairs";
   NG.setSound(settings.sound);
   var names = NG.savedNames(adminSet.players || 4, DEFAULTS);
   var game = null, stopTimer = null, err = "";
-  var guard = NG.transitionGuard(app), once = NG.once();
+  /* درع أطول من الافتراضي: نقرة ثانية بفاصل فوق ٣٠٠ms كانت تكشف كلمة
+     الشريك على شاشة التمرير، وبين الإدخالات تمرير جهاز أصلًا فلا كلفة */
+  var guard = NG.transitionGuard(app, 500), once = NG.once();
   var ADV = ["pair-show", "pair-ok", "pair-skip", "guess-ok", "guess-skip",
     "pair-override", "override", "next", "start", "again", "resume", "home", "how",
     "tie-round", "tie-stat", "tie-share"];
@@ -33,6 +37,19 @@
     return pl;
   }
 
+  /* علامة اللعبة: بطاقتا كلمة وحلقة ربط بينهما (SVG أصلي بألوان الهوية،
+     بدل إيموجي مهيمن على الغلاف/شاشة التمرير — DESIGN.md) */
+  function markHTML(small) {
+    return '<div class="nh-mark' + (small ? " small" : "") + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 168 104" role="img"><rect x="14" y="22" width="64" height="64" rx="16" fill="#a7e8d8" transform="rotate(-7 46 54)"/>' +
+      '<rect x="90" y="18" width="64" height="64" rx="16" fill="#fff6e9" stroke="#f2b33d" stroke-width="5" transform="rotate(7 122 50)"/>' +
+      '<circle cx="84" cy="52" r="17" fill="#ff6b4a" stroke="#0b2a32" stroke-width="4"/>' +
+      '<path d="M84 42v20M74 52h20" stroke="#2a1008" stroke-width="6" stroke-linecap="round"/></svg></div>';
+  }
+  function linksHTML(links) {
+    return '<div class="nh-links"><span class="lab">روابط مقبولة:</span>' +
+      links.map(function (l) { return '<span class="chip">' + NG.esc(l) + "</span>"; }).join("") + "</div>";
+  }
   function bank() {
     return ALAAB_CONTENT.filterBank("nh", window.NISF_BANK || [], function (x) { return x.id; },
       function (x, orig) {
@@ -50,21 +67,29 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[m][n];
   }
-  /* قبول: تطابق بعد التطبيع، أو فرق حرف واحد (كلمات ٥+ حروف) — لا قبول للمشتق القصير */
+  /* حدود fuzzy (6.5): أول حرف ثابت/لهجي (ث/ت ذ/د ظ/ض)، رقم مختلف يرفض،
+     وفرق تاء مربوطة أخيرة فقط يرفض (طيار≠طيارة؛ ليمون/ليمونة حدّ موثق) */
+  function fuzzy1(a, b) {
+    if (a + "ه" === b || b + "ه" === a) return false;
+    if ((a.match(/\d+/g) || []).join() !== (b.match(/\d+/g) || []).join()) return false;
+    var firstOk = a.charAt(0) === b.charAt(0) ||
+      ["تث", "ثت", "دذ", "ذد", "ضظ", "ظض"].indexOf(a.charAt(0) + b.charAt(0)) >= 0;
+    return firstOk && Math.abs(a.length - b.length) <= 1 && lev(a, b) <= 1;
+  }
+  /* قبول: تطابق بعد التطبيع (يشمل لهجة شاهي=شاي عبر NG)، أو فرق حرف واحد (٥+) */
   function linkOk(guess, links) {
     var g = NG.norm(guess);
     if (!g) return false;
     return (links || []).some(function (l) {
       var t = NG.norm(l);
-      return g === t || (t.length >= 5 && Math.abs(g.length - t.length) <= 1 && lev(g, t) <= 1);
+      return g === t || (t.length >= 5 && fuzzy1(g, t));
     });
   }
   /* تطابق تخميني الزوج: نفس التطبيع الإملائي، أو فرق حرف واحد (٥+ حروف) */
   function matchGuess(x, y) {
     var a = NG.norm(x), b = NG.norm(y);
     if (!a || !b) return false;
-    return a === b || (Math.min(a.length, b.length) >= 5 &&
-      Math.abs(a.length - b.length) <= 1 && lev(a, b) <= 1);
+    return a === b || (Math.min(a.length, b.length) >= 5 && fuzzy1(a, b));
   }
   /* نقاط الزوج لكل لاعب منه: تطابق أول محاولة أعلى (٤)، رابطان مقبولان
      مختلفان (٢)؛ المحاولة الثانية بالكلمتين مكشوفتين: تطابق (٢) أو
@@ -77,23 +102,36 @@
   }
   /* توزيع الأزواج: تدوير ترتيب اللاعبين كل جولة فيتغيّر الشركاء، وعند عدد
      فردي لاعب واحد ينتظر (حكم) ويدخل الجولة الجاية — الانتظار يدور على الكل. */
-  function makePairs(n, round) {
-    /* خوارزمية الدائرة (عدالة 06): كل لاعب يقابل كل الآخرين قبل أي تكرار */
+  function makePairs(n, round, off) {
+    /* خوارزمية الدائرة (عدالة 06): كل لاعب يقابل كل الآخرين قبل أي تكرار.
+       off إزاحة بداية عشوائية لكل مباراة: بلا إزاحة كان مقعد بعينه يتحمّل
+       الانتظار الزائد عند عدد فردي وجولات لا تقبل القسمة (٧ لاعبين/٨ جولات:
+       اللاعب ٠ ينتظر مرتين والباقون مرة) في كل مباراة.
+       وتبديل جانبي الزوج بالجولات الزوجية: اللاعب ٠ ثابت بموضعه بالدائرة
+       فكان دائمًا صاحب الكلمة الأولى وأول من يكتب، وآخر لاعب نادرًا ما
+       يراها (٣ لاعبين: لا يراها أبدًا) — التبديل يوازن الجانبين بلا مساس
+       بمن يقابل من. */
     var m = n % 2 ? n + 1 : n, arr = [], i;
     for (i = 0; i < m; i++) arr.push(i);
-    var rest = arr.slice(1), rot = (round - 1) % (m - 1);
+    var rest = arr.slice(1), rot = (round - 1 + (off || 0)) % (m - 1);
     arr = [0].concat(rest.slice(rot).concat(rest.slice(0, rot)));
     var pairs = [], bye = null;
     for (i = 0; i < m / 2; i++) {
       var a = arr[i], b = arr[m - 1 - i];
-      if (a === n) bye = b; else if (b === n) bye = a; else pairs.push([a, b]);
+      if (a === n) bye = b; else if (b === n) bye = a;
+      else pairs.push(round % 2 ? [a, b] : [b, a]);
+    }
+    /* تدوير ترتيب إدخال الأزواج: زوج اللاعب ٠ كان أول من يكتب كل جولة */
+    if (pairs.length > 1) {
+      var po = (round - 1 + (off || 0)) % pairs.length;
+      pairs = pairs.slice(po).concat(pairs.slice(0, po));
     }
     return { pairs: pairs, bye: bye };
   }
   function scorebar() {
     return '<div class="ng-scorebar"><span class="ng-score-pill">' +
       (game.mode === "pairs" ? "جولة" : "زوج") + ' <b>' + NG.arNum(game.round) +
-      "/" + NG.arNum(game.totalRounds || settings.rounds) + "</span>" + game.players.map(function (p, i) {
+      "/" + NG.arNum(game.totalRounds || settings.rounds) + "</b></span>" + game.players.map(function (p, i) {
         return '<span class="ng-score-pill' + (i === game.turn ? " turn" : "") + '">' + NG.esc(p.name) +
           " <b>" + NG.arNum(p.points) + "</b></span>";
       }).join("") + "</div>";
@@ -101,17 +139,34 @@
   /* لقطة الاستئناف: في وضع الأزواج التخمينات السرية لا تُحفظ قبل الكشف —
      الاستئناف يعيد إدخال الجولة من أولها بالنقاط والبطاقة نفسها. */
   function snap() {
-    if (!game || game.phase === "over") return null;
+    if (!game) return null;
+    /* تعادل معلّق: تُحفظ لحظة الحسم نفسها (لا شاشة كشف الجولة الأخيرة،
+       فالاستئناف كان يرجع لها ويعيد النهاية بـuid جديد وتسجيل مكرر) */
+    if (game.phase === "over") {
+      if (!game.tiePending) return null;
+      return { mode: game.mode, uid: game.uid, players: game.players,
+        round: game.round, card: game.card, bye: game.bye != null ? game.bye : null,
+        pairOff: game.pairOff || 0, turnOff: game.turnOff || 0,
+        totalRounds: game.totalRounds, tbr: game.tbr || 0,
+        pairs: game.pairs || [], phase: "over", tiePending: true,
+        winnerNote: game.winnerNote || "" };
+    }
     if (game.mode === "pairs") {
       var revealed = game.phase === "pair-reveal";
-      return { mode: "pairs",
-        players: game.players.map(function (p) { return { name: p.name, points: p.points }; }),
-        round: game.round, card: game.card, bye: game.bye,
+      return { mode: "pairs", uid: game.uid,
+        /* إحصاء كسر التعادل يبقى بعد الاستئناف (كان يتصفّر بالأزواج) */
+        players: game.players.map(function (p) {
+          return { name: p.name, points: p.points, big: p.big || 0,
+            scored: p.scored || 0, solves: p.solves || 0, first: p.first || 0 };
+        }),
+        round: game.round, card: game.card, bye: game.bye, pairOff: game.pairOff || 0,
         totalRounds: game.totalRounds, tbr: game.tbr || 0,
         pairs: revealed ? game.pairs : game.pairs.map(function (pr) { return { a: pr.a, b: pr.b }; }),
+        usedWords: game.usedWords || [],
         phase: revealed ? "pair-reveal" : "pair-entry" };
     }
-    return { mode: "solo", players: game.players, round: game.round, card: game.card, turn: game.turn,
+    return { mode: "solo", uid: game.uid, players: game.players, round: game.round, card: game.card, turn: game.turn,
+      turnOff: game.turnOff || 0,
       totalRounds: game.totalRounds, tbr: game.tbr || 0,
       stage: game.stage, tries: game.tries, phase: game.phase,
       lastOk: game.lastOk, lastWho: game.lastWho, lastPts: game.lastPts, lastGuess: game.lastGuess };
@@ -127,14 +182,20 @@
     }
     var mode = s.mode === "pairs" ? "pairs" : "solo"; /* لقطات قديمة = فردي */
     settings.mode = mode;
-    game = { uid: NG.uid("nh"), mode: mode,
+    game = { uid: s.uid || NG.uid("nh"), mode: mode,
       deck: NG.deck("nh_used_v1", bank(), function (x) { return x.id; }),
       players: ensureStats(s.players), round: s.round || 1, card: s.card, turn: s.turn || 0,
       totalRounds: s.totalRounds || settings.rounds, tbr: s.tbr || 0, tiePending: false,
+      pairOff: s.pairOff || 0, turnOff: s.turnOff || 0,
       stage: s.stage || 0, tries: s.tries || [], phase: s.phase === "reveal" ? "reveal" : "play",
       lastOk: s.lastOk, lastWho: s.lastWho, lastPts: s.lastPts, lastGuess: s.lastGuess,
-      resumeNote: "" };
-    if (mode === "pairs") {
+      resumeNote: "", usedWords: s.usedWords || [] };
+    if (s.phase === "over" && s.tiePending) {
+      game.phase = "over"; game.tiePending = true; game.turn = -1;
+      game.pairs = s.pairs || []; game.bye = s.bye != null ? s.bye : null;
+      game.winnerNote = s.winnerNote || "";
+      game.honorHTML = doRecord(null); /* نفس uid: تحديث لا تسجيل ثانٍ */
+    } else if (mode === "pairs") {
       if (s.phase === "pair-reveal" && s.pairs) {
         game.pairs = s.pairs; game.bye = s.bye != null ? s.bye : null;
         game.pairScored = true; game.phase = "pair-reveal"; game.turn = -1;
@@ -145,37 +206,50 @@
     }
     ALAAB_STATS.event("nh", "resumeOk"); render();
   }
-  function renderHome() {
+  function renderHome(toTop) {
     game = null; err = ""; ALAAB_SOCIAL.homeShown("nh");
     var resume = ALAAB_SOCIAL.loadSnapshot("nh");
-    app.innerHTML = '<div class="ng-wrap"><section class="ng-screen">' +
-      '<div class="ng-hero-ic" aria-hidden="true">🧩</div>' +
-      '<h1 class="ng-title">النصف <span class="acc">الآخر</span></h1>' +
+    app.innerHTML = '<div class="ng-wrap"><section class="ng-screen nh-home">' +
+      markHTML(false) +
+      '<h1 class="ng-title" tabindex="-1">النصف <span class="acc">الآخر</span></h1>' +
       '<p class="ng-sub">' + (settings.mode === "pairs"
-        ? "أزواج متزامنة: كل واحد يشوف كلمة واحدة سرًا، وتكتبان كلمة الرابط نفسها بنفس الوقت دون ما يشوف أحدكما كلمة الثاني. التطابق من أول محاولة أعلى النقاط!"
-        : "وضع فردي وسرقة: كلمتان مكشوفتان، صاحب الدور يخمّن كلمة الرابط بأعلى النقاط، واللي بعده يسرق إن أخطأ!") + "</p>" +
+        ? "كل لاعب يشوف كلمة واحدة سرًا، والشريكان يكتبان كلمة الرابط نفسها بنفس الوقت. التطابق من أول محاولة = ٤ نقاط لكل واحد!"
+        : "كلمتان مكشوفتان: صاحب الدور يخمّن كلمة الرابط بأعلى النقاط، واللي بعده يسرق إن أخطأ!") + "</p>" +
       '<div class="ng-card"><div class="ng-field"><span class="ng-label">' +
       (settings.mode === "pairs" ? "اللاعبون (٢–٨، يتوزعون أزواجًا كل جولة)" : "اللاعبون أو الفرق (٢–٨)") + "</span>" +
       NG.namesHTML(names, 2, 8) + "</div>" +
       NG.chipsHTML("طريقة اللعب", "mode", [["pairs", "👥 أزواج متزامنة"], ["solo", "🧍 فردي وسرقة"]], settings.mode) +
-      NG.chipsHTML(settings.mode === "pairs" ? "عدد الجولات" : "عدد الأزواج", "rounds", [[8, "٨"], [10, "١٠"], [14, "١٤"]], settings.rounds) +
+      NG.chipsHTML(settings.mode === "pairs" ? "عدد الجولات" : "عدد الأزواج", "rounds", [[5, "٥ قصيرة"], [6, "٦"], [8, "٨"], [12, "١٢"]], settings.rounds) +
       NG.chipsHTML(settings.mode === "pairs" ? "وقت الكتابة" : "وقت المحاولة", "timer", [[20, "٢٠ ث"], [30, "٣٠ ث"], [0, "بدون وقت"]], settings.timer) +
       NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound) +
       '<p class="ng-err" id="err" role="alert"></p>' +
-      '<div class="ng-row">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first>▶ كمّلوا اللعبة المنقطعة</button>' : "") +
-      '<button type="button" class="ng-btn big" data-a="start"' + (resume ? "" : " data-remote-first") + '>▶ ابدأوا</button>' +
+      '<div class="ng-row">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا اللعبة المنقطعة</button>' : "") +
+      '<button type="button" class="ng-btn big" data-a="start"' + (resume ? "" : " data-remote-first data-nav-first") + '>▶ ابدأوا</button>' +
       '<button type="button" class="ng-btn ghost" data-a="how">❓ كيف نلعب؟</button></div></div>' +
-      '<p class="ng-hint">جهاز واحد يتنقّل بشاشات سرية (الأزواج أمتع بـ٤–٦ لاعبين، والحد الأقصى ٨) · بنك ' + NG.arNum(bank().length) + " زوجًا بروابط مقبولة متعددة</p></section></div>";
+      '<p class="ng-hint">جهاز واحد يتنقّل بشاشات سرية · الأزواج أمتع بـ٤–٦ لاعبين · بنك ' + NG.arNum(bank().length) + " زوجًا</p></section></div>";
+    /* التركيز التلقائي على «ابدأوا» كان يمرّر الصفحة ويخفي العنوان والشرح
+       عند الفتح: نرجع للأعلى ونركّز أول شريحة وضع (مرئية، والأسهم تكمل
+       منها؛ تركيز العنوان تسرقه وحدة الريموت نحو الزر الأساسي) */
+    if (toTop) {
+      var fixTop = function () { setTimeout(function () {
+        window.scrollTo(0, 0);
+        var t = app.querySelector('[data-k="mode"]');
+        if (t) try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+      }, 80); };
+      /* وحدة الريموت تركّز الزر الأساسي عند DOMContentLoaded — بعدها نصلح */
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixTop);
+      else fixTop();
+    }
   }
   function renderHow() {
     app.innerHTML = '<div class="ng-wrap"><section class="ng-screen"><h1 class="ng-title">كيف نلعب؟</h1>' +
       '<div class="ng-card wide"><ol class="ng-rules">' +
       "<li><b>👥 أزواج متزامنة:</b> كل جولة زوج كلمات واحد لكل الأزواج (مثل: قهوة + تمر)، لكن كل لاعب يشوف <b>كلمة واحدة فقط</b> سرًا ويكتب كلمة الرابط اللي يتوقع شريكه يكتبها بنفس الوقت — دون كلام!</li>" +
       "<li>تطابقت الكلمتان من أول محاولة = <b>٤ نقاط لكل واحد</b> (حتى لو رابطكم خارج القائمة). كتبتما رابطين مقبولين مختلفين = نقطتان. ولا هذا ولا ذاك؟ محاولة ثانية والكلمتان مكشوفتان مع تلميح: تطابق = نقطتان.</li>" +
-      "<li>الشركاء يتغيّرون كل جولة، وعند عدد فردي واحد ينتظر حكمًا ويدخل الجولة الجاية.</li>" +
+      "<li>الشركاء يتغيّرون كل جولة، وعند عدد فردي واحد ينتظر حكمًا ويدخل الجولة الجاية. كلمة تطابق كررتها من جولة سابقة ما تُحسب تطابقًا — جدّدوا. وبلاعبين اثنين الأزواج تعاونية: نقاطكما وحدة والهدف أعلى معدل بالجولة.</li>" +
       "<li><b>🧍 فردي وسرقة:</b> الكلمتان مكشوفتان وصاحب الدور يكتب الرابط = ٣ نقاط، أخطأ فاللي بعده يسرق بنقطتين، ثم محاولة أخيرة بالتلميح بنقطة.</li>" +
       "<li>لكل زوج روابط مقبولة متعددة، والإملاء متسامح (همزات، تاء مربوطة، «ال» التعريف، وخطأ حرف واحد). رابط ذكي غير موجود بالقائمة؟ زر «احسبوها صح» بقرار الجميع.</li>" +
-      '</ol><button type="button" class="ng-btn big" data-a="home" data-remote-first>فهمت — يلا</button></div></section></div>';
+      '</ol><button type="button" class="ng-btn big" data-a="home" data-remote-first data-remote-safe data-nav-first>فهمت — يلا</button></div></section></div>';
   }
   function newPair() {
     game.card = game.deck.next();
@@ -184,7 +258,9 @@
       game.pairScored = false;
       setupPairs();
     } else {
-      game.turn = (game.round - 1) % game.players.length;
+      /* إزاحة بادئ عشوائية: بلا إزاحة كان الدور الزائد (جولات لا تقبل
+         القسمة على العدد) يذهب دائمًا للمقاعد الأولى كل مباراة */
+      game.turn = ((game.turnOff || 0) + game.round - 1) % game.players.length;
       game.stage = 0; /* 0 أولى ٣ · 1 سرقة ٢ · 2 أخيرة بالتلميح ١ */
       game.tries = []; game.phase = "play";
     }
@@ -192,7 +268,7 @@
   }
   /* — وضع الأزواج المتزامنة — */
   function setupPairs() {
-    var mp = makePairs(game.players.length, game.round);
+    var mp = makePairs(game.players.length, game.round, game.pairOff || 0);
     game.bye = mp.bye;
     game.pairs = mp.pairs.map(function (pr) {
       return { a: pr[0], b: pr[1], g1: ["", ""], g2: null, pts: 0, needs2: false };
@@ -202,10 +278,18 @@
   }
   function curPair() { return game.pairs[game.pairAt]; }
   function curWho() { var pr = curPair(); return game.side === 0 ? pr.a : pr.b; }
-  function pairSubmit(timedOut) {
+  /* خطأ إدخال فارغ بلا إعادة رسم: الرسم كان يصفّر المؤقت فيُستغل بلا حد */
+  function showErr(msg) {
+    err = msg;
+    var el = app.querySelector(".ng-err"); if (el) el.textContent = msg;
+  }
+  function pairSubmit(timedOut, skipped) {
     if (!game || game.phase !== "pair-entry" || !game.shown) return; /* سباق مؤقت/نقر مكرر */
-    var inp = document.getElementById("pair-guess"), g = inp ? inp.value.trim() : "";
-    if (!timedOut && !g) { err = "اكتب كلمة الرابط اللي تتوقع شريكك يكتبها، أو مرّروا"; render(); return; }
+    var inp = document.getElementById("pair-guess");
+    /* «بلا كلمة» تعني بلا كلمة حتى لو فيه نص مكتوب؛ انتهاء الوقت وحده
+       يرسل المكتوب كما هو */
+    var g = skipped ? "" : (inp ? inp.value.trim() : "");
+    if (!timedOut && !g) { showErr("اكتب كلمة الرابط اللي تتوقع شريكك يكتبها، أو مرّروا"); return; }
     if (!once.claim("pair:" + game.uid + ":" + game.round + ":" + game.attempt +
         ":" + game.pairAt + ":" + game.side)) return;
     err = "";
@@ -219,11 +303,30 @@
     if (game.pairAt >= game.pairs.length) return finishAttempt();
     game.turn = curWho(); render();
   }
+  /* كلمة تطابق استعملها أحد الشريكين بجولة سابقة لا تمنح نقاط التطابق:
+     اتفاق مسبق على كلمة ثابتة («حلو» كل جولة) كان يضمن ٤ نقاط بلا لعب.
+     تبقى نقاط الرابطين المقبولين إن كانت رابطًا فعليًا. */
+  function scorePair(pr, g, attempt) {
+    var pts = pairScore(g[0], g[1], game.card.links, attempt);
+    pr.repeat = false;
+    if (pts >= 2 && matchGuess(g[0], g[1])) {
+      var w = NG.norm(g[0]), used = game.usedWords || [];
+      var seen = [pr.a, pr.b].some(function (pi) {
+        return (used[pi] || []).indexOf(w) >= 0;
+      });
+      if (seen) {
+        pr.repeat = true;
+        pts = (linkOk(g[0], game.card.links) && linkOk(g[1], game.card.links))
+          ? (attempt === 1 ? 2 : 1) : 0;
+      }
+    }
+    return pts;
+  }
   function finishAttempt() {
     if (game.attempt === 1) {
       var any = false;
       game.pairs.forEach(function (pr) {
-        pr.pts = pairScore(pr.g1[0], pr.g1[1], game.card.links, 1);
+        pr.pts = scorePair(pr, pr.g1, 1);
         pr.needs2 = pr.pts === 0;
         if (pr.needs2) any = true;
       });
@@ -234,7 +337,7 @@
       }
     } else {
       game.pairs.forEach(function (pr) {
-        if (pr.g2) pr.pts = pairScore(pr.g2[0], pr.g2[1], game.card.links, 2);
+        if (pr.g2) pr.pts = scorePair(pr, pr.g2, 2);
       });
     }
     if (!game.pairScored && once.claim("pairscore:" + game.uid + ":" + game.round)) {
@@ -251,6 +354,18 @@
       });
       if (anyPts) NG.SFX.good(); else NG.SFX.bad();
     }
+    /* تسجيل كلمات الجولة: تكرارها لاحقًا لا يمنح تطابقًا (scorePair) */
+    game.usedWords = game.usedWords || [];
+    game.pairs.forEach(function (pr) {
+      [[pr.a, 0], [pr.b, 1]].forEach(function (x) {
+        var words = [pr.g1[x[1]], pr.g2 ? pr.g2[x[1]] : ""];
+        game.usedWords[x[0]] = game.usedWords[x[0]] || [];
+        words.forEach(function (w) {
+          var nw = NG.norm(w || "");
+          if (nw && game.usedWords[x[0]].indexOf(nw) < 0) game.usedWords[x[0]].push(nw);
+        });
+      });
+    });
     game.phase = "pair-reveal"; game.turn = -1;
     ALAAB_STATS.event("nh", "roundComplete"); render();
   }
@@ -270,15 +385,16 @@
     } else NG.SFX.bad();
     game.phase = "reveal"; ALAAB_STATS.event("nh", "roundComplete"); render();
   }
-  function submit(timedOut) {
+  function submit(timedOut, skipped) {
     if (!game || game.phase !== "play") return; /* سباق مؤقت/نقر مكرر */
-    var inp = document.getElementById("guess"), g = inp ? inp.value.trim() : "";
+    var inp = document.getElementById("guess");
+    var g = skipped ? "" : (inp ? inp.value.trim() : ""); /* «مرّروا» لا تحسب المكتوب */
     var st = stageInfo();
-    if (!timedOut && !g) { err = "اكتب الكلمة الرابطة أو مرّروا"; render(); return; }
+    if (!timedOut && !g) { showErr("اكتب الكلمة الرابطة أو مرّروا"); return; }
     if (!once.claim("solo:" + game.uid + ":" + game.round + ":" + game.stage)) return;
     err = "";
     if (g && linkOk(g, game.card.links)) return settle(true, st.who, st.pts, g);
-    game.tries.push({ who: st.who, text: g || "⏱ انتهى الوقت" });
+    game.tries.push({ who: st.who, text: g || (skipped ? "مرّروا" : "⏱ انتهى الوقت") });
     if (game.stage >= 2 || game.players.length < 2) return settle(false, st.who, 0, g);
     game.stage++; NG.SFX.bad(); render();
   }
@@ -324,6 +440,14 @@
     } else if (leader) {
       game.winnerNote = "🏆 فاز " + leader.name + " بـ" + NG.arNum(ei.best) + " نقطة — اكتملت الصورة!";
       finalize(leader, "", false);
+    } else if (game.mode === "pairs" && game.players.length === 2) {
+      /* لاعبان أزواج: النقاط متطابقة حتمًا — حكم تعاوني بالمعدل لا «تعادل» */
+      var avg = ei.best / Math.max(1, game.totalRounds || settings.rounds);
+      game.winnerNote = (avg >= 3 ? "🧠 عقول متطابقة! " : avg >= 2 ? "🎉 رابط قوي! " :
+        avg >= 1 ? "🧩 انربطت أكثر من مرة — " : "💨 لسه تتعرفون على عقول بعض — ") +
+        "جمعتما " + NG.arNum(ei.best) + " نقطة لكل واحد من " +
+        NG.arNum(game.totalRounds || settings.rounds) + " جولات";
+      finalize(null, "", false);
     } else if (ei.allTied) {
       game.winnerNote = "تعادل الكل بـ" + NG.arNum(ei.best) + " نقطة — عقول متقاربة، ما فيه فائز فردي!";
       finalize(null, "", false);
@@ -342,30 +466,33 @@
     var h = '<div class="ng-wrap">';
     if (game.phase === "play") {
       var st = stageInfo();
-      h += '<section class="ng-screen">' + scorebar() +
-        '<p class="ng-kicker">' + NG.esc(game.card.cat) + " · " + st.label + " (" + NG.arNum(st.pts) +
+      h += '<section class="ng-screen nh-entry">' + scorebar() +
+        '<span class="nh-cat">' + NG.esc(game.card.cat) + "</span>" +
+        '<p class="ng-kicker">' + st.label + " (" + NG.arNum(st.pts) +
         (st.pts === 1 ? " نقطة" : " نقاط") + ") — دور " + NG.esc(game.players[st.who].name) + "</p>" +
         '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
-        '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">= ؟</span></div>' +
+        '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">=</span>' +
+        '<span class="word missing" aria-label="كلمة الرابط">؟</span></div>' +
         (game.stage === 2 ? '<p class="ng-sub">💡 تلميح: ' + NG.esc(game.card.hint) + "</p>" : "") +
         (game.tries.length ? '<p class="ng-hint">محاولات سابقة: ' + game.tries.map(function (t) {
           return NG.esc(game.players[t.who].name) + ": «" + NG.esc(t.text) + "»"; }).join(" · ") + "</p>" : "") +
         (settings.timer ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(settings.timer) + "</span>" : "") +
         '<div class="ng-card"><input class="ng-input" id="guess" maxlength="40" autocomplete="off" placeholder="الكلمة الرابطة…" aria-label="الكلمة الرابطة">' +
         '<p class="ng-err" role="alert">' + NG.esc(err) + "</p>" +
-        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="guess-ok" data-remote-first>🧩 هذا الرابط</button>' +
+        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="guess-ok" data-remote-first data-nav-first>🧩 هذا الرابط</button>' +
         '<button type="button" class="ng-btn ghost" data-a="guess-skip">مرّروا</button></div></div></section>';
     } else if (game.phase === "pair-entry") {
       /* شاشة واحدة لكل إدخال: تمرير وكشف بنفس الشاشة (لا شاشة وسيطة منفصلة) */
       var pr = curPair(), who = curWho(), partner = game.side === 0 ? pr.b : pr.a;
       var myWord = game.side === 0 ? game.card.a : game.card.b;
-      h += '<section class="ng-screen">' + scorebar() +
-        '<p class="ng-kicker">' + NG.esc(game.card.cat) + " · " +
+      h += '<section class="ng-screen nh-entry">' + scorebar() +
+        '<span class="nh-cat">' + NG.esc(game.card.cat) + "</span>" +
+        '<p class="ng-kicker">' +
         (game.attempt === 1
           ? "المحاولة الأولى — تطابق = ٤ نقاط لكل واحد"
-          : "المحاولة الثانية: الكلمتان مكشوفتان — تطابق = نقطتان لكل واحد") + "</p>";
+          : "المحاولة الثانية: الكلمتان مكشوفتان — تطابق = نقطتان") + "</p>";
       if (!game.shown) {
-        h += '<div class="ng-pass-ic" aria-hidden="true">👥</div>' +
+        h += markHTML(true) +
           '<p class="ng-kicker">مرّروا الجهاز إلى</p>' +
           '<h2 class="ng-pass-name">' + NG.esc(game.players[who].name) + "</h2>" +
           (game.resumeNote && game.pairAt === 0 && game.side === 0 && game.attempt === 1
@@ -378,45 +505,55 @@
               " يكتبه بنفس الوقت — لا تقولها بصوت عالٍ!"
             : "الكلمتان مكشوفتان لك الآن، واكتب الرابط اللي تتوقع شريكك " +
               NG.esc(game.players[partner].name) + " يكتبه") + "</p>" +
-          '<button type="button" class="ng-btn big" data-a="pair-show" data-remote-first>أنا ' +
+          '<button type="button" class="ng-btn big" data-a="pair-show" data-remote-first data-nav-first>أنا ' +
           NG.esc(game.players[who].name) + (game.attempt === 1 ? " — ورّني كلمتي" : " — يلا أكتب") + "</button>" +
           '<p class="ng-hint">الباقون: لا تطالعون الشاشة 🙈</p></section>';
       } else {
         h += (game.attempt === 1
-          ? '<div class="ng-pair"><span class="word">' + NG.esc(myWord) + '</span><span class="plus">+ ؟</span></div>' +
+          ? '<div class="ng-pair"><span class="word">' + NG.esc(myWord) + '</span><span class="plus">+</span>' +
+            '<span class="word missing" aria-label="كلمة شريكك المخفية">؟</span></div>' +
             '<p class="ng-sub">شريكك ' + NG.esc(game.players[partner].name) +
-            " عنده الكلمة الثانية وما تشوفها. اكتب كلمة واحدة تربط كلمتك بكلمته — اللي تتوقع هو بيكتبها الآن.</p>"
+            " عنده الكلمة الثانية. اكتب كلمة تربطهما — اللي تتوقع هو بيكتبها الآن.</p>"
           : '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
-            '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">= ؟</span></div>' +
+            '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">=</span>' +
+            '<span class="word missing" aria-label="كلمة الرابط">؟</span></div>' +
             '<p class="ng-sub">💡 تلميح: ' + NG.esc(game.card.hint) + " — اكتب الرابط اللي تتوقع شريكك " +
             NG.esc(game.players[partner].name) + " يكتبه</p>") +
           (settings.timer ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(settings.timer) + "</span>" : "") +
           '<div class="ng-card"><input class="ng-input" id="pair-guess" maxlength="40" autocomplete="off" placeholder="كلمة الرابط…" aria-label="كلمة الرابط">' +
           '<p class="ng-err" role="alert">' + NG.esc(err) + "</p>" +
-          '<div class="ng-row"><button type="button" class="ng-btn big" data-a="pair-ok" data-remote-first>🤫 كتبتها — مرّروا</button>' +
-          '<button type="button" class="ng-btn ghost" data-a="pair-skip">مرّروا بلا كلمة</button></div></div></section>';
+          '<div class="ng-row"><button type="button" class="ng-btn big" data-a="pair-ok" data-remote-first data-nav-first>🤫 كتبتها — مرّروا</button>' +
+          '<button type="button" class="ng-btn ghost" data-a="pair-skip">بلا كلمة</button></div></div></section>';
       }
     } else if (game.phase === "pair-reveal") {
       var best = Math.max.apply(null, game.pairs.map(function (x) { return x.pts; }).concat([0]));
+      var allBig = game.pairs.every(function (x) { return x.pts >= 4; });
       h += '<section class="ng-screen">' + scorebar() +
-        '<p class="ng-verdict">' + (best >= 4 ? "🎉 تطابقت العقول من أول محاولة!"
+        '<p class="ng-verdict">' + (allBig ? "🎉 تطابقت العقول من أول محاولة!"
+          : best >= 4 ? "🎉 فيه زوج تطابق من أول محاولة!"
           : best > 0 ? "🧩 انربطت!" : "💨 ما تطابقت هالمرة") + "</p>" +
         '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
         '<span class="word">' + NG.esc(game.card.b) + "</span></div>" +
-        '<p class="ng-sub">روابط مقبولة: <b>' + NG.esc(game.card.links.join("، ")) + "</b></p>" +
-        game.pairs.map(function (x, i) {
+        linksHTML(game.card.links) +
+        '<div class="nh-results">' + game.pairs.map(function (x, i) {
           var fin = x.g2 || x.g1;
-          return '<p class="ng-sub">' + NG.esc(game.players[x.a].name) + " «" + NG.esc(x.g1[0] || "—") +
-            "» · " + NG.esc(game.players[x.b].name) + " «" + NG.esc(x.g1[1] || "—") + "»" +
-            (x.g2 ? " ← ثانية: «" + NG.esc(x.g2[0] || "—") + "» / «" + NG.esc(x.g2[1] || "—") + "»" : "") +
-            (x.pts > 0 ? " <b>(+" + NG.arNum(x.pts) + " لكل واحد)</b>" : " (بلا نقاط)") +
+          return '<div class="nh-result ' + (x.pts > 0 ? "hit" : "miss") + '">' +
+            '<div class="who"><span>' + NG.esc(game.players[x.a].name) + " + " +
+            NG.esc(game.players[x.b].name) + '</span><span class="pts">' +
+            (x.pts > 0 ? "+" + NG.arNum(x.pts) + " لكل واحد" : "بلا نقاط") + "</span></div>" +
+            '<div class="gs"><span class="g">' + NG.esc(fin[0] || "—") + '</span><span aria-hidden="true">·</span>' +
+            '<span class="g">' + NG.esc(fin[1] || "—") + "</span>" +
+            (x.g2 ? '<span class="g2">أولى: «' + NG.esc(x.g1[0] || "—") + "» / «" +
+              NG.esc(x.g1[1] || "—") + "»</span>" : "") +
+            (x.repeat ? '<span class="g2">🔁 كلمة مكررة من جولة سابقة — التطابق ما يُحسب</span>' : "") +
+            "</div>" +
             (x.pts === 0 && fin[0] && fin[1]
-              ? ' <button type="button" class="ng-btn ghost small" data-a="pair-override" data-v="' + i +
-                '">✔ احسبوها صح (رابط ذكي: +١ لكل واحد)</button>' : "") + "</p>";
-        }).join("") +
+              ? '<button type="button" class="ng-btn ghost small" data-a="pair-override" data-v="' + i +
+                '">✔ احسبوها صح (رابط ذكي: +١ لكل واحد)</button>' : "") + "</div>";
+        }).join("") + "</div>" +
         (game.bye != null ? '<p class="ng-hint">⏳ ' + NG.esc(game.players[game.bye].name) +
           " كان الحكم هالجولة</p>" : "") +
-        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="next" data-remote-first>' +
+        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
         (game.round >= (game.totalRounds || settings.rounds) ? "🏁 النتيجة النهائية" : "الجولة الجاية ←") + "</button>" +
         '<button type="button" class="ng-btn ghost small" data-a="report">🚩 بلّغ عن الزوج</button></div></section>';
     } else if (game.phase === "reveal") {
@@ -426,15 +563,16 @@
           : "💨 ما انربطت هالمرة") + "</p>" +
         '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
         '<span class="word">' + NG.esc(game.card.b) + "</span></div>" +
-        '<p class="ng-sub">روابط مقبولة: <b>' + NG.esc(game.card.links.join("، ")) + "</b></p>" +
-        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="next" data-remote-first>' +
+        linksHTML(game.card.links) +
+        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
         (game.round >= (game.totalRounds || settings.rounds) ? "🏁 النتيجة النهائية" : "الزوج الجاي ←") + "</button>" +
-        (!game.lastOk && game.tries.length && game.tries[game.tries.length - 1].text.indexOf("⏱") !== 0
+        (!game.lastOk && game.tries.length &&
+          game.tries[game.tries.length - 1].text.indexOf("⏱") !== 0 &&
+          game.tries[game.tries.length - 1].text !== "مرّروا"
           ? '<button type="button" class="ng-btn ghost" data-a="override">✔ احسبوها صح (رابط ذكي)</button>' : "") +
         '<button type="button" class="ng-btn ghost small" data-a="report">🚩 بلّغ عن الزوج</button></div></section>';
     } else if (game.phase === "over") {
-      h += '<section class="ng-screen"><div class="ng-hero-ic" aria-hidden="true">' +
-        (endInfo().best > 0 ? "🧩" : "🤷") + '</div>' +
+      h += '<section class="ng-screen">' + markHTML(true) +
         '<p class="ng-verdict">' + NG.esc(game.winnerNote || "اكتملت الصورة!") + "</p>" +
         (game.tiePending
           ? NG.tiePanelHTML(endInfo().leaders.map(function (x) { return x.name; }),
@@ -443,7 +581,7 @@
           : NG.tieNoteHTML(game.tieNote)) +
         NG.standingsHTML(game.players.map(function (p) { return { name: p.name, score: p.points }; }), "نقطة") +
         '<div id="honor">' + (game.honorHTML || "") + "</div>" +
-        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="again" data-remote-first>🔁 لعبة ثانية</button>' +
+        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="again" data-remote-first data-remote-safe data-nav-first>🔁 لعبة ثانية</button>' +
         '<button type="button" class="ng-btn ghost" data-a="home">الإعدادات</button></div></section>';
     }
     app.innerHTML = h + "</div>";
@@ -477,8 +615,10 @@
     game = { uid: NG.uid("nh"), mode: settings.mode,
       deck: NG.deck("nh_used_v1", bank(), function (x) { return x.id; }),
       players: ensureStats(names.map(function (n) { return { name: n, points: 0 }; })),
-      round: 1, totalRounds: settings.rounds, tbr: 0, tiePending: false,
-      phase: "play", resumeNote: "" };
+      round: 1, totalRounds: (settings.mode === "pairs" && names.length % 2 === 1) ? Math.max(names.length, Math.round(settings.rounds / names.length) * names.length) : settings.rounds, /* فردي: مضاعف العدد (تجربة 24) */ tbr: 0, tiePending: false,
+      pairOff: Math.floor(Math.random() * (names.length % 2 ? names.length : names.length - 1)),
+      turnOff: Math.floor(Math.random() * names.length),
+      phase: "play", resumeNote: "", usedWords: [] };
     if (replay) { ALAAB_STATS.event("nh", "replay"); ALAAB_STATS.event("nh", "continue"); } else ALAAB_SOCIAL.started("nh");
     newPair();
   }
@@ -494,7 +634,7 @@
     var na = NG.namesAction(a, v, names, app, DEFAULTS);
     if (na) { names = na; renderHome(); return; }
     if (a === "how") return renderHow();
-    if (a === "home") { settleTieShare(); return renderHome(); }
+    if (a === "home") { settleTieShare(); return renderHome(true); }
     if (a === "resume") return resumeGame();
     if (a === "start") { if (ALAAB_SOCIAL.loadSnapshot("nh")) ALAAB_STATS.event("nh", "abandon"); ALAAB_SOCIAL.clearSnapshot("nh"); return startGame(false); }
     if (a === "again") { settleTieShare(); return startGame(true); }
@@ -518,10 +658,10 @@
       settleTieShare(); render(); return;
     }
     if (a === "guess-ok") submit(false);
-    else if (a === "guess-skip") { ALAAB_STATS.event("nh", "skip"); submit(true); }
+    else if (a === "guess-skip") { ALAAB_STATS.event("nh", "skip"); submit(true, true); }
     else if (a === "pair-show") { game.shown = true; err = ""; render(); }
     else if (a === "pair-ok") pairSubmit(false);
-    else if (a === "pair-skip") { ALAAB_STATS.event("nh", "skip"); pairSubmit(true); }
+    else if (a === "pair-skip") { ALAAB_STATS.event("nh", "skip"); pairSubmit(true, true); }
     else if (a === "pair-override" && game.phase === "pair-reveal") {
       var pr = game.pairs[+v];
       if (pr && pr.pts === 0 &&
@@ -569,7 +709,7 @@
     }
   });
   ALAAB_SOCIAL.watchInterrupt("nh", snap);
-  renderHome();
+  renderHome(true);
   window.__nisf = { linkOk: linkOk, matchGuess: matchGuess, pairScore: pairScore,
     makePairs: makePairs, snap: snap, endInfo: endInfo,
     game: function () { return game; }, bank: bank };

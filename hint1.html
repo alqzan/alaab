@@ -19,6 +19,47 @@
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
+<style>
+/* إصلاحات محصورة في صفحة اللعبة: بلا box-sizing كانت البطاقات تفيض
+   بحشوتها خارج الشاشة عند ٣٩٠ (الحقول والشرائح مقصوصة)، ونص الفئة
+   داخل البطاقة الكريمية كان باهتًا دون تباين DESIGN.md (muted #4c6268) */
+body[data-game="hn"] #app *,body[data-game="hn"] #app *::before,body[data-game="hn"] #app *::after{box-sizing:border-box}
+/* (quality4) تمركز عمودي لشاشات اللعب القصيرة بدل فراغ سفلي كبير */
+body[data-game="hn"] .ng-wrap{min-height:100dvh;align-content:center}
+/* عمود شبكة .ng-wrap كان يتمدد بعرض أطول سطر (الوصف ٥٨٩px عند ٣٩٠)
+   فيُقصّ العنوان والبطاقة أفقيًا رغم overflow-x:hidden */
+body[data-game="hn"] .ng-wrap{grid-template-columns:minmax(0,1fr)}
+body[data-game="hn"] .ng-screen,body[data-game="hn"] .ng-card{min-width:0;max-width:100%}
+body[data-game="hn"] .ng-sub{max-width:min(44em,100%)}
+/* نفس التمدد داخل البطاقة: قائمة الأسماء ٤٨٠px وأزرار حذفها خارج ٣٩٠،
+   وحقل التلميح أوسع من بطاقته */
+body[data-game="hn"] .ng-screen,body[data-game="hn"] .ng-card{grid-template-columns:minmax(0,1fr)}
+body[data-game="hn"] .ng-field,body[data-game="hn"] .ng-names{min-width:0;max-width:100%}
+body[data-game="hn"] .ng-card .ng-input{width:100%;max-width:100%}
+body[data-game="hn"] .ng-card .ng-hint{color:#4c6268}
+body[data-game="hn"] .ng-hero-img{width:min(520px,100%);height:auto;border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+body[data-game="hn"] .ng-clue-chip small{font-size:.62em;font-weight:700;color:#4c6268}
+body[data-game="hn"] .ng-clue-chip.dead small{color:#cfe4e2}
+/* visual-final group-d: شرائح 43px، وانتقال شاشة، ورئيسية TV بعمودين
+   (كانت 1598px وزر البدء تحت الطية عند 1920) */
+body[data-game="hn"] .ng-chip,body[data-game="hn"] .ng-btn.small{min-height:48px!important}
+@keyframes hn-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body[data-game="hn"] .ng-screen{animation:hn-screen-in .26s ease-out backwards}
+body[data-game="hn"] .ng-btn{transition:transform .12s ease,background .16s ease}
+body[data-game="hn"] .ng-btn:active{transform:scale(.97)}
+@media (min-width:1100px){
+  body[data-game="hn"] .ng-wrap{max-width:1400px}
+  body[data-game="hn"] .ng-home{grid-template-columns:minmax(320px,1fr) minmax(520px,720px);
+    grid-template-areas:"hero card" "title card" "sub card" "hint card";
+    align-items:center;column-gap:clamp(28px,4vw,64px);text-align:start;justify-items:stretch}
+  body[data-game="hn"] .ng-home .ng-hero-img{grid-area:hero;justify-self:center}
+  body[data-game="hn"] .ng-home .ng-title{grid-area:title}
+  body[data-game="hn"] .ng-home .ng-sub{grid-area:sub}
+  body[data-game="hn"] .ng-home .ng-card{grid-area:card;width:100%}
+  body[data-game="hn"] .ng-home .ng-hint{grid-area:hint}
+}
+@media (prefers-reduced-motion:reduce){body[data-game="hn"] .ng-screen{animation:none}body[data-game="hn"] .ng-btn{transition:none}}
+</style>
 </head>
 <body class="g-ng" data-game="hn" data-home-label="ألعاب" data-back="ui:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>

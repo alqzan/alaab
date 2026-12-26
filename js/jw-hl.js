@@ -130,9 +130,18 @@
   function read(v, mt) { mt = mt || {}; if (!isFinite(v)) return ""; if (mt.y) return "سنة " + Math.round(v); if (mt.u === "#") return fmt(v, mt); var s = v >= 1e4 && short(v); return (s ? s[0] + " " + s[1] : comma(v)) + (mt.u ? " " + mt.u : ""); }
 
   /* ---------- المحتوى: بنك بنود من الملف المولّد ---------- */
-  function bankOf(D) {
+  /* (P2-16) انتهاء المقاييس المتقلبة: بند «حتى 2026» يصير قديماً بصمت.
+     المتقلب يُستبعد من البنك بعد سنتين من سنة تاريخه (مشتركو يوتيوب سنة)،
+     لين يُحدَّث من مصدره — الثابت (مساحة/آيات/سنة نزول/أعلى حرارة مسجلة — تاريخها سنة الرقم لا سنة القياس) لا ينتهي. */
+  var VOLATILE = { pop: 2, goal: 2, wcg: 2, wca: 2, wcf: 2, ucl: 2, gross: 2, sale: 2, lang: 2, yt: 1, tong: 3, bord: 3 };
+  function hlExpired(mt, d, year) {
+    var ttl = VOLATILE[mt]; if (!ttl) return false;
+    var y = parseInt(String(d || "").slice(0, 4), 10);
+    return !y || (year || new Date().getFullYear()) > y + ttl;
+  }
+  function bankOf(D, year) {
     var out = []; if (!D || !D.items) return out;
-    Object.keys(D.items).forEach(function (k) { D.items[k].forEach(function (x) { var s = D.src[x[4]] || []; out.push({ id: k + ":" + x[0], mt: k, n: x[1], v: x[2], e: x[3], s: s[1] || "", sn: s[0] || "", d: String(x[5] || "") }); }); });
+    Object.keys(D.items).forEach(function (k) { D.items[k].forEach(function (x) { if (hlExpired(k, x[5], year)) return; var s = D.src[x[4]] || []; out.push({ id: k + ":" + x[0], mt: k, n: x[1], v: x[2], e: x[3], s: s[1] || "", sn: s[0] || "", d: String(x[5] || "") }); }); });
     return out;
   }
   /* بند يدوي/مستورد: يا كامل يا سبب الرفض */
@@ -165,6 +174,6 @@
     return { ok: ok, bad: bad };
   }
 
-  var HL = { LIM: LIM, P: P, levelOf: levelOf, build: build, bonus: bonus, closeRank: closeRank, tally: tally, titles: titles, big: big, fmt: fmt, parse: parse, read: read, bankOf: bankOf, check: check, csv: csv, fromCsv: fromCsv };
+  var HL = { LIM: LIM, P: P, levelOf: levelOf, build: build, bonus: bonus, closeRank: closeRank, tally: tally, titles: titles, big: big, fmt: fmt, parse: parse, read: read, bankOf: bankOf, hlExpired: hlExpired, VOLATILE: VOLATILE, check: check, csv: csv, fromCsv: fromCsv };
   root.JW_HL = HL; if (typeof module === "object" && module.exports) module.exports = HL;
 })(typeof window !== "undefined" ? window : globalThis);

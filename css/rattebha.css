@@ -326,3 +326,113 @@ html.majlis-zoomed #cards .card { min-height: 52px; flex-shrink: 0; }
 /* عناوين أعمدة الكشف كانت باهتة على ثيم «ألعاب» — تباين أوضح، ومساحة لإيموجي الحكم */
 body.g-rt .col h3 { color: var(--text); opacity: .88; }
 .verdict .big { padding-block: .1em; }
+
+/* ===== visual-wave rt (2026-12-25): نقد بصري مقابل DESIGN.md =====
+   الخلفية الفعلية ليل فيروزي، لكن نصوص خارج البطاقات الكريمية كانت حبرًا داكنًا
+   (إرث ثيم فاتح) فتختفي: معلومات الشريط، عنوان السؤال وقاعدته، «الدور على»،
+   عناوين الكشف والحكم، أسماء أشرطة النتائج والفائز. الإصلاح داخل ملف اللعبة
+   فقط وبخصوصية تتغلب على majlis/alaab، ولا يمس ثيم سدو الاختياري. */
+html:not([data-theme="sadu"]) body.g-rt .screen,
+html:not([data-theme="sadu"]) body.g-rt .final { color: #fff6e9; }
+html:not([data-theme="sadu"]) body.g-rt .topbar .info,
+html:not([data-theme="sadu"]) body.g-rt .qhead h2,
+html:not([data-theme="sadu"]) body.g-rt .col h3,
+html:not([data-theme="sadu"]) body.g-rt .bar .n,
+html:not([data-theme="sadu"]) body.g-rt .bar .s,
+html:not([data-theme="sadu"]) body.g-rt .setup-foot .summary { color: #fff6e9; }
+html:not([data-theme="sadu"]) body.g-rt .bar .r { color: #f2b33d; }
+html:not([data-theme="sadu"]) body.g-rt .spot .muted,
+html:not([data-theme="sadu"]) body.g-rt .cover .muted,
+html:not([data-theme="sadu"]) body.g-rt .final .muted,
+html:not([data-theme="sadu"]) body.g-rt .cover .round-no,
+html:not([data-theme="sadu"]) body.g-rt .kbd-hint,
+html:not([data-theme="sadu"]) body.g-rt .actionbar .muted { color: #cfe4e2 !important; }
+html:not([data-theme="sadu"]) body.g-rt .page-head h2 { color: #fff6e9 !important; }
+html:not([data-theme="sadu"]) body.g-rt .qhead .rule { color: #f2b33d; }
+html:not([data-theme="sadu"]) body.g-rt .qhead .rule.hidden { color: #ff8a70; }
+html:not([data-theme="sadu"]) body.g-rt .end { color: #fff6e9; }
+html:not([data-theme="sadu"]) body.g-rt .end::before,
+html:not([data-theme="sadu"]) body.g-rt .end::after { background: #f2b33d; opacity: .65; }
+/* أسماء الفرق الملوّنة: بلا حدّ حبري سميك يطمس الحروف العربية */
+html:not([data-theme="sadu"]) body.g-rt .spot .who,
+html:not([data-theme="sadu"]) body.g-rt .qhead h2 span { -webkit-text-stroke: 0; text-shadow: 0 2px 0 rgba(11, 42, 50, .55); }
+html:not([data-theme="sadu"]) body.g-rt .verdict .big.good { color: #a7e8d8; text-shadow: 0 3px 0 rgba(11, 42, 50, .6); }
+html:not([data-theme="sadu"]) body.g-rt .verdict .big.mid { color: #f2b33d; text-shadow: 0 3px 0 rgba(11, 42, 50, .6); }
+html:not([data-theme="sadu"]) body.g-rt .verdict .big.bad { color: #ff8a70; text-shadow: 0 3px 0 rgba(11, 42, 50, .6); }
+html:not([data-theme="sadu"]) body.g-rt .champ { color: #f2b33d; text-shadow: 0 4px 0 rgba(11, 42, 50, .65); overflow-wrap: anywhere; }
+html:not([data-theme="sadu"]) body.g-rt .count { color: #f2b33d; text-shadow: 0 4px 0 rgba(11, 42, 50, .55); }
+/* أرقام الكشف على الكريمي: درجات نصية داكنة من الهوية (كانت نعناعية باهتة) */
+body.g-rt .rv.ok .rk { color: #0b6e63; }
+body.g-rt .rv.near .rk { color: #92400e; }
+body.g-rt .rv.no .rk { color: #c22e1c; }
+body.g-rt .rv .rk { color: #4c6268; }
+/* الرئيسية: رقم 1 كان نعناعيًا شبه مختفٍ على الكريمي، والعنوان بظل أبيض موحل */
+body.g-rt .logo span:nth-child(1) { color: #0b6e63; }
+body.g-rt .logo span:nth-child(2) { color: #c2410c; }
+body.g-rt .logo span:nth-child(3) { color: #1d4ed8; }
+body.g-rt .logo span:nth-child(4) { color: #b83a5c; }
+html:not([data-theme="sadu"]) body.g-rt .home .title { text-shadow: none; }
+html:not([data-theme="sadu"]) body.g-rt .home .subtitle { color: #17323a !important; }
+html:not([data-theme="sadu"]) body.g-rt .cover .subtitle { color: #fff6e9 !important; }
+/* زر البدء: مرجاني الإجراء الرئيسي بدل البني */
+html:not([data-theme="sadu"]) body.g-rt .home .start { background: #c22e1c; color: #fff; }
+/* لوحة الأرقام: لا تتمدد دومينو لملء الشاشة؛ صفوف محدودة وموسّطة */
+body.g-rt .board { align-content: center; grid-auto-rows: minmax(56px, min(17vh, calc(58vh / var(--rows, 2)))); }
+body.g-rt .tile { min-height: 56px; }
+/* أهداف لمس ≥44 (كانت حبات الإعداد 37 وأزرار الشريط 38) */
+body.g-rt .chip, body.g-rt .top-actions .btn, body.g-rt .team-input .dice,
+body.g-rt .card .mv button, body.g-rt .score-row .btn { min-height: 44px; min-width: 44px; }
+body.g-rt .card .mv button { width: max(44px, clamp(38px, 6.2vh, 60px)); }
+/* أسماء جاهزة كثيرة: منطقة تمرير قصيرة بدل ابتلاع لوحة الإعداد */
+body.g-rt .namepick { max-height: 24vh; overflow-y: auto; padding: 2px; }
+@media (max-width: 760px) {
+  /* شريط التنقل العلوي وزر الصوت العائم لا يغطيان المحتوى */
+  body.g-rt #app { padding-top: 58px; padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  body.g-rt .kbd-hint { display: none; }
+  body.g-rt .card .tx { font-size: 20px; }
+  body.g-rt .card .rk { width: 44px; }
+  body.g-rt .rv .tx { font-size: 15px; }
+  body.g-rt .home .logo span { width: clamp(62px, 11vh, 84px); }
+  body.g-rt .topbar .info { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+}
+/* الأسطح الكريمية تبقى بحبرها (لا ترث كريمي الشاشة) */
+html:not([data-theme="sadu"]) body.g-rt :is(.chipteam, .card, .rv, .explain, .tile, .timer, .pill, .panel, .modal) { color: #17323a; }
+html:not([data-theme="sadu"]) body.g-rt .pts span:not(.tot) { color: #17323a; }
+/* لوحة الإعداد كانت تُصغَّر zoom:.8 فتصير الحبات 35px فعليًا؛ تمرير بدل تصغير */
+body.g-rt .setup-col { zoom: 1 !important; }
+@media (max-width: 760px) {
+  body.g-rt .topbar .info > * { flex: none; white-space: nowrap; }
+}
+/* majlis-theme:327 يفرض min-height:30 بخصوصية أعلى؛ اللمس عندنا 44 */
+body.g-rt .chip, body.g-rt .top-actions .btn, body.g-rt .team-input .dice,
+body.g-rt .card .mv button, body.g-rt .score-row .btn { min-height: 44px !important; min-width: 44px !important; }
+
+/* visual-final group-d: أهداف لمس فعلية بعد zoom الملاءمة (كانت الرئيسية
+   42/35 والإعداد 32 وزر البدء 30 والاعتماد 37 عند 390) + انتقال شاشة */
+body.g-rt .home-stack .btn{min-height:52px!important}
+body.g-rt .mj-tab{min-height:52px!important}
+body.g-rt .setup-foot .btn{min-height:60px!important}
+body.g-rt .actionbar .btn{min-height:56px!important}
+body.g-rt .btn.small{min-height:48px!important}
+@keyframes rt-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.g-rt .screen,body.g-rt .home{animation:rt-screen-in .26s ease-out backwards}
+@media (max-width:760px){
+  body.g-rt .namepick{max-height:15vh}
+  body.g-rt .setup-col{gap:8px}
+  body.g-rt .panel{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){body.g-rt .screen,body.g-rt .home{animation:none}}
+
+/* جوال: 6-7 بطاقات كانت تتراكب (محتوى البطاقة أطول من صف الشبكة بعد
+   تكدّس الشريط والمؤقّت والأزرار) — نضغط كروم شاشة اللعب فقط */
+@media (max-width: 760px) {
+  body.g-rt .screen:has(#cards) .timer { font-size: 26px; }
+  body.g-rt .screen:has(#cards) .qhead h2 { font-size: 18px; }
+  body.g-rt .screen:has(#cards) .qhead .rule { font-size: 15px; }
+  body.g-rt .screen:has(#cards) .chipteam { padding: .02em .5em; font-size: .85em; }
+  body.g-rt .screen:has(#cards) .end { font-size: 13px; }
+  body.g-rt .screen:has(#cards) .card .tx { font-size: 17px; line-height: 1.2; }
+  body.g-rt .screen:has(#cards) .card .rk { width: 36px; }
+  body.g-rt .screen:has(#cards) .card .mv button { min-height: 40px !important; }
+  body.g-rt .screen:has(#cards) .actionbar .btn { min-height: 48px !important; }
+}

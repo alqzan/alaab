@@ -73,3 +73,34 @@ a { color: #1d4ed8; font-weight:900; }
 .empty .pill { margin-top: 10px; }
 .rbox .a { min-width: min(22em, 100%); }
 .a:focus { outline: 4px solid var(--yellow); outline-offset: 2px; }
+
+/* ===== visual-final group-e (2026-12-25): بصري فقط، بلا لمس منطق =====
+   ١) العنوان والعدد كانا حبرًا داكنًا على فيروزي (تباين 1.1–2.8) شبه
+      غير مقروءين جوالًا وTV → خلفية ليل الهوية + نص كريمي (11.1+).
+   ٢) TV: قاعدة الثيم `#app{max-width:100%}` كانت تلغي 1100 هنا فتتمدد
+      البطاقات ~930px فارغة → تخصيص أعلى، و≥1600 عرض 1540 و٣ أعمدة
+      وأهداف 60–68px تُقرأ من مسافة مجلس.
+   ٣) أهداف <44: ملخص «كيف؟» (23px)، زر مسح البحث (30px)، رابط التذييل.
+   ٤) حشوة سفلية حتى لا يغطي زر الصوت العائم آخر محتوى. */
+body.enc{background:linear-gradient(160deg,#0b2a32,#123c46 55%,#0e333d) fixed}
+body.enc #app{max-width:1100px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.hero h1{color:#fff6e9;text-shadow:.045em .045em 0 #0b2a32,.09em .09em 0 rgba(242,179,61,.55)}
+.hero .sub{color:#fff6e9}
+.how summary{min-height:44px;display:flex;align-items:center}
+.search button{width:44px;height:44px;flex:none}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.4em}
+.lt{width:clamp(44px,5.4vw,52px);height:clamp(44px,5.4vw,52px)}
+.chip{min-height:44px}
+@media (min-width:1600px){
+  body.enc{font-size:22px}
+  body.enc #app{max-width:1540px;padding-inline:3.5vw;gap:20px}
+  .hero h1{font-size:96px}
+  .list{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .qc{padding:18px}
+  .lt{width:64px;height:64px;font-size:32px}
+  .lt.all{width:auto}
+  .chip,.pill{min-height:60px}
+  .search{min-height:68px}
+  .show{min-height:60px}
+  .how summary{min-height:56px}
+}

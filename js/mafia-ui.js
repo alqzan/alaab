@@ -10,13 +10,14 @@
   var CARDS = [
     { i: "🎴", t: "كل واحد له دور سري", p: "المافيا يعرفون بعض ويتخفّون بينكم. والباقين مواطنين، معهم دكتور وشايب." },
     { i: "🌙", t: "بالليل اختاروا من الجوال", p: "المافيا تختار ضحية، والدكتور يحمي، والشايب يسأل. وكلكم تضغطون، فما ينكشف أحد." },
-    { i: "🗳️", t: "بالنهار تكلموا وصوّتوا", p: "الأكثر أصوات يطلع. طلّعوا كل المافيا تفوزون، ولو صارت المافيا قدّكم أو أكثر فازوا هم." }
+    { i: "🗳️", t: "بالنهار تكلموا وصوّتوا", p: "الأكثر أصوات يطلع. طلّعوا كل المافيا تفوزون، ولو صارت المافيا قدّكم وما عاد فيه صوت مضاعف أو طلقة تقلبها، فازوا هم." }
   ];
   var LANTERN = '<svg class="mf-lamp" viewBox="0 0 120 190" aria-hidden="true"><path d="M60 4v16" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="24" r="9" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M34 58 60 34l26 24z" fill="#b0392b" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/><path d="M30 60h60l-7 88H37z" fill="#ffd873" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/><path class="fl" d="M60 82c14 16 16 26 16 35a16 16 0 0 1-32 0c0-9 2-19 16-35z" fill="#f08a24"/><path class="fl" d="M60 100c7 9 8 14 8 19a8 8 0 0 1-16 0c0-5 1-10 8-19z" fill="#fff3c4"/><path d="M46 60l-3 88M74 60l3 88" stroke="#2a1d14" stroke-width="3"/><path d="M28 148h64l6 16H22z" fill="#2f5d46" stroke="#2a1d14" stroke-width="4" stroke-linejoin="round"/></svg>';
 
-  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
   function keep() { var s = ""; ["ps", "mq", "local"].forEach(function (k) { if (params.get(k)) s += "&" + k + "=" + encodeURIComponent(params.get(k)); }); return s; } // خوادم مخصصة/تجربة محلية تنتقل مع الرابط
-  function joinUrl(code, k) { return location.origin.replace(/^null$/, "file://") + location.pathname + "?room=" + code + keep() + (k ? "#k=" + k : ""); }
+  function joinUrl(code, k, i) { var srv = i && window.WshNet ? WshNet.ns("maf").chanServerPart(code, i) : "";
+    return location.origin.replace(/^null$/, "file://") + location.pathname + "?room=" + code + keep() + (k || i ? "#" + [k ? "k=" + k : "", i ? "i=" + i : ""].filter(Boolean).join("&") + srv : ""); } // r/j اعتماد خادم الغرفة في الـfragment متى جهز
   function name(v, id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p ? p.name : "؟"; }
   function who(v, id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p ? '<b class="mf-n">' + p.av + " " + esc(p.name) + "</b>" : ""; }
   function join(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join("، ") + " و" + a[a.length - 1]; }
@@ -40,7 +41,7 @@
   function roleOf(v, id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.role ? " " + roleTag(p.role) : ""; }
   function winText(v) {
     var w = v.win || {}; if (w.team === "jester") return { i: "🤪", h: "المهبول ضحك عليكم كلكم!", p: "فاز " + who(v, w.id) + " لأنكم طلّعتوه بأغلبية أصوات الأحياء" };
-    return w.team === "mafia" ? { i: "🎩", h: "المافيا سيطرت على الديرة", p: "صارت المافيا قد الباقين أو أكثر" } : { i: "🏮", h: "الديرة ارتاحت، انكشفت المافيا", p: "فازوا المواطنين" };
+    return w.team === "mafia" ? { i: "🎩", h: "المافيا سيطرت على الديرة", p: "ما عاد يقدر الباقون يقلبونها عليهم" } : { i: "🏮", h: "الديرة ارتاحت، انكشفت المافيا", p: "فازوا المواطنين" };
   }
   /* من صوّت على من: صف لكل واحد أخذ أصوات */
   function ballot(v, b) {
@@ -88,16 +89,25 @@
     var used = s.extras.filter(function (x) { return !s.why[x]; }).length, n = v.players.length;
     var presets = '<div class="field wide"><span class="label">إعدادات جاهزة <small>متوازنة حسب العدد</small></span><div class="mf-presets">' + E.PRESETS.map(function (pr) {
       var off = n >= E.MIN && (n < pr.min || n > pr.max);
-      return '<button type="button" class="chip mf-exb" data-preset="' + pr.id + '"' + (off ? " disabled" : "") + "><b>" + esc(pr.name) + " <small>" + pr.min + "–" + pr.max + "</small></b><small>" + esc(off ? "يناسب " + pr.min + "–" + pr.max + " لاعب" : pr.desc) + "</small></button>";
+      return '<button type="button" class="chip mf-exb" data-preset="' + pr.id + '"' + (off ? " disabled" : "") + "><b>" + esc(pr.name) + '</b><small><bdi dir="ltr">' + pr.min + "–" + pr.max + "</bdi> لاعب</small><small>" + esc(off ? "يناسب " + pr.min + " إلى " + pr.max + " لاعب" : pr.desc) + "</small></button>";
     }).join("") + "</div></div>";
     var bal = s.bal ? '<p class="mf-bal ' + esc(s.bal.level) + '" role="status">⚖️ ' + esc(s.bal.t) + (s.k !== s.auto ? " (التلقائي " + s.auto + ")" : "") + "</p>" : "";
     return presets + bal + row("كم مافيا؟", "الحين " + s.k, ks) + row("وقت الليل", "", t("night")) + row("وقت النقاش", "", t("talk")) + row("وقت التصويت", "", t("vote")) +
       row("الليلة الأولى هادية", "ما يطيح فيها أحد", chip("quiet", 1, "إيه", s.quiet) + chip("quiet", 0, "لا", !s.quiet)) + row("نكشف دور اللي يطلع؟", "", chip("reveal", 1, "إيه", s.reveal) + chip("reveal", 0, "لا", !s.reveal)) +
       '<div class="field wide"><span class="label">أدوار زيادة <small>دورين بالكثير</small></span><div class="mf-ex">' + ["sniper", "forger", "mayor", "jester"].map(function (x) {
-        var on = s.extras.indexOf(x) >= 0 && !s.why[x], no = s.why[x] || (!on && used >= 2 ? "اخترتوا دورين" : "");
-        return '<button type="button" class="chip mf-exb" data-set="extra" data-v="' + x + '" aria-pressed="' + on + '"' + (no ? " disabled" : "") + "><b>" + E.ROLES[x].icon + " " + E.ROLES[x].name + "</b><small>" + (no || EX[x]) + "</small></button>"; }).join("") + "</div></div>";
+        /* مختار بس ما عاد يناسب العدد/القاتلين: يبقى قابلاً للإلغاء، ما ينقفل على المضيف */
+        var inSet = s.extras.indexOf(x) >= 0, on = inSet && !s.why[x], no = s.why[x] || (!on && used >= 2 ? "اخترتوا دورين" : "");
+        return '<button type="button" class="chip mf-exb" data-set="extra" data-v="' + x + '" aria-pressed="' + inSet + '"' + (no && !inSet ? " disabled" : "") + "><b>" + E.ROLES[x].icon + " " + E.ROLES[x].name + "</b><small>" + (inSet && s.why[x] ? s.why[x] + " — اضغط للإلغاء" : no || EX[x]) + "</small></button>"; }).join("") + "</div></div>";
   }
   function setMsg(b) { var k = b.getAttribute("data-set"), v = b.getAttribute("data-v"); return { a: "set", k: k, v: k === "extra" ? v : k === "quiet" || k === "reveal" ? v === "1" : +v }; }
+  /* توزيع الأدوار المعلن قبل البدء: نفس المعلومة للكل، تملأ الانتظار وتشرح السيناريو */
+  function composition(v) {
+    var n = v.players.length, k = v.set.k, ex = v.set.extras.filter(function (x) { return !v.set.why[x] && x !== "forger"; });
+    var cit = Math.max(0, n - k - 2 - ex.length), parts = [k + " مافيا" + (v.set.extras.indexOf("forger") >= 0 && !v.set.why.forger ? " (بينهم المزوّر)" : ""), "دكتور", "شايب"];
+    ex.forEach(function (x) { parts.push(E.ROLES[x].name); });
+    if (cit) parts.push(cit + (cit === 1 ? " مواطن" : cit === 2 ? " مواطنان" : " مواطنين"));
+    return '<p class="mf-comp">🎴 التوزيع: ' + parts.join(" · ") + "</p>";
+  }
   function cards(cls) { return '<div class="mf-cards ' + (cls || "") + '">' + CARDS.map(function (c) { return '<div class="mf-hc"><i>' + c.i + "</i><b>" + c.t + "</b><p>" + c.p + "</p></div>"; }).join("") + "</div>"; }
 
   /* ---------------- الأصوات: من شاشة العرض أو جوال المضيف بس، ونفسها للجميع ---------------- */
@@ -118,6 +128,6 @@
     var lock = null, ask = function () { if (document.hidden || !navigator.wakeLock) return; try { navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} };
     ask(); document.addEventListener("visibilitychange", ask); document.addEventListener("pointerdown", function f() { if (!lock || lock.released) ask(); });
   }
-  window.MAFIA_UI = { esc: esc, AVATARS: AVATARS, ASK: ASK, LANTERN: LANTERN, qr: qr, joinUrl: joinUrl, keep: keep, name: name, who: who, roleTag: roleTag, clock: clock, dawnText: dawnText, talkCard: talkCard, winText: winText, voteHead: voteHead, ballot: ballot, story: story, roles: roles, titles: titles, settings: settings, setMsg: setMsg, cards: cards,
+  window.MAFIA_UI = { esc: esc, AVATARS: AVATARS, ASK: ASK, LANTERN: LANTERN, qr: qr, joinUrl: joinUrl, keep: keep, name: name, who: who, roleTag: roleTag, clock: clock, dawnText: dawnText, talkCard: talkCard, winText: winText, voteHead: voteHead, ballot: ballot, story: story, roles: roles, titles: titles, settings: settings, setMsg: setMsg, cards: cards, composition: composition,
     sfx: function (p) { if (SFX[p]) SFX[p](); }, muted: function () { return mute; }, setMute: function (v) { mute = v; try { localStorage.setItem("maf_mute", v ? "1" : "0"); } catch (e) {} }, toast: toast, wake: wake, params: params };
 })();

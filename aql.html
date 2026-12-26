@@ -19,6 +19,18 @@
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
+<style>
+/* (quality4) شاشات اللعب القصيرة تتمركز عموديًا بدل فراغ سفلي ~٤٥٪ على TV */
+body[data-game="aq"] .ng-wrap{min-height:100dvh;box-sizing:border-box;align-content:center}
+/* (visual-final group-a) عقلية 390: شريط البدء لا يغطي الخيارات ولا زر الصوت، والنهاية مدمجة */
+@media (max-width:640px){
+  body[data-game="aq"] .aq-cta{left:66px;right:10px;margin-inline:0;width:auto;justify-content:center}
+  body[data-game="aq"] .ng-wrap{padding-bottom:118px}
+  body[data-game="aq"] .ng-hero-ic{font-size:40px}
+  body[data-game="aq"] .ng-verdict{font-size:24px}
+  body[data-game="aq"] .ng-stand li{padding:.28em .7em}
+}
+</style>
 </head>
 <body class="g-ng" data-game="aq" data-home-label="ألعاب" data-back="ui:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>

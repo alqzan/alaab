@@ -311,3 +311,85 @@ kbd, .kbd { letter-spacing: 0; word-spacing: 0; }
 .wadj { display: flex; gap: 6px; margin-top: 4px; }
 .wadj button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font:900 18px/1 var(--font); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); padding: 0; }
 .wadj button:active { transform: translate(2px, 2px); box-shadow: none; }
+
+/* ---------- موجة بصرية (visual-wave): هوية DESIGN.md + إصلاحات لقطات 390/1920 ---------- */
+/* الأصل بنفسجي عام (#6366f1) وورق أبيض؛ الهوية: ليل فيروزي/كريمي/ذهبي/مرجاني داكن للنص */
+:root { --ink:#17323a; --paper:#fff6e9; --soft:#dceeed; --soft2:#c8e2e0; --violet:#0b2a32; --violet2:#177e89;
+  --yellow:#f2b33d; --green:#0b6e63; --green-d:#0b6e63; --mint:#a7e8d8; --red:#c22e1c; --muted:#4c6268;
+  --t0:#1d4ed8; --t1:#c2410c; }
+body.g-hu .logo { text-shadow:.05em .05em 0 #177e89, .09em .09em 0 rgba(242,179,61,.55); color:#fff6e9; }
+body.g-hu .logo small, body.g-hu .home .sub, body.g-hu .head h2, body.g-hu .turntext,
+body.g-hu .setup-foot .summary { color:#fff6e9; }
+body.g-hu .head h2 { text-shadow:0 2px 0 rgba(11,42,50,.45); }
+body.g-hu .setup-foot .summary { overflow-wrap:anywhere; }
+body.g-hu :focus-visible { outline:3px solid #f2b33d; outline-offset:2px; box-shadow:0 0 0 6px #0b2a32; }
+body.g-hu .chip, body.g-hu .btn.sm { min-height:44px; }
+body.g-hu .sw { width:44px; height:44px; }
+body.g-hu .wadj button { width:44px; height:44px; flex:none; border-radius:14px; }
+body.g-hu .team .pips i { width:14px; height:14px; }
+body.g-hu .team .meta { overflow-wrap:anywhere; }
+/* رقم الثواني كان مخفياً (dbar b{display:none}): الشريط وحده ما يكفي وقت الجرس */
+body.g-hu .dbar { height:28px; }
+body.g-hu .dbar b { display:grid; place-items:center; position:absolute; inset:0; font-family:var(--display);
+  font-size:20px; line-height:1; color:#17323a; text-shadow:0 1px 0 #fff6e9, 0 -1px 0 #fff6e9; }
+body.g-hu .win .smallnote { overflow-wrap:anywhere; }
+body.g-hu .actions { padding-bottom:max(10px, env(safe-area-inset-bottom)); }
+@media (max-width:900px) {
+  /* الشريط العلوي كان يلتف ٢–٣ صفوف ويأكل اللوحة، و«إنهاء» ينزل وحده عند ظهور التراجع */
+  body.g-hu .topbar { gap:6px; }
+  body.g-hu .topbar .grp { gap:6px; }
+  body.g-hu .topbar .btn.sm, body.g-hu .topbar .badge { font-size:13px; padding-inline:.55em; white-space:nowrap; }
+  body.g-hu .topbar [data-a="fs"] { display:none; } /* ملء الشاشة للتلفزيون؛ بالجوال يزحم الشريط */
+  body.g-hu .topbar .grp:first-child .badge:last-child { display:none; } /* حجم اللوحة ظاهر من اللوحة نفسها */
+  body.g-hu .team { padding:6px 10px; gap:8px; }
+  body.g-hu .team .nm { font-size:21px; }
+  body.g-hu .team .num { font-size:34px; }
+  body.g-hu .team .meta { font-size:11px; }
+  body.g-hu .team.turn::before { top:-13px; font-size:11px; }
+  /* اللوحة بعرض الجوال أقصر من المسرح: لا فراغ كريمي ميت تحتها، ونص الدور يصعد فوق زر الصوت */
+  /* ارتفاع صريح: flex:auto يصغّر اللوحة دائرياً لأن layoutBoard يقيس المسرح نفسه */
+  body.g-hu .stage { flex:none; height:min(54dvh, calc((100vw - 28px) * .74)); }
+  body.g-hu .screen:has(.stage) { justify-content:center; }
+  body.g-hu .actions { padding-inline:64px 8px; }
+  body.g-hu .turntext { font-size:17px; }
+  body.g-hu .setup-foot { padding-inline:64px 8px; }
+  body.g-hu .setup-foot .summary { display:none; } /* يلخّص ما بالتبويبات؛ بالجوال كان يُقصّ ويدفع زر البدء برا الشاشة */
+  body.g-hu .setup-foot .btn.huge { flex:1; }
+  body.g-hu .home .stack { width:min(92vw,560px); }
+  body.g-hu .home .stack .btn { width:100%; }
+  body.g-hu .win { max-height:100%; overflow-y:auto; }
+  body.g-hu .win h2 { font-size:26px; }
+}
+@media (min-width:1600px) {
+  /* بطاقتا الفريق فراغ واسع بالتلفزيون: الاسم/الرقم يكبران والمساعدات تصطف أفقياً */
+  body.g-hu .team .nm { font-size:44px; }
+  body.g-hu .team .meta { font-size:20px; }
+  body.g-hu .dock .dq { font-size:44px; }
+  body.g-hu .dock .bell-btn { font-size:34px; }
+}
+
+/* ===== مراجعة بصرية أخيرة group-c 2026-12-25 (لعب فعلي 390/1920) ===== */
+/* انتقال اللوحة عند ظهور السؤال كان قفزة حجم (خلية 107←75): حركة ناعمة بدل القفز */
+body.g-hu #board { transition: width .35s ease, height .35s ease; }
+body.g-hu .dock { animation: pop .35s cubic-bezier(.2,1.3,.4,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  body.g-hu #board, body.g-hu .dock { transition: none !important; animation: none !important; }
+}
+@media (max-width: 900px) {
+  /* شارة «الدور» ووصف الاتجاه: مساحة فوق البطاقة ونص أوضح */
+  body.g-hu .teams-row { margin-top: 14px; }
+  body.g-hu .team .meta { font-size: 12.5px; }
+}
+/* TV1920: بطاقتا فريق فارغتين (اسم صغير يمين ورقم يسار) وإعداد مضغوط أعلى الشاشة */
+@media (min-width: 1600px) {
+  body.g-hu .team { justify-content: center; gap: 56px; padding-block: 18px; }
+  body.g-hu .team .num { font-size: 84px; }
+  body.g-hu .dock .dq { font-size: 52px; }
+  body.g-hu .dock .bell-btn { min-height: 84px; font-size: 38px; }
+  body.g-hu .setup.tabbed > .mj-pane { justify-content: center; }
+  body.g-hu .setup.tabbed .panel { padding: 34px 40px; }
+  body.g-hu .setup.tabbed .chip { min-height: 56px; font-size: 22px; }
+  body.g-hu .setup.tabbed .tcard input { min-height: 64px; font-size: 28px; }
+  body.g-hu .setup.tabbed .sw { width: 56px; height: 56px; }
+  body.g-hu .topbar .btn.sm, body.g-hu .topbar .badge { min-height: 56px; font-size: 19px; }
+}

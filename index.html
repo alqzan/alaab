@@ -841,10 +841,6 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <p class="hint" id="whochipst"></p><div class="chips who-chips" id="whochips"></div>
   <p class="hint" id="whohint"></p>
   <div class="who-row"><button type="button" class="done" id="namesdone">يلا ✔</button><button type="button" id="whoskip">تخطي</button></div></div></div>
-<button class="fs" id="fs" type="button">⛶ شاشة كاملة</button>
-<button class="fs hm" id="hm" type="button">🏠 الرئيسية</button>
-<button class="fs gear" id="gear" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button>
-<button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names devbox" id="devbox" hidden role="dialog" aria-label="الإعدادات"><div class="box">
   <h2>⚙️ الإعدادات</h2>
   <div class="dv-gate" id="dvgate" hidden>
@@ -857,6 +853,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.08:</b> واجهة شرح مصوّرة، «عقارات الرياض» أصلية، عدالة ومحتوى وتصميم وغرف وCouples ووسائط واختبارات شاملة.</li>
     <li><b>نسخة 2.07:</b> نظام صوتي موحّد لكل الألعاب بكتم ومستوى محفوظين، ولعبة «مونوبولي الرياض» جديدة: أحياء الرياض حتى ٨ لاعبين، مزاد ورهن ومتاجرة وبيوت وفنادق وقرض بنك ونهايتان، جهاز واحد أو شاشة وجوالات.</li>
     <li><b>نسخة 2.06:</b> واجهة رئيسية جديدة بشرح وخطوات عدد/جهاز/طريقة لعب ثم الألعاب، حماية نقر Couples بمعرّف مرحلة وسلسلة نقر لا مهلة فقط، غطاء خصوصية يعطّل التحكم خلفه، تأكيد حضور جديد من الشريك عند البدء، إحصائية حسم سين جيم، تصحيح محتوى وتوحيد سجلات الأسعار وصلاحيتها.</li>
     <li><b>نسخة 2.05:</b> إصلاح نقر Couples والحكم عبر الشاشات، فائز صفر موحّد، منع بدء بعد انقطاع وسباق مغادرة، لعب حر بحدث انتهاء حقيقي، محتوى وأسعار موثقة، وتصميم جوال/تلفزيون.</li>
@@ -1052,19 +1049,127 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     <p class="cat-sub">٢٩ لعبة جماعية — اختاروا وحدة وابدأوا</p>
     <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">📺 وضع التلفزيون</button>
   </header>
+  <section class="mono-banner" aria-label="جديد في ألعاب: عقارات الرياض">
+    <img class="mono-banner-cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" decoding="async">
+    <div class="mono-banner-txt">
+      <p class="mono-badge">✨ جديد في ألعاب</p>
+      <h2>عقارات الرياض</h2>
+      <p>٢٢ حيًا من الرين إلى القيروان: سوق وتطوير ومزاد وتفاوض — ٢–٨ لاعبين، جهاز واحد أو شاشة وجوالات (QR)</p>
+    </div>
+    <button type="button" class="mono-banner-cta" data-mono-open>العبوها الحين ▶</button>
+  </section>
   <section id="welcome" aria-label="وش هذا؟ وكيف نبدأ؟">
-    <div class="w-panel" data-step="0">
-      <p class="w-kicker">أهلًا فيكم</p>
-      <h2 class="w-title">ألعاب<span>!</span></h2>
-      <p class="w-lede">٢٩ لعبة جماعية: أسئلة وخداع وحروف وضحك — تُلعب من الشاشة والجوالات، بلا تحميل ولا تسجيل.</p>
-      <ol class="w-how">
-        <li><b>١</b><span>اختاروا لعبة تناسب عددكم</span></li>
-        <li><b>٢</b><span>افتحوها على الشاشة أو الجوال</span></li>
-        <li><b>٣</b><span>العبوا — النقاط والأدوار والوقت علينا</span></li>
-      </ol>
-      <div class="w-cta">
-        <button type="button" class="w-primary" id="wstart">ابدأوا — ثلاث أسئلة سريعة</button>
-        <button type="button" class="w-all" data-w-all>نعرف ألعابكم — كل الألعاب (٢٩)</button>
+    <div class="w-panel w-home" data-step="0">
+      <div class="w-hero">
+        <div class="w-hero-txt">
+          <p class="w-kicker">أهلًا فيكم في مجلسكم 🎲</p>
+          <h2 class="w-title">ألعاب<span>!</span></h2>
+          <p class="w-lede"><b>وش هذا؟</b> ٢٩ لعبة جماعية للمجلس والجمعات: أسئلة وخداع وحروف ولوحية وضحك. تفتحونها من الشاشة أو الجوال وتلعبون على طول — النقاط والأدوار والوقت علينا.</p>
+          <ul class="w-points">
+            <li>✅ بلا تحميل</li><li>✅ بلا تسجيل</li><li>🔓 كل الألعاب مفتوحة</li><li>📺📱 شاشة وجوالات أو جهاز واحد</li>
+          </ul>
+        </div>
+        <button type="button" class="mono-feat" data-mono-open aria-label="العبوا عقارات الرياض الحين">
+          <img class="mono-feat-cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" fetchpriority="high" decoding="async">
+          <span class="mono-feat-body">
+            <span class="mono-badge">✨ جديدة — لا تفوتكم</span>
+            <span class="mono-feat-name">عقارات الرياض</span>
+            <span class="mono-feat-desc">لعبة لوحية أصلية في ٢٢ حيًا: دورة سوق، تطوير ومزاد وتفاوض وتمويل — والفوز لأعلى ثروة صافية.</span>
+            <span class="mono-feat-meta"><span>👥 ٢–٨ لاعبين</span><span>📱 جهاز واحد</span><span>📺📱 شاشة وجوالات QR</span></span>
+            <span class="mono-feat-cta">العبوها الحين ▶</span>
+          </span>
+        </button>
+        <div class="w-cta">
+          <button type="button" class="w-primary" id="wstart">ابدأوا — ثلاث أسئلة سريعة ونرشّح لكم</button>
+          <button type="button" class="w-all" data-w-all>نعرف ألعابكم — كل الألعاب (٢٩)</button>
+          <a class="w-scrollhint" href="#whow">أول مرة؟ شوفوا كيف نبدأ ↓</a>
+        </div>
+      </div>
+
+      <section class="w-sec" id="whow" aria-label="كيف نبدأ؟">
+        <h3 class="w-sec-title">كيف نبدأ؟ أربع خطوات وبس</h3>
+        <ol class="w-steps">
+          <li>
+            <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="15"/><path d="M22 28v10M17 33h10"/><circle cx="42" cy="29" r="2.6"/><circle cx="48" cy="37" r="2.6"/></svg>
+            <b>١ · اختاروا لعبة</b>
+            <span>قولوا لنا كم أنتم ووش أجهزتكم، ونرشّح المناسبة — أو تصفّحوا الكل وابحثوا بالاسم (جرّبوا: عقارات).</span>
+          </li>
+          <li>
+            <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="38" height="27" rx="4"/><path d="M18 50h14M25 39v11"/><rect x="46" y="26" width="13" height="26" rx="3"/><path d="M50 46h5"/></svg>
+            <b>٢ · افتحوها على الشاشة</b>
+            <span>تلفزيون أو لابتوب بالنص يجمع الكل، وكل لاعب أو فريق يدخل من جواله بمسح QR — بلا تثبيت أي تطبيق.</span>
+          </li>
+          <li>
+            <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="40" rx="4"/><path d="M28 42h8"/><path d="M12 24c-3 4-3 10 0 14M52 24c3 4 3 10 0 14"/></svg>
+            <b>٣ · أو جوال واحد يتنقّل</b>
+            <span>ما عندكم شاشة؟ أغلب الألعاب تشتغل بجهاز واحد تمرّرونه لبعض، وكل واحد يلعب بدوره بسرية تامة.</span>
+          </li>
+          <li>
+            <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10h24v14a12 12 0 0 1-24 0z"/><path d="M20 15H11a9 9 0 0 0 10 11M44 15h9a9 9 0 0 1-10 11M32 36v8M22 54h20M27 44h10l2 10H25z"/></svg>
+            <b>٤ · العبوا والفائز يُتوَّج</b>
+            <span>النقاط والأدوار والمؤقّت والفائز محسوبين تلقائيًا. خلصتوا؟ جولة ثانية بضغطة، أو لعبة جديدة من الكتالوج.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="w-sec" aria-label="كيف تشتغل الجولة الجماعية؟">
+        <h3 class="w-sec-title">في الألعاب الجماعية: اقترحوا… وصاحب الجواب يعتمد</h3>
+        <p class="w-sec-sub">ما يفوز أسرع إصبع. كل فريق يقترح من جواله، وصاحب الدور يشوف الاقتراحات ويعتمد جوابًا واحدًا قبل ما ينتهي المؤقّت.</p>
+        <div class="w-teamflow" role="img" aria-label="مثال: سؤال في الأعلى، اقتراحات الفريق، ثم زر اعتماد واحد عند صاحب الجواب">
+          <div class="w-tf-top"><span class="w-tf-timer">⏱ ٣٤ ثانية</span><span class="w-tf-rounds"><b class="on">جولة ١</b><i></i><b>جولة ٢</b><i></i><b>جولة ٣</b></span></div>
+          <div class="w-tf-q"><span>سؤال الجولة يظهر للكل على الشاشة</span><b>؟</b></div>
+          <div class="w-tf-suggest"><b>اقتراحات فريقكم 💡</b><span>اقتراح أول وصل</span><span class="wait">بانتظار بقية الفريق…</span></div>
+          <div class="w-tf-owner"><span>جواب فريقكم عند صاحب الدور — وأنتم تقترحون</span><b>اعتماد الجواب ✓</b></div>
+        </div>
+        <ol class="w-teamsteps">
+          <li><b>١ · شوفوا المرحلة</b><span>المؤقّت ورقم الجولة ظاهرين دائمًا، فما تضيعون وين وصلتوا.</span></li>
+          <li><b>٢ · اقترحوا بهدوء</b><span>كل واحد يرسل اقتراحه من جواله دون ما يزاحم غيره على زر واحد.</span></li>
+          <li><b>٣ · اعتماد واحد واضح</b><span>صاحب الدور يختار ويعتمد، وبعدها تنكشف النتيجة للكل معًا.</span></li>
+        </ol>
+      </section>
+
+      <section class="w-sec" aria-label="وش أنواع الألعاب؟">
+        <h3 class="w-sec-title">وش عندنا؟ خمسة أجواء</h3>
+        <div class="w-cats">
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🧠 أسئلة ومعرفة</b><span>سين جيم وخمّن ومن أنا؟ — مين يعرف أكثر؟</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🎭 خداع وتمثيل</b><span>برا السالفة والمافيا — اكشفوا الكذّاب قبل يكشفكم</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/hu.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🔤 حروف وكلمات</b><span>حروف وألوف وشفرة ألعاب — سرعة وذكاء لغوي</span></button>
+          <button type="button" class="w-cat w-cat-mono" data-mono-open><img src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🏙️ لوحية واستراتيجية</b><span>عقارات الرياض والسوق الأسود — فلوس وتفاوض ودهاء</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>💞 أزواج وشخصان</b><span>من يعرف الثاني أكثر؟ على جهاز أو جهازين</span></button>
+        </div>
+      </section>
+
+      <section class="w-sec" aria-label="ثلاثة أسئلة ونرشح لكم">
+        <h3 class="w-sec-title">قبل اللعب: ثلاث أسئلة سريعة</h3>
+        <p class="w-sec-sub">ما نبيكم تدوّرون بين ٢٩ لعبة. جاوبوا ثلاث أسئلة ونعرض المناسبة لكم أولًا — والكل يبقى متاحًا دائمًا بزر «كل الألعاب».</p>
+        <div class="w-trio">
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">👥</span><b>كم أنتم؟</b><span>من شخص واحد إلى فرق كبيرة. لعبة الشخصين ما تنفع لعشرة، والعكس صحيح.</span></div>
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">📺📱</span><b>وش الأجهزة؟</b><span>شاشة وجوالات، شاشة وحدة، جوال يتنقّل، أو جهازان — نرشّح ما يشتغل عندكم فعلًا.</span></div>
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">🏆</span><b>كيف تبغون تلعبون؟</b><span>لعبة وحدة، جلسة مرتّبة على وقتكم، بطولة بنقاط وبطل، أو قائمة تبنونها بأنفسكم.</span></div>
+        </div>
+      </section>
+
+      <section class="w-sec" aria-label="طرق اللعب">
+        <h3 class="w-sec-title">أربع طرق لليلة كاملة</h3>
+        <div class="w-modes">
+          <div class="w-mode"><b>🎮 لعبة وحدة الحين</b><span>أسرع بداية: اختاروا وحدة وادخلوا. مناسبة لتجربة سريعة أو ختام الليلة.</span></div>
+          <div class="w-mode"><b>🧭 رتّبوا لنا جلسة</b><span>قولوا عددكم ووقتكم والجو، ونقترح ترتيب ألعاب جاهزًا تعدّلونه ثم تبدأون.</span></div>
+          <div class="w-mode"><b>🏆 بطولة بنقاط</b><span>عدة ألعاب ورا بعض، النقاط تتراكم من لعبة للثانية، وبطل واحد يُتوَّج بالنهاية.</span></div>
+          <div class="w-mode"><b>📋 نختار ألعاب ورا بعض</b><span>ابنوا قائمتكم بأنفسكم من الكتالوج، ونمشي عليها بالترتيب لعبة لعبة.</span></div>
+        </div>
+      </section>
+
+      <section class="w-sec w-faq" aria-label="أسئلة سريعة">
+        <h3 class="w-sec-title">أسئلة سريعة</h3>
+        <details><summary>يحتاج تحميل أو تسجيل؟</summary><p>لا. تفتحون الرابط وتلعبون من المتصفح مباشرة، والجوالات تدخل بمسح QR أو رمز الغرفة.</p></details>
+        <details><summary>عندنا جوال واحد بس، ينفع؟</summary><p>ينفع وبقوة: ألعاب كثيرة مصممة لجهاز واحد يتنقّل بين اللاعبين، ومنها عقارات الرياض وبرا السالفة والمافيا.</p></details>
+        <details><summary>كيف نلعب على التلفزيون؟</summary><p>افتحوا الموقع على التلفزيون وفعّلوا «وضع التلفزيون» لخط وبطاقات أكبر، وتنقّلوا بالريموت بالأسهم — والجوالات تدخل بـQR.</p></details>
+        <details><summary>أدوّر على لعبة بعينها؟</summary><p>في الكتالوج بحث بالاسم فوق الألعاب — اكتبوا «عقارات» أو حتى «مونوبولي» وتطلع لكم فورًا، والقلب ❤️ يحفظ مفضلتكم.</p></details>
+      </section>
+
+      <div class="w-cta w-cta-end">
+        <button type="button" class="w-primary" data-w-start>يلا نبدأ — ثلاث أسئلة سريعة</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
       </div>
     </div>
     <div class="w-panel" data-step="1" hidden>
@@ -1072,14 +1177,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">كم أنتم؟</h2>
       <p class="w-sub">نرشّح لكم الألعاب اللي تناسب عددكم — وتقدرون تشوفون الكل بعدين.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-people="1" aria-pressed="false"><b>شخص واحد</b><small>ألعاب تلعبها لحالك على راحتك</small></button>
-        <button type="button" class="w-opt" data-w-people="2" aria-pressed="false"><b>شخصان</b><small>ألعاب ثنائية وألعاب أزواج</small></button>
-        <button type="button" class="w-opt" data-w-people="4" aria-pressed="false"><b>٣–٤</b><small>جمعة صغيرة: فرق أو كل واحد لحاله</small></button>
-        <button type="button" class="w-opt" data-w-people="6" aria-pressed="false"><b>٥–٨</b><small>أغلب ألعاب الجمعات تناسبكم</small></button>
-        <button type="button" class="w-opt" data-w-people="10" aria-pressed="false"><b>٩ فأكثر / فرق</b><small>ألعاب فرق كبيرة وشاشة تجمع الكل</small></button>
+        <button type="button" class="w-opt" data-w-people="1" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🙋</span><b>شخص واحد</b><small>ألعاب تلعبها لحالك على راحتك</small></button>
+        <button type="button" class="w-opt" data-w-people="2" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">💞</span><b>شخصان</b><small>ألعاب ثنائية وألعاب أزواج</small></button>
+        <button type="button" class="w-opt" data-w-people="4" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">👨‍👩‍👧</span><b>٣–٤</b><small>جمعة صغيرة: فرق أو كل واحد لحاله</small></button>
+        <button type="button" class="w-opt" data-w-people="6" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">👥</span><b>٥–٨</b><small>أغلب ألعاب الجمعات تناسبكم</small></button>
+        <button type="button" class="w-opt" data-w-people="10" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🏟️</span><b>٩ فأكثر / فرق</b><small>ألعاب فرق كبيرة وشاشة تجمع الكل</small></button>
       </div>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
         <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
       </div>
     </div>
@@ -1088,13 +1194,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">وش الأجهزة عندكم؟</h2>
       <p class="w-sub">عشان ما نرشّح لعبة تحتاج جهاز ما عندكم.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-device="b" aria-pressed="false"><b>شاشة وجوالاتنا</b><small>تلفزيون أو لابتوب، وجوال لكل لاعب أو فريق — تفتح أغلب الألعاب</small></button>
-        <button type="button" class="w-opt" data-w-device="s" aria-pressed="false"><b>شاشة وحدة بس</b><small>الكل يناظر نفس الشاشة ويلعب منها</small></button>
-        <button type="button" class="w-opt" data-w-device="p" aria-pressed="false"><b>جوال واحد يتنقّل بيننا</b><small>نمرّره لبعض، وكل واحد يلعب بدوره</small></button>
-        <button type="button" class="w-opt" data-w-device="t" aria-pressed="false"><b>جهازان</b><small>كل واحد بجهازه — يناسب شخصين خصوصًا</small></button>
+        <button type="button" class="w-opt" data-w-device="b" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📺📱</span><b>شاشة وجوالاتنا</b><small>تلفزيون أو لابتوب، وجوال لكل لاعب أو فريق — تفتح أغلب الألعاب</small></button>
+        <button type="button" class="w-opt" data-w-device="s" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📺</span><b>شاشة وحدة بس</b><small>الكل يناظر نفس الشاشة ويلعب منها</small></button>
+        <button type="button" class="w-opt" data-w-device="p" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📱</span><b>جوال واحد يتنقّل بيننا</b><small>نمرّره لبعض، وكل واحد يلعب بدوره</small></button>
+        <button type="button" class="w-opt" data-w-device="t" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📱📱</span><b>جهازان</b><small>كل واحد بجهازه — يناسب شخصين خصوصًا</small></button>
       </div>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
         <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
       </div>
     </div>
@@ -1103,14 +1210,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">كيف تبغون تلعبون الليلة؟</h2>
       <p class="w-sub">كل اختيار يقول وش بيصير — وتقدرون تغيّرونه أي وقت.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-mode="one" aria-pressed="false"><b>لعبة وحدة الحين</b><small>نعرض المناسبة لعددكم وأجهزتكم وتختارون وحدة</small></button>
-        <button type="button" class="w-opt" data-w-mode="session" aria-pressed="false"><b>رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم، تعدّلونه وتبدأون</small></button>
-        <button type="button" class="w-opt" data-w-mode="tournament" aria-pressed="false"><b>بطولة بنقاط</b><small>عدة ألعاب ورا بعض، نقاط تتراكم، وبطل بالنهاية</small></button>
-        <button type="button" class="w-opt" data-w-mode="queue" aria-pressed="false"><b>نختار ألعاب ورا بعض</b><small>تبنون قائمتكم بنفسكم ونمشي عليها بالترتيب</small></button>
+        <button type="button" class="w-opt" data-w-mode="one" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🎮</span><b>لعبة وحدة الحين</b><small>نعرض المناسبة لعددكم وأجهزتكم وتختارون وحدة</small></button>
+        <button type="button" class="w-opt" data-w-mode="session" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🧭</span><b>رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم، تعدّلونه وتبدأون</small></button>
+        <button type="button" class="w-opt" data-w-mode="tournament" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🏆</span><b>بطولة بنقاط</b><small>عدة ألعاب ورا بعض، نقاط تتراكم، وبطل بالنهاية</small></button>
+        <button type="button" class="w-opt" data-w-mode="queue" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📋</span><b>نختار ألعاب ورا بعض</b><small>تبنون قائمتكم بنفسكم ونمشي عليها بالترتيب</small></button>
       </div>
       <p class="w-note" id="wmodenote" hidden></p>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
+        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
         <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
       </div>
     </div>
@@ -1125,7 +1233,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وطرق اللعب">
     <div class="cat-row cat-search">
       <label class="sr-only" for="gamesearch">ابحثوا عن لعبة بالاسم</label>
-      <input type="search" id="gamesearch" placeholder="دوّروا على لعبة بالاسم…" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="gamesearch" placeholder="دوّروا بالاسم… مثال: عقارات الرياض" autocomplete="off" enterkeyhint="search">
       <button type="button" class="cat-btn" id="clearsearch" hidden>مسح البحث</button>
     </div>
     <div class="cat-row cat-filters">
@@ -1196,175 +1304,182 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="queue-bar" id="queuebar" aria-live="polite"></div>
   <div class="mode-dlg" id="modedlg" hidden role="dialog" aria-label="اختيار نمط اللعبة"></div>
   <nav class="games" aria-label="كتالوج الألعاب">
-    <a class="game g1" href="min-akoon.html" data-g="mak" data-nav-first data-modes="💡 تلميحات متدرجة|min-akoon.html;🔔 جرس سريع (مين ذا؟)|makrak.html?game=who&amp;rounds=3">
-      <div class="art"><img class="cover" src="img/covers/mak.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
+    <a class="game g5 mono-card" data-nav-first href="monopoly.html" data-g="mono" data-nofam data-norandom="1">
+      <span class="new">✨ جديدة — عقارات الرياض</span>
+      <div class="art"><img class="cover" data-src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" fetchpriority="high" decoding="async"></div>
+      <h2>عقارات الرياض</h2>
+      <p>لعبة عقارات أصلية: ٢٢ حيًا من الرين إلى القيروان، دورة سوق وتطوير ومزاد وتفاوض وتمويل — الفوز بالثروة، حتى ٨ لاعبين</p>
+    </a>
+    <a class="game g1" href="min-akoon.html" data-g="mak" data-modes="💡 تلميحات متدرجة|min-akoon.html;🔔 جرس سريع (مين ذا؟)|makrak.html?game=who&amp;rounds=3">
+      <div class="art"><img class="cover" data-src="img/covers/mak.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-a" hidden>محفوظة</span>
       <h2>من أنا؟</h2>
       <p>خمّنوا الشخصية: تلميحات متدرجة أو جرس سريع</p>
     </a>
     <a class="game g2" href="khammen.html" data-g="kh">
       <span class="rec-pick">⭐ نرشّحها لكم</span>
-      <div class="art"><img class="cover" src="img/covers/kh.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/kh.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-b" hidden>محفوظة</span>
       <h2>خمّن وش هو؟</h2>
       <p>اسأل «إيه أو لا» وخمّن الشيء</p>
     </a>
     <a class="game g3" href="huruf.html" data-g="hf">
       <span class="rec-pick">⭐ نرشّحها لكم</span>
-      <div class="art"><img class="cover" src="img/covers/hf.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/hf.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-d" hidden>جارية</span>
       <h2>فكّ الحروف</h2>
       <p>رتّب الحروف وقل الكلمة أول</p>
     </a>
     <a class="game g7" href="hurouf.html" data-g="hu">
-      <div class="art"><img class="cover" src="img/covers/hu.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/hu.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>حروف وألوف</h2>
       <p>فريقان وأجراس ولوحة حروف سداسية</p>
     </a>
     <a class="game g9" href="suwar.html" data-g="sw">
-      <div class="art"><img class="cover" src="img/covers/sw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/sw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>تحدي الصور</h2>
       <p>اربطوا بين الصور واحجزوا الإجابة</p>
     </a>
     <a class="game g8" href="seenjeem.html" data-g="sj">
-      <div class="art"><img class="cover" src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>سين جيم</h2>
       <p>مسابقة عائلية بفئات وأسئلة وأجراس</p>
     </a>
     <a class="game g10" href="codenames.html" data-g="cn" data-modes="🧭 اللوحة (25 كلمة)|codenames.html;🔐 الخانات (5 كلمات)|makrak.html?game=shafra&amp;rounds=3">
-      <div class="art"><img class="cover" src="img/covers/cn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/cn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>الشفرة</h2>
       <p>لمّحوا بكلمة وخمّنوا الكلمات: لوحة أو خانات</p>
     </a>
     <a class="game g5" href="wsh.html" data-g="wsh">
-      <div class="art"><img class="cover" src="img/covers/wsh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/wsh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span><span class="new" id="new-e">جديدة</span><span class="live" id="resume-e" hidden>جارية</span>
       <h2>وش الصح؟</h2>
       <p>اكتب كذبة مقنعة واكشف الحقيقة</p>
     </a>
     <a class="game g6" href="bara.html" data-g="br">
-      <div class="art"><img class="cover" src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>برا السالفة</h2>
       <p>واحد منكم ما يعرف الموضوع… اكشفوه!</p>
     </a>
     <a class="game g11" href="jawlat.html" data-g="jw" data-norandom="1">
-      <div class="art"><img class="cover" src="img/covers/jw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/jw.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span><span class="new" id="new-j">جديدة</span><span class="live" id="resume-j" hidden>جارية</span>
       <h2>لمّة</h2>
       <p>١٤ لعبة بجلسة وحدة — فيها «فوق ولا تحت؟» و«رتّبها» وأسئلة ورسم وخريطة و«🌍 سفرة حول العالم»</p>
     </a>
     <a class="game g12" href="mafia.html" data-g="maf" data-nofam>
-      <div class="art"><img class="cover" src="img/covers/maf.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/maf.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <span class="chip sets"></span>
       <h2>المافيا</h2>
       <p>واحد بينكم يتخفّى… اكشفوه بالنقاش والتصويت</p>
     </a>
     <a class="game g9" href="makrak.html?game=reveal&amp;rounds=3" data-g="mk-reveal">
-      <div class="art"><img class="cover" src="img/covers/mk-reveal.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-reveal.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>اكشف واخسر</h2>
       <p>مزايدة سرية على التلميحات: الأقل يجيب — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=warret&amp;rounds=3" data-g="mk-warret" data-modes="🪤 ورّط خويك (زميلك يسمّي)|makrak.html?game=warret&amp;rounds=3;🔨 المزاد (أنت تسمّي وتزايد على الوقت)|mzad.html">
-      <div class="art"><img class="cover" src="img/covers/mk-warret.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-warret.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ورّط خويك</h2>
       <p>مزايدة على عدد إجابات فئة: ورّط خويك يسمّي، أو المزاد أنت تسمّي وتختار الوقت</p>
     </a>
     <a class="game g9" href="makrak.html?game=impossible&amp;rounds=3" data-g="mk-impossible">
-      <div class="art"><img class="cover" src="img/covers/mk-impossible.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-impossible.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>الجواب المستحيل</h2>
       <p>ألغاز خداعية وإجابات سرية تنكشف معاً — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=telepathy&amp;rounds=3" data-g="mk-telepathy">
-      <div class="art"><img class="cover" src="img/covers/mk-telepathy.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-telepathy.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>التخاطر</h2>
       <p>اكتبوا نفس الكلمة بنفس الوقت — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=distribute&amp;rounds=3" data-g="mk-distribute">
-      <div class="art"><img class="cover" src="img/covers/mk-distribute.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-distribute.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>وزّع يا الحبيب</h2>
       <p>وزّعوا التوكنات وتوقّعوا توزيع الخصم — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=trust&amp;rounds=3" data-g="mk-trust">
-      <div class="art"><img class="cover" src="img/covers/mk-trust.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-trust.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>عون ولا فرعون</h2>
       <p>ثقة ولا تخريب؟ معضلة الفريقين — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=izhalni&amp;rounds=3" data-g="mk-izhalni">
-      <div class="art"><img class="cover" src="img/covers/mk-izhalni.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-izhalni.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ازهلني</h2>
       <p>جاوب عن نفسك وشريكك يتوقّع إجابتك — مباراة قصيرة ٣ جولات</p>
     </a>
     <a class="game g9" href="makrak.html?game=silent&amp;rounds=3" data-g="mk-silent" data-modes="🎭 عادي (الأوسكاري)|makrak.html?game=oskari&amp;rounds=3;🤐 مركّب (بدون كلام)|makrak.html?game=silent&amp;rounds=3">
-      <div class="art"><img class="cover" src="img/covers/mk-silent.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-silent.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>بدون كلام</h2>
       <p>تمثيل صامت بمستويين: عادي ومركّب</p>
     </a>
     <a class="game g11" href="makrak.html" data-g="mk-full" data-norandom="1">
-      <div class="art"><img class="cover" src="img/covers/mk-full.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/mk-full.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>مباراة كاملة</h2>
       <p>فريقان على طريق ١١ لعبة: جرس ومزايدات وشفرة وتمثيل وتخاطر</p>
     </a>
     <a class="game g13" href="couples.html" data-g="cp" data-nofam data-modes="📱 جهاز واحد|couples.html;📱📱 جهازان|couples-online.html">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>ألعاب Couples</h2>
       <p>للزوجين: ذكريات وحوار وتحديات — جهاز أو جهازان، بأنماط ومستويات قرب</p>
     </a>
     <a class="game g4" href="rattebha.html" data-g="rt">
-      <div class="art"><img class="cover" src="img/covers/rt.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/rt.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>رتّبها</h2>
       <p>رتّبوا البطاقات المبعثرة حسب القاعدة قبل الوقت</p>
     </a>
     <a class="game g7" href="wave.html" data-g="wv">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/wv.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/wv.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>على نفس الموجة</h2>
       <p>هدف سري على قرص بين ضدين: لمّحوا وحرّكوا الإبرة لنفس الموجة</p>
     </a>
     <a class="game g8" href="aql.html" data-g="aq">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/aq.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/aq.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>عقلية المجلس</h2>
       <p>لا تجاوب الصح، جاوب اللي بيجاوبه الأغلب</p>
     </a>
     <a class="game g9" href="hint1.html" data-g="hn">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/hn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/hn.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>تلميح ما يتكرر</h2>
       <p>تعاونية صافية: الكل يفوز معًا — لمّحوا بكلمة واحدة والمكرر يتلغي</p>
     </a>
     <a class="game g10" href="drawchain.html" data-g="dc" data-norandom="1">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/dc.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/dc.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>رسمة تتناقل</h2>
       <p>عبارة تترسم وتتخمّن وتتحول حتى ترجع لك</p>
     </a>
     <a class="game g12" href="souq.html" data-g="bm">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/bm.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/bm.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>السوق الأسود</h2>
       <p>معلومات سرية وتفاوض وتبادل بعملات افتراضية — والقيم تنكشف آخر السوق</p>
     </a>
     <a class="game g11" href="nisf.html" data-g="nh">
       <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/nh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <div class="art"><img class="cover" data-src="img/covers/nh.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>النصف الآخر</h2>
       <p>كلمتان وكلمة رابطة تجمعهما: أول محاولة بأعلى النقاط</p>
-    </a>
-    <a class="game g5" href="monopoly.html" data-g="mono" data-nofam data-norandom="1" data-modes="📱 جهاز واحد يتنقّل|monopoly.html;📺📱 شاشة وجوالات (QR)|monopoly.html">
-      <span class="new">جديدة</span>
-      <div class="art"><img class="cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
-      <h2>مونوبولي الرياض</h2>
-      <p>٢٢ حيًا من الرين إلى القيروان: شراء ومزاد وبناء ورهن ومتاجرة وقروض — حتى ٨ لاعبين</p>
     </a>
   </nav>
   <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
 </main>
+<!-- أزرار الزوايا بعد main لا قبلها: موضعها البصري ثابت بالزوايا، لكن
+     ترتيب Tab يبدأ بالمحتوى (بحث/فلاتر/بطاقات) لا بأزرار ثانوية.
+     على الجوال تصير absolute (catalog.css) فتتمرر مع الرأس ولا تغطي البطاقات. -->
+<button class="fs" id="fs" type="button">⛶ شاشة كاملة</button>
+<button class="fs hm" id="hm" type="button">🏠 الرئيسية</button>
+<button class="fs gear" id="gear" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button>
+<button class="fs gear darkbtn" id="darkbtn" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">🌙</button>
 <div class="sp-names fam" id="famdlg" hidden role="dialog" aria-label="بطولة بنقاط"><div class="box" id="fambox"></div></div>
 <div class="sp-names fam" id="honordlg" hidden role="dialog" aria-label="شيخ الجلسة"><div class="box" id="honorbox"></div></div>
 <div class="fambar" id="fambar" hidden></div>
@@ -1474,7 +1589,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   window.__paintFit = paintFit;
   function paintWhoBtn() { paintFit(); var w = whoGet(), b = document.getElementById("whobtn"); b.textContent = w ? "✍️ " + w.names.join("، ") : "✍️ سجّلوا أسماءكم"; b.title = "غيّروا الفرق أو اللاعبين"; }
   nmBox.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return; whoRead();
+    var b = e.target.closest("button"); if (!b || !whoDraft) return; whoRead();
     if (b.hasAttribute("data-kind")) { whoDraft.kind = b.getAttribute("data-kind"); whoPaint(); }
     else if (b.hasAttribute("data-pick")) { whoPick(b.getAttribute("data-pick")); whoPaint(); var fb = nmBox.querySelector('[data-pick="' + b.getAttribute("data-pick") + '"]'); if (fb) fb.focus(); }
     else if (b.id === "whorand") { whoDraft.teams = funTeams(whoDraft.teams.length); whoPaint(); }
@@ -1490,7 +1605,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     } else if (b.id === "whoskip") closeNames();
   });
   nmBox.querySelector(".who-tabs").addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); whoRead();
+    if (!whoDraft || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return; e.preventDefault(); e.stopPropagation(); whoRead();
     whoDraft.kind = whoDraft.kind === "teams" ? "players" : "teams"; whoPaint(); nmBox.querySelector('[data-kind="' + whoDraft.kind + '"]').focus();
   });
   whoList.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); document.getElementById("namesdone").click(); } });
@@ -1580,21 +1695,53 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       var f = JSON.parse(localStorage.getItem(FAM_KEY) || "null"); if (!(f && Array.isArray(f.teams) && Array.isArray(f.games))) return null;
       f.teams = f.teams.filter(function (t) { return t && typeof t === "object"; }).map(function (t) { t.name = String(t.name == null ? "" : t.name).slice(0, 20); t.pts = isFinite(+t.pts) ? +t.pts : 0; return t; }); if (f.teams.length < 2) return null;
       f.games = f.games.filter(function (g) { return typeof g === "string"; });
-      var ix = parseInt(f.idx, 10); f.idx = ix >= 0 ? ix : 0;
+      var ix = parseInt(f.idx, 10); f.idx = ix >= 0 ? Math.min(ix, f.games.length) : 0;
       var nr = parseInt(f.nReg, 10); f.nReg = nr > 0 && nr <= f.games.length ? nr : f.games.length;
       if (!Array.isArray(f.results)) f.results = [];
       var T = f.teams.length;
-      f.results = f.results.map(function (r) { if (!r || typeof r !== "object") return null; if (r.evx && !(Array.isArray(r.evx) && r.evx.length === T && r.evx.every(isFinite))) delete r.evx; if (r.order && !(Array.isArray(r.order) && r.order.every(function (g) { return Array.isArray(g) && g.every(function (i) { return i >= 0 && i < T; }); }))) delete r.order; if (r.pts && !(Array.isArray(r.pts) && r.pts.length === T && r.pts.every(isFinite))) delete r.pts; return r; });
-      if (f.tb && !(Array.isArray(f.tb) && f.tb.length >= 2 && f.tb.every(function (i) { return i >= 0 && i < T; }))) f.tb = null;
+      f.results = f.results.map(function (r) { if (!r || typeof r !== "object") return null; if (r.evx && !(Array.isArray(r.evx) && r.evx.length === T && r.evx.every(isFinite))) delete r.evx; if (r.order && !(Array.isArray(r.order) && r.order.length && r.order.every(function (g) { return Array.isArray(g) && g.length && g.every(function (i) { return i >= 0 && i < T && i === Math.floor(i); }); }) && (function () { var seen = {}; return r.order.every(function (g) { return g.every(function (i) { if (seen[i]) return false; seen[i] = 1; return true; }); }) && Object.keys(seen).length === (r.po ? Object.keys(seen).length : T) && (!r.po || Object.keys(seen).length >= 2); })())) delete r.order; if (r.pts && !(Array.isArray(r.pts) && r.pts.length === T && r.pts.every(isFinite))) delete r.pts; return r; });
+      if (f.tb && !(Array.isArray(f.tb) && f.tb.length >= 2 && f.tb.every(function (i) { return i >= 0 && i < T && i === Math.floor(i); }) && f.tb.filter(function (i, x) { return f.tb.indexOf(i) === x; }).length === f.tb.length)) f.tb = null;
       f.joker = !!f.joker; f.teams.forEach(function (t) { if (!(f.joker && t.jk >= 0 && t.jk < f.nReg && t.jk === Math.floor(t.jk))) delete t.jk; });
       f.cards = !!f.cards; var ev = {}; if (f.cards && f.ev && typeof f.ev === "object") Object.keys(f.ev).forEach(function (k) { var e = f.ev[k], n = +k; if (e && typeof e === "object" && FAM_CARDS.hasOwnProperty(e.c) && n >= 1 && n < f.nReg && n === Math.floor(n)) ev[n] = { c: e.c }; }); f.ev = ev;
       var strs = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && x; }).map(function (x) { return x.slice(0, 20); }) : null; };
       if (f.rev) { var rc = strs(f.rev.champ), rl = strs(f.rev.last); if (rc && rl) f.rev = { champ: rc, last: rl }; else delete f.rev; }
       f.hide = f.hide === "last" || f.hide === "all" ? f.hide : ""; // 🙈 (1.03): "all" مخفي لين التتويج · "last" آخر جولة مخفية
+      if (f.scores && typeof f.scores === "object" && !Array.isArray(f.scores)) { var sc = {}; Object.keys(f.scores).slice(0, 8).forEach(function (k) { if (isFinite(+f.scores[k])) sc[String(k).slice(0, 24)] = +f.scores[k]; }); f.scores = Object.keys(sc).length ? sc : null; } else f.scores = null; // نقاط مقترحة محفوظة للاستئناف
       return f;
     } catch (e) { return null; }
   }
   function famSet(f) { try { if (f) localStorage.setItem(FAM_KEY, JSON.stringify(f)); else localStorage.removeItem(FAM_KEY); } catch (e) {} paintFamBar(); }
+  /* مالك اللعبة المفتوحة (بطولة/قائمة لعب حر/منظّم/حر): لعبة وحدة تُحتسب لوضع واحد فقط.
+     قبل: إعادة تحميل بـ#play كانت تعيد تسليح مراقبي الأوضاع الثلاثة إن انتظرت نفس اللعبة،
+     فانتهاء واحد يقدّمها كلها. المالك محفوظ فينجو من إعادة التحميل؛ غيابه (حالة قديمة) = سماح. */
+  var OWNER_KEY = "alaab_play_owner";
+  function playOwner() { try { var o = JSON.parse(localStorage.getItem(OWNER_KEY) || "null"); return o && typeof o.mode === "string" && typeof o.href === "string" ? o : null; } catch (e) { return null; } }
+  function setPlayOwner(mode, href) { try { localStorage.setItem(OWNER_KEY, JSON.stringify({ mode: mode || "free", href: String(href || ""), at: Date.now() })); } catch (e) {} }
+  function ownsPlay(mode, href) { var o = playOwner(); return !o || (o.mode === mode && o.href === href); }
+  /* مصالحة المالك عند فتح لعبة من الرابط/الرجوع: غياب المالك (حالة قبل هالميزة)
+     كان يسلّح كل وضع منتظر نفس اللعبة فيتقدّم كلها بانتهاء واحد (عدّ مزدوج)،
+     ومالك قديم برابط لعبة ثانية كان يمنع الكل فلا يُحتسب الاستئناف. نختار وضعاً
+     واحداً منتظراً هذي اللعبة بالذات (بطولة ثم قائمة ثم منظّم) وإلا «حر». */
+  function reconcileOwner(href) {
+    var o = playOwner(); if (o && o.href === href) return o.mode;
+    var mode = "free";
+    try {
+      var f = famGet();
+      if (f && f.waiting && f.games[f.idx] === href) mode = "fam";
+      else {
+        var q = JSON.parse(localStorage.getItem("alaab_queue") || "[]"),
+            qc = JSON.parse(localStorage.getItem("alaab_queue_cur") || "-1"),
+            qo = JSON.parse(localStorage.getItem("alaab_queue_open") || '""');
+        if (Array.isArray(q) && qc >= 0 && qc < q.length && (q[qc] === href || qo === href)) mode = "queue";
+        else {
+          var ss = JSON.parse(localStorage.getItem("alaab_session") || "null");
+          if (ss && Array.isArray(ss.plan) && ss.plan[ss.idx] === href && (ss.playing || ss.finished)) mode = "session";
+        }
+      }
+    } catch (e) {}
+    setPlayOwner(mode, href); return mode;
+  }
+  window.__alaabPlayOwner = { get: playOwner, set: setPlayOwner, owns: ownsPlay, reconcile: reconcileOwner };
   function honorGet() { try { var h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); return Array.isArray(h) ? h.filter(function (x) { return x && typeof x.winner === "string"; }).map(function (x) { x.gname = typeof x.gname === "string" && x.gname ? x.gname : (typeof x.game === "string" ? x.game : "لعبة"); x.winner = x.winner.slice(0, 60); if (!Array.isArray(x.rows)) x.rows = []; x.rows = x.rows.filter(function (r) { return r && typeof r.n === "string"; }).map(function (r) { r.n = r.n.slice(0, 24); return r; }); return x; }) : []; } catch (e) { return []; } }
   function honorRaw() { var h = []; try { h = JSON.parse(localStorage.getItem(HONOR_KEY) || "[]"); if (!Array.isArray(h)) h = []; } catch (e) { h = []; } return h; }
   function honorAdd(rec) { var h = honorRaw(); h.push(rec); try { localStorage.setItem(HONOR_KEY, JSON.stringify(h.slice(-400))); } catch (e) {} } // نفس سقف MAJLIS_HONOR (400) ومن غير ما نفلتر السجلات
@@ -1725,7 +1872,16 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     try { bus.gain.cancelScheduledValues(famAC.currentTime); bus.gain.setTargetAtTime(0, famAC.currentTime, .06); } catch (e) {}
     setTimeout(function () { try { bus.disconnect(); } catch (e) {} }, 400);
   }
-  function famOut(ac) { if (!famBus) { famBus = ac.createGain(); famBus.connect(ac.destination); } famBus.gain.value = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate(false) : 1; return famBus; }
+  var famHooked = false;
+  function famHookAudio() { // الكتم/إخفاء التبويب أثناء التصفيق الطويل يوقفه فورًا (لا يُفحص عند البدء بس)
+    if (famHooked) return; famHooked = true;
+    document.addEventListener("visibilitychange", function () { if (document.hidden) famStopFx(); });
+    if (window.ALAAB_AUDIO && ALAAB_AUDIO.onChange) ALAAB_AUDIO.onChange(function () {
+      if (!famSndOn()) { famStopFx(); return; }
+      if (famBus && famAC) try { famBus.gain.setTargetAtTime(ALAAB_AUDIO.gate(false), famAC.currentTime, .03); } catch (e) {}
+    });
+  }
+  function famOut(ac) { famHookAudio(); if (!famBus) { famBus = ac.createGain(); famBus.connect(ac.destination); } famBus.gain.value = window.ALAAB_AUDIO ? ALAAB_AUDIO.gate(false) : 1; return famBus; }
   function famAudio() { if (!famSndOn()) return null; try { famAC = famAC || new (window.AudioContext || window.webkitAudioContext)(); if (famAC.state === "suspended") famAC.resume(); famApLoad(); return famAC; } catch (e) { return null; } }
   /* 👏 تصفيق حقيقي (1.06): تسجيل جمهور مسرح (~٦٠ شخص) من Freesound #807725 برخصة CC0 — مضمّن mp3 بـ js/majlis-applause.js
      (يشتغل بدون نت ومن file://) وينحمّل ويتفك مرة وحدة أول ما ينطلب صوت. الملف: ٠–١٢ ث بداية التصفيق، ومن ١٢ ث نهايته الطبيعية.
@@ -2395,6 +2551,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var f = famGet(); if (!f) return;
     var sc = famScope(f), po = f.idx >= f.nReg, mult = po ? 0 : famMult(f, f.idx), sugg = false;
     // نرتّب مسبقاً حسب نتيجة اللعبة (لو قدرنا نقراها)، والمقدّم يعتمد أو يغيّر
+    if (!famScores && f.scores) famScores = f.scores; // استئناف بعد إعادة تحميل: الاقتراح محفوظ مع البطولة
     if (!famOrder.length && famScores) {
       var have = sc.filter(function (i) { return isFinite(famScores[f.teams[i].name]); }).sort(function (a, b) { return famScores[f.teams[b].name] - famScores[f.teams[a].name]; });
       have.forEach(function (i, k) { if (k && famScores[f.teams[i].name] === famScores[f.teams[have[k - 1]].name]) famOrder[famOrder.length - 1].push(i); else famOrder.push([i]); });
@@ -2589,6 +2746,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   function famArmWatch(f) {
     if (famWatch) famWatch.stop();
     var href = f.games[f.idx], idx = f.idx;
+    if (!ownsPlay("fam", href)) { famWatch = null; return; } // اللعبة مفتوحة لوضع ثاني: انتهاؤها ما يحرّك البطولة
     famWatch = watchFinish(href, function () {
       var g = famGet();
       if (g && g.waiting && g.idx === idx && g.games[idx] === href && !g.finished) { g.finished = true; famSet(g); }
@@ -2636,15 +2794,16 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     switch (b.getAttribute("data-f")) {
       case "tie": famTie = !famTie; famResult(); var tb = famBox.querySelector('[data-f="tie"]'); if (tb) tb.focus(); break;
       case "drawall": if (!f) break; famOrder = [famScope(f)]; famTie = false; famResult(); break;
-      case "clearorder": famClearPick(); famResult(); break;
+      case "clearorder": famClearPick(); if (f && f.scores) { f.scores = null; famSet(f); } famResult(); break;
       case "famok":
-        if (!f) return; var eff = famEffOrder(f); if (!eff) return;
+        if (!f || !f.waiting || (f.results[f.idx] && f.results[f.idx].pts)) return; /* اعتماد واحد لكل خانة: ضغطة ثانية ما تطبّق نتيجة على الخانة الجاية */
+        var eff = famEffOrder(f); if (!eff) return;
         if (f.idx >= f.nReg) { if (eff.length < 2) return; f.results[f.idx] = { order: eff, po: true }; f.tb = null; }
         else {
           var mult = famMult(f, f.idx), pts = famGamePts(f, eff, mult), jk = []; f.teams.forEach(function (t, i) { if (t.jk === f.idx) jk.push(i); }); pts.forEach(function (p, i) { f.teams[i].pts += p; }); f.results[f.idx] = { order: eff, pts: pts, mult: mult }; if (jk.length) f.results[f.idx].jk = jk;
           var ce = famEv(f, f.idx); if (ce) { var base = famGamePts(f, eff, ce.c === "dbl" ? 1 : mult, f.idx, true); f.results[f.idx].ev = ce.c; f.results[f.idx].evx = pts.map(function (p, i) { return p - base[i]; }); } // كم أعطت البطاقة كل واحد (للجوائز)
         }
-        famClearPick(); var kd = f.idx; f.idx++; f.waiting = false; f.finished = false; famSet(f);
+        famClearPick(); var kd = f.idx; f.idx++; f.waiting = false; f.finished = false; f.scores = null; famSet(f);
         // بعد الاعتماد: نتيجة اللعبة ثم ترتيب البطولة — إلا آخر لعبة مع الإخفاء: على طول للتتويج
         if (kd < f.nReg && f.results[kd].pts && !(f.idx >= f.nReg && f.hide)) { famView = { k: kd, v: "round" }; famRound(f, kd); }
         else { famView = null; famStage(); }
@@ -2696,7 +2855,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       case "etdel": famEditRead(); if (famEdit && famEdit.rows.length > 2) famEdit.rows.splice(+b.getAttribute("data-v"), 1); famEditTeams(); break;
       case "etsave": famEditSave(); break;
       case "backstage": famEdit = null; famSwapIdx = null; famStage(); break;
-      case "play": case "replay": if (!f) break; famClearPick(); f.waiting = true; f.finished = false; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; famArmWatch(f); open(f.games[f.idx], true); break;
+      case "play": case "replay": if (!f) break; famClearPick(); f.waiting = true; f.finished = false; f.scores = null; famSet(f); closeDlg(famDlg); famLaunch = f.games[f.idx]; setPlayOwner("fam", famLaunch); famArmWatch(f); open(f.games[f.idx], true); break;
       case "earlyresult": if (!f) break; famResult(); break; /* إقرار صريح بالإكمال من المستخدم (لعبة ما بثّت حدثها) */
       case "crownnow": // (1.10) اللقب انحسم: نتوّج على طول والباقي ما ينلعب (التراجع يرجّعها كلها)
         if (!f || !famClinched(f)) break;
@@ -2709,7 +2868,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         for (var ec = f.idx; ec < f.nReg; ec++) { f.teams.forEach(function (t) { if (t.jk === ec) delete t.jk; }); f.results[ec] = { skipped: true, early: true }; }
         f.idx = f.nReg; f.waiting = false; famView = null; famSet(f); famStage(); var ecr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (ecr) ecr.focus(); break;
       case "goon": if (!f) break; f.goOn = f.idx; famSet(f); famStage(); var gp = famBox.querySelector(".f-draw, [data-f=play]"); if (gp) gp.focus(); break;
-      case "skipgame": if (!f || f.idx >= f.nReg) break; if (famWatch) { famWatch.stop(); famWatch = null; } f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; f.waiting = false; f.finished = false; famSet(f); famStage(); break;
+      case "skipgame": if (!f || !f.waiting || f.idx >= f.nReg) break; if (famWatch) { famWatch.stop(); famWatch = null; } f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; f.waiting = false; f.finished = false; f.scores = null; famSet(f); famStage(); break;
       case "playoff":
         if (!f) break; var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
         var all = famFits(tbi.length, f.kind).filter(function (h) { var ca = document.querySelector('a.game[href="' + h + '"]'); return !(ca && ca.hasAttribute("data-norandom")); }), fresh = all.filter(function (h) { return f.games.indexOf(h) < 0; }), pp = fresh.length ? fresh : all;
@@ -2761,6 +2920,37 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     return Math.max(st, mk > 0 && mk <= now ? mk : 0);
   }
   function clock(t) { var d = new Date(t), hr = d.getHours(), mn = d.getMinutes(); return (hr % 12 || 12) + ":" + (mn < 10 ? "0" : "") + mn + (hr < 12 ? " ص" : " م"); }
+  /* نقاط جلسة موحدة: نفس قانون البطولة والدوري (famPts) لكل أوضاع اللعب —
+     نقطة عن كل واحد وراك +1 للأول، والتعادل متوسط مراكزه. قبل كان شيخ الجلسة
+     بالفوز فقط، فثانيٌ دائماً في ألعاب كبيرة يخسر لمن فاز مرة بلعبة ثنائية. */
+  function sessGamePts(rows) {
+    var idx = rows.map(function (x, i) { return i; }).sort(function (a, b) {
+      var ra = rows[a].r >= 1 ? rows[a].r : 99, rb = rows[b].r >= 1 ? rows[b].r : 99;
+      return ra - rb || (rows[b].s || 0) - (rows[a].s || 0);
+    }), order = [];
+    idx.forEach(function (i) { var r = rows[i].r >= 1 ? rows[i].r : 99, last = order[order.length - 1];
+      if (last && last.r === r) last.g.push(i); else order.push({ r: r, g: [i] }); });
+    return famPts(order.map(function (o) { return o.g; }), rows.length, 1);
+  }
+  function fmtPts(x) { return String(Math.round((+x || 0) * 100) / 100); }
+  function honorKindOf(r) { var tm = r.kind === "game" ? (typeof r.team === "boolean" ? r.team : !!(window.MAJLIS_HONOR && MAJLIS_HONOR.isTeam ? MAJLIS_HONOR.isTeam({ game: r.game }) : /^(cn|hu|sj|sw|mak|rt)$/.test(r.game))) : r.who !== "players"; return tm ? "teams" : "players"; }
+  /* ترتيب نقاط الجلسة الحالية لنوع واحد (افتراضياً نوع آخر لعبة) — مصدر واحد
+     لشيخ الجلسة وشريطي اللعب الحر والمنظّم، فالنقاط ما تختلف بين الأوضاع. */
+  function sessionPoints(kind) {
+    var h = honorGet(), now = Date.now(), T = function (r) { return +new Date(r.date); };
+    var all = h.filter(function (g) { return g && g.kind === "game" && Array.isArray(g.rows) && g.rows.length && g.rows.every(function (x) { return x && typeof x.n === "string" && typeof x.s === "number"; }) && g.rows.some(function (x) { return x.r === 1; }); });
+    var fams = h.filter(function (r) { return r && r.kind !== "game" && typeof r.winner === "string"; });
+    var from = sessStart(all.concat(fams).map(T), now);
+    var sess = all.filter(function (r) { var t = T(r); return t >= from && t <= now + 864e5; }).sort(function (a, b) { return T(a) - T(b); });
+    if (!kind) { var lastR = sess.concat(fams.filter(function (r) { var t = T(r); return t >= from && t <= now + 864e5; })).sort(function (a, b) { return T(b) - T(a); })[0]; kind = lastR ? honorKindOf(lastR) : "teams"; }
+    var P = Object.create(null);
+    sess.filter(function (r) { return honorKindOf(r) === kind; }).forEach(function (g) {
+      var gp = sessGamePts(g.rows);
+      g.rows.forEach(function (x, i) { var q = P[x.n] || (P[x.n] = { n: x.n, pts: 0, w: 0, g: 0 }); q.g++; q.pts += gp[i] || 0; if (x.r === 1) q.w++; });
+    });
+    return Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.pts - a.pts || b.w - a.w || b.g - a.g; });
+  }
+  window.__alaabSessionPoints = sessionPoints;
   function honorPaintInner() {
     var h = honorGet(), now = Date.now(), DAY = 864e5;
     var MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" }, T = function (r) { return +new Date(r.date); };
@@ -2768,28 +2958,28 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var fams = h.filter(function (r) { return r && r.kind !== "game" && typeof r.winner === "string"; });
     var from = sessStart(all.concat(fams).map(T), now), inS = function (r) { var t = T(r); return t >= from && t <= now + DAY; };
     // فرق ولا لاعبين: اللعبة تسجّلها (team)، والسجلات القديمة حسب اللعبة؛ البطولة حسب «مين بيلعب» فيها
-    var K = function (r) { var tm = r.kind === "game" ? (typeof r.team === "boolean" ? r.team : !!(window.MAJLIS_HONOR && MAJLIS_HONOR.isTeam ? MAJLIS_HONOR.isTeam({ game: r.game }) : /^(cn|hu|sj|sw|mak|rt)$/.test(r.game))) : r.who !== "players"; return tm ? "teams" : "players"; };
+    var K = honorKindOf;
     var sess = all.filter(inS), sFam = fams.filter(inS), any = sess.concat(sFam), has = { teams: 0, players: 0 };
     any.forEach(function (r) { has[K(r)]++; });
     if (!honorKind) { var lastR = any.slice().sort(function (a, b) { return T(b) - T(a); })[0]; honorKind = lastR ? K(lastR) : "teams"; } // أول ما تنفتح: نوع آخر لعبة
     var isT = honorKind === "teams", mine = function (r) { return K(r) === honorKind; };
     var games = sess.filter(mine).sort(function (a, b) { return T(a) - T(b); }), fam = sFam.filter(mine);
     var P = Object.create(null);
-    games.forEach(function (g) { g.rows.forEach(function (x) { var p = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, run: 0, best: 0, by: Object.create(null) }); p.g++; if (x.r === 1) { p.w++; p.run++; if (p.run > p.best) p.best = p.run; p.by[g.gname] = (p.by[g.gname] || 0) + 1; } else p.run = 0; }); });
-    var players = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
+    games.forEach(function (g) { var gp = sessGamePts(g.rows); g.rows.forEach(function (x, i) { var p = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, pts: 0, run: 0, best: 0, by: Object.create(null) }); p.g++; p.pts += gp[i] || 0; if (x.r === 1) { p.w++; p.run++; if (p.run > p.best) p.best = p.run; p.by[g.gname] = (p.by[g.gname] || 0) + 1; } else p.run = 0; }); });
+    var players = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.pts - a.pts || b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
     var fc = Object.create(null);
     fam.forEach(function (r) { r.winner.split(" و ").forEach(function (w) { fc[w] = (fc[w] || 0) + 1; }); });
     var famAll = Object.keys(fc).map(function (k) { return { n: k, c: fc[k] }; }).sort(function (x, y) { return y.c - x.c; });
     var famRow = function (x, i, arr) { var lead = x.c === arr[0].c; return '<div class="' + (lead ? "top" : "") + '"><span>' + (lead ? "👑 " : "") + fesc(x.n) + "</span><b>" + x.c + "</b></div>"; };
     var tabs = [["teams", "👥 الفرق"], ["players", "🙋 اللاعبين"]].map(function (t) { return '<button type="button" data-hk="' + t[0] + '" aria-pressed="' + (honorKind === t[0]) + '">' + t[1] + (has[t[0]] ? " · " + has[t[0]] : "") + "</button>"; }).join("");
-    var champ = players.length && players[0].w ? players[0] : null, ties = champ ? players.filter(function (p) { return p.w === champ.w; }) : [];
+    var champ = players.length && players[0].pts > 0 ? players[0] : null, ties = champ ? players.filter(function (p) { return p.pts === champ.pts && p.w === champ.w; }) : [];
     var fav = function (p) { return Object.keys(p.by).sort(function (a, b) { return p.by[b] - p.by[a]; })[0]; };
     var sessLine = '<p class="f-muted">🕘 ' + (any.length ? "هذي الجلسة من الساعة " + clock(from) + (sess.length ? " · " + (sess.length === 1 ? "لعبة وحدة" : sess.length === 2 ? "لعبتين" : sess.length + (sess.length <= 10 ? " ألعاب" : " لعبة")) : "") + (sFam.length ? " · " + (sFam.length === 1 ? "بطولة" : sFam.length + " بطولات") : "") : "جلسة جديدة — تبدأ مع أول لعبة تخلص") + "</p>";
-    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "شيخ", "شيخة", "شيخ", "شيخات") : "شيخ") + " الجلسة" + (ties.length > 1 ? " · " + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "متعادلون", "متعادلات", "متعادلون", "متعادلات") : "متعادلون") + " بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
-      : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص ينحسب فايزها هنا تلقائياً، واللي يجمع أكثر فوز بالجلسة يصير «شيخ الجلسة» 👑") + "</p>";
+    var hero = champ ? '<div class="f-hero"><div class="f-crown">👑</div><div class="f-big">' + fesc(ties.map(function (p) { return p.n; }).join(" و ")) + '</div><p class="f-muted">' + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "شيخ", "شيخة", "شيخ", "شيخات") : "شيخ") + " الجلسة" + (ties.length > 1 ? " · " + (window.MAJLIS_G ? MAJLIS_G.many(ties.map(function (p) { return p.n; }), isT, "متعادلون", "متعادلات", "متعادلون", "متعادلات") : "متعادلون") + " بـ " : " · ") + champ.w + " فوز من " + champ.g + " لعبة · " + fmtPts(champ.pts) + " نقطة" + (ties.length === 1 && champ.run >= 2 ? " · 🔥 " + champ.run + " انتصارات ورا بعض" : "") + (ties.length === 1 && fav(champ) ? " · أحسن لعبة: " + fesc(fav(champ)) : "") + "</p></div>"
+      : '<p class="f-muted">' + (any.length ? "ما فيه ألعاب " + (isT ? "فرق" : "لاعبين") + " بهالجلسة للحين." : "أي لعبة تخلص تنحسب نقاطها هنا تلقائياً بنفس قانون البطولة، وأعلى نقاط بالجلسة يصير «شيخ الجلسة» 👑") + "</p>";
     var pRow = function (p, i) {
       var rate = p.g ? Math.round(100 * p.w / p.g) : 0;
-      return '<div class="' + (champ && p.w === champ.w ? "top" : "") + '"><span>' + (MEDAL[i + 1] || (i + 1) + ".") + " " + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة · " + rate + "%" + (p.best >= 2 ? " · 🔥 أطول سلسلة " + p.best : "") + "</small></span><b>" + p.w + ' <small class="f-muted">فوز</small></b></div>';
+      return '<div class="' + (champ && p.pts === champ.pts && p.w === champ.w ? "top" : "") + '"><span>' + (MEDAL[i + 1] || (i + 1) + ".") + " " + fesc(p.n) + ' <small class="f-muted">' + p.g + " لعبة · " + p.w + " فوز · " + rate + "%" + (p.best >= 2 ? " · 🔥 أطول سلسلة " + p.best : "") + "</small></span><b>" + fmtPts(p.pts) + ' <small class="f-muted">نقطة</small></b></div>';
     };
     var gRow = function (g) {
       var top3 = g.rows.filter(function (x) { return x.r <= 3; }), win = g.rows.filter(function (x) { return x.r === 1; });
@@ -2809,10 +2999,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
      ولو النوع الثاني له شيخ بعد يطلع سطر صغير تحته */
   function honorChamp(sess, sFam, K, T, kd) {
     var P = Object.create(null), fc = Object.create(null);
-    sess.filter(function (r) { return K(r) === kd; }).sort(function (a, b) { return T(a) - T(b); }).forEach(function (g) { g.rows.forEach(function (x) { var q = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0 }); q.g++; if (x.r === 1) q.w++; }); });
+    sess.filter(function (r) { return K(r) === kd; }).sort(function (a, b) { return T(a) - T(b); }).forEach(function (g) { var gp = sessGamePts(g.rows); g.rows.forEach(function (x, i) { var q = P[x.n] || (P[x.n] = { n: x.n, g: 0, w: 0, pts: 0 }); q.g++; q.pts += gp[i] || 0; if (x.r === 1) q.w++; }); });
     sFam.filter(function (r) { return K(r) === kd; }).forEach(function (r) { r.winner.split(" و ").forEach(function (w) { fc[w] = (fc[w] || 0) + 1; }); });
-    var pl = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
-    if (pl.length && pl[0].w) { var tie = pl.filter(function (q) { return q.w === pl[0].w; }); return { n: tie.map(function (q) { return q.n; }), w: pl[0].w, g: pl[0].g, cup: tie.length === 1 ? fc[pl[0].n] || 0 : 0 }; }
+    var pl = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.pts - a.pts || b.w - a.w || (b.w / b.g) - (a.w / a.g) || b.g - a.g; });
+    if (pl.length && pl[0].pts > 0) { var tie = pl.filter(function (q) { return q.pts === pl[0].pts && q.w === pl[0].w; }); return { n: tie.map(function (q) { return q.n; }), w: pl[0].w, g: pl[0].g, pts: pl[0].pts, cup: tie.length === 1 ? fc[pl[0].n] || 0 : 0 }; }
     var fl = Object.keys(fc).sort(function (a, b) { return fc[b] - fc[a]; });
     return fl.length ? { n: fl.filter(function (x) { return fc[x] === fc[fl[0]]; }), t: fc[fl[0]] } : null;
   }
@@ -2825,7 +3015,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var W = function (n) { return window.MAJLIS_G ? MAJLIS_G.wins(n) : n + " فوز"; };
     var nm = c ? c.n : [], sh = c ? hg(nm, kd, "شيخ", "شيخة", "شيخ", "شيخات") : "شيخ";
     var sub = !c ? "أول لعبة تخلص بهالجلسة يطلع شيخها هنا" : c.t ? "🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " بطولة ألعاب" + (c.t > 1 ? " ×" + c.t : "")
-      : c.n.length > 1 ? hg(nm, kd, "متعادلين", "متعادلات", "متعادلين", "متعادلات") + " على المشيخة · <b>" + W(c.w) + "</b> " + hg(nm, kd, "لكل واحد", "لكل وحدة", "لكل واحد", "لكل وحدة") : "<b>" + W(c.w) + "</b> من " + games(c.g) + (c.cup ? " · 🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " البطولة" : "");
+      : c.n.length > 1 ? hg(nm, kd, "متعادلين", "متعادلات", "متعادلين", "متعادلات") + " على المشيخة · <b>" + W(c.w) + "</b> " + hg(nm, kd, "لكل واحد", "لكل وحدة", "لكل واحد", "لكل وحدة") + " · " + fmtPts(c.pts) + " نقطة" : "<b>" + W(c.w) + "</b> من " + games(c.g) + (c.cup ? " · 🏆 " + hg(nm, kd, "بطل", "بطلة", "بطل", "بطلات") + " البطولة" : "") + " · " + fmtPts(c.pts) + " نقطة";
     return '<span class="h-scene" aria-hidden="true"><i class="h-frieze"></i><i class="h-lamp"></i><i class="h-lamp h-l2"></i></span><p class="h-kick">' + sh + " الجلسة</p>" +
       '<div class="h-crow"><i class="h-win" aria-hidden="true"></i><div class="h-crown' + (c ? "" : " h-none") + '" aria-hidden="true">👑</div><i class="h-win h-w2" aria-hidden="true"></i></div>' +
       '<div class="h-name' + (c ? " f-big" : " h-none") + '">' + (c ? fesc(c.n.join(" و ")) : "ما فيه شيخ بعد") + "</div>" +
@@ -2854,9 +3044,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   function paintHonorBtn() {
     var b = document.getElementById("honorbtn"); if (!b || !honorBox || !honorDlg.hidden) return;
     honorKind = null; honorView = "main"; honorPaintInner();
-    var n = honorBox.querySelector(".h-name:not(.h-none)"), k = honorBox.querySelector(".h-kick");
+    var n = honorBox.querySelector(".h-name:not(.h-none)"), k = honorBox.querySelector(".h-kick"), sub = honorBox.querySelector(".h-sub");
     var w = k ? k.textContent.replace(/\s*الجلسة\s*$/, "").trim() : "شيخ", pos = { "شيخ": "شيخكم", "شيخة": "شيختكم", "شيخات": "شيخاتكم" }[w] || "شيخكم";
-    b.textContent = n ? "👑 " + pos + " " + n.textContent : ""; b.hidden = !n; // (1.55) بدون شيخ ما نعرض الزر
+    var pm = sub ? /([\d.]+) نقطة/.exec(sub.textContent) : null; /* نقاط الجلسة الموحدة ظاهرة من الرئيسية، مو بس داخل النافذة */
+    b.textContent = n ? "👑 " + pos + " " + n.textContent + (pm ? " · " + pm[1] + " نقطة" : "") : ""; b.hidden = !n; // (1.55) بدون شيخ ما نعرض الزر
     honorKind = null; honorBox.classList.remove("h-main"); honorBox.innerHTML = "";
   }
   document.getElementById("honorbtn").addEventListener("click", function () { honorKind = null; honorView = "main"; honorBox.removeAttribute("data-arm"); honorPaint(); openDlg(honorDlg); });
@@ -2954,7 +3145,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   });
   window.__alaabFinish = { watch: watchFinish, domFinished: domFinished };
 
-  window.__alaabOpenGame = function (href) { famLaunch = null; open(href, true); };
+  window.__alaabOpenGame = function (href, owner) { famLaunch = null; setPlayOwner(owner || "free", href); open(href, true); };
   function open(href, push) {
     var gd = document.querySelector('a.game[href="' + href + '"]');
     // (0.99) ألعاب المشتركين للضيف: تنفتح صفحة اللعبة نفسها وفوقها قفلها (⭐ اشترك · 👀 طريقة اللعب · → رجوع) — قبل كانت تفتح نافذة الاشتراك على طول فما يوصل «طريقة اللعب»
@@ -2980,7 +3171,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
      قبل كانت أي لعبة من اللعب الحر تودّي للبطولة لو فيه بطولة معلّقة تنتظر نتيجة */
   var famLaunch = null;
   function close(home) {
-    var src = frame ? frame.getAttribute("src") : null, toFam = !home && !!famLaunch && famLaunch === src;
+    var src = frame ? frame.getAttribute("src") : null, toFam = !home && !!famLaunch && famLaunch === src && ownsPlay("fam", src);
     if (famWatch) { famWatch.check(); famWatch.stop(); famWatch = null; } /* نهاية ظهرت وخرجوا قبل نبضة المحوّل التالية */
     if (home) famLaunch = null;
     play.hidden = true; howtoOpen = false; if (frame) { frame.remove(); frame = null; } refresh();
@@ -2991,6 +3182,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var a = e.target.closest("a.game"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
     famLaunch = null;
+    setPlayOwner("free", a.getAttribute("href")); // فتح يدوي: انتهاؤها ما يقدّم بطولة/قائمة/منظّم منتظرين نفس اللعبة
     if (a.classList.contains("locked")) { a.classList.remove("nudge"); void a.offsetWidth; a.classList.add("nudge"); setTimeout(function () { a.classList.remove("nudge"); }, 450); return; }
     open(a.getAttribute("href"), true);
   });
@@ -3035,7 +3227,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.majlis) return;
     var m = e.data.majlis;
     if (m && typeof m === "object" && typeof m.howto === "boolean") { howtoOpen = m.howto; return; }
-    if (m && typeof m === "object" && (Array.isArray(m.famscores) || Array.isArray(m.famwin))) { famScores = {}; famOrder = []; if (Array.isArray(m.famscores)) m.famscores.slice(0, 8).forEach(function (x) { if (x && typeof x.n === "string" && isFinite(+x.s)) famScores[x.n.trim()] = +x.s; }); else m.famwin.slice(0, 6).forEach(function (n) { famScores[String(n).trim()] = 1; }); return; }
+    if (m && typeof m === "object" && (Array.isArray(m.famscores) || Array.isArray(m.famwin))) {
+      var src = frame.getAttribute("src"), fw2 = famGet();
+      if (!fw2 || !fw2.waiting || fw2.games[fw2.idx] !== src || !ownsPlay("fam", src)) return; // نتيجة لعبة حرة/قائمة ما تتلبس ترتيب البطولة
+      famScores = {}; famOrder = [];
+      if (Array.isArray(m.famscores)) m.famscores.slice(0, 8).forEach(function (x) { if (x && typeof x.n === "string" && isFinite(+x.s)) famScores[x.n.trim().slice(0, 24)] = +x.s; });
+      else m.famwin.slice(0, 6).forEach(function (n) { famScores[String(n).trim().slice(0, 24)] = 1; });
+      fw2.scores = famScores; famSet(fw2); // محفوظة: إعادة تحميل قبل الاعتماد ما تضيّع الاقتراح
+      return;
+    }
     if (m === "who") { close(); openWho(); return; }
     if (m === "home" || m === "famback") { close(m === "home"); try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} }
     else if (m === "fs-on") { enterFs(); setTimeout(tellFrame, 400); }
@@ -3043,14 +3243,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     else if (m === "hello") tellFrame();
   });
   window.addEventListener("popstate", function (e) {
-    if (e.state && e.state.play) { open(e.state.play, false); return; }
+    if (e.state && e.state.play) { reconcileOwner(e.state.play); var pf = famGet(); famLaunch = pf && pf.waiting && pf.games[pf.idx] === e.state.play && ownsPlay("fam", e.state.play) ? e.state.play : null; if (famLaunch) famArmWatch(pf); open(e.state.play, false); return; }
     if (play.hidden) return;
     // «رجوع» بالريموت والشرح مفتوح داخل اللعبة: يقفل الشرح بس ونبقى باللعبة (نسخة 0.94)
     if (howtoOpen && frame) { howtoOpen = false; try { frame.contentWindow.postMessage({ majlisHowto: "close" }, "*"); history.pushState({ play: frame.getAttribute("src") }, "", "#play=" + frame.getAttribute("src")); } catch (x) {} return; }
     close();
   });
   var m = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash);
-  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { var fw = famGet(); if (fw && fw.waiting && fw.games[fw.idx] === m[1]) { famLaunch = m[1]; famArmWatch(fw); } try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
+  if (m && document.querySelector('a.game:not(.locked)[href="' + m[1] + '"]')) { reconcileOwner(m[1]); var fw = famGet(); if (fw && fw.waiting && fw.games[fw.idx] === m[1] && ownsPlay("fam", m[1])) { famLaunch = m[1]; famArmWatch(fw); } try { history.replaceState({ play: m[1] }, "", location.hash); } catch (e) {} open(m[1], false); }
 })();
 /* أسماء الألعاب بسطر واحد: الصورة نص البطاقة، فالاسم الطويل («خمّن وش هو؟») كان ينكسر سطرين على التلفزيون (وثلاثة أسماء على الآيباد).
    نصغّر خط الاسم اللي ما يركب بس، لين ٨٥٪ — وإذا ما ركب حتى كذا يرجع سطرين بحجمه الطبيعي */
@@ -3230,7 +3430,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   function loadState() {
     try { var v = JSON.parse(localStorage.getItem("alaab_session") || "null");
       if (v && Array.isArray(v.plan) && v.plan.length && v.idx >= 0 && v.idx < v.plan.length &&
-          v.plan.every(function (h) { return !!cardByHref(h); })) { v.finished = !!v.finished; return v; }
+          v.plan.every(function (h) { return !!cardByHref(h); })) { v.finished = !!v.finished; v.playing = !!v.playing; v.idx = Math.floor(v.idx); return v; }
     } catch (e) {}
     return null;
   }
@@ -3239,20 +3439,26 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     state.finished = true; state.finishHow = how || "event"; saveState();
     return true;
   }
+  function ptsLine() { /* متصدر نقاط الجلسة الموحدة (نفس قانون البطولة) */
+    try { var sp = window.__alaabSessionPoints && __alaabSessionPoints();
+      if (sp && sp.length && sp[0].pts > 0) return " · 👑 نقاط الجلسة: " + sp[0].n + " (" + (Math.round(sp[0].pts * 100) / 100) + ")";
+    } catch (e) {}
+    return "";
+  }
   function openGame(href) {
     awaiting = href; /* ننتظر حدث انتهاء هذي اللعبة بالذات، لا أي لعبة حرة */
-    if (state) { state.finished = false; saveState(); }
+    if (state) { state.finished = false; state.playing = true; saveState(); }
     if (watch) watch.stop();
+    if (window.__alaabOpenGame) window.__alaabOpenGame(href, "session");
+    else { var a = cardByHref(href); if (a) a.click(); if (window.__alaabPlayOwner) __alaabPlayOwner.set("session", href); }
     watch = window.__alaabFinish ? window.__alaabFinish.watch(href, markFinished) : null;
-    if (window.__alaabOpenGame) window.__alaabOpenGame(href);
-    else { var a = cardByHref(href); if (a) a.click(); }
   }
   function paintBar(doneName) {
     if (!state) { bar.hidden = true; bar.innerHTML = ""; return; }
     var next = state.plan[state.idx];
     bar.hidden = false;
     bar.innerHTML = "<span>" + (doneName ? "✅ خلصتوا «" + esc(doneName) + "» — " : "🧭 جلستكم جاهزة — ") +
-      "التالي (" + (state.idx + 1) + "/" + state.plan.length + "): <b>" + esc(nameOf(next)) + "</b></span>" +
+      "التالي (" + (state.idx + 1) + "/" + state.plan.length + "): <b>" + esc(nameOf(next)) + "</b>" + esc(ptsLine()) + "</span>" +
       '<button type="button" class="cat-btn session-cta" data-snext="1">▶ العبوا التالية</button>' +
       '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
   }
@@ -3260,8 +3466,8 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var cur = state.plan[state.idx];
     bar.hidden = false;
     bar.innerHTML = "<span>↩️ خرجتوا من «" + esc(nameOf(cur)) + "» قبل ما تخلص — ما احتسبناها. " +
-      "لسّا دورها (" + (state.idx + 1) + "/" + state.plan.length + ")</span>" +
-      '<button type="button" class="cat-btn session-cta" data-snext="1">▶ أكملوها</button>' +
+      "لسّا دورها (" + (state.idx + 1) + "/" + state.plan.length + ")" + esc(ptsLine()) + "</span>" +
+      '<button type="button" class="cat-btn session-cta" data-snext="1" data-sresume="1">▶ أكملوها</button>' +
       '<button type="button" class="cat-btn" data-sskip="1">⏭ تخطّوها</button>' +
       '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
   }
@@ -3275,14 +3481,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   }
   /* تقدّم واحد: بعد انتهاء فعلي أو تخطٍّ صريح من المستخدم فقط */
   function advance(doneName) {
-    state.idx++; state.finished = false; delete state.finishHow;
+    state.idx++; state.finished = false; state.playing = false; delete state.finishHow;
     if (state.idx >= state.plan.length) { state = null; saveState(); paintDone(); }
     else { saveState(); paintBar(doneName); }
   }
   bar.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !state) return;
     if (b.hasAttribute("data-send")) { state = null; awaiting = null; if (watch) { watch.stop(); watch = null; } saveState(); paintBar(); return; }
-    if (b.hasAttribute("data-sskip")) { awaiting = null; if (watch) { watch.stop(); watch = null; } advance(); return; }
+    if (b.hasAttribute("data-sskip")) { awaiting = null; if (watch) { watch.stop(); watch = null; } state.playing = false; advance(); return; }
     if (b.hasAttribute("data-snext")) { var href = state.plan[state.idx]; bar.hidden = true; openGame(href); }
   });
   startBtn.addEventListener("click", function () {
@@ -3307,10 +3513,12 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     /* إعادة تحميل والرابط يعيد فتح لعبة الجلسة الجارية: أعد تسليح المراقب
        فخروجها يُحكم عليه كأن الانقطاع ما صار */
     var hm = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash);
-    if (hm && hm[1] === state.plan[state.idx] && play && !play.hidden) {
-      awaiting = hm[1];
+    if (hm && hm[1] === state.plan[state.idx] && play && !play.hidden &&
+        (!window.__alaabPlayOwner || __alaabPlayOwner.owns("session", hm[1]))) {
+      awaiting = hm[1]; state.playing = true; saveState();
       watch = window.__alaabFinish ? window.__alaabFinish.watch(hm[1], markFinished) : null;
-    } else paintBar();
+    } else if (state.playing) paintEarlyExit(); /* انقطعنا وهي تُلعب: أكملوها/تخطّوها، لا «التالي» */
+    else paintBar();
   }
   window.__alaabSession = { propose:propose, plan:function () { return plan.slice(); },
     sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
@@ -3318,5 +3526,19 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
 </script>
 <script src="js/welcome.js"></script>
 <script src="js/alaab-audio.js"></script>
+<script>/* «اقترحوا لي» كان صامتًا تمامًا إذا ما فيه بطاقة ظاهرة (مفضلة فاضية
+   أو بحث بلا نتيجة): catalog.js يرجع بلا أي أثر. هنا بالتقاط مبكر: إذا
+   الظاهر صفر نمسح البحث ونرجع لفلتر «الكل» أولًا، ثم معالج catalog.js
+   نفسه يقترح من الظاهر ويركّز البطاقة. */
+document.addEventListener("click", function (e) {
+  if (!e.target.closest || !e.target.closest("#suggestbtn")) return;
+  if (document.querySelector(".card-wrap:not([hidden])")) return;
+  var s = document.getElementById("gamesearch"), c = document.getElementById("clearsearch");
+  if (s && s.value) { s.value = ""; if (c) c.hidden = true;
+    s.dispatchEvent(new Event("input", { bubbles: true })); }
+  var all = document.querySelector('[data-filter="all"]');
+  if (all) all.click();
+}, true);</script>
+<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=e.target;i.src=i.dataset.src;io.unobserve(i);}})},{rootMargin:'400px'});document.querySelectorAll('img.cover[data-src]').forEach(function(i){io.observe(i)});})();</script>
 </body>
 </html>

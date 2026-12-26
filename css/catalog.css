@@ -220,6 +220,13 @@ html[data-tv="1"] .cat-row{flex-wrap:wrap;justify-content:center;overflow:visibl
   .card-wrap .game>*{min-width:0;max-width:100%}
   .card-meta span{white-space:normal;text-align:center}
 }
+/* v208: نفس علة v204 على الشاشات الواسعة — عند 2560×1440 عمود الشبكة 295px
+   واسم «الجواب المستحيل» nowrap بخط 46px يفرض بطاقة 341px تفيض يسارًا
+   (scrollWidth=2590)، ودالة fit() في index تقيس clientWidth بعد التوسّع
+   فتظن الاسم ركب ولا تصغّره. min-width:0 بكل العروض يقيّد البطاقة بعمودها
+   فيعمل التصغير/الالتفاف كما هو مصمم. */
+.card-wrap .game{min-width:0}
+.card-wrap .game>*{min-width:0;max-width:100%}
 
 /* ===== v205: تداخل الشارة/المفضلة، قصّ أدوات الجوال، تركيز TV خلف الشريط =====
    قبل: .rec-pick بلا position فكانت ثابتة بعرض البطاقة كله (281px سطح مكتب)
@@ -411,3 +418,495 @@ html[data-tv="1"] #gamesearch:focus-visible{
   html{scroll-padding-top:90px}
   .card-wrap,.session-box,.mode-dlg{scroll-margin-top:90px}
 }
+
+/* ===== v207 home-mono: مونوبولي الرياض ظاهرة فورًا + شرح مصوّر مطوّل =====
+   المشكلة: مونوبولي كانت البطاقة ٢٩/٢٩ (top≈4272px جوال) وغائبة من شاشة
+   الترحيب أصلًا، فما لقاها عبدالرحمن. الحل بثلاث طبقات: بطاقة بارزة فوق
+   الطيّة بالترحيب، بانر «جديد» فوق كتالوج العائد، وبطاقتها أول الكتالوج
+   وعريضة بإطار ذهبي — وبحث يقبل monopoly بالإنجليزية (catalog.js). */
+html[data-welcome="1"] .mono-banner{display:none!important}
+#welcome{width:min(1180px,100%)}
+.w-home{justify-items:stretch;text-align:start;padding-top:clamp(10px,2.5vh,28px)}
+.w-hero{display:grid;gap:18px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  grid-template-areas:"txt mono" "cta mono";align-items:start}
+.w-hero-txt{grid-area:txt;display:grid;gap:12px;justify-items:start}
+.w-hero .w-cta{grid-area:cta;width:min(520px,100%);margin-top:0}
+.w-points{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.w-points li{padding:.3em .9em;border-radius:999px;font-weight:900;
+  font-size:clamp(13.5px,1.9vh,17px);color:#e6f2f1;
+  background:rgba(255,246,233,.1);border:2px solid rgba(255,246,233,.25)}
+.w-scrollhint{justify-self:center;color:var(--al-gold,#f2b33d);font-weight:900;
+  text-decoration:none;padding:.4em .8em;min-height:44px;display:inline-flex;align-items:center}
+.w-scrollhint:hover{text-decoration:underline}
+/* بطاقة مونوبولي البارزة بالترحيب: زر واحد كبير، غلاف + وصف + إجراء */
+.mono-feat{grid-area:mono;display:grid;gap:0;padding:0;overflow:hidden;cursor:pointer;
+  text-align:start;font-family:var(--body);color:var(--al-ink,#17323a);
+  background:var(--al-cream,#fff6e9);border:4px solid var(--al-gold,#f2b33d);
+  border-radius:24px;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.mono-feat:hover{border-color:#ff6b4a}
+.mono-feat-cover{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;display:block}
+.mono-feat-body{display:grid;gap:7px;padding:16px 20px 18px;justify-items:start}
+.mono-badge{margin:0;display:inline-block;padding:.18em .9em;border-radius:999px;
+  background:var(--al-gold,#f2b33d);color:#4a3203;font-weight:900;
+  font-size:clamp(13.5px,1.9vh,17px);transform:rotate(-1.5deg)}
+.mono-feat-name{font-family:var(--display);font-size:clamp(32px,min(4.6vw,5.4vh),52px);line-height:1.15}
+.mono-feat-desc{font-weight:700;line-height:1.65;color:#37474f;font-size:clamp(15px,2.1vh,19px)}
+.mono-feat-meta{display:flex;flex-wrap:wrap;gap:6px}
+.mono-feat-meta span{background:#dceeed;border-radius:999px;padding:.15em .75em;
+  font-weight:900;font-size:clamp(12.5px,1.8vh,16px)}
+.mono-feat-cta{margin-top:4px;padding:.5em 1.6em;border-radius:999px;color:var(--al-teal-dark,#0b6e63);
+  background:var(--al-cream,#fff6e9);border:3px solid var(--al-teal-dark,#0b6e63);font-weight:900;
+  font-size:clamp(17px,2.4vh,22px);box-shadow:none}
+/* أقسام الشرح المصوّر */
+.w-sec{display:grid;gap:14px;margin-top:clamp(22px,4.5vh,44px);scroll-margin-top:20px}
+.w-sec-title{margin:0;text-align:center;color:var(--al-cream,#fff6e9);
+  font-size:clamp(26px,min(3.6vw,4.4vh),42px);line-height:1.25}
+.w-sec-sub{margin:0 auto;max-width:44em;text-align:center;font-weight:700;
+  color:#d9ecec;line-height:1.7;font-size:clamp(15px,2.1vh,19px)}
+.w-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;
+  grid-template-columns:repeat(4,minmax(0,1fr))}
+.w-steps li{display:grid;gap:8px;justify-items:start;align-content:start;
+  padding:18px;border-radius:20px;background:rgba(255,246,233,.09);
+  border:2px solid rgba(255,246,233,.22);color:#e6f2f1}
+.w-steps b{font-size:clamp(17px,2.3vh,21px);color:var(--al-cream,#fff6e9)}
+.w-steps span{font-weight:700;line-height:1.65;font-size:clamp(14px,2vh,17px)}
+.w-ic{width:56px;height:56px;fill:none;stroke:var(--al-gold,#f2b33d);
+  stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.w-ic circle{fill:var(--al-gold,#f2b33d);stroke:none}
+.w-cats{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.w-cat{display:grid;gap:6px;padding:0 0 14px;overflow:hidden;cursor:pointer;text-align:start;
+  font-family:var(--body);color:var(--al-ink,#17323a);background:var(--al-cream,#fff6e9);
+  border:3px solid transparent;border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.w-cat:hover{border-color:var(--al-gold,#f2b33d)}
+.w-cat img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;display:block}
+.w-cat b{padding:2px 14px 0;font-size:clamp(16px,2.2vh,20px)}
+.w-cat span{padding:0 14px;font-weight:700;line-height:1.6;color:#4c6268;
+  font-size:clamp(13.5px,1.9vh,16px)}
+.w-cat-mono{border-color:var(--al-gold,#f2b33d);box-shadow:0 0 0 2px var(--al-gold,#f2b33d),0 14px 34px rgba(0,0,0,.35)}
+.w-trio,.w-modes{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.w-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w-trio-card,.w-mode{display:grid;gap:7px;align-content:start;padding:18px;border-radius:20px;
+  background:rgba(255,246,233,.09);border:2px solid rgba(255,246,233,.22);color:#e6f2f1}
+.w-trio-card b,.w-mode b{font-size:clamp(17px,2.3vh,22px);color:var(--al-cream,#fff6e9)}
+.w-trio-card span:last-child,.w-mode span{font-weight:700;line-height:1.65;
+  font-size:clamp(14px,2vh,17.5px)}
+.w-trio-ic{font-size:34px;line-height:1.2}
+.w-faq details{border-radius:16px;background:rgba(255,246,233,.09);
+  border:2px solid rgba(255,246,233,.22);color:#e6f2f1}
+.w-faq summary{cursor:pointer;padding:14px 18px;font-weight:900;min-height:52px;
+  display:flex;align-items:center;font-size:clamp(16px,2.2vh,20px);color:var(--al-cream,#fff6e9)}
+.w-faq details p{margin:0;padding:0 18px 16px;font-weight:700;line-height:1.7;
+  font-size:clamp(14.5px,2vh,17.5px)}
+.w-cta-end{margin:clamp(24px,5vh,48px) auto 8px}
+/* أيقونات خيارات الأسئلة + زر مونوبولي السريع بكل خطوة */
+.w-opt{grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.w-opt-ic{grid-row:1/3;font-size:32px;line-height:1.2}
+.w-opt b,.w-opt small{grid-column:2}
+.w-mono-quick{min-height:52px;padding:.5em 1.3em;border-radius:999px;cursor:pointer;
+  background:var(--al-gold,#f2b33d);color:#4a3203;border:3px solid var(--al-gold,#f2b33d);
+  font:900 clamp(15px,2.2vh,20px)/1.3 var(--body)}
+/* بانر «جديد» فوق كتالوج العائد */
+.mono-banner{display:flex;align-items:stretch;gap:16px;cursor:pointer;
+  padding:12px;border-radius:22px;color:var(--al-cream,#fff6e9);
+  background:linear-gradient(135deg,rgba(242,179,61,.22),rgba(255,107,74,.16)),rgba(11,42,50,.94);
+  border:3px solid var(--al-gold,#f2b33d);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.mono-banner[hidden]{display:none}
+.mono-banner-cover{width:clamp(150px,22vw,280px);height:auto;aspect-ratio:8/5;object-fit:cover;
+  border-radius:14px;flex:none;align-self:center}
+.mono-banner-txt{flex:1;min-width:0;display:grid;gap:4px;align-content:center;justify-items:start}
+.mono-banner-txt h2{margin:0;font-size:clamp(26px,min(3.4vw,4.6vh),44px);line-height:1.15}
+.mono-banner-txt p:last-child{margin:0;font-weight:700;line-height:1.6;color:#e6f2f1;
+  font-size:clamp(14px,2vh,18px)}
+.mono-banner-cta{align-self:center;flex:none;min-height:56px;padding:.55em 1.5em;
+  border-radius:999px;border:3px solid var(--al-cream,#fff6e9);cursor:pointer;color:var(--al-cream,#fff6e9);
+  background:transparent;
+  font:900 clamp(16px,2.3vh,21px)/1.3 var(--body);box-shadow:none}
+/* بطاقة مونوبولي أول الكتالوج وعريضة بإطار ذهبي */
+.card-wrap[data-card="mono"]{grid-column:span 2}
+.card-wrap[data-card="mono"] .game{border:4px solid var(--al-gold,#f2b33d);
+  box-shadow:0 0 0 2px rgba(242,179,61,.55),0 20px 44px rgba(0,0,0,.45)}
+.card-wrap[data-card="mono"] .art{aspect-ratio:16/6}
+.card-wrap[data-card="mono"] .game h2{font-size:clamp(28px,min(3vw,4.6vh),44px)}
+/* جوال 390: العنوان والوصف ومونوبولي وأزرار البدء فوق الطيّة، الشرح تحتها */
+@media (max-width:760px){
+  .w-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "mono" "cta";gap:14px}
+  .w-hero-txt{justify-items:center;text-align:center}
+  .w-points{justify-content:center}
+  .w-hero .w-cta{width:100%}
+  .mono-feat{grid-template-columns:128px minmax(0,1fr)}
+  .mono-feat-cover{height:100%;aspect-ratio:auto}
+  .mono-feat-body{padding:13px 15px 15px;gap:5px}
+  .mono-feat-name{font-size:29px}
+  .mono-feat-desc{font-size:14.5px;line-height:1.55}
+  .w-steps{grid-template-columns:1fr 1fr}
+  .w-cats{grid-template-columns:1fr 1fr}
+  .w-cat-mono{grid-column:1/-1}
+  .w-trio{grid-template-columns:1fr}
+  .w-modes{grid-template-columns:1fr}
+  .mono-banner{gap:10px;padding:10px}
+  .mono-banner-cover{width:104px}
+  .mono-banner-txt h2{font-size:23px}
+  .mono-banner-txt p:last-child{font-size:13px;line-height:1.5}
+  .mono-banner-cta{min-height:52px;padding:.5em .9em;font-size:15px}
+  .card-wrap[data-card="mono"] .art{aspect-ratio:16/7}
+}
+@media (max-width:400px){
+  .mono-feat{grid-template-columns:108px minmax(0,1fr)}
+  .mono-feat-name{font-size:25px}
+  .mono-banner-cover{display:none}
+  .w-steps{grid-template-columns:1fr}
+}
+/* تلفزيون: هيرو وأقسام تُقرأ من بعيد، أهداف ≥64px، تركيز ذهبي واضح */
+html[data-tv="1"] #welcome{width:min(1560px,100%)}
+html[data-tv="1"] .w-lede{font-size:30px}
+html[data-tv="1"] .w-points li{font-size:22px}
+html[data-tv="1"] .mono-feat-name{font-size:58px}
+html[data-tv="1"] .mono-feat-desc{font-size:25px}
+html[data-tv="1"] .mono-feat-meta span{font-size:21px}
+html[data-tv="1"] .mono-feat-cta{font-size:27px;padding:.55em 1.7em}
+html[data-tv="1"] .w-sec-title{font-size:46px}
+html[data-tv="1"] .w-sec-sub{font-size:25px}
+html[data-tv="1"] .w-steps b,html[data-tv="1"] .w-trio-card b,html[data-tv="1"] .w-mode b{font-size:27px}
+html[data-tv="1"] .w-steps span,html[data-tv="1"] .w-trio-card span:last-child,
+html[data-tv="1"] .w-mode span{font-size:23px}
+html[data-tv="1"] .w-ic{width:76px;height:76px}
+html[data-tv="1"] .w-cat b{font-size:25px}
+html[data-tv="1"] .w-cat span{font-size:21px}
+html[data-tv="1"] .w-faq summary{font-size:26px;min-height:72px}
+html[data-tv="1"] .w-faq details p{font-size:23px}
+html[data-tv="1"] .w-opt-ic{font-size:44px}
+html[data-tv="1"] .w-mono-quick{min-height:72px;font-size:26px}
+html[data-tv="1"] .mono-banner-txt h2{font-size:52px}
+html[data-tv="1"] .mono-banner-txt p:last-child{font-size:25px}
+html[data-tv="1"] .mono-banner-cover{width:360px}
+html[data-tv="1"] .mono-banner-cta{min-height:76px;font-size:27px}
+html[data-tv="1"] .mono-feat:focus-visible,html[data-tv="1"] .w-cat:focus-visible,
+html[data-tv="1"] .w-mono-quick:focus-visible,html[data-tv="1"] .mono-banner-cta:focus-visible,
+html[data-tv="1"] .w-faq summary:focus-visible{
+  outline:6px solid var(--al-gold,#f2b33d)!important;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.mono-feat,.w-cat,.mono-banner{transition:none}}
+
+/* v208 home: درس قمنم بأسلوب ألعاب — مرحلة ومؤقّت ظاهران، اقتراحات فريق،
+   اعتماد واحد عند صاحب الدور. شرح مصوّر فقط، لا نسخ هوية أو أصول. */
+.w-teamflow{width:min(720px,100%);margin:0 auto;display:grid;gap:12px;padding:18px;
+  border-radius:24px;background:linear-gradient(160deg,#123c46,#0b2a32);
+  border:3px solid rgba(242,179,61,.65);box-shadow:0 20px 46px rgba(0,0,0,.4);color:#e6f2f1}
+.w-tf-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.w-tf-timer{padding:.3em 1em;border-radius:999px;background:#081e24;color:var(--al-cream,#fff6e9);
+  font-weight:900;font-size:clamp(16px,2.3vh,21px);border:2px solid rgba(255,246,233,.3)}
+.w-tf-rounds{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(13px,2vh,17px)}
+.w-tf-rounds b{padding:.25em .8em;border-radius:999px;background:rgba(255,246,233,.12)}
+.w-tf-rounds b.on{background:var(--al-gold,#f2b33d);color:#4a3203}
+.w-tf-rounds i{width:22px;height:3px;border-radius:2px;background:rgba(255,246,233,.35)}
+.w-tf-q{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px;
+  border-radius:18px;background:var(--al-cream,#fff6e9);color:var(--al-ink,#17323a);
+  font-weight:900;font-size:clamp(17px,2.5vh,23px);line-height:1.55}
+.w-tf-q b{flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:16px;
+  background:#dceeed;color:#0b6e63;font-size:32px}
+.w-tf-suggest{display:grid;gap:8px;padding:14px 16px;border-radius:18px;
+  background:rgba(255,246,233,.09);border:2px solid rgba(255,246,233,.22)}
+.w-tf-suggest b{color:var(--al-cream,#fff6e9);font-size:clamp(16px,2.3vh,20px)}
+.w-tf-suggest span{padding:.45em .9em;border-radius:12px;background:#dceeed;color:#17323a;font-weight:800}
+.w-tf-suggest span.wait{background:transparent;color:#d9ecec;border:2px dashed rgba(255,246,233,.4)}
+.w-tf-owner{display:grid;gap:10px;padding:14px 16px;border-radius:18px;background:#081e24;
+  border:2px solid rgba(242,179,61,.55);font-weight:900;line-height:1.6}
+.w-tf-owner b{display:block;text-align:center;padding:.55em 1em;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,#0b8a5f,#0b6e63);font-size:clamp(18px,2.6vh,24px)}
+.w-teamsteps{list-style:none;margin:0;padding:0;display:grid;gap:12px;
+  grid-template-columns:repeat(3,minmax(0,1fr))}
+.w-teamsteps li{display:grid;gap:7px;align-content:start;padding:16px;border-radius:20px;
+  background:rgba(255,246,233,.09);border:2px solid rgba(255,246,233,.22);color:#e6f2f1}
+.w-teamsteps b{color:var(--al-cream,#fff6e9);font-size:clamp(16px,2.3vh,21px)}
+.w-teamsteps span{font-weight:700;line-height:1.65;font-size:clamp(14px,2vh,17px)}
+@media (max-width:760px){.w-teamsteps{grid-template-columns:1fr}.w-teamflow{padding:14px}}
+html[data-tv="1"] .w-teamflow{width:min(980px,100%);padding:28px;gap:18px}
+html[data-tv="1"] .w-tf-timer,html[data-tv="1"] .w-tf-rounds{font-size:25px}
+html[data-tv="1"] .w-tf-q{font-size:31px;padding:22px 26px}
+html[data-tv="1"] .w-tf-suggest b,html[data-tv="1"] .w-tf-suggest span{font-size:25px}
+html[data-tv="1"] .w-tf-owner{font-size:25px}
+html[data-tv="1"] .w-tf-owner b{font-size:31px;min-height:72px;display:grid;place-items:center}
+html[data-tv="1"] .w-teamsteps b{font-size:27px}
+html[data-tv="1"] .w-teamsteps span{font-size:23px}
+
+/* ===== visual-final home: مراجعة بصرية 390/320/TV1920 =====
+   قبل: زر الصوت الثابت يغطي زر «كل الألعاب» عند الطيّة بالجوال، أزرار
+   الزوايا تغطي البطاقات عند التمرير، غلاف عقارات مقصوص لشكل تجريدي،
+   شريط كتالوج TV يأكل ثلث الشاشة فلا يظهر اسم أول لعبة، وانتقال
+   الخطوات/الفلترة فوري بلا أي حركة. إصلاحات CSS فقط هنا. */
+/* انتقالات: ظهور الخطوة، ضغط الأزرار، فلترة البطاقات */
+@keyframes vf-panel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes vf-fade{from{opacity:0}to{opacity:1}}
+.w-panel:not([hidden]){animation:vf-panel .28s ease-out}
+/* لا تلاشي على البطاقات: على TV بطيء قد تُلتقط الشاشة وهي شفافة */
+.w-opt,.w-primary,.w-all,.w-back,.w-mono-quick,.cat-btn,.mono-feat,.w-cat,
+.fav-btn,.mono-banner-cta,.w-scrollhint{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,background-color .15s ease}
+.w-opt:active,.w-primary:active,.w-all:active,.w-mono-quick:active,
+.cat-btn:active,.mono-feat:active,.w-cat:active,.fav-btn:active{transform:scale(.98)}
+@media (hover:hover){.mono-feat:hover,.w-cat:hover{transform:translateY(-3px)}
+  .w-opt:hover{transform:translateY(-2px)}}
+.w-opt:focus-visible,.w-primary:focus-visible,.w-all:focus-visible,.w-back:focus-visible,
+.w-mono-quick:focus-visible,.cat-btn:focus-visible,.mono-feat:focus-visible,
+.w-cat:focus-visible,.fav-btn:focus-visible,#gamesearch:focus-visible{
+  outline:3px solid var(--al-gold,#f2b33d);outline-offset:3px}
+.w-primary,.w-all{text-wrap:balance}
+.cat-empty{border:2px dashed rgba(255,246,233,.4);border-radius:20px;
+  background:rgba(255,246,233,.07)}
+/* مكان محجوز لزر الصوت الثابت أسفل الشاشة حتى لا يغطي آخر إجراء */
+main{padding-bottom:96px}
+html{scroll-padding-bottom:76px}
+/* رأس الكتالوج: علامة «!» بنفس هوية الترحيب بدل مربع أخضر */
+.home-head h1 span{display:inline-block;color:#fff;
+  background:linear-gradient(135deg,#d63d1f,#b92e14);border-radius:.28em;
+  box-shadow:.08em .08em 0 rgba(0,0,0,.35);transform:rotate(-2deg);
+  padding:.02em .3em .08em;margin-inline-start:.1em}
+@media (max-width:760px){
+  /* هيرو مضغوط: زرّا البدء كاملان فوق الطيّة وقبل زر الصوت */
+  .w-panel{gap:11px}
+  .w-title{font-size:48px}
+  .w-lede{font-size:16.5px;line-height:1.6}
+  .w-points{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+  .w-points li{text-align:center;padding:.32em .4em;font-size:13.5px}
+  .w-points li:nth-child(3){grid-column:1/-1;justify-self:center;padding-inline:1.6em}
+  .w-points li:last-child{grid-column:1/-1}
+  .mono-feat-cover{object-fit:cover;object-position:50% 42%}
+  .mono-feat-body{padding:12px 14px 14px;gap:5px}
+  .mono-feat-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mono-feat-meta span{font-size:11.5px;padding:.12em .6em}
+  .mono-feat-cta{font-size:16px;padding:.45em 1.3em}
+  .w-primary{font-size:16.5px;min-height:56px;padding:.55em .8em}
+  .w-all{min-height:50px;font-size:16px}
+  /* خطوات الشرح: أيقونة بجانب العنوان بدل فراغ فوق النص */
+  .w-steps li{grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:15px}
+  .w-steps .w-ic{width:42px;height:42px}
+  .w-steps li span{grid-column:1/-1}
+  .w-cat b{font-size:15.5px;padding-inline:11px}
+  .w-cat span{font-size:13px;padding-inline:11px}
+  .w-tf-rounds{font-size:12.5px;gap:5px}
+  .w-tf-rounds i{width:12px}
+  /* أسئلة الخطوات أدمج حتى تظهر أزرار التنقّل بلا تمرير */
+  .w-q{font-size:31px}
+  .w-sub{font-size:14.5px;line-height:1.55}
+  .w-opts{gap:9px}
+  .w-opt{min-height:58px;padding:10px 15px;column-gap:11px}
+  .w-opt-ic{font-size:27px}
+  .w-opt b{font-size:18.5px}
+  .w-opt small{font-size:13.5px;line-height:1.45}
+  .w-nav{gap:9px}
+  /* كتالوج الجوال: أزرار زوايا أدمج وأقل حجبًا عند التمرير */
+  .fs{font-size:12px;padding:.5em .75em;min-height:44px;
+    background:rgba(255,255,255,.95);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .fs.gear{width:44px;padding:0}
+  #fs{left:calc(max(12px,env(safe-area-inset-left,0px)) + 52px)}
+  .home-head{margin-top:16px}
+  .home-head h1{font-size:30px}
+  .tv-btn{font-size:12.5px}
+  .mono-banner{gap:9px;padding:10px}
+  .mono-banner-cover{width:88px}
+  .mono-banner-txt h2{font-size:21px}
+  .mono-banner-txt p:last-child{font-size:12.5px;line-height:1.5}
+  .mono-banner-cta{font-size:14px;padding:.5em .75em}
+  .cat-actions .cat-btn{font-size:12px;min-height:56px;padding:.35em .15em}
+  .cat-actions .cat-btn b{text-wrap:balance;line-height:1.25}
+  .cat-filters .cat-btn{font-size:13px;padding:.35em .6em}
+  .fav-btn{background:rgba(255,255,255,.94)}
+  .game .rec-pick{font-size:10.5px}
+  .choice-btns{flex:1}
+  .choice-btns .cat-btn{flex:1}
+}
+@media (max-width:400px){
+  .w-title{font-size:44px}
+  .mono-feat{grid-template-columns:96px minmax(0,1fr)}
+  .mono-feat-name{font-size:23px}
+  .mono-feat-desc{font-size:13.5px}
+  .mono-feat-meta span:last-child{display:none}
+  .w-primary{font-size:15.5px}
+  /* بانر 320: الإجراء سطر كامل تحت النص بدل عصر النص بجانبه */
+  .mono-banner{flex-wrap:wrap}
+  .mono-banner-txt{flex:1 1 100%}
+  .mono-banner-cta{flex:1 1 100%;min-height:50px}
+  .cat-filters .cat-btn{font-size:12.5px;padding:.3em .5em}
+  .home-head h1{font-size:27px}
+  .tv-btn{font-size:11.5px;padding:.4em .6em}
+  .w-lede{font-size:15.5px}
+  .w-points li{font-size:12.5px}
+  .mono-feat-desc{-webkit-line-clamp:2}
+  .w-cta,.w-nav{padding-inline-end:52px}
+}
+/* TV: شريط كتالوج بسطرين فعليين، وبانر أدمج — اسم أول لعبة فوق الطيّة */
+html[data-tv="1"] main{padding-top:64px;gap:14px}
+html[data-tv="1"] .home-head h1{font-size:64px}
+html[data-tv="1"] .mono-banner{padding:10px 14px}
+html[data-tv="1"] .mono-banner-cover{width:300px}
+html[data-tv="1"] .mono-banner-txt h2{font-size:44px}
+html[data-tv="1"] .mono-banner-txt p:last-child{font-size:23px}
+html[data-tv="1"] .cat-bar{grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"search search" "filters actions" "note note";
+  padding:10px 14px;gap:8px 14px}
+html[data-tv="1"] .cat-search{grid-area:search}
+html[data-tv="1"] .cat-filters{grid-area:filters;justify-content:flex-start}
+html[data-tv="1"] .cat-actions{grid-area:actions;flex-wrap:nowrap}
+html[data-tv="1"] .cat-note{grid-area:note}
+html[data-tv="1"] .cat-btn{font-size:22px;min-height:60px;padding:.4em 1em}
+html[data-tv="1"] .cat-actions .cat-btn small{font-size:17px}
+html[data-tv="1"] #gamesearch{min-height:58px;font-size:24px}
+html[data-tv="1"] .cat-note{font-size:20px}
+html[data-tv="1"] .cat-filters .cat-btn{font-size:21px;padding:.4em .75em}
+html[data-tv="1"] .cat-lab{font-size:21px}
+html[data-tv="1"]{scroll-padding-top:250px}
+html[data-tv="1"] .card-wrap,html[data-tv="1"] .session-box,
+html[data-tv="1"] .mode-dlg{scroll-margin-top:250px}
+html[data-tv="1"] .w-kicker{font-size:25px}
+html[data-tv="1"] .w-scrollhint{font-size:23px;min-height:58px}
+html[data-tv="1"] .w-points li{padding:.35em 1em}
+@media (prefers-reduced-motion:reduce){
+  .w-panel:not([hidden]){animation:none}
+  .w-opt,.w-primary,.w-all,.cat-btn,.mono-feat,.w-cat,.fav-btn{transition:none}
+}
+
+/* ===== design-refs (أصلي): تنقّل/CTA/حركة/مكونات =====
+   مبادئ مستفادة لا نسخ: شريط لاصق نحيف بإجراء واحد واضح، CTA واحد صاخب
+   لكل شاشة، دخول متدرج قصير بمنحنى واحد، كشف عند التمرير دون اختطافه،
+   وتفاعلات دقيقة (مفضلة/مؤشرات/تبديل) تؤكد الفعل ولا تبطئ اللعب.
+   كل الحركة transform/opacity فقط وتتوقف مع تقليل الحركة. */
+:root{--al-ease:cubic-bezier(.22,1,.36,1);--al-dur:.22s}
+html{scroll-behavior:smooth}
+.cat-bar{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:box-shadow var(--al-dur) var(--al-ease),border-color var(--al-dur) var(--al-ease)}
+.cat-btn{position:relative;transition:transform .15s var(--al-ease),background-color .15s ease,border-color .15s ease,color .15s ease}
+.cat-btn[aria-pressed="true"]{box-shadow:inset 0 -3px 0 rgba(23,50,58,.35)}
+.cat-btn:active{transform:scale(.96)}
+#gamesearch{transition:border-color .15s ease,box-shadow .15s ease}
+#gamesearch:focus{border-color:var(--al-gold,#f2b33d);box-shadow:0 0 0 3px rgba(242,179,61,.35)}
+/* CTA رئيسي واحد: لمعة عابرة عند المرور/التركيز فقط، بلا حركة دائمة */
+.w-primary,.mono-feat-cta,.mono-banner-cta{position:relative;overflow:hidden;isolation:isolate}
+.w-primary::after,.mono-feat-cta::after,.mono-banner-cta::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  transform:translateX(120%);transition:transform .45s var(--al-ease);pointer-events:none}
+@media (hover:hover){.w-primary:hover::after,.mono-feat:hover .mono-feat-cta::after,
+  .mono-banner:hover .mono-banner-cta::after{transform:translateX(-120%)}}
+.w-primary:focus-visible::after,.mono-feat:focus-visible .mono-feat-cta::after{transform:translateX(-120%)}
+/* دخول البطل متدرجًا مرة واحدة */
+@keyframes al-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.w-hero-txt>*{animation:al-rise .45s var(--al-ease) backwards}
+.w-hero-txt>*:nth-child(2){animation-delay:.06s}.w-hero-txt>*:nth-child(3){animation-delay:.12s}
+.w-hero .w-cta{animation:al-rise .45s var(--al-ease) .12s backwards}
+.mono-feat{animation:al-rise .45s var(--al-ease) .08s backwards}
+/* كشف أقسام الشرح عند التمرير (تقدمي، بلا JS وبلا اختطاف تمرير) */
+@supports (animation-timeline:view()){
+  .w-sec,.w-teamflow{animation:al-rise .45s var(--al-ease) both;animation-timeline:view();animation-range:entry 0% entry 45%}
+}
+/* بطاقات: رفع خفيف وتقريب غلاف عند المرور بالماوس فقط */
+.card-wrap .game{transition:transform var(--al-dur) var(--al-ease),box-shadow var(--al-dur) var(--al-ease)}
+.card-wrap .art .cover{transition:transform .35s var(--al-ease)}
+@media (hover:hover) and (pointer:fine){
+  .card-wrap .game:hover{transform:translateY(-4px)}
+  .card-wrap .game:hover .art .cover{transform:scale(1.04)}
+  .w-points li:hover{transform:translateY(-2px);border-color:var(--al-gold,#f2b33d)}
+}
+.w-points li{transition:transform .15s var(--al-ease),border-color .15s ease}
+/* مفضلة: نبضة قلب واحدة عند التفعيل + ضغط مرن */
+@keyframes al-heart{0%{transform:scale(1)}35%{transform:scale(1.28)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+.fav-btn{transition:transform .15s var(--al-ease),background-color .15s ease,border-color .15s ease,color .15s ease}
+.fav-btn.just-faved{animation:al-heart .38s var(--al-ease)}
+.fav-btn:active{transform:scale(.88)}
+/* مؤشرات جولات/خطوات: الحالية تكبر والوصلة تمتلئ */
+.w-tf-rounds b{transition:transform .2s var(--al-ease),background-color .2s ease,color .2s ease}
+.w-tf-rounds b.on{transform:scale(1.08);box-shadow:0 4px 14px rgba(242,179,61,.4)}
+.w-tf-rounds i{position:relative;overflow:hidden}
+.w-tf-rounds b.on+i::after{content:"";position:absolute;inset:0;background:var(--al-gold,#f2b33d);
+  transform-origin:right;animation:al-fill .35s var(--al-ease) both}
+@keyframes al-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.w-opt[aria-pressed="true"]{transform:scale(1.01)}
+/* أسئلة شائعة: علامة تدور مع الفتح */
+.w-faq summary{transition:color .15s ease}
+.w-faq details[open ] summary{color:var(--al-gold,#f2b33d)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .w-hero-txt>*,.w-hero .w-cta,.mono-feat,.w-sec,.w-teamflow,.fav-btn.just-faved,
+  .w-tf-rounds b.on+i::after{animation:none}
+  .w-primary::after,.mono-feat-cta::after,.mono-banner-cta::after{display:none}
+  .cat-bar,.cat-btn,#gamesearch,.card-wrap .game,.card-wrap .art .cover,.w-points li,.fav-btn,.w-tf-rounds b{transition:none}
+}
+
+/* TV/ريموت: التمرير الناعم يتعارض مع الأسهم المتتابعة — كل سهم يقطع
+   حركة التمرير فتستقر البطاقة المركّزة خارج الشاشة جزئيًا وتظهر فراغات
+   بيضاء أثناء القفز (لقطة catalog-tv1920 بيضاء). بوضع TV التمرير فوري،
+   وبطاقة مركّزة بهامش من الشريط اللاصق، وخلفية html داكنة لا بيضاء. */
+html{background:#0b2a32}
+html[data-tv="1"]{scroll-behavior:auto}
+/* scroll-margin للبطاقات معرفة أعلاه بقيم أكبر حسب الشريط اللاصق — لا تُعاد هنا */
+
+/* ===== home-review (2026-12-25): إصلاحات مؤكدة بالقياس واللقطات =====
+   ١) شريط الكتالوج: عند 1100–1440 عمود الفلاتر 1fr يضيق أمام أزرار الطرق
+   فتنكسر الفلاتر سطرين و«اقترحوا لي» وحيدًا بالثاني (filtersH=98px،
+   barH=197px) ونفس الكسر عند تابلت 768. الحل: 1100–1279 صفوف كاملة
+   العرض، و1280–1599 ضغط خط/حشوة وإخفاء شرح الطرق الصغير ووسم «كم شخص؟»
+   تحت 1400 — سطر واحد لكل صف بلا قصّ. TV مستثنى (قواعده الخاصة). */
+@media (min-width:1100px) and (max-width:1279px){
+  html:not([data-tv="1"]) .cat-bar{grid-template-columns:1fr}
+  html:not([data-tv="1"]) .cat-search{grid-column:auto}
+  html:not([data-tv="1"]) .cat-filters,
+  html:not([data-tv="1"]) .cat-actions{flex-wrap:nowrap;justify-content:flex-start}
+}
+@media (min-width:1280px) and (max-width:1799px){
+  html:not([data-tv="1"]) .cat-filters{flex-wrap:nowrap;gap:6px}
+  html:not([data-tv="1"]) .cat-filters .cat-btn{font-size:15px;padding:.42em .72em;white-space:nowrap}
+  html:not([data-tv="1"]) .cat-actions{gap:6px}
+  html:not([data-tv="1"]) .cat-actions .cat-btn{font-size:15px;padding:.45em .8em;white-space:nowrap}
+}
+@media (min-width:1100px) and (max-width:1799px){
+  html:not([data-tv="1"]) .cat-actions .cat-btn small{display:none}
+}
+@media (min-width:1100px) and (max-width:1399px){
+  html:not([data-tv="1"]) .cat-lab{display:none}
+}
+@media (min-width:641px) and (max-width:1099px){
+  html:not([data-tv="1"]) .cat-filters{gap:6px}
+  html:not([data-tv="1"]) .cat-filters .cat-btn{font-size:14.5px;padding:.4em .68em;white-space:nowrap}
+  html:not([data-tv="1"]) .cat-lab{display:none}
+}
+/* ٢) بانر عقارات على الشاشات الواسعة: النص متكتل يمينًا وفراغ كبير بالوسط
+   قبل زر الإجراء. توسيط النص يملأ الفراغ ويبقي الغلاف/الزر بمكانهما. */
+@media (min-width:1100px){
+  html:not([data-tv="1"]) .mono-banner-txt{justify-items:center;text-align:center}
+  html:not([data-tv="1"]) .mono-banner-txt p:last-child{max-width:42em}
+}
+/* ٣) الوضع الداكن (majlis-dark.css يُحقن بعد هذا الملف): قاعدته العامة
+   .mode/input تقلب زر الجلسة لبني غامق بينما لون نصه الذهبي الداكن
+   #4a3203 يبقى (تباين ~1.3)، ووصف البطاقة #4c6268 فوق بطاقة بنية
+   (تباين ~1.9)، وplaceholder البحث #9c8767 (تباين ~3.4). نعيد الهوية
+   والتباين ≥4.5 بمحددات أعلى خصوصية. */
+html[data-mode="dark"] .cat-actions .session-cta{background:#f2b33d!important;
+  color:#4a3203!important;border-color:#f2b33d!important}
+html[data-mode="dark"] .cat-actions .session-cta small{color:#4a3203!important}
+html[data-mode="dark"] .card-wrap .game p{color:#c8d8d2}
+html[data-mode="dark"] #gamesearch::placeholder{color:#d8c39a!important}
+/* ٤) ترحيب 320×700: زر «نعرف ألعابكم» كان مقصوصًا تحت الطيّة
+   (bottom=741). ضغط خفيف ≤400px يرفع الزرين فوق الطيّة. */
+@media (max-width:400px){
+  html[data-welcome="1"] main{padding-top:8px}
+  .w-panel{gap:9px}
+  .w-hero{gap:10px}
+  .w-hero-txt{gap:8px}
+  .w-title{font-size:38px}
+  .w-lede{font-size:15px;line-height:1.5}
+  .w-points li{padding:.22em .4em}
+  .mono-feat-body{padding:10px 12px 12px;gap:4px}
+  .mono-feat-name{font-size:21px}
+}
+/* ٥) جوال: شارة الترشيح وشارات البطاقة كانت 10.5/11px — أصغر من أن
+   تُقرأ بمجلس. رفع بسيط بلا كسر شبكة العمودين. */
+@media (max-width:640px){
+  .game .rec-pick{font-size:11.5px}
+  .card-meta span{font-size:11.5px}
+}
+/* ٦) جوال: أزرار الزوايا (شاشة كاملة/الرئيسية/إعدادات/داكن) كانت fixed
+   فتغطي البطاقات وشريط الكتالوج اللاصق عند التمرير (قياس 390: الأربعة
+   فوق بطاقات عند scrollY=1200). absolute تبقيها بزوايا الرأس بالأعلى
+   (مكانها محجوز بـpadding-top) وتتمرر مع الصفحة فلا تحجب بطاقة.
+   سطح المكتب/TV يبقى fixed كما هو. */
+@media (max-width:760px){
+  .fs{position:absolute}
+}
+/* قبول 23: أزرار الزاوية الثابتة كانت تلامس زر وضع التلفزيون في رأس الكتالوج */
+@media (min-width:641px){.home-head{padding-inline-end:210px}}

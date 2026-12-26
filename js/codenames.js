@@ -24,8 +24,22 @@
   function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function other(t) { return t === "r" ? "b" : "r"; }
+  /* حدود المعنى (6.5): «ال» لا تُنزع من الله/الآن، همزة أخيرة تُحذف من الطويل
+     فقط (مساء=مسا، ماء≠ما)، وبدائل لهجية حتى «شاهي» ما يمر تلميحًا لـ«شاي» */
+  var CN_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
   function norm(s) {
-    return String(s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^ال(?=.{2})/, "").replace(/\s+/g, " ").trim().toLowerCase();
+    var origWords = String(s || "").replace(/[ً-ٰٟـ]/g, "").trim().split(/\s+/);
+    s = String(s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!s) return s;
+    return s.split(" ").map(function (w, ix) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      if (CN_ALIAS[w]) return CN_ALIAS[w];
+      if (["الله", "الان", "التي", "الذي", "اللذين", "اللاتي", "اللواتي"].indexOf(w) >= 0) return w;
+      /* ألبوم/ألماس: اللام من أصل الكلمة (همزة قطع قبل التطبيع)، مو «ال» تعريف */
+      if (/^[وفبك]?[أإآ]ل/.test(origWords[ix] || "")) return w.replace(/^[وفبك](?=ال)/, "");
+      return w.replace(/^ال(?=.{2})/, "");
+    }).join(" ");
   }
   var timers = [];
   function later(fn, ms) { var id = setTimeout(function () { var i = timers.indexOf(id); if (i >= 0) timers.splice(i, 1); fn(); }, ms); timers.push(id); return id; }
@@ -126,6 +140,21 @@
       for (var i = 0; i < norms.length; i++) { var m = norms[i]; if (m === n || (n.length >= 4 && m.length >= 4 && (m.indexOf(n) >= 0 || n.indexOf(m) >= 0))) return false; }
       return true;
     }
+    /* بذور قرب دلالي: نحو ٤ روابط من CLUSTERS (كلمتان/ثلاث من كل رابط) حتى توجد
+     * تلميحات تربط أكثر من كلمة فعلًا، وباقي اللوحة بالأوزان المعتادة: لا كلها بعيدة
+     * فلا يرتبط شيء، ولا كلها فئة وحدة فيصير التلميح اسم الفئة. الروابط الضخمة
+     * (قوائم فئات) تُستبعد، ومستوى الأعضاء يطابق الصعوبة (سهل=٠، متوسط≤١، صعب/تحدي≥١) حتى لا تنكسر. */
+    var byWord = {}; fresh.forEach(function (o) { byWord[o.w] = o; });
+    var links = shuffle(CL.filter(function (c) { return c.m.length >= 3 && c.m.length <= 20; }));
+    for (var ci = 0; ci < links.length && chosen.length < 10; ci++) {
+      var members = shuffle(links[ci].m.map(function (w) { return byWord[w]; }).filter(function (o) {
+        return o && (level === "easy" ? o.l === 0 : level === "medium" ? o.l <= 1 : o.l >= 1) && ok(o);
+      }));
+      if (members.length < 2) continue;
+      members.slice(0, 2 + (Math.random() < .5 ? 1 : 0)).forEach(function (o) {
+        if (chosen.length < 12 && ok(o)) { chosen.push(o); norms.push(norm(o.w)); }
+      });
+    }
     var guard = 0;
     while (chosen.length < 25 && guard++ < 600) {
       var r = Math.random(), lv = r < w[0] ? 0 : r < w[0] + w[1] ? 1 : 2, o = null;
@@ -196,7 +225,7 @@
   function newStats() { return { found: 0, neutral: 0, gave: 0, turns: 0 }; }
   function newGame() {
     var level = st.mode === "challenge" ? "challenge" : st.level;
-    var words = pickWords(level, st.cats), start = Math.random() < .5 ? "r" : "b", key = [], i;
+    var words = pickWords(level, st.cats), start = S && (S.start === "r" || S.start === "b") ? other(S.start) : Math.random() < .5 ? "r" : "b", key = [], i; // البادئ (٩ كلمات) يتبدل كل جولة، ما يثبت بالحظ
     for (i = 0; i < 9; i++) key.push(start);
     for (i = 0; i < 8; i++) key.push(other(start));
     for (i = 0; i < 7; i++) key.push("n");
@@ -322,7 +351,7 @@
     for (var i = 0; i < 25; i++) { var part = code.slice(27 + i * 2, 29 + i * 2); if (!/^[0-9a-z]{2}$/.test(part)) return null; var ix = parseInt(part, 36); if (!(ix >= 0 && ix < ALL.length) || words.indexOf(ix) >= 0) return null; words.push(ix); }
     return { start: start, key: key, words: words };
   }
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); } catch (e) { return ""; } }
 
   /* ---------- العرض ---------- */
   function banner(t) {
@@ -585,7 +614,7 @@
       case "cn": clueN = +v; render(); break;
       case "end": if (S.phase === "guess" && S.made >= 1) { SFX.turn(); endTurn(); } break;
       case "pick": pick(+v); break;
-      case "spy-toggle": var m = document.getElementById("cn-spymap"), bt = document.getElementById("cn-spybtn"); if (m) { m.hidden = !m.hidden; if (bt) bt.textContent = m.hidden ? "👁 اضغط لإظهار الخريطة" : "🙈 إخفاء الخريطة"; } break;
+      case "spy-toggle": var m = document.getElementById("cn-spymap"), bt = document.getElementById("cn-spybtn"); if (m) { m.hidden = !m.hidden; if (bt) bt.textContent = m.hidden ? "👁 اضغط لإظهار الخريطة" : "🙈 إخفاء الخريطة (تختفي وحدها بعد ٢٥ ث)"; clearTimeout(spyTimer); if (!m.hidden) spyTimer = setTimeout(hideSpyMap, 25000); } break;
     }
   }
   function holdTime() { if (S && S.deadline && S.phase !== "over") { S.pauseLeft = Math.max(0, S.deadline - Date.now()); save(); } }
@@ -620,8 +649,12 @@
     var cards = [].slice.call(app.querySelectorAll(".cn-card")), i = cards.indexOf(c), d = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: 5, ArrowUp: -5 }[e.key];
     if (d != null && cards[i + d]) { e.preventDefault(); cards[i + d].focus(); }
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && ov === "map") closeOv(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && ov === "map") closeOv(); if (document.hidden) hideSpyMap(); });
+  function blurHide() { if (ov === "map") closeOv(); hideSpyMap(); } // فقدان تركيز النافذة (مكالمة/تبديل) ما يترك الخريطة على الشاشة
+  window.addEventListener("blur", blurHide); window.addEventListener("pagehide", blurHide);
 
+  var spyTimer = null;
+  function hideSpyMap() { clearTimeout(spyTimer); var m = document.getElementById("cn-spymap"), bt = document.getElementById("cn-spybtn"); if (m && !m.hidden) { m.hidden = true; if (bt) bt.textContent = "👁 اضغط لإظهار الخريطة"; } }
   /* ---------- البداية ---------- */
   if (/^#(spy|cap)=/.test(location.hash || "")) { // جوال القائد
     document.body.classList.add("cn-spyview");
@@ -634,6 +667,6 @@
     return;
   }
   if (S && S.phase === "over") { /* نعرض القائمة والنتيجة تبقى في السجل */ }
-  window.CN_TEST = { state: function () { return S; }, settings: function () { return st; }, act: act, autoClue: autoClue, clueError: clueError, reveal: reveal, giveClue: giveClue, endTurn: endTurn, beginTurn: beginTurn, spyCode: spyCode, decodeSpy: decodeSpy, newGame: newGame };
+  window.CN_TEST = { pickWords: pickWords, state: function () { return S; }, settings: function () { return st; }, act: act, autoClue: autoClue, clueError: clueError, reveal: reveal, giveClue: giveClue, endTurn: endTurn, beginTurn: beginTurn, spyCode: spyCode, decodeSpy: decodeSpy, newGame: newGame };
   render();
 })();

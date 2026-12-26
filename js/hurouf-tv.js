@@ -15,10 +15,10 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var K = { settings: "hu_settings_v1", match: "hu_match_v1", used: "hu_used_v1", stats: "hu_stats_v1" };
-  var COLORS = ["#3B82F6", "#F97316", "#10B981", "#EC4899", "#A855F7", "#EF4444", "#EAB308", "#14B8A6"];
+  var COLORS = ["#1D4ED8", "#C2410C", "#10B981", "#EC4899", "#A855F7", "#EF4444", "#EAB308", "#14B8A6"];
   var CATS = D.cats;
   var DEF = {
-    teams: [{ name: "الأزرق", color: "#3B82F6", players: 2 }, { name: "البرتقالي", color: "#F97316", players: 2 }],
+    teams: [{ name: "الأزرق", color: "#1D4ED8", players: 2 }, { name: "البرتقالي", color: "#C2410C", players: 2 }],
     n: 5, target: 2, level: "mixed", cats: [], time: 10, final7: true, sound: true, mode: "device", judge: "auto", qmode: "fast"
   };
   var settings = Object.assign({}, DEF, Store.get(K.settings, {}) || {});
@@ -91,7 +91,7 @@
   }
   /* سر المقدم: دور يرى الإجابات لا يُدّعى من رابط اللاعبين — QR خاص بالمقدم */
   function presenterUrl() { return Net.withHs(joinUrl(), Net.presenterSecret("hu_presenter_v1")); }
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
   function startNet() {
     if (net) { try { net.close(); } catch (e) {} net = null; }
     if (settings.mode !== "phones" || !Net) return;
@@ -99,7 +99,7 @@
     if (!roomKey) roomKey = Net.storedKey("hu_roomkey_v1"); // E2EE: على التلفزيون وفي fragment QR فقط
     net = Net.host(room, { key: roomKey, onMsg: onPhone, onStatus: function (st) { netStatus = st; var el = $("#net"); if (el) el.textContent = netText(); },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — يمسح QR الحالي."; var el = $("#net"); if (el) el.textContent = netText(); },
-      onConflict: function () { room = newCode(); Store.set("hu_room_v1", room); roomKey = Net.storedKey("hu_roomkey_v1", true); roster = {}; startNet(); render(); } });
+      onConflict: function () { if (Object.keys(roster).length) { rejectNote = "⚠️ شاشة ثانية تستعمل نفس الغرفة — تأكدوا أن المضيف واحد، واللاعبون الحاليون ما انقطعوا."; render(); return; } room = newCode(); Store.set("hu_room_v1", room); roomKey = Net.storedKey("hu_roomkey_v1", true); roster = {}; startNet(); render(); } });
   }
   var roomKey = null, rejectNote = "";
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function () { try { render(); } catch (e) {} }); // QR يحمل بصمة المضيف متى جهزت الهوية
@@ -118,7 +118,9 @@
         if (settings.judge !== "host") { net.send(pid, { t: "nohost", why: "off" }); return; }
         if (!Net.secretEq(String(m.hs || ""), Net.presenterSecret("hu_presenter_v1"))) { net.send(pid, { t: "nohost", why: "secret" }); return; }
         if (cur && cur.pid !== pid && cur.online) { net.send(pid, { t: "nohost", why: "taken" }); return; }
+        Object.keys(roster).forEach(function (k) { if (k !== pid && roster[k].role === "host") delete roster[k]; }); // مقدم بديل بعد غياب: لا مقدمين بالسجل
       }
+      if (role === "player") { var base = name, kk = 2; while (Object.keys(roster).some(function (k) { return k !== pid && roster[k].role === "player" && roster[k].name === name; })) name = base + " " + kk++; } // اسم مكرر يُميَّز
       roster[pid] = { pid: pid, name: name, team: team, role: role, seen: Date.now(), online: true };
       if (view === "lobby" || view === "play") render();
       sendTo(pid); return;
@@ -133,7 +135,7 @@
     } else if (m.t === "type" && p.role === "player") {
       var c = M.state.cur;
       if (c && c.buzz && c.buzz.pid === pid && (M.state.phase === "answering")) {
-        var okm = E.matches(String(m.text || "").slice(0, 60), c.q); c.typed = { text: String(m.text || "").slice(0, 60), ok: okm };
+        var okm = E.matches(String(m.text || "").slice(0, 60), c.q, D.questions[c.idx >= 0 ? s.board[c.idx].l : c.letter] || []); c.typed = { text: String(m.text || "").slice(0, 60), ok: okm };
         if (okm && settings.judge === "auto") M.reveal(); else { saveMatch(); render(); broadcast(); }
       }
     } else if (m.t === "done" && p.role === "player") {
@@ -365,8 +367,8 @@
   });
 
   function vModal() {
-    if (modal === "qr" && room) return '<div class="modal-back"><div class="modal panel"><h2>انضمام اللاعبين</h2><div class="qr" style="margin:auto">' + qrSvg(joinUrl()) + '</div><div class="code" style="justify-content:center">' + room.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><div class="row">' + [0, 1].map(function (i) { return '<span class="badge" style="border-color:' + settings.teams[i].color + '">' + esc(settings.teams[i].name) + ": " + rosterList(i).length + "</span>"; }).join("") + '</div><button class="btn go big" data-a="close">تمام</button></div></div>';
-    if (modal === "end") return '<div class="modal-back"><div class="modal panel"><h2>إنهاء المباراة؟</h2><p class="sub">تضيع النتيجة الحالية.</p><div class="row"><button class="btn bad big" data-a="end-yes">إنهاء</button><button class="btn big" data-a="close">تراجع</button></div></div></div>';
+    if (modal === "qr" && room) return '<div class="modal-back"><div class="modal panel" role="dialog" aria-modal="true" aria-label="انضمام اللاعبين"><h2>انضمام اللاعبين</h2><div class="qr" style="margin:auto">' + qrSvg(joinUrl()) + '</div><div class="code" style="justify-content:center">' + room.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><div class="row">' + [0, 1].map(function (i) { return '<span class="badge" style="border-color:' + settings.teams[i].color + '">' + esc(settings.teams[i].name) + ": " + rosterList(i).length + "</span>"; }).join("") + '</div><button class="btn go big" data-a="close" data-remote-first>تمام</button></div></div>';
+    if (modal === "end") return '<div class="modal-back"><div class="modal panel" role="dialog" aria-modal="true" aria-label="تأكيد إنهاء المباراة"><h2>إنهاء المباراة؟</h2><p class="sub">تضيع النتيجة الحالية.</p><div class="row"><button class="btn bad big" data-a="end-yes">إنهاء</button><button class="btn big" data-a="close" data-remote-first>تراجع</button></div></div></div>';
     return "";
   }
 

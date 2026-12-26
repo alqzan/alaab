@@ -325,7 +325,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 @media (max-width:600px){.home .btn.big,.home .btn.huge{width:100%}.home .row{width:100%}}
 /* شاشة قصيرة (تلفزيون 960×540 ولابتوب): رأس اللوحة سطر واحد عشان التبويب ياخذ المساحة (نسخة 0.89) */
 @media (max-height:700px) and (min-width:601px){.c-top{flex-wrap:nowrap;gap:8px}.c-top .sub{display:none}.c-top .brand{flex:1 1 auto;min-width:0}.c-top .brand h1{font-size:clamp(1.1rem,2.4vw,1.6rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-top>.btn,.c-top>a,.c-top>.status{flex:none;white-space:nowrap;font-size:.85em;padding-inline:.8em}.control{gap:8px;padding-block:8px}}
-@media (max-width:600px){.c-top .brand{flex:1 1 calc(100% - 140px);min-width:0}.c-top .brand h1{font-size:clamp(1rem,5vw,1.3rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-top>.btn{flex:1 1 26%;min-width:0;font-size:.8em;padding:.35em .4em;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}.control{gap:8px;padding-block:8px}}
+@media (max-width:600px){.c-top>button.btn.mj-setsbtn{flex:1 1 auto}/* v208: زر المجموعة لا يُقصّ نصه عند 320 */.c-top .brand{flex:1 1 calc(100% - 140px);min-width:0}.c-top .brand h1{font-size:clamp(1rem,5vw,1.3rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-top>.btn{flex:1 1 26%;min-width:0;font-size:.8em;padding:.35em .4em;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}.control{gap:8px;padding-block:8px}}
 /* كلمة الحسم: غير المتعادلين باهتين وما ينضغطون */
 .board li.out{opacity:.4}
 /* «الجولة التالية بعد» خلفيتها بيضاء: نثبت لون النص (بالداكن كان رمادي فاتح على أبيض) */
@@ -353,6 +353,58 @@ textarea{width:100%;min-height:90px;resize:vertical}
   .d-foot .btn{padding-inline:.75em}
 }
 @media (max-width:900px) and (min-height:761px){.d-body .board{max-height:36vh}}
+/* ===== موجة بصرية 2026-12-25: نصوص المسرح كريمية على الليلي الفيروزي (الثيم كان يفترض خلفية فاتحة) ===== */
+html:not([data-theme="sadu"]) body.g-hf .brand h1,
+html:not([data-theme="sadu"]) body.g-hf .c-top .sub,
+html:not([data-theme="sadu"]) body.g-hf .stage .kicker,
+html:not([data-theme="sadu"]) body.g-hf .big-msg,
+html:not([data-theme="sadu"]) body.g-hf .champ .title,
+html:not([data-theme="sadu"]) body.g-hf .champ .pts,
+html:not([data-theme="sadu"]) body.g-hf .mj-note{color:#fff6e9!important}
+html:not([data-theme="sadu"]) body.g-hf .big-msg.ok{color:#a7e8d8;text-shadow:3px 3px 0 #0b2a32}
+html:not([data-theme="sadu"]) body.g-hf .big-msg.bad{color:#ffb59d;text-shadow:3px 3px 0 #0b2a32}
+html:not([data-theme="sadu"]) body.g-hf .winner-name,
+html:not([data-theme="sadu"]) body.g-hf .champ .names{color:#f2b33d;text-shadow:4px 4px 0 #0b2a32}
+html:not([data-theme="sadu"]) body.g-hf .c-top .sub{opacity:.85}
+/* تراكب اسم البطل مع العنوان والنقاط (ذيول Serif Display) */
+.champ{gap:.7em}.champ .title{text-shadow:3px 3px 0 #0b2a32!important}.champ .title{line-height:1.35}.champ .names{line-height:1.3;padding-block:.08em}
+.winner-name{line-height:1.3;padding-block:.06em}.big-msg{line-height:1.25;padding-block:.05em}
+/* ذيول الكلمة المكشوفة ما تنقص على الحد السفلي، و«+نقطة» حبر على النعناعي */
+.answer-word{line-height:1.4;padding:.1em .55em .22em}
+body.g-hf .plus{color:#17323a}
+/* زر المقدّم: سطح كريمي واضح وهدف لمس كامل */
+.peek-btn{background:#fff6e9;color:#17323a;border-color:#17323a;min-height:44px;padding:.45em 1em}
+/* مفتاح الصوت: نصّه كان كريميًا على بطاقة كريمية */
+body.g-hf .settings .switch{color:#17323a!important}
+/* أهداف لمس ≥44 حتى بدون pointer:coarse */
+body.g-hf .namepick .chip,body.g-hf .c-tabs button,body.g-hf .field input,body.g-hf .field .btn,
+body.g-hf .settings select,body.g-hf .board .pick{min-height:44px}
+body.g-hf .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+/* كل زر هدف لمس ≥44 حتى بالجوال (كان ~35px، وأصغر مع fit-zoom) */
+body.g-hf .btn{min-height:44px}
+.chip.hint{color:var(--ink);background:var(--saffron);border-color:var(--saffron);font-weight:900}
+/* صف المتسابق بالجوال: الأيقونتان بجانب الاسم لا تحته (كان الصف يتمدد فارغًا) */
+@media (max-width:480px){.list li{grid-template-columns:minmax(0,1fr) auto auto auto;padding-block:2px}}
+
+/* ===== مراجعة بصرية أخيرة group-c 2026-12-25 (لعب فعلي 390/1920) ===== */
+/* عدّ الانتقال: الرقم ذهبي واضح ونص الاستعداد أكبر (كان فراغًا ونصًا صغيرًا) */
+.cd-n{color:#f2b33d;text-shadow:.04em .05em 0 #0b2a32,0 0 60px rgba(242,179,61,.35)}
+.stage .kicker{font-size:clamp(18px,2.6vh,30px);font-weight:900}
+@media (min-width:1101px){
+  /* TV: رقائق الأسماء/التبويبات كانت 32-33px فعليًا (تصغير fit) وزر البدء 43 */
+  body.g-hf .namepick .chip,body.g-hf .c-tabs button{min-height:60px;font-size:19px;padding-inline:1.1em}
+  body.g-hf .c-top .btn{min-height:56px;font-size:18px}
+  body.g-hf .field input,body.g-hf .settings select{min-height:56px;font-size:19px}
+  /* إعداد TV مضغوط أعلى الشاشة وفراغ ضخم تحته: المحتوى يتمركز ويكبر */
+  body.g-hf .control{justify-content:center}
+  body.g-hf .board h2{font-size:26px}
+  body.g-hf .d-foot .btn{min-height:60px;font-size:20px}
+  body.g-hf .peek-btn{min-height:56px;font-size:18px}
+}
+@media (max-width:600px){
+  /* أزرار أسفل اللعب: زر الصوت العائم ما يغطي «إنهاء» */
+  body.g-hf .d-foot{padding-inline-end:60px}
+}
 </style>
 <link rel="stylesheet" href="css/majlis-theme.css">
 <script src="js/majlis.js"></script><script src="js/majlis-nav.js"></script>
@@ -398,6 +450,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       </div>
       <button class="btn primary" id="d-next" type="button" hidden>الجولة التالية</button>
       <button class="btn" id="d-reveal" type="button" hidden>👁 اكشفوا الكلمة</button>
+      <button class="btn" id="d-hint" type="button" hidden>💡 تلميح</button>
       <button class="btn" id="d-pause" type="button" hidden>إيقاف مؤقت</button>
       <button class="btn ghost" id="d-undo" type="button" hidden>تراجع عن الفائز</button>
       <button class="btn" id="d-fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ملء الشاشة</button>
@@ -443,10 +496,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
               <select id="s-level"><option value="all">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
             </label>
             <label>المؤقت لكل جولة
-              <select id="s-timer"><option value="0">بلا مؤقت</option><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option><option value="120">دقيقتان</option></select>
+              <select id="s-timer"><option value="0">بلا مؤقت</option><option value="-1">متناسب مع طول الكلمة</option><option value="15">15 ثانية</option><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option><option value="120">دقيقتان</option></select>
             </label>
             <label>عدد الجولات
-              <select id="s-rounds"><option value="5">5</option><option value="10">10</option><option value="15">15 (افتراضي)</option><option value="20">20</option><option value="30">30</option><option value="0">حتى نفاد الكلمات</option></select>
+              <select id="s-rounds"><option value="5">5</option><option value="10" selected>10 (افتراضي)</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="0">حتى نفاد الكلمات</option></select>
             </label>
             <label class="switch"><input type="checkbox" id="s-sound">صوت التصفيق والمؤثرات</label>
           </div>
@@ -482,17 +535,18 @@ textarea{width:100%;min-height:90px;resize:vertical}
     crown: '<svg viewBox="0 0 64 48" fill="currentColor" aria-hidden="true"><path d="M4 14l14 12L32 4l14 22 14-12-6 30H10z"/><rect x="10" y="40" width="44" height="6" rx="2"/></svg>'
   };
   const WORD_BANK = {
-    easy: 'قمر شمس بحر باب قلم جبل نهر بيت موز عسل أسد فيل نمر قطة كلب جمل بطة ديك سمك حوت فأر ذئب عنب تمر خبز جبن بيض لحم أرز ملح سكر شاي ماء خوخ تين كرز جزر بصل ثوم فجل لوح ورق حبر عين أنف أذن شعر قدم رأس قلب مطر ثلج ريح نار رمل بئر غصن جذر طبل كرة عيد قمح ذرة زيت غيم برق نسر بوم صقر قرد فهد ظبي نخل كوخ قصر برج سور جسر سوق نجم لبن زبد كعك فول عدس حمص سلة صحن كوب مقص مشط ثوب شال عقد ليل فجر صيف دلة بشت قوس كهف رجل ظهر بطن كتف شفة صدر ضرس رمش عظم جلد ظفر سقف درج قفل فرن كأس طبق حبل كيس برد شجر عشب حجر طين موج سهل نبع نور ثور عجل جدي تيس كبش فرس مهر بغل ضبع قرش حية بلح رطب توت جوز لوز هيل مرق خيط مفك جرس ناي علم كنز درع سيف رمح سهم يوم شهر سنة بني جدة أخت عمة خال ابن بنت وجه رعد ذهب فضة صوت لون شكل رسم قصة فرح ضحك لعب ورد زهر ثمر عود دهن كحل طفل ولد صبي فتى شيخ ضيف جار ساق فخذ كعب جفن شنب دمع نبض كبد رئة صخر حصى زرع شوك بذر غيث ندى ضوء فلك أفق كون شهب ثرى غنم إبل خيل نمل نحل دود جرو عنز سمن فطر فتة دبس نشا جرة حوض عصا قرط تاج نعل مهد وتد ركن سطح حوش دار وكر غار ممر نفق قبة أمس ضحى عصر سحر دهر قرن عام حين وقت صبح صبر شكر حمد أدب عدل خير نصر فوز جود كرم عزم همة فكر أمل صوم ستة مئة ألف حكم شوط جري قفز رمي دفء ملك ملف حقل سعف سدر قصب قدح فحم جمر لهب شرر جيب نعم صدف فصل حصة سطر بلد وطن جيش مال سعر بيع خشب صوف قطن طوب يخت صمغ هجن سدو فلس كيل وزن عطر سلم زمن تلة نجد مكة ذيل ريش قفص فرو سلك أرض كوع ذقن زاد كبة شمع لغز زحل طقس قيظ عدد ركض غوص طعم صفر',
-    medium: 'نجمة كتاب وردة تفاح حليب شجرة حصان دجاج نحلة نملة أرنب ثعلب غزال بقرة خروف زهرة قهوة رمان كرسي سرير مكتب شمعة ساعة هاتف سماء غيمة صخرة نخلة ورقة قارب قطار دمية لعبة هدية مسجد خيمة حمام طريق شارع كوكب مشمش حذاء خاتم سوار نهار شتاء ربيع خريف واحة شاطئ مطار طيار بحار صياد نجار حداد خياط معلم طبيب ممرض شرطي رسام كاتب شاعر فلاح جندي موقد مرآة شماغ عقال كبسة مندي جريش هريس تميس غراب هدهد بلبل ضفدع قنفذ كنغر شلال ملعب مسبح متحف ركبة إصبع لسان جبين رقبة ذراع حاجب غرفة مطبخ صالة جدار كنبة سكين شوكة فوطة مخدة لحاف بساط علبة سحاب ضباب تراب غابة قطرة شروق غروب ماعز نعجة حمار فقمة نورس بجعة دودة عقرب خفاش بندق فستق زبدة قشطة لبنة شعير فلفل كمون قرفة عصير كرنب قميص معطف حزام جورب نعال قبعة وشاح شنطة قرية مخبز مصنع فندق دكان مركب عربة دفتر إبرة صباح مساء أحمر أزرق أخضر أصفر أسود أبيض وردي خالة حفيد عروس خباز طباخ راعي سائق حارس بائع شباك موزة عنبة حديد نحاس لؤلؤ صورة فيلم سدرة بذرة ثمرة بومة لحية صديق غدير فضاء بعوض ذباب عقاب يمام نعام ثريد دقيق سميد طحين زعتر حلوى إناء مظلة جزمة منبه جوال شاشة طابع بريد فراش مقعد سجاد حصير عمود فناء حارة رصيف ساحة قلعة جامع منبر مغرب عشاء ليلة لحظة سلام أمان نشاط ذكاء رجاء دعاء زكاة وضوء ذهبي كحلي زهري واحد خمسة سبعة تسعة عشرة مرمى لاعب سباق بلوت كيرم هبوب نسيم جهاز شاحن مدير قاضي وزير أمير سفير فارس تاجر بقال حلاق سباك مذيع مصور عالم قارئ إمام مؤذن ناقة حوار مهرة جريد تنور دخان رماد غطاء ترمس سفرة فروة بدلة طرحة أفعى خوذة ساحل خليج كلمة جملة نقطة سؤال جواب نجاح درجة طالب فسحة مقصف نشيد شرطة دولة ريال درهم شراء زجاج قماش حرير رخام جندب تونة حشرة قطيع عجوة برحي بطيخ شمام خيار جزرة بصلة تينة كرزة خوخة مطعم مقهى متجر مخيم مسرح روضة فريق تسلل ركلة ضربة نجفة مكيف سخان خلاط شرفة مصعد مترو ونيت زورق محطة جواز رحلة مضيف إطار محرك عجلة لوحة فأرة مجرة نيزك رائد هضبة جدول مرعى نرجس زنبق مجلس بخور حنيذ مطبق عرضة صقار دبوس لاصق مشبك دانة كعكة',
-    hard: 'مدرسة سيارة حديقة طائرة مكتبة فراشة برتقال صندوق زرافة مفتاح دراجة بطاطس سلحفاة عنكبوت مثلجات ملعقة نافذة سفينة مصباح ليمون حمامة مدينة بطيخة ثلاجة غسالة كاميرا فراولة أناناس بروكلي حاسوب تلسكوب أخطبوط مكرونة بسكويت كهرباء جوائز ملاعب طباشير مسطرة ممحاة مبراة دفاتر حقائب مقلمة بوصلة منظار خريطة كيمياء فيزياء قراصنة جزيرة براكين أعاصير عواصف معاطف فساتين مراوح مصابيح ستائر مزرعة محاصيل فواكه بقدونس قرنبيط ملفوف سبانخ زنجبيل زعفران بهارات بيتزا فطائر بقلاوة كنافة قطايف معمول حلويات عصائر بسبوسة مهلبية لقيمات مكسرات هواتف مهندس صحراء ميناء منارة صيدلي بستان حظيرة إسطبل مدفأة مروحة مكنسة ستارة وسادة بطانية سجادة فانوس قنديل فنجان مبخرة مسبحة عباءة طاقية مرقوق سمبوسة كليجا عصفور طاووس نعامة حرباء سحلية جرادة يمامة سنجاب دلفين بطريق بركان زلزال إعصار مغارة نافورة جامعة خزانة طاولة إبريق صابون منشفة ببغاء ذبابة سروال نظارة حقيبة حافلة شاحنة صاروخ مجداف فرشاة مطرقة منشار مسمار مجرفة ظهيرة أسبوع دقيقة ثانية رمادي مزارع بحيرة تفاحة رمانة ألماس خميرة سبورة مئذنة محراب ميدان رسالة زاوية حرارة عاصفة سباحة شطرنج دومينو بطارية رادار فيديو برنامج تطبيق محامي ثلاثة أربعة اثنان ثمانية جائزة شهادة علامة زيتون صنوبر مصفاة مغرفة زبدية فنجال صينية مائدة جاكيت فستان تنورة عباية خلخال ثعبان سلطعون مرجان إسفنج مرساة دينار كرتون إسمنت مملكة عاصمة شمسية بوابة بادية سنبلة عنقود أوراق طماطم بامية يقطين كمثرى مانجو جوافة كتكوت عقارب خنفساء جمبري سردين هامور سلمون مستشفى صيدلية منتزه ملاهي سينما مختبر فرجار منقلة دباسة ألوان كراسة مذكرة قاموس صحيفة رواية قصيدة حكاية أنشودة مسابقة بطولة منتخب مدافع مهاجم صافرة بطاقة غلاية محمصة مكواة مقلاة طنجرة أكواب ملاعق سكاكين مناديل صابونة شامبو معجون شماعة دولاب أدراج بلكونة سلالم طيارة مروحية غواصة عبارة تذكرة مسافر فرامل بنزين إنترنت رسائل سيلفي طابعة ذاكرة رقاقة روبوت مركبة وديان أنهار ينبوع مستنقع كثبان بساتين أعشاب أزهار ياسمين خزامى بنفسج أقحوان ريحان نعناع حنيني مطازيز مضغوط معصوب عيدية سامري مسواك صنارة طاحونة مزهرية أرجوحة زحليقة حصالة تمساح غوريلا ميزان قلادة شاورما'
+    easy: 'قمر شمس بحر باب قلم جبل نهر بيت موز عسل أسد فيل نمر قطة كلب جمل بطة ديك سمك حوت فأر ذئب عنب تمر خبز جبن بيض لحم أرز ملح سكر شاي ماء خوخ تين كرز جزر بصل ثوم فجل لوح ورق حبر عين أنف أذن شعر قدم رأس قلب مطر ثلج ريح نار رمل بئر غصن جذر طبل كرة عيد قمح ذرة زيت غيم برق نسر بوم صقر قرد فهد ظبي نخل كوخ قصر برج سور جسر سوق نجم لبن زبد كعك فول عدس حمص سلة صحن كوب مقص مشط ثوب شال عقد ليل فجر صيف دلة بشت قوس كهف رجل ظهر بطن كتف شفة صدر ضرس رمش عظم جلد ظفر سقف درج قفل فرن كأس طبق حبل كيس برد شجر عشب حجر طين موج سهل نبع نور ثور عجل جدي تيس كبش فرس مهر بغل ضبع قرش حية بلح رطب توت جوز لوز هيل مرق خيط مفك جرس ناي علم كنز درع سيف رمح سهم يوم شهر سنة بيج جدة أخت عمة خال ابن بنت وجه رعد ذهب فضة صوت لون شكل رسم قصة فرح ضحك لعب ورد زهر ثمر عود دهن كحل طفل ولد صبي فتى شيخ ضيف جار ساق فخذ كعب جفن شنب دمع نبض كبد رئة صخر حصى زرع شوك بذر غيث ندى ضوء فلك أفق كون شهب ثرى غنم إبل خيل نمل نحل دود جرو عنز سمن فطر فتة دبس نشا جرة حوض عصا قرط تاج نعل مهد وتد ركن سطح حوش دار وكر غار ممر نفق قبة أمس ضحى عصر سحر دهر قرن عام حين وقت صبح صبر شكر حمد أدب عدل خير نصر فوز جود كرم عزم همة فكر أمل صوم ستة مئة ألف حكم شوط جري قفز رمي دفء ملك ملف حقل سعف سدر قصب قدح فحم جمر لهب شرر جيب نعم صدف فصل حصة سطر بلد وطن جيش مال سعر بيع خشب صوف قطن طوب يخت صمغ هجن سدو فلس كيل وزن عطر سلم زمن تلة نجد مكة ذيل ريش قفص فرو سلك أرض كوع ذقن زاد كبة شمع لغز زحل طقس قيظ عدد ركض غوص طعم صفر حرب رقم عمل حلم محل سفر عرش رهن شعب لحق دبل كلم جرح متر نبل لسع بنج قرب ربح قبل',
+    medium: 'نجمة كتاب وردة تفاح حليب شجرة حصان دجاج نحلة نملة أرنب ثعلب غزال بقرة خروف زهرة قهوة رمان كرسي سرير مكتب شمعة ساعة هاتف سماء غيمة صخرة نخلة ورقة قارب قطار دمية لعبة هدية مسجد خيمة حمام طريق شارع كوكب مشمش حذاء خاتم سوار نهار شتاء ربيع خريف واحة شاطئ مطار طيار بحار صياد نجار حداد خياط معلم طبيب ممرض شرطي رسام كاتب شاعر فلاح جندي موقد مرآة شماغ عقال كبسة مندي جريش هريس تميس غراب هدهد بلبل ضفدع قنفذ كنغر شلال ملعب مسبح متحف ركبة إصبع لسان جبين رقبة ذراع حاجب غرفة مطبخ صالة جدار كنبة سكين شوكة فوطة مخدة لحاف بساط علبة سحاب ضباب تراب غابة قطرة شروق غروب ماعز نعجة حمار فقمة نورس بجعة دودة عقرب خفاش بندق فستق زبدة قشطة لبنة شعير فلفل كمون قرفة عصير كرنب قميص معطف حزام جورب نعال قبعة وشاح شنطة قرية مخبز مصنع فندق دكان مركب عربة دفتر إبرة صباح مساء أحمر أزرق أخضر أصفر أسود أبيض وردي خالة حفيد عروس خباز طباخ راعي سائق حارس بائع شباك موزة عنبة حديد نحاس لؤلؤ صورة فيلم سدرة بذرة ثمرة بومة لحية صديق غدير فضاء بعوض ذباب عقاب يمام نعام ثريد دقيق سميد طحين زعتر حلوى إناء مظلة جزمة منبه جوال شاشة طابع بريد فراش مقعد سجاد حصير عمود فناء حارة رصيف ساحة قلعة جامع منبر مغرب عشاء ليلة لحظة سلام أمان نشاط ذكاء رجاء دعاء زكاة وضوء ذهبي كحلي زهري واحد خمسة سبعة تسعة عشرة مرمى لاعب سباق بلوت كيرم هبوب نسيم جهاز شاحن مدير قاضي وزير أمير سفير فارس تاجر بقال حلاق سباك مذيع مصور عالم قارئ إمام مؤذن ناقة حوار مهرة جريد تنور دخان رماد غطاء ترمس سفرة فروة بدلة طرحة أفعى خوذة ساحل خليج كلمة جملة نقطة سؤال جواب نجاح درجة طالب فسحة مقصف نشيد شرطة دولة ريال درهم شراء زجاج قماش حرير رخام جندب تونة حشرة قطيع عجوة برحي بطيخ شمام خيار جزرة بصلة تينة كرزة خوخة مطعم مقهى متجر مخيم مسرح روضة فريق تسلل ركلة ضربة نجفة مكيف سخان خلاط شرفة مصعد مترو ونيت زورق محطة جواز رحلة مضيف إطار محرك عجلة لوحة فأرة مجرة نيزك رائد هضبة جدول مرعى نرجس زنبق مجلس بخور حنيذ مطبق عرضة صقار دبوس لاصق مشبك دانة كعكة حبار علام كريم رفيق سمين جميل كبير صغير طويل قصير جديد قديم حزين سريع نحيف خفيف ثقيل قليل كثير سليم حكيم رحيم مريح عظيم كلام جمال لجام عسير',
+    hard: 'مدرسة سيارة حديقة طائرة مكتبة فراشة برتقال صندوق زرافة مفتاح دراجة بطاطس سلحفاة عنكبوت مثلجات ملعقة نافذة سفينة مصباح ليمون حمامة مدينة بطيخة ثلاجة غسالة كاميرا فراولة أناناس بروكلي حاسوب تلسكوب أخطبوط مكرونة بسكويت كهرباء جوائز ملاعب طباشير مسطرة ممحاة مبراة دفاتر حقائب مقلمة بوصلة منظار خريطة كيمياء فيزياء قراصنة جزيرة براكين أعاصير عواصف معاطف فساتين مراوح مصابيح ستائر مزرعة محاصيل فواكه بقدونس قرنبيط ملفوف سبانخ زنجبيل زعفران بهارات بيتزا فطائر بقلاوة كنافة قطايف معمول حلويات عصائر بسبوسة مهلبية لقيمات مكسرات هواتف مهندس صحراء ميناء منارة صيدلي بستان حظيرة إسطبل مدفأة مروحة مكنسة ستارة وسادة بطانية سجادة فانوس قنديل فنجان مبخرة مسبحة عباءة طاقية مرقوق سمبوسة كليجا عصفور طاووس نعامة حرباء سحلية جرادة يمامة سنجاب دلفين بطريق بركان زلزال إعصار مغارة نافورة جامعة خزانة طاولة إبريق صابون منشفة ببغاء ذبابة سروال نظارة حقيبة حافلة شاحنة صاروخ مجداف فرشاة مطرقة منشار مسمار مجرفة ظهيرة أسبوع دقيقة ثانية رمادي مزارع بحيرة تفاحة رمانة ألماس خميرة سبورة مئذنة محراب ميدان رسالة زاوية حرارة عاصفة سباحة شطرنج دومينو بطارية رادار فيديو برنامج تطبيق محامي ثلاثة أربعة اثنان ثمانية جائزة شهادة علامة زيتون صنوبر مصفاة مغرفة زبدية شواية صينية مائدة جاكيت فستان تنورة بيجامة خلخال ثعبان سلطعون مرجان إسفنج مرساة دينار كرتون إسمنت مملكة عاصمة شمسية بوابة بادية سنبلة عنقود أوراق طماطم بامية يقطين كمثرى مانجو جوافة كتكوت عقارب خنفساء جمبري سردين هامور سلمون مستشفى صيدلية منتزه ملاهي سينما مختبر فرجار منقلة دباسة ألوان كراسة مذكرة قاموس صحيفة رواية قصيدة حكاية أنشودة مسابقة بطولة منتخب مدافع مهاجم صافرة بطاقة غلاية محمصة مكواة مقلاة طنجرة أكواب ملاعق سكاكين مناديل صابونة شامبو معجون شماعة دولاب أدراج بلكونة سلالم سكوتر مروحية غواصة عبارة تذكرة مسافر فرامل بنزين إنترنت رسائل سيلفي طابعة ذاكرة رقاقة روبوت مركبة وديان أنهار ينبوع مستنقع كثبان بساتين أعشاب أزهار ياسمين خزامى بنفسج أقحوان ريحان نعناع حنيني مطازيز مضغوط معصوب عيدية سامري مسواك صنارة طاحونة مزهرية أرجوحة زحليقة حصالة تمساح غوريلا ميزان قلادة شاورما'
 ,
     short: 'باب خشب|كوب شاي|قلب كبير|جمل كبير|قط أبيض|ورد أحمر|سيف حاد|خيل عربي|تمر رطب|لبن بارد|خبز حار|شاي أخضر|بحر أزرق|جبل شاهق|نهر طويل|ليل بارد|يوم حار|شتاء بارد|ريح قوية|مطر خفيف|ثلج أبيض|ظل شجر|ورق شجر|رز أبيض|لحم غنم|حليب بقر|دلو ماء|كوب ماء|درع حديد|سور قديم|برج طويل|عيد سعيد|يوم جديد|عام جديد|وقت قصير|فجر جديد|حظ سعيد|قلب طيب|وجه جميل|بنت ذكية|أب حنون|جد كريم|خال كريم|سمك طازج|تفاح أحمر|موز أصفر|عنب أخضر|ثوب أبيض|حذاء جديد|قلم حبر|ورق أبيض|شمس حارة|قمر منير|نجم لامع|برد شديد|جو لطيف|ماء عذب|بحر عميق|رمل ناعم|وادي عميق|سيف خشب|عين ماء|ورد جميل|ليل طويل|صبح جميل|باب حديد|كوب حليب|صحن تمر|قدر كبير|بيت طين|بيت شعر|نار حطب|ضوء خافت|خيل أصيل|سيف لامع|ثوب جديد|عطر فاخر|ورد جوري|تمر سكري|بدر كامل|نجم بعيد|سحاب كثيف|ريح باردة|رمل أحمر|بحر هادئ|موج هائج|جبل أخضر|سهل واسع|طريق طويل|يوم مشمس|ليل هادئ|أم حنونة|أخ كبير|أخت صغيرة|طفل صغير|جار طيب|ضيف عزيز|وقت ممتع|درس جديد|قلم أزرق|دفتر جديد|لعبة ورق|هدف رائع|فوز كبير|كأس ذهبي|صقر حر|عسل سدر|سمن بري|لبن رائب|شاي نعناع|حليب دافئ|ماء زمزم|بئر قديمة|غيم كثيف|برق لامع|رعد قوي|فجر صادق|حي قديم|سوق قديم|بحر واسع|كلب وفي|قط صغير|أسد قوي|فيل ضخم|نحل نشيط|ورق ملون|بيت جميل|جدة طيبة|عم كريم|فرح كبير|قمر مضيء|باب قديم',
     phrases: 'كأس العالم|كرة القدم|كرة السلة|كرة اليد|شهر رمضان|عيد الفطر|عيد الأضحى|يوم الجمعة|صلاة الفجر|قهوة عربية|دلة قهوة|فنجان قهوة|شاي حليب|ماء بارد|عصير برتقال|آيس كريم|خبز تميس|طبق كبسة|سيارة أجرة|سيارة إسعاف|دراجة نارية|طائرة ورقية|ساعة يد|ساعة رملية|نظارة شمسية|فرشاة أسنان|معجون أسنان|قلم رصاص|حقيبة مدرسية|جرس الباب|سلة مهملات|مكيف هواء|البحر الأحمر|الخليج العربي|جزيرة العرب|جبل طويق|وادي حنيفة|ضوء القمر|شروق الشمس|غروب الشمس|قوس قزح|غيمة بيضاء|مطر غزير|ألعاب نارية|حديقة عامة|مدينة ملاهي|حمام سباحة|هدية العيد|ثوب العيد|شماغ أحمر|بشت أسود|قطة صغيرة|نحلة عسل|نجم ساطع|فلم كرتون|السلام عليكم|قهوة شقراء|نخلة باسقة|سيارة حمراء|كرة الطائرة|تنس الطاولة|سوق الخضار|ليلة القدر|صلاة العيد|زكاة الفطر|اليوم الوطني|يوم التأسيس|العلم الأخضر|المسجد النبوي|الحرم المكي|حرارة الصيف|برد الشتاء|نسيم البحر|مطر الخير|كوب عصير|خبز صامولي|جبنة بيضاء|حلاوة طحينية|شاي كرك|عصير ليمون|مكيف صحراوي|غرفة النوم|حديقة البيت|مدينة الرياض|كورنيش جدة|جبال عسير|عيون الماء|قمر صناعي|رائد فضاء|سفينة فضاء|ألعاب فيديو|صورة جماعية|حفلة تخرج|عيد ميلاد|فطور الصباح|غداء الجمعة|مجلس العائلة|بخور العود|ماء الورد|سلة فواكه|حقيبة سفر|تذكرة طيران|جواز السفر|إشارة المرور|محطة الوقود|حارس المرمى|ضربة جزاء|بطاقة صفراء'
   };
   // single words are separated by spaces; two-word entries (like «كأس العالم») by |
   const DEFAULT_WORDS = [WORD_BANK.easy, WORD_BANK.medium, WORD_BANK.hard].join(' ').split(' ').concat(WORD_BANK.phrases.split('|'), WORD_BANK.short.split('|'));
-  const BANK_VERSION = 10; // 10: تنظيف جودة 2026-12-24 — حذف غامض/جموع حشوية، العبارات ليست «صعب» تلقائيًا // 9: ضعف الكلمات (1.13) — الجديدة تنضاف للبنك المحفوظ · 8: صفحة الكلمات انشالت (الكلمات من المجموعات) — نرجّع أي كلمة جاهزة انحذفت قبل
+  const BANK_VERSION = 13; // 13: كلمات شائعة مفقودة وبدائل جناس صحيحة (حرب/رقم/حبار/كريم…) تنضاف للمحفوظ // 12: حذف ازدواج إملائي (عباية/فنجال/طيارة) و«بني» الغامضة + تعويض، وتلميح أول حرف // 11: فرشاة صارت متوسط مثل فراشة (نفس الحروف، نفس النقاط) // 10: تنظيف جودة 2026-12-24 — حذف غامض/جموع حشوية، العبارات ليست «صعب» تلقائيًا // 9: ضعف الكلمات (1.13) — الجديدة تنضاف للبنك المحفوظ · 8: صفحة الكلمات انشالت (الكلمات من المجموعات) — نرجّع أي كلمة جاهزة انحذفت قبل
   const RENAMED = {"قط ابيض": "قط أبيض", "ورد احمر": "ورد أحمر", "شاي اخضر": "شاي أخضر", "بحر ازرق": "بحر أزرق", "ثلج ابيض": "ثلج أبيض", "رز ابيض": "رز أبيض", "اب حنون": "أب حنون", "تفاح احمر": "تفاح أحمر", "موز اصفر": "موز أصفر", "عنب اخضر": "عنب أخضر", "ثوب ابيض": "ثوب أبيض", "ورق ابيض": "ورق أبيض", "جبل عالي": "جبل شاهق", "سور عالي": "سور قديم", "برج عالي": "برج طويل"}; // v7: همزات القطع، و«عالي» صارت كلمات صحيحة
+  const REMOVED = new Set(['بني', 'عباية', 'فنجال', 'طيارة']); // v12: ازدواج إملائي/غموض — تُحذف من المحفوظ أيضًا
   const MAX_LETTERS = 6; // no long words: the longest word has 6 letters
 
   /* ---------- الحروف والخلط ---------- */
@@ -518,7 +572,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     }
     return best;
   }
-  const FAMILIAR = new Set('مدرسة سيارة حديقة طائرة مكتبة فراشة ملعقة سفينة مدينة ثلاجة غسالة'.split(' '));
+  const FAMILIAR = new Set('مدرسة سيارة حديقة طائرة مكتبة فراشة فرشاة ملعقة سفينة مدينة ثلاجة غسالة'.split(' '));
   const autoLevel = (w) => { if (FAMILIAR.has(w)) return 'medium'; const n = letters(w).length; if (w.indexOf(' ') >= 0) return n <= 7 ? 'medium' : 'hard'; return n <= 3 ? 'easy' : n === 4 ? 'medium' : 'hard'; };
 
   /* ---------- الحالة والحفظ والمزامنة ---------- */
@@ -526,7 +580,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     return {
       v: 1, bank: BANK_VERSION, t: 0, players: [],
       words: DEFAULT_WORDS.map((w) => ({ id: uid(), text: w, level: autoLevel(w) })),
-      settings: { level: 'all', timer: 60, rounds: 15, sound: true }, seen: [],
+      settings: { level: 'all', timer: 60, rounds: 10, sound: true }, seen: [], // افتراضي ١٠ (2.08 متعة): ١٥ كانت تطيل التكرار؛ ١٥/٢٠ خيار
       game: { status: 'idle', round: 0, seq: 0, wordId: null, word: '', tiles: [], winnerId: null, timed: false, endsAt: 0, remaining: 0, used: [], reason: '' }
     };
   }
@@ -544,6 +598,14 @@ textarea{width:100%;min-height:90px;resize:vertical}
     if ((s.bank || 1) < 5 && m.settings.rounds === 10) m.settings.rounds = 15; // new default
     if (!Array.isArray(m.seen)) m.seen = [];
     if ((s.bank || 1) < 7) m.words.forEach((w) => { if (RENAMED[w.text]) w.text = RENAMED[w.text]; });
+    if ((s.bank || 1) < 11) m.words.forEach((w) => { if (w.text === 'فرشاة') w.level = 'medium'; });
+    if ((s.bank || 1) < 12) { // الحذف يوصل للمحفوظ، ومستويات الكلمات الجاهزة ترجع لتصنيفها الحالي
+      m.words = m.words.filter((w) => !REMOVED.has(w.text));
+      const defs12 = new Set(DEFAULT_WORDS);
+      m.words.forEach((w) => { if (defs12.has(w.text)) w.level = autoLevel(w.text); });
+      const ids12 = new Set(m.words.map((w) => w.id));
+      m.seen = m.seen.filter((id) => ids12.has(id));
+    }
     if ((s.bank || 1) < BANK_VERSION) {
       const have = new Set(m.words.map((w) => w.text));
       DEFAULT_WORDS.forEach((w) => { if (!have.has(w)) m.words.push({ id: uid(), text: w, level: autoLevel(w) }); });
@@ -553,7 +615,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   }
   function load() { try { const r = localStorage.getItem(KEY); if (r) return merge(JSON.parse(r)); } catch (e) {} return defaults(); }
   let S = load();
-  (function () { const P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; if (P.teams && !(window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS())) { const cur = S.players.map((p) => p.name).join('|'); if (cur !== P.teams.join('|') && !['playing', 'paused', 'won', 'timeout', 'revealed'].includes(S.game.status)) S.players = P.teams.map((n) => ({ id: uid(), name: n, score: 0 })); } S.settings.level = { easy: 'easy', mix: 'all', hard: 'hard' }[P.level]; S.settings.rounds = { short: 10, normal: 15, long: 20 }[P.length]; S.settings.timer = { fast: 30, normal: 60, slow: 90 }[P.time]; })(); // إعدادات المجلس
+  (function () { const P = window.MAJLIS_PREFS && MAJLIS_PREFS(); if (!P) return; if (P.teams && !(window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS())) { const cur = S.players.map((p) => p.name).join('|'); if (cur !== P.teams.join('|') && !['playing', 'paused', 'won', 'timeout', 'revealed'].includes(S.game.status)) S.players = P.teams.map((n) => ({ id: uid(), name: n, score: 0 })); } S.settings.level = { easy: 'easy', mix: 'all', hard: 'hard' }[P.level]; S.settings.rounds = { short: 5, normal: 10, long: 20 }[P.length]; S.settings.timer = { fast: 30, normal: 60, slow: 90 }[P.time]; })(); // إعدادات المجلس
   (function () { const FT = window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS(); if (FT) { const cur = S.players.map((p) => p.name).join('|'); if (cur !== FT.join('|')) S.players = FT.map((n) => ({ id: uid(), name: n, score: 0 })); } })(); // فرق جولة العائلة كمتسابقين
   let bc = null; try { bc = new BroadcastChannel(KEY); } catch (e) {}
 
@@ -592,6 +654,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   const anaKey = (w) => letters(w).sort().join('');
   const altOf = (word) => { const k = anaKey(word); return [...new Set(S.words.map((w) => w.text).filter((t) => t !== word && anaKey(t) === k))]; };
   const altHtml = (word) => { const a = altOf(word); return a.length ? `<p class="kicker rise" style="font-size:clamp(1rem,2.8vmin,2rem)">وتنقبل أيضًا: ${a.map(esc).join('، ')}</p>` : ''; };
+  const hintHtml = (word) => { const f = clean(word).split(' ').map((w) => letters(w)[0]); return `<span class="chip hint">💡 ${f.length > 1 ? 'تبدأ بـ' : 'تبدأ بحرف'} «${f.map(esc).join(' … ')}»</span>`; };
   const peekOn = (b) => {
     if (!b || !S.game.word) return;
     const alt = altOf(S.game.word);
@@ -615,8 +678,11 @@ textarea{width:100%;min-height:90px;resize:vertical}
   const CD_MS = window.__HF_CD === 0 ? 0 : 1500; // عدّ ١٫٥ث، والكامل ٣ث أول جولة بس (الصفر للاختبارات)
   const cdNow = (g) => (g.status === 'playing' && g.cd && Date.now() < g.cd ? Math.ceil((g.cd - Date.now()) / 1000) : 0);
   function beginRound(g, text) {
-    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.seq++; g.status = 'playing'; g.nextAt = 0; g.hold = false; g.cd = Date.now() + (CD_MS && g.round <= 1 ? 3000 : CD_MS); g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
-    const T = +S.settings.timer || 0; g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? g.cd + g.remaining : 0;
+    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.hint = false; g.seq++; g.status = 'playing'; g.nextAt = 0; g.hold = false; g.cd = Date.now() + (CD_MS && g.round <= 1 ? 3000 : CD_MS); g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
+    const Traw = +S.settings.timer || 0;
+    // متناسب (-1): كلمة قصيرة وقت أقصر وعبارة طويلة وقت أطول، بين ٣٠ و٩٠ ثانية
+    const T = Traw === -1 ? Math.max(30, Math.min(90, 15 + text.replace(/\s/g, "").length * 6)) : Traw;
+    g.timed = T > 0; g.remaining = T * 1000; g.endsAt = g.timed ? g.cd + g.remaining : 0;
   }
   function advance(s) {
     const g = s.game, R = g.maxRounds || +s.settings.rounds || 0;
@@ -652,6 +718,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       if (g.status === 'playing') commit(() => { g.remaining = remainingNow(g); g.cdLeft = g.cd && Date.now() < g.cd ? g.cd - Date.now() : 0; g.status = 'paused'; g.pAt = Date.now(); });
       else if (g.status === 'paused') commit(() => { if (g.pAt) { g.pMs = (g.pMs || 0) + Date.now() - g.pAt; g.pAt = 0; } g.status = 'playing'; g.cd = g.cdLeft ? Date.now() + g.cdLeft : 0; g.t0 = g.cd || g.t0; g.cdLeft = 0; g.endsAt = g.timed ? (g.cd || Date.now()) + g.remaining : 0; });
     },
+    hint() { if (live(G().status) && !cdNow(G()) && !G().hint) commit(() => { G().hint = true; }); },
     reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; G().nextAt = Date.now() + NEXT_MS; G().hold = false; }); },
     award(id) {
       const g = G();
@@ -805,6 +872,9 @@ textarea{width:100%;min-height:90px;resize:vertical}
     const held = g.status === 'paused' || !!g.hold;
     $('#d-pause').hidden = !(live(g.status) || INTER.includes(g.status));
     $('#d-reveal').hidden = !(live(g.status) && !cdNow(g)); // ما أحد عرفها: نكشف الكلمة بدون ما ننتظر آخر الوقت
+    $('#d-hint').hidden = !(live(g.status) && !cdNow(g));
+    $('#d-hint').disabled = !!g.hint;
+    $('#d-hint').textContent = g.hint ? '💡 التلميح ظاهر' : '💡 تلميح';
     $('#d-pause').textContent = held ? '▶ استئناف' : '⏸ إيقاف مؤقت';
     $('#d-pause').classList.toggle('primary', held);
     $('#d-undo').hidden = g.status !== 'won';
@@ -820,7 +890,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       : '<li class="empty" style="background:none">لم يُضف متسابقون بعد</li>';
 
     const win = player(g.winnerId);
-    const key = [g.status, g.seq, g.winnerId, cdNow(g), g.hold ? 1 : 0, g.nextAt ? 1 : 0, g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) + JSON.stringify(g.tie || 0) : '', g.tb ? 1 : 0].join('|');
+    const key = [g.status, g.seq, g.winnerId, g.hint ? 1 : 0, cdNow(g), g.hold ? 1 : 0, g.nextAt ? 1 : 0, g.status === 'finished' ? JSON.stringify(board.map((p) => [p.name, p.score])) + JSON.stringify(g.tie || 0) : '', g.tb ? 1 : 0].join('|');
     if (key !== stageKey) {
       stageKey = key;
       const st = $('#stage'), lvl = (S.words.find((w) => w.id === g.wordId) || {}).level;
@@ -828,7 +898,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
       const ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة', 'السادسة عشرة', 'السابعة عشرة', 'الثامنة عشرة', 'التاسعة عشرة', 'العشرون'];
       const nextIn = INTER.includes(g.status) && g.nextAt ? `<p class="next-in">${g.hold ? '⏸ متوقف مؤقتًا — ' : ''}الجولة التالية بعد <b id="nx">${Math.ceil((g.hold ? (g.nextLeft || 0) : Math.max(0, g.nextAt - Date.now())) / 1000)}</b></p>` : '';
       const roundTag = g.tb ? `<p class="round-tag">⚔️ كلمة الحسم</p>` : g.round > 0 ? `<p class="round-tag">الجولة ${ORD[g.round] || g.round}</p>` : '';
-      const meta = `<div class="meta">${nWords > 1 ? `<span class="chip">كلمتان</span>` : ''}<span class="chip">${nLetters} حروف</span>${lvl ? `<span class="chip ${lvl}">${LEVELS[lvl]} · ${g.pts || 1} ${ptsWord(g.pts || 1)}</span>` : ''}</div>`;
+      const meta = `<div class="meta">${g.hint && live(g.status) ? hintHtml(g.word) : ''}${nWords > 1 ? `<span class="chip">كلمتان</span>` : ''}<span class="chip">${nLetters} حروف</span>${lvl ? `<span class="chip ${lvl}">${LEVELS[lvl]} · ${g.pts || 1} ${ptsWord(g.pts || 1)}</span>` : ''}</div>`;
       if (g.status === 'idle') {
         st.innerHTML = `${tilesHTML(['ت', 'ح', 'د', 'ي'], 'plain', true)}
           <p class="big-msg rise">استعدّوا!</p>
@@ -938,7 +1008,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
           tip: 'قال كلمة ثانية صحيحة من نفس الحروف؟ تنحسب له.',
           art: h.v(h.c('🥇 سارة · 3', 'w', 0) + h.r(h.c('👆 محمد · 3', 'g glow', 0.8) + h.p('+1', 'pop', 1.4), 'nw') + h.c('🥉 نورة · 1', 'w', 0.4)) },
         { t: 'خلص الوقت؟ ⏱️', p: 'تنكشف الكلمة بدون نقاط، وبعدها <b>«الجولة التالية»</b>. وبعد آخر جولة يطلع البطل 🏆.',
-          tip: 'تبون تنهونها بدري؟ زر «🏁 إنهاء» تحت شاشة اللعب.',
+          tip: 'علّقتم؟ زر «💡 تلميح» يكشف أول حرف. وتبون تنهونها بدري؟ زر «🏁 إنهاء» تحت شاشة اللعب.',
           art: h.r(h.v(h.e('⏱️', 'xl wig', 0) + h.p('0 ثانية', '', 0.5)) + h.x('←', 'arrow', 1) + h.v(h.r(T('نخلة', 'y', 1.5), 'nw tight') + h.p('ما أحد عرفها', '', 2.3)), 'nw') },
         { t: 'اختاروا مجموعتكم 🎮', p: 'الكلمات جاهزة ومقسومة مجموعات: من <b>«🎮 اختر المجموعة»</b> تختارون رقم المجموعة اللي تبون تلعبونها.',
           art: h.g(4, ['1', '2', ['3', 'a pop glow', 1], '4', '5', '6', '7', '8'], 'big') }
@@ -989,6 +1059,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   /* ---------- ربط الأزرار ---------- */
   $('#a-zero').onclick = A.zero;
   $('#d-reveal').onclick = A.reveal;
+  $('#d-hint').onclick = A.hint;
   $('#d-next').onclick = A.next; $('#d-fs').onclick = fullscreen;
   $('#d-pause').onclick = A.pause; $('#d-undo').onclick = A.undo; $('#d-end').onclick = A.end;
   $('#d-sound').onclick = () => { ac(); setTimeout(updateSoundBtn, 100); };

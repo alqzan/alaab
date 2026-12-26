@@ -28,16 +28,17 @@
   /* مفتاح مدوَّر بعد طرد غيرنا: يُحفظ بجلسة التبويب حتى تحديث الصفحة ما يقفلنا برا بالرابط القديم */
   try { var rk0 = sessionStorage.getItem("wsh_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {}
   function encWarn() { return roomKey ? "🔒 غرفة مشفّرة طرف-لطرف" : "⚠️ غير مشفرة: دخلت بالرمز فقط بلا رابط QR، فالوسيط يقدر يشوف الرسائل — وإذا كانت غرفة التلفزيون مشفّرة فلن تصله رسائلك: امسح QR الظاهر على التلفزيون."; }
-  var pick = "", draft = "", endsAt = 0, sending = false, kicked = false;
+  var pick = "", draft = "", endsAt = 0, sending = false, kicked = false, full = false;
 
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
 
   function onMsg(m) {
     if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; try { sessionStorage.setItem("wsh_roomkey_" + code, m.key); } catch (e) {} if (net) net.close(); joinNet(); return; } // تدوير بعد طرد: مفتاح جديد من المضيف
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); render(); return; }
+    if (m.t === "full") { full = true; joined = false; me.joined = false; saveMe(); render(); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;
-    var phaseChanged = !V || V.phase !== m.phase || V.round !== m.round;
+    var phaseChanged = !V || V.phase !== m.phase || V.round !== m.round || V.stage !== m.stage;
     V = m; sending = false;
     if (phaseChanged) { pick = ""; if (m.phase !== "write") draft = ""; buzz(); }
     endsAt = m.paused ? 0 : Date.now() + (m.left || 0);
@@ -75,7 +76,7 @@
   /* ---------------- views ---------------- */
   function header() {
     if (!V) return "";
-    var t = V.me.team ? '<span class="team" style="--c:' + V.me.team.color + '">' + V.me.team.icon + " " + V.me.team.name + "</span>" : "";
+    var t = V.me.team ? '<span class="team" style="--c:' + V.me.team.color + '">' + V.me.team.icon + " " + V.me.team.name + (V.lead && V.lead.mine ? " · 👑 القائد" : "") + "</span>" : "";
     return '<header class="me" style="--c:' + V.me.color + '"><span class="pav">' + AV(V.me.av) + '</span><b>' + esc(V.me.name) + "</b>" + t +
       '<span class="pts"><small>نقاطك</small>' + V.me.score + "</span></header>";
   }
@@ -123,6 +124,38 @@
   }
   function award(a) { return '<div class="paward"><span>' + a.icon + "</span><div><small>" + esc(a.label) + "</small><b>" + AV(a.av) + " " + esc(a.name) + "</b><em>" + esc(a.val) + "</em></div></div>"; }
 
+  /* فرق: ① الكل يقترح ② القائد المدوّر يعتمد — زر إجراء واحد بكل مرحلة */
+  function stageBar() {
+    var ok = V.stage === "ok";
+    return '<div class="pstage" role="status"><span class="' + (ok ? "" : "on") + '">① اقتراحات الفريق</span><span class="' + (ok ? "on" : "") + '">② اعتماد القائد 👑</span></div>';
+  }
+  function sugCards(tappable) {
+    var list = V.sug || [];
+    if (!list.length) return '<p class="hint2">💡 اقتراحات فريقك تطلع هنا</p>';
+    return '<p class="label">💡 اقتراحات فريقك (' + list.length + (V.matesN ? "/" + V.matesN : "") + ")" + (tappable ? " — اضغط وحدة تعبّيها ثم اعتمد" : "") + '</p><div class="psug">' +
+      list.map(function (x, i) {
+        var inner = esc(x.n) + (x.mine ? " (أنت)" : "") + ": <b>" + esc(x.text) + "</b>";
+        return tappable ? '<button type="button" class="pchip done" data-sug="' + i + '">' + inner + "</button>"
+                        : '<span class="pchip' + (x.mine ? " done" : "") + '">' + inner + "</span>";
+      }).join("") + "</div>";
+  }
+  function writeTeam(sc) {
+    var lead = V.lead || {}, mine = !!lead.mine, ok = V.stage === "ok";
+    var head = '<p class="pq">' + esc(V.q) + "</p>" + stageBar() + timer();
+    if (V.wrote) return head + '<div class="msg ok">✓ اعتمد ' + (mine ? "تَ" : esc(V.mateLie || lead.name || "القائد")) + ' كذبة الفريق<br><b class="mylie">«' + esc(V.lie) + '»</b></div>' + screenWho(sc, "اعتمدوا:");
+    if (ok && !mine) return head +
+      '<div class="msg">👑 الاعتماد عند <b>' + esc(lead.name || "القائد") + '</b><br><small>يختار وحدة من اقتراحاتكم — شجّعوه على الأقوى 😏</small></div>' +
+      sugCards(false) + (V.err ? '<p class="perr">' + esc(V.err) + "</p>" : "") + screenWho(sc, "اعتمدوا:");
+    var label = ok ? "👑 أنت القائد: اعتمد كذبة وحدة لفريقك (أو اكتب غيرها)"
+                   : "💡 اقترح كذبة على فريقك" + (mine ? " — وأنت القائد اللي يعتمد بعدها 👑" : "، و" + esc(lead.name || "القائد") + " يعتمد وحدة منها 👑");
+    var btn = ok ? "👑 اعتمد كذبة الفريق" : "💡 أرسل اقتراحي";
+    return head + '<form id="lf" autocomplete="off"><label class="label" for="lie">' + label + '<small> — من نفس نوع الإجابة الصحيحة وقريبة منها</small></label>' +
+      (V.fmt ? '<p class="pfmt">✍️ اكتب: <b>' + esc(V.fmt) + "</b></p>" : "") +
+      '<input id="lie" maxlength="40" value="' + esc(draft) + '" placeholder="إجابة تبدو صحيحة…" enterkeyhint="send">' +
+      (V.err ? '<p class="perr">' + esc(V.err) + "</p>" : "") +
+      '<button class="btn big' + (ok ? " go" : " sugbtn") + '" type="submit"' + (sending ? " disabled" : "") + ">" + btn + "</button></form>" +
+      sugCards(ok && mine) + screenWho(sc, ok ? "اعتمدوا:" : "اقترحوا:");
+  }
   function body() {
     var p = V.phase, sc = V.screen;
     if (V.paused) return '<div class="msg big">⏸<br>اللعبة متوقفة مؤقتاً</div>';
@@ -135,8 +168,9 @@
     }
     if (p === "intro") return '<div class="msg big">استعد… 🥁<br><small>الجولة ' + V.round + " من " + V.rounds + " · " + esc(V.cat) + "</small>" + (V.mult > 1 ? '<br><b class="x2">النقاط ×2 🔥</b>' : "") + "</div>";
     if (p === "write") {
-      if (V.wrote) return '<p class="pq">' + esc(V.q) + "</p>" + timer() + '<div class="msg ok">✓ ' + (V.mateLie ? "زميلك " + esc(V.mateLie) + " كتب كذبة الفريق" : "تم إرسال كذبتك") + '<br><b class="mylie">«' + esc(V.lie) + '»</b></div>' + screenWho(sc, "خلّص الكتابة:");
-      return '<p class="pq">' + esc(V.q) + "</p>" + timer() + '<form id="lf" autocomplete="off"><label class="label" for="lie">اكتب إجابة مزيّفة تخدع فيها العائلة 😏</label>' + (V.fmt ? '<p class="pfmt">✍️ اكتب: <b>' + esc(V.fmt) + "</b></p>" : "") +
+      if (V.me.team) return writeTeam(sc); // فرق: اقتراحات ثم اعتماد قائد مدوّر
+      if (V.wrote) return '<p class="pq">' + esc(V.q) + "</p>" + timer() + '<div class="msg ok">✓ تم إرسال كذبتك<br><b class="mylie">«' + esc(V.lie) + '»</b></div>' + screenWho(sc, "خلّص الكتابة:");
+      return '<p class="pq">' + esc(V.q) + "</p>" + timer() + '<form id="lf" autocomplete="off"><label class="label" for="lie">اكتب إجابة مزيّفة تخدع فيها العائلة 😏<small> — من نفس نوع الإجابة الصحيحة وقريبة منها، لا شيء بعيد ينكشف</small></label>' + (V.fmt ? '<p class="pfmt">✍️ اكتب: <b>' + esc(V.fmt) + "</b></p>" : "") +
         '<input id="lie" maxlength="40" value="' + esc(draft) + '" placeholder="إجابة تبدو صحيحة…" enterkeyhint="send">' +
         (V.err ? '<p class="perr">' + esc(V.err) + "</p>" : "") + '<button class="btn go big" type="submit"' + (sending ? " disabled" : "") + ">إرسال ✍️</button></form>" + screenWho(sc, "خلّص الكتابة:");
     }
@@ -167,6 +201,7 @@
     var html;
     if (!code) html = '<section class="pjoin"><h1 class="title sm">وش <em>الصح؟</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
     else if (kicked) html = '<div class="msg big">أُزلت من الغرفة 🙏<br><small>اطلب من صاحب التلفزيون إضافتك من جديد</small></div><button class="btn big" id="rejoin">دخول من جديد</button>';
+    else if (full) html = '<div class="msg big">الغرفة ممتلئة 🙏<br><small>اكتمل عدد اللاعبين — جرّب بعد ما يطلع أحد أو اطلب غرفة جديدة</small></div><button class="btn big" id="rejoin">حاول من جديد</button>';
     else if (!joined || !me.name) html = vJoin();
     else if (!V) html = '<div class="msg big">📡<br>جاري الاتصال بالتلفزيون…</div>' + netLine();
     else html = header() + '<main class="pbody">' + body() + "</main>" + netLine();
@@ -180,10 +215,11 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.av) { me.av = b.dataset.av; saveMe(); document.querySelectorAll(".avb").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
+    if (b.dataset.sug != null) { var sg = (V.sug || [])[+b.dataset.sug]; if (sg) { draft = sg.text; render(); var li2 = $("#lie"); if (li2) li2.focus(); } return; }
     if (b.dataset.opt) { pick = b.dataset.opt; render(); return; }
     if (b.dataset.cat) { document.querySelectorAll("[data-cat]").forEach(function (x) { x.disabled = true; }); b.textContent = "✓ " + b.textContent; net.send({ t: "catpick", cat: b.dataset.cat }); buzz(); return; }
     if (b.id === "confirm" && pick) { sending = true; net.send({ t: "vote", opt: pick }); buzz(); render(); return; }
-    if (b.id === "rejoin") { kicked = false; render(); }
+    if (b.id === "rejoin") { kicked = false; full = false; render(); }
   });
   document.addEventListener("input", function (e) { if (e.target.id === "lie") draft = e.target.value; });
   document.addEventListener("submit", function (e) {

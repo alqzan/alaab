@@ -14,11 +14,11 @@ html.shf .s-tag.r, html.shf .s-log .o-r { color: var(--tr); } html.shf .s-tag.b,
 html.shf .s-w { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0 3px; display: grid; place-items: center; background: var(--card); color: var(--si); border: 2px solid var(--si); border-radius: clamp(8px, .9vw, 18px); box-shadow: 0 2px 0 var(--si); overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .s-w > b { font-weight:900; white-space: nowrap; line-height: 1.25; font-size: 12px; }
 .s-w[aria-disabled] { cursor: default; }
-.s-k { position: absolute; top: 2px; inset-inline-start: 5px; font-style: normal; font-size: clamp(9px, 1.1vw, 20px); line-height: 1.2; }
+.s-k { position: absolute; top: 2px; inset-inline-start: 5px; font-style: normal; font-size: clamp(11px, 1.1vw, 20px); line-height: 1.2; }
 /* مفتاح الكابتن */
 html.shf .s-w.k-r { background: var(--s-red-l); border-color: var(--tr); box-shadow: 0 2px 0 var(--tr); } .s-w.k-r .s-k { color: var(--tr); }
 html.shf .s-w.k-b { background: var(--s-blu-l); border-color: var(--tb); box-shadow: 0 2px 0 var(--tb); } .s-w.k-b .s-k { color: var(--tb); }
-html.shf .s-w.k-n { background: #efe3c8; border-color: #a58c5d; box-shadow: 0 2px 0 #a58c5d; } .s-w.k-n .s-k { color: #7d6538; }
+html.shf .s-w.k-n { background: #efe3c8; border-color: #a58c5d; box-shadow: 0 2px 0 #a58c5d; } .s-w.k-n .s-k { color: #6d5626; }
 html.shf .s-w.k-x { background: var(--x); color: #fff; } .s-w.k-x .s-k { color: #fff; }
 /* المكشوف */
 html.shf .s-w.open { box-shadow: none; color: #fff; }
@@ -29,7 +29,7 @@ html.shf .s-w.o-n { background: var(--n); border-color: #a58c5d; color: #4a3820;
 @keyframes s-flip { from { transform: rotateX(88deg); } to { transform: none; } }
 @keyframes s-boom { 0%, 100% { transform: none; } 20% { transform: scale(1.12); } 45% { transform: scale(.97); } }
 /* الترشيح والضغط المطوّل */
-html.shf .s-w.nom { border-color: #c98a12; box-shadow: 0 0 0 2px #e2a92b; } html.shf .s-w.mine { background: #fff0c4; }
+html.shf .s-w.nom { border-color: #a86e08; box-shadow: 0 0 0 2px #c98a12; } html.shf .s-w.mine { background: #fff0c4; }
 .s-noms { position: absolute; bottom: 1px; inset-inline: 0; display: flex; justify-content: center; align-items: center; line-height: 1.1; font-size: clamp(11px, 1.3vw, 26px); pointer-events: none; } .s-noms i { font-style: normal; margin-inline: -1px; } .s-noms em { font-style: normal; font-weight:900; font-size: .75em; }
 .s-mk { position: absolute; top: 0; inset-inline-end: 4px; color: #c98a12; font-size: 14px; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .s-w.k-x .s-mk { text-shadow: none; color: #ffd65c; }
@@ -65,7 +65,7 @@ html.shf .s-w.nom { border-color: #c98a12; box-shadow: 0 0 0 2px #e2a92b; } html
 
 /* ---- الصفحة الأولى ---- */
 .s-dev { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } html.shf .s-dev .chip { min-height: 46px; font-size: clamp(14px, 1.1vw, 22px); }
-#s-code { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-weight:900; font-size: clamp(15px, 1.1vw, 22px); } #s-code input { width: 5.4em; min-height: 46px; text-align: center; text-transform: uppercase; border: 2px solid var(--si); border-radius: 12px; background: #fff; letter-spacing: .1em; } #s-code .btn { min-height: 46px; box-shadow: none; }
+#s-code { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-weight:900; font-size: clamp(15px, 1.1vw, 22px); } #s-code input { width: 5.4em; min-height: 46px; text-align: center; text-transform: uppercase; border: 2px solid var(--si); border-radius: 12px; background: #fff; color: var(--si); } #s-code #s-cfp { width: 9.5em; text-transform: none; } #s-code .btn { min-height: 46px; box-shadow: none; }
 
 /* ---- التلفزيون ---- */
 .s-tl { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: clamp(14px, 2.4vw, 48px); }
@@ -115,7 +115,7 @@ html.shf[data-mode="dark"] .s-w.o-x, html.shf[data-mode="dark"] .s-w.k-x { borde
 html.shf[data-mode="dark"] :is(.s-disp, .s-note, #s-net) { background: #5b4716; } html.shf[data-mode="dark"] :is(.s-err, .s-warn, .s-time.hot) { color: #ffb59d; }
 html.shf[data-mode="dark"] :is(#s-cw, #s-code input, .s-join input) { background: #241c15; color: #fff; } html.shf[data-mode="dark"] .s-nums button[aria-pressed="true"], html.shf[data-mode="dark"] .s-clue i { color: #241c15; } html.shf[data-mode="dark"] #s-toast { color: #241c15; }
 /* أحجام التلفزيون: الأسماء تنقرا من بعيد */
-.s-tl .s-sides { font-size: clamp(16px, min(1.7vw, 3.2vh), 38px); } .s-tl .s-row .btn { font-size: clamp(16px, min(1.5vw, 2.8vh), 32px); } .s-tl .s-side { min-height: 34vh; }
+.s-tl .s-sides { font-size: clamp(16px, min(1.7vw, 3.2vh), 38px); } .s-tl .s-row .btn { font-size: clamp(16px, min(1.5vw, 2.8vh), 32px); } .s-tl .s-side { min-height: 34vh; justify-content: center; }
 .s-tm aside { font-size: clamp(15px, min(1.45vw, 2.6vh), 32px); } .s-ppl { font-size: .9em; } .s-tm .s-last { font-size: .92em; }
 
 /* ---- الثنائي ---- */
@@ -138,3 +138,31 @@ html.shf[data-mode="dark"] .s-w.k-g { background: #24482f; } html.shf[data-mode=
 html.shf .theirs .s-w:is(.k-g, .k-n, .k-x):not(.open) { background: var(--card); border-color: var(--si); box-shadow: 0 2px 0 var(--si); color: var(--si); } html.shf .theirs .s-w.nom:not(.open) { border-color: #c98a12; box-shadow: 0 0 0 2px #e2a92b; } html.shf .theirs .s-w.mine:not(.open) { background: #fff0c4; } html.shf[data-mode="dark"] .theirs .s-w.mine:not(.open) { background: #5b4716; }
 .theirs .s-w.k-x .s-k { color: var(--si); } .theirs .s-w:not(.open) .s-k { opacity: .55; }
 .s-score > b { white-space: nowrap; } .s-phone .s-sheet .btn.sm { font-size: 16px; }
+
+/* موجة بصرية 2026-12-25 (cn): نص كريمي فوق خلفية الليل الفيروزية (DESIGN.md) بدل البني الداكن،
+   وألوان كشف داكنة بالوضع الليلي حتى يبقى الأبيض فوقها ≥4.5:1 */
+html.shf .s-inv, html.shf .s-th, html.shf .s-tf, html.shf .s-msg, html.shf .s-join { color: #fff6e9; }
+html.shf .s-inv h1, html.shf .s-th h2, html.shf .s-msg h2, html.shf .s-join h1 { color: #fff6e9; }
+html.shf .s-th .s-clue small { color: #dceeed; }
+html.shf .s-tm aside .s-last, html.shf .s-tm aside .s-last .s-dim { color: #fff6e9; }
+html.shf .s-tm aside .s-log small { color: #dceeed; }
+html.shf #s-code label { color: #fff6e9; }
+html.shf .s-phone .s-act .s-dim, html.shf .s-phone .s-foot .s-wait { color: #dceeed; }
+html.shf .s-phone .s-over > h3, html.shf .s-phone .s-over .s-log { color: #fff6e9; }
+html.shf .s-phone .s-over .s-log small { color: #dceeed; }
+html.shf[data-mode="dark"] .s-w.o-r { background: #b3362a; border-color: #b3362a; }
+html.shf[data-mode="dark"] .s-w.o-b { background: #1f5f8f; border-color: #1f5f8f; }
+html.shf[data-mode="dark"] .s-w.o-g { background: #2f7a4d; border-color: #2f7a4d; }
+html.shf[data-mode="dark"] .s-rem.r { background: #b3362a; } html.shf[data-mode="dark"] .s-rem.b { background: #1f5f8f; }
+html.shf .s-phone .s-over .s-log .o-r, html.shf .s-tm aside .s-log .o-r { color: #f6d6cf; }
+html.shf .s-phone .s-over .s-log .o-b, html.shf .s-tm aside .s-log .o-b { color: #d3e4f1; }
+html.shf .s-phone .s-over .s-log .o-n, html.shf .s-tm aside .s-log .o-n { color: #efe3c8; }
+html.shf .s-phone .s-over .s-log .o-x, html.shf .s-tm aside .s-log .o-x { color: #fff6e9; }
+
+/* ===== visual-final/group-b: لعب فعلي 390/1920 ===== */
+/* تسمية رمز الغرفة كريمية فوق توهّج فاتح بمنتصف الرئيسية = تباين ضعيف؛ قرص داكن خلفها */
+html.shf #s-code label { background: #0b2a32; color: #fff6e9; border-radius: 999px; padding: .25em 1em; }
+@media (min-width: 1600px) {
+  html.shf .s-dev .chip, html.shf #s-code input, html.shf #s-code .btn { min-height: 60px; font-size: 22px; }
+  html.shf #s-code { font-size: 22px; }
+}

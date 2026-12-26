@@ -10,7 +10,7 @@
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null || (d && typeof d === "object" && typeof v !== "object") ? d : v; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var K = { set: "sj2_settings_v1", match: "sj2_match_v1", old: "sj_settings_v1", used: "sj_used_v1", custom: "sj_custom_v1", backup: "sj2_backup_v1", room: "sj_room_v1" };
-  var COL = ["#2563c9", "#d9540b", "#15803d", "#8b3fd1", "#c2257a", "#0b7285"], COLN = ["أزرق", "برتقالي", "أخضر", "بنفسجي", "وردي", "تركوازي"], FACE = ["falcon", "camel", "oryx", "jerboa"], NAMES = ["الفريق الأول", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"], TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّعة"], ["easy", "أسهل"], ["hard", "أصعب"]];
+  var COL = ["#2563c9", "#c2410c", "#15803d", "#8b3fd1", "#c2257a", "#0b7285"], COLN = ["أزرق", "برتقالي", "أخضر", "بنفسجي", "وردي", "تركوازي"], FACE = ["falcon", "camel", "oryx", "jerboa"], NAMES = ["الفريق الأول", "الفريق الثاني", "الفريق الثالث", "الفريق الرابع"], TIMES = [20, 30, 45, 60], DIFFS = [["mix", "منوّعة"], ["easy", "أسهل"], ["hard", "أصعب"]];
   var AV = "falcon camel oryx jerboa leopard wolf horse owl fennec gazelle dolphin turtle hedgehog rabbit cat hoopoe ibex sheep goat bee dove dabb hamour hubara dukhal".split(" ");
   /* أقسام الفئات (للتصفية بس) */
   var SEC = [["all", "الكل"], ["home", "ديرتنا والدين", "ksa watani folk ramadan islam quran"], ["know", "علوم ومعلومات", "gen sci tech space body math animal hist geo flags"], ["fun", "رياضة وترفيه", "sport film anime kids cars food famous riddle"], ["word", "لغة ومهن", "arabic english jobs"], ["mine", "أسئلتكم"]];
@@ -36,9 +36,10 @@
     var names = (W ? W.names : P.teams || list(n.names) || list(o.names) || NAMES.slice(0, 2)).slice(0, 4).map(function (x, i) { return String(x || NAMES[i]).trim().slice(0, 18) || NAMES[i]; });
     var ids = CATS.map(function (c) { return c.id; }), known = function (a) { return (Array.isArray(a) ? a : []).filter(function (c, i, z) { return ids.indexOf(c) >= 0 && z.indexOf(c) === i; }).slice(0, 6); }, cats = known(o.cats);
     var own = (Array.isArray(n.own) ? n.own : []).filter(function (x) { return x && ids.indexOf(x.c) >= 0 && x.t >= 0 && x.t < names.length; }).slice(0, 6);
-    return { names: names, looks: Array.isArray(n.looks) ? n.looks.slice(0, 4) : [], own: own, cats: cats.length === 6 ? cats : ["ksa", "gen", "sport", "film", "geo", "islam"], len: n.len === 36 ? 36 : 18, sig: sig, time: { fast: 20, normal: 30, slow: 45 }[P.time] || ("time" in n ? +n.time || 0 : TIMES.indexOf(+o.time) >= 0 ? +o.time : 30), diff: P.level || n.diff || o.diff || "mix", sound: o.sound !== false, music: !!o.music };
+    return { names: names, looks: Array.isArray(n.looks) ? n.looks.slice(0, 4) : [], own: own, doff: own.length && +n.doff >= 0 ? +n.doff % names.length : Math.floor(Math.random() * names.length), cats: cats.length === 6 ? cats : ["ksa", "gen", "sport", "film", "geo", "islam"], len: names.length === 4 ? 36 : n.len === 36 ? 36 : 18, sig: sig, time: { fast: 20, normal: 30, slow: 45 }[P.time] || ("time" in n ? +n.time || 0 : TIMES.indexOf(+o.time) >= 0 ? +o.time : 30), diff: ["easy", "hard"].indexOf(P.level || n.diff || o.diff) >= 0 ? P.level || n.diff || o.diff : "mix", sound: o.sound !== false, music: !!o.music }; // صعوبة فاسدة بالتخزين ترجع «منوّعة» بشريحة مختارة
   })();
-  function saveSet() { put(K.set, { sig: set.sig, len: set.len, time: set.time, diff: set.diff, names: who() ? (get(K.set, {}) || {}).names : set.names, looks: set.looks, own: set.own }); }
+  function saveSet() { put(K.set, { sig: set.sig, len: set.len, time: set.time, diff: set.diff, names: who() ? (get(K.set, {}) || {}).names : set.names, looks: set.looks, own: set.own, doff: set.doff }); }
+  function newDoff() { set.doff = Math.floor(Math.random() * set.names.length); } // بادئ مسودة الفئات عشوائي كل مباراة (عدالة حصة 2/2/1/1)
   /* لون ووجه لكل فريق، وما يتكررون */
   function looks() {
     var uc = {}, uf = {}, i, l, free = function (list, u) { return list.filter(function (x) { return !u[x]; })[0]; }, ci = COL.map(function (_, k) { return k; });
@@ -119,10 +120,11 @@
       var sw = G.canSwap && !tie && G.canSwap();
       foot = '<div class="s2-go"><button type="button" class="s2-cta" data-a="reveal">اكشف الإجابة</button></div>' + (tie ? '<div class="s2-more"><button type="button" class="s2-s" data-a="tiestat">🏅 بالإحصاء</button><button type="button" class="s2-s" data-a="tieshare">🤝 نخليها تعادل</button></div>' :
         '<div class="s2-more">' + S.helps.map(function (k) { return '<button type="button" class="s2-s help" data-a="help" data-v="' + k + '"' + (G.canHelp(k) ? "" : " disabled") + "><b>" + HELP[k][0] + "</b> " + HELP[k][1] + "</button>"; }).join("") + (cur.two && cur.attempt === 1 ? '<button type="button" class="s2-s bad" data-a="wrong">✘ الأولى غلط</button>' : "") +
-        '<button type="button" class="s2-s" data-a="swap"' + (sw ? "" : " disabled") + '>🔄 بدّل السؤال <small>' + (S.swaps ? "باقي " + S.swaps : "خلصت") + "</small></button>" + (G.canClose() ? '<button type="button" class="s2-s" data-a="closeq">↩ رجوع للّوحة</button>' : "") + "</div>");
+        '<button type="button" class="s2-s" data-a="swap"' + (sw ? "" : " disabled") + '>🔄 بدّل السؤال <small>' + (S.swaps[S.turn] ? "مرة لفريقكم · يستهلك الاستبدال" : "استخدمتوها") + "</small></button>" + (G.canClose() ? '<button type="button" class="s2-s" data-a="closeq">↩ رجوع للّوحة <small>مرة وحدة لفريقكم</small></button>' : "") + '<button type="button" class="s2-s" data-a="skip">⏭ تخطّوا السؤال <small>بلا كشف وبلا نقاط</small></button></div>');
     } else {
       var L = tie ? G.leaders() : S.teams.map(function (_, i) { return i; });
-      foot = '<p class="s2-ask">مين جاوب صح؟</p><div class="s2-aw" data-n="' + L.length + '">' + L.map(function (i) { return '<button type="button" class="s2-tb" data-a="award" data-v="' + i + '" style="' + col(i) + '">' + face(i) + "<span>" + esc(team(i).name) + "</span></button>"; }).join("") + '<button type="button" class="s2-tb no" data-a="award" data-v="-1"><span>محد جاوب</span></button></div>';
+      /* خيارا الحسم يبقيان بعد الكشف: كانا يختفيان فيضطر المجلس لـ«محد جاوب» وسؤال جديد عشان يتعادل/يحسم بالإحصاء */
+      foot = '<p class="s2-ask">مين جاوب صح؟</p><div class="s2-aw" data-n="' + L.length + '">' + L.map(function (i) { return '<button type="button" class="s2-tb" data-a="award" data-v="' + i + '" style="' + col(i) + '">' + face(i) + "<span>" + esc(team(i).name) + "</span></button>"; }).join("") + '<button type="button" class="s2-tb no" data-a="award" data-v="-1"><span>محد جاوب</span></button></div>' + (tie ? '<div class="s2-more"><button type="button" class="s2-s" data-a="tiestat">🏅 بالإحصاء</button><button type="button" class="s2-s" data-a="tieshare">🤝 نخليها تعادل</button></div>' : "");
     }
     $("q").className = "s2-q" + (rv ? " rv" : "") + (cur && cur.dbl ? " dbl" : "");
     $("q").innerHTML = head + '<div class="s2-body"><div class="s2-qt" id="s2-qt"><span>' + esc(q.q) + "</span></div>" + media(q) + (rv ? '<div class="s2-ans" id="s2-ans"><small>الإجابة</small><span>' + esc(q.a) + "</span></div>" : "") + "</div><footer>" + foot + "</footer>";
@@ -132,13 +134,15 @@
   function media(q) { return (q.img ? '<div class="s2-media"><img src="' + esc(q.img) + '" alt="صورة السؤال" data-qimg decoding="async"></div>' : "") + (q.aud ? '<audio class="s2-aud" controls preload="auto" src="' + esc(q.aud) + '"></audio>' : ""); }
   document.addEventListener("error", function (e) { var m = e.target && e.target.hasAttribute && e.target.hasAttribute("data-qimg") && e.target.parentNode; if (m) { m.innerHTML = '<div class="s2-noimg"><b>الصورة ما تحمّلت</b><button type="button" class="s2-s" data-a="reimg">🔁 حاول مرة ثانية</button>' + (G.S.phase === "q" && G.canSwap(true) ? '<button type="button" class="s2-s" data-a="freeswap">🔄 بدّل السؤال مجاناً</button>' : "") + "</div>"; fitAll(); } }, true);
   document.addEventListener("load", function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-qimg")) fitAll(); }, true);
-  /* أكبر خط يركب بمكانه بدون نزول ولا قص (أطول سؤال ١٠٢ حرف، والمضاف من المستخدم لين ٢٠٠) */
+  /* أكبر خط يركب بمكانه بدون نزول ولا قص (أطول سؤال بالبنك ١١٣ حرفًا، والمضاف من المستخدم لين ٢٠٠).
+     الحد الأدنى ١١/١٣ ملاذ أخير بس: لو النص ما ركب بـ١٣ أصلًا (شاشة قصيرة/سؤال مخصص طويل)
+     يصغر بدل ما يفيض ويتداخل مع الأزرار — ومتى ما ركب بـ١٣ أو أكبر ما ينزل عنه */
   function fit(box, max, min) {
     var el = box && box.querySelector("span"); if (!el) return; var lo = min, hi = max, k, v, cs = getComputedStyle(box), H = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     for (k = 0; k < 7; k++) { v = (lo + hi) / 2; el.style.fontSize = v + "px"; if (el.offsetHeight <= H && el.scrollWidth <= W + 1) lo = v; else hi = v; }
     el.style.fontSize = Math.floor(lo) + "px";
   }
-  function fitAll() { if ($("q").hidden) return; var tall = innerHeight > innerWidth, u = tall ? innerWidth * 1.7 : Math.min(innerWidth, innerHeight * 1.78), rv = $("ans"); fit($("qt"), u * (rv ? .033 : .05), 13); if (rv) fit(rv, u * .06, 15); }
+  function fitAll() { if ($("q").hidden) return; var tall = innerHeight > innerWidth, u = tall ? innerWidth * 1.7 : Math.min(innerWidth, innerHeight * 1.78), rv = $("ans"); fit($("qt"), u * (rv ? .033 : .05), 11); if (rv) fit(rv, u * .06, 13); }
 
   /* ---------- النتيجة ---------- */
   function paintEnd() {
@@ -160,6 +164,7 @@
   function paintHome() {
     var m = saved(), S = m && m.S;
     $("home").innerHTML = '<section class="mj-home" data-mjhome="sj"><h1 class="mj-title">سين جيم<small>' + (S ? S.teams.map(function (t) { return esc(t.name) + " " + t.score; }).join(" · ") + " · باقي " + S.cells.filter(function (c) { return !c.st; }).length : "6 فئات، وكل ما صعب السؤال زادت نقاطه") + "</small></h1>" +
+      '<div class="s2-grades" aria-hidden="true"><span class="g20"><b>20</b>سهل</span><span class="g40"><b>40</b>متوسط</span><span class="g60"><b>60</b>صعب</span></div>' +
       MAJLIS_HOME.acts({ key: "sj", wrap: "stack", resume: m ? { a: 'data-a="resume"', t: "نكمل اللعبة؟" } : null, start: { a: 'data-a="setup"' }, more: [{ a: 'data-a="settings"', t: "⚙️ الإعدادات" }] }) + "</section>";
   }
   function chips(list, cur, a) { return '<div class="s2-chips">' + list.map(function (x) { return '<button type="button" class="s2-chip" data-a="' + a + '" data-v="' + x[0] + '" aria-pressed="' + (String(cur) === String(x[0])) + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
@@ -168,13 +173,13 @@
     $("setup").innerHTML = '<div class="s2-sheet"><h2>مين بيلعب؟</h2><div class="s2-tes" data-n="' + n + '">' + set.names.map(function (nm, i) {
       return '<div class="s2-te" style="' + lcol(i) + '"><button type="button" class="s2-look" data-a="look" data-v="' + i + '" aria-label="وجه ولون ' + esc(nm) + '">' + pic(set.looks[i].face) + "<small>غيّر</small></button>" + (W ? "<b>" + esc(nm) + "</b>" : '<input type="text" id="tn' + i + '" maxlength="18" value="' + esc(nm) + '" aria-label="اسم الفريق ' + (i + 1) + '" autocomplete="off">') + "</div>";
     }).join("") + "</div>" + (W ? MAJLIS_WHO_NOTE(set.names) : '<div class="s2-more"><button type="button" class="s2-s" data-a="tadd"' + (n >= 4 ? " disabled" : "") + '>＋ زيدوا فريق</button><button type="button" class="s2-s" data-a="tdel"' + (n <= 2 ? " disabled" : "") + ">− نقّصوا فريق</button></div>") +
-      '<div class="s2-opts"><div class="big"><h3>طول اللعبة</h3>' + chips([[18, "<b>سريعة</b><small>18 سؤال</small>"], [36, "<b>كاملة</b><small>36 سؤال</small>"]], set.len, "len") + (n === 4 && set.len === 18 ? "<p>مع 4 فرق الكاملة أعدل: بالسريعة فريقين ياخذون سؤال زيادة.</p>" : "") + "</div><div><h3>وقت السؤال</h3>" + chips(TIMES.map(function (t) { return [t, t + " ث"]; }), set.time, "time") + "</div><div><h3>الأسئلة</h3>" + chips(DIFFS, set.diff, "diff") + "</div></div>" +
+      '<div class="s2-opts"><div class="big"><h3>طول اللعبة</h3>' + chips([[18, "<b>سريعة</b><small>18 سؤال</small>"], [36, "<b>كاملة</b><small>36 سؤال</small>"]], set.len, "len") + (n === 4 ? "<p>مع 4 فرق اللعبة كاملة 36 سؤالًا حتى تتساوى الأدوار (٩ لكل فريق).</p>" : "") + "</div><div><h3>وقت السؤال</h3>" + chips(TIMES.map(function (t) { return [t, t + " ث"]; }), set.time, "time") + "</div><div><h3>الأسئلة</h3>" + chips(DIFFS, set.diff, "diff") + "<p>داخل كل درجة: أسهل أسئلتها أو أصعبها.</p></div></div>" +
       '<footer><button type="button" class="s2-cta" data-a="tocats">اختاروا الفئات</button><button type="button" class="s2-s" data-a="qr">📱 جوال المقدم</button><button type="button" class="s2-s" data-a="editor">✏️ إدارة الأسئلة</button></footer></div>';
   }
   function names() { if (who()) return; set.names = set.names.map(function (n, i) { var el = document.getElementById("tn" + i); return el ? el.value.trim().slice(0, 18) || NAMES[i] : n; }); }
 
   /* ---------- اختيار الفئات بالتناوب ---------- */
-  function draft() { return C.Draft(set.names.length, set.own); }
+  function draft() { return C.Draft(set.names.length, set.own, set.doff); }
   function openCats() { return bank.open(CATS.map(function (c) { return c.id; }), set.len, used()); }
   function paintCats() {
     var secs = SEC.filter(function (x) { return x[0] !== "mine" || custom.cats.length; });
@@ -184,7 +189,9 @@
   function paintPick() {
     var d = draft(), t = d.turn(), st = openCats(), n = C.norm(find), s0 = SEC.filter(function (x) { return x[0] === sec; })[0] || SEC[0], ids = s0[2] ? s0[2].split(" ") : null, a = document.activeElement, keep = a && a.closest("#s2-cg, #s2-tray") ? a.getAttribute("data-a") + "|" + a.getAttribute("data-v") : "";
     var list = CATS.filter(function (c) { return (!n || C.norm(c.name).indexOf(n) >= 0) && (n || !ids || ids.indexOf(c.id) >= 0) && (n || sec !== "mine" || custom.cats.indexOf(c) >= 0); });
-    $("pline").innerHTML = t < 0 ? "<p>اكتملت الفئات</p>" : '<p style="' + lcol(t) + '">الدور على <b>' + esc(set.names[t]) + "</b><span>… اختاروا فئة (" + (d.count(t) + 1) + " من " + d.quota(t) + ")</span></p>";
+    /* تقدم المسودة الكلي ظاهر (متعة 2.08): «١ من ٣» لكل فريق وحده كان يخفي
+       كم تبقّى على اللعب، فيبدو الاختيار بلا نهاية */
+    $("pline").innerHTML = t < 0 ? "<p>اكتملت الفئات الست — يلا نبدأ 🎮</p>" : '<p style="' + lcol(t) + '">الدور على <b>' + esc(set.names[t]) + "</b><span>… اختاروا فئة — اخترتم " + set.own.length + " من 6، باقي " + (6 - set.own.length) + "</span></p>";
     $("cg").innerHTML = list.map(function (c) {
       var o = d.of(c.id), x = st[c.id], art = ART(c.id, c.icon), off = o < 0 && !x.can;
       return '<button type="button" class="s2-cc' + (o >= 0 ? " on" : "") + '" data-a="cat" data-v="' + esc(c.id) + '" aria-pressed="' + (o >= 0) + '"' + (off ? " disabled" : "") + (o >= 0 ? ' style="' + lcol(o) + '"' : "") + '><span class="s2-art" style="background:' + art.bg + '">' + art.svg + (o >= 0 ? pic(set.looks[o].face) : "") + "</span><b>" + esc(c.name) + "</b>" + (off ? "<small>" + esc(x.why) + "</small>" : o < 0 && !x.fresh ? "<small>أسئلتها معادة</small>" : "") + "</button>";
@@ -201,7 +208,8 @@
   /* ---------- الرسم ---------- */
   function paint(from) {
     var S = G && G.S, ph = view === "play" ? S.phase : view, isQ = ph === "q" || ph === "a" || ph === "tie";
-    var key = ph + "|" + (S && isQ ? (S.cur ? S.cur.i + G.cell().id : S.tie.id + S.tie.rev) : ""); if (key !== shown) { shown = key; changed = Date.now(); }
+    /* مفتاح الشاشة للريموت: اللوحة/النتيجة بعدّاد الجولات، فأمر جوال متأخر من لوحة سابقة ما يفتح سؤالًا باللوحة الجديدة */
+    var key = ph + "|" + (S && isQ ? (S.cur ? S.cur.i + G.cell().id : S.tie.id + S.tie.rev) : S && view === "play" ? S.log.length + ":" + G.left() + ":" + S.win : ""); if (key !== shown) { shown = key; changed = Date.now(); }
     paintTop(); paintTeams();
     ["home", "setup", "cats", "editor", "end"].forEach(function (k) { show($(k), ph === k); if (ph !== k && $(k).firstChild) $(k).innerHTML = ""; });
     if (ph === "home") paintHome(); if (ph === "setup") { paintSetup(); $("setup").scrollTop = 0; } if (ph === "cats") paintCats(); if (ph === "editor") $("editor").innerHTML = X.editor(); if (ph === "end") paintEnd(); else $("end").innerHTML = "";
@@ -244,7 +252,7 @@
   function start() {
     var L = looks(), own = {}; set.own.forEach(function (x) { own[x.c] = x.t; }); if (set.own.length === 6) set.cats = set.own.map(function (x) { return x.c; });
     var S = C.newGame({ teams: set.names.map(function (n, i) { return { name: n || NAMES[i], col: L[i].col, face: L[i].face }; }), cats: set.cats, own: own, len: set.len, time: set.time, diff: set.diff }, bank, used());
-    if (!S) { toast("فيه فئة ناقصها أسئلة. غيّروها"); return; } make(S); view = "play"; modal = ""; undoAt = 0; focusCell = -1; set.own = []; saveSet(); note = S.old.length ? "خلصت الأسئلة الجديدة في: " + S.old.map(function (c) { return cat(c).name; }).join("، ") + " — نعيد الأقدم" : ""; T.run = false; A.play("intro"); save();
+    if (!S) { toast("فيه فئة ناقصها أسئلة. غيّروها"); return; } make(S); view = "play"; modal = ""; undoAt = 0; focusCell = -1; set.own = []; newDoff(); saveSet(); note = S.old.length ? "خلصت الأسئلة الجديدة في: " + S.old.map(function (c) { return cat(c).name; }).join("، ") + " — نعيد الأقدم" : ""; T.run = false; A.play("intro"); save();
     try { if (localStorage.getItem("majlis_mode") === "phones" && !X.roster()) modal = "qr"; } catch (e) {} // «كل واحد بجواله» من «ألعاب»: الرمز يطلع لحاله مثل النسخة الحالية
     paint();
   }
@@ -263,7 +271,11 @@
     A.play(t < 0 ? "none" : r.x2 ? "dbl" : "correct"); var fin = G.S.phase === "end"; if (fin) { undoAt = 0; if (G.S.win >= 0) setTimeout(function () { A.play("win"); }, 350); }
     save(); paint(); if (fin && G.S.win >= 0) party(); if (t >= 0 && !r.tie) count(t, b, team(t).score, r.x2);
   }
-  function undo() { var was = G.S.phase === "end"; if (!G.undo().ok) return; if (was) unhonor(G.S.id); undoAt = 0; modal = ""; view = "play"; T.run = false; A.play("tap"); save(); paint(); }
+  function skip() { // تخطي بلا كشف: نفس إيقاع «محد جاوب» (تراجع ٥ث، حسم/نهاية لو آخر خلية)
+    if (!G.skip().ok) return; T.run = false; undoAt = Date.now() + 5000; clearTimeout(undoT); undoT = setTimeout(function () { var u = root.querySelector(".s2-undo"); if (u) { var f = u === document.activeElement; u.remove(); if (f) focus(); } }, 5000);
+    if (G.S.phase === "tie") mark(G.S.tie.id); A.play("none"); var fin = G.S.phase === "end"; if (fin) undoAt = 0; save(); paint();
+  }
+  function undo() { var was = G.S.phase === "end"; if (!G.undo().ok) return; if (was) unhonor(G.S.id); undoAt = 0; modal = ""; view = "play"; if (G.S.phase === "q") clock(); else T.run = false; A.play("tap"); save(); paint(); }
   function unhonor(uid) { var k = (window.MAJLIS_HONOR && MAJLIS_HONOR.KEY) || "majlis_honor", h = get(k, []); if (Array.isArray(h)) put(k, h.filter(function (e) { return !(e && e.uid === uid); })); }
   /* الخروج من نص اللعبة يطلب تأكيد (زر رجوع، ألعاب، ورجوع المتصفح/الريموت) */
   function live() { return view === "play" && G.S.phase !== "end"; }
@@ -293,16 +305,18 @@
       case "setup": case "settings": go("setup"); break;
       case "editor": names(); go("editor"); break;
       case "again": set.own = []; if (G) { set.names = G.S.teams.map(function (t) { return t.name; }); put(K.match, null); } go("cats"); break;
-      case "tadd": names(); if (set.names.length < 4) { set.names.push(NAMES[set.names.length]); set.own = []; } saveSet(); paint(); break;
-      case "tdel": names(); if (set.names.length > 2) { set.names.pop(); set.own = []; } saveSet(); paint(); break;
-      case "len": case "time": case "diff": names(); set[a] = a === "diff" ? v : +v; saveSet(); A.play("tap"); r = $("setup").scrollTop; paintSetup(); $("setup").scrollTop = r; el = $("setup").querySelector('[data-a="' + a + '"][data-v="' + v + '"]'); if (el) el.focus({ preventScroll: true }); break;
+      case "tadd": names(); if (set.names.length < 4) { set.names.push(NAMES[set.names.length]); if (set.names.length === 4) set.len = 36; set.own = []; newDoff(); } saveSet(); paint(); break;
+      case "tdel": names(); if (set.names.length > 2) { set.names.pop(); set.own = []; newDoff(); } saveSet(); paint(); break;
+      case "len": case "time": case "diff": names(); set[a] = a === "diff" ? v : a === "len" && set.names.length === 4 ? 36 : +v; saveSet(); A.play("tap"); r = $("setup").scrollTop; paintSetup(); $("setup").scrollTop = r; el = $("setup").querySelector('[data-a="' + a + '"][data-v="' + v + '"]'); if (el) el.focus({ preventScroll: true }); break;
       case "look": names(); pickT = +v; modal = "look"; saveSet(); drawModal(); focus(); break;
       case "setcol": case "setface": set.looks[pickT][a === "setcol" ? "col" : "face"] = a === "setcol" ? +v : v; saveSet(); A.play("tap"); drawModal(); el = $("modal").querySelector('[data-a="' + a + '"][data-v="' + v + '"]'); if (el) el.focus({ preventScroll: true }); break;
       case "tocats": names(); go("cats"); break;
       case "sec": sec = v; find = ""; $("find").value = ""; [].forEach.call($("cats").querySelectorAll('[data-a="sec"]'), function (b) { b.setAttribute("aria-pressed", String(b === el)); }); paintPick(); $("cg").scrollTop = 0; break;
       case "cat": tapCat(v); break;
-      case "fill": var d = draft(), st = openCats(); d.fill(CATS.filter(function (c) { return st[c.id].can; }).sort(function (x, y) { return st[y.id].fresh - st[x.id].fresh; }).map(function (c) { return c.id; })); set.own = d.own; saveSet(); A.play("life"); paintPick(); break;
-      case "clear": set.own = []; saveSet(); A.play("tap"); paintPick(); break;
+      /* «اختر لنا»: الفئات الجديدة أولًا ثم المعادة (الخلط داخل كل طبقة بس —
+         خلط الكل كان يلغي ترتيب الأفضلية ويختار معادة رغم وجود جديدة) */
+      case "fill": var d = draft(), st = openCats(), can = CATS.filter(function (c) { return st[c.id].can; }); d.fill(can.filter(function (c) { return st[c.id].fresh; }).map(function (c) { return c.id; })); if (!d.full()) d.fill(can.filter(function (c) { return !st[c.id].fresh; }).map(function (c) { return c.id; })); set.own = d.own; saveSet(); A.play("life"); paintPick(); break;
+      case "clear": set.own = []; newDoff(); saveSet(); A.play("tap"); paintPick(); break;
       case "askrep": modal = "report"; drawModal(); focus(); break;
       case "report": X.report(G.S.phase === "tie" ? G.S.tie : G.cell(), v); modal = ""; toast("انحفظ البلاغ"); paint(); break;
       case "reimg": paintQ(); break;
@@ -310,12 +324,14 @@
       case "open": open(+v, el); break;
       case "reveal": reveal(); break;
       case "award": award(+v); break;
+      case "skip": skip(); break;
       case "undo": undo(); break;
       case "help": if (G.help(v).ok) { A.play(v === "dbl" ? "dbl" : "life"); save(); paint(); } break;
       case "wrong": if (G.wrong().ok) { clock(); A.play("wrong"); save(); paint(); } break;
       case "swap": r = G.swap(); if (r.ok) { mark(r.id); clock(); A.play("pick"); save(); paint(); } break;
       case "closeq": if (G.close().ok) { T.run = false; A.play("tap"); save(); paint(); } break;
-      case "pause": if (T.left > 0) { T.run = !T.run; tick = Date.now(); A.play("tap"); save(); paintTime(true); } break;
+      /* الريموت يرسل الحالة المطلوبة (0/1) لا toggle: أمر مكرر/متأخر ما يعكس الوقت. ضغطة الشاشة بلا قيمة = تبديل */
+      case "pause": var want = v === "0" ? false : v === "1" ? true : !T.run; if (T.left > 0 && want !== T.run) { T.run = want; tick = Date.now(); A.play("tap"); save(); paintTime(true); } break;
       case "tieshare": if (G.tieSet(-1, "الفوز مشترك").ok) { save(); paint(); } break;
       case "tiestat": var st = G.stats(), d = MAJLIS_TIE.decide(G.leaders(), function (t) { return team(t).name; }, [{ label: "أكثر إجابات صحيحة", get: function (t) { return team(t).correct; } }, { label: "أطول سلسلة", get: function (t) { return st.streak[t]; } }]); G.tieSet(d.winner == null ? -1 : d.winner, d.note); A.play("win"); save(); paint(); break;
       case "menu": modal = "menu"; drawModal(); focus(); break;
@@ -347,21 +363,24 @@
     if (view !== "play") return; var ph = G.S.phase, rv = ph === "a" || (ph === "tie" && G.S.tie.rev);
     if (k === " ") { if (!rv && (ph === "q" || ph === "tie")) { e.preventDefault(); if (Date.now() - changed > 150) reveal(); } else if (rv) e.preventDefault(); return; } // المسافة تكشف بس، وما تعطي نقاط
     if (rv && /^[0-4]$/.test(k)) { e.preventDefault(); if (k === "0") award(-1); else if (G.S.teams[+k - 1]) award(+k - 1); }
+    else if (ph === "q" && k === "0") { e.preventDefault(); if (Date.now() - changed > 150) skip(); } // ٠ قبل الكشف = تخطي، وبعده = محد جاوب
   });
   document.addEventListener("keyup", function (e) { if (e.key === " " && view === "play" && !modal && /^(q|a|tie)$/.test(G.S.phase) && e.target.tagName === "BUTTON") e.preventDefault(); });
 
   /* ---------- جوال المقدم: وش يشوف؟ (الإجابة ما تنحط بالرسالة إلا بعد الكشف) ---------- */
   function state() {
     if (view !== "play" || !G) return { t: "state", v: 2, k: shown, phase: "idle" };
-    var S = G.S, ph = S.phase, tie = ph === "tie", c = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : ph === "a", un = Date.now() < undoAt;
+    var S = G.S, ph = S.phase, tie = ph === "tie", c = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : ph === "a", un = Date.now() < undoAt || (ph === "end" && G.canUndo()); // المقدم يقدر يتراجع عن آخر سؤال من جواله حتى بالنتيجة
     var o = { t: "state", v: 2, k: shown, phase: ph, turn: S.turn, win: S.win, undo: un, noRound: !!S.noRound, note: S.note || "", teams: S.teams.map(function (t, i) { return { n: t.name, s: t.score, cr: t.correct, c: COL[t.col] || COL[i], f: AV.indexOf(t.face) >= 0 ? t.face : FACE[i] }; }) };
     if (ph === "board") { o.cats = S.cats.map(function (id) { return { id: id, n: cat(id).name }; }); o.cells = S.cells.map(function (x) { return { c: x.c, p: x.p, st: x.st }; }); }
-    if (c) { o.cur = { c: cat(c.c).name, p: tie ? 60 : c.p, q: c.q, time: tie ? 0 : S.time, left: T.left, run: T.run }; if (rv) { o.cur.a = c.a; o.cur.who = tie ? G.leaders() : S.teams.map(function (_, i) { return i; }); } if (S.cur) { o.cur.dbl = S.cur.dbl; o.cur.helps = S.helps.map(function (h) { return { k: h, i: HELP[h][0], t: HELP[h][1], on: G.canHelp(h) }; }); o.cur.wrong = S.cur.two && S.cur.attempt === 1; o.cur.swaps = S.swaps; o.cur.swap = !rv && G.canSwap(); o.cur.close = G.canClose(); } }
-    o.sig = [o.teams, o.turn, un, o.cells ? o.cells.map(function (x) { return x.st; }).join("") : "", c ? [c.q, rv, T.run, S.cur, S.swaps] : 0]; return o;
+    if (c) { o.cur = { c: cat(c.c).name, p: tie ? 60 : c.p, q: c.q, time: tie ? 0 : S.time, left: T.left, run: T.run }; if (rv) { o.cur.a = c.a; o.cur.who = tie ? G.leaders() : S.teams.map(function (_, i) { return i; }); } if (S.cur) { o.cur.dbl = S.cur.dbl; o.cur.helps = S.helps.map(function (h) { return { k: h, i: HELP[h][0], t: HELP[h][1], on: G.canHelp(h) }; }); o.cur.wrong = S.cur.two && S.cur.attempt === 1; o.cur.swaps = S.swaps[S.turn]; o.cur.swap = !rv && G.canSwap(); o.cur.close = G.canClose(); } }
+    o.sig = [o.teams, o.turn, un, o.win, o.note, o.noRound, o.cells ? o.cells.map(function (x) { return x.st; }).join("") : "", c ? [c.q, rv, T.run, S.cur, S.swaps] : 0]; return o;
   }
   function remote(m) {
-    if (view !== "play") return; if (modal) { modal = ""; drawModal(); } var v = String(m.v == null ? "" : m.v), fake = { getAttribute: function (k) { return k === "data-v" ? v : null; } };
-    if (m.c === "open") open(+v, root.querySelector('.s2-b[data-v="' + (+v || 0) + '"]')); else if (/^(reveal|award|undo|help|wrong|swap|closeq|pause)$/.test(m.c)) act(m.c, fake); X.push();
+    /* نافذة مفتوحة بالشاشة (قائمة/خروج/إنهاء/رمز): أمر الجوال ما يقفلها بصمت ولا ينفّذ وراها */
+    if (view !== "play" || modal) { X.push(); return; }
+    var v = String(m.v == null ? "" : m.v), fake = { getAttribute: function (k) { return k === "data-v" ? v : null; } };
+    if (m.c === "open") open(+v, root.querySelector('.s2-b[data-v="' + (+v || 0) + '"]')); else if (/^(reveal|award|undo|help|wrong|swap|closeq|pause|skip|tieshare|tiestat)$/.test(m.c)) act(m.c, fake); X.push();
   }
   X = window.SJ_EXTRA({ esc: esc, get: get, put: put, K: K, D: D, C: C, cat: cat, toast: toast, paint: function () { paint(); }, state: state, cmd: remote, key: function () { return shown; }, view: function () { return view; }, custom: function () { return custom; }, setCustom: function (c) { put(K.custom, c); load(); }, cats: function () { return CATS; }, modal: function (m) { if (m == null) return modal; modal = m; drawModal(); focus(); } });
 
@@ -373,14 +392,14 @@
         { t: "اختاروا 6 فئات 🗂️", p: "كل فريق يختار فئة بالدور لين تكتمل <b>6 فئات</b>. مستعجلين؟ اضغطوا <b>«اختر لنا»</b>.", art: h.g(3, [["🏰", "w", 0], ["⚽", "w", .3], ["🌍", "w", .6], ["🍲", "w", .9], ["🚀", "w", 1.2], ["🎬", "w", 1.5]]) },
         { t: "اختاروا السؤال 👆", p: "صاحب الدور يختار الفئة والدرجة: <b>20 سهل</b> أو <b>40 متوسط</b> أو <b>60 صعب</b>.", art: h.r(h.g(1, [["20", "a"], ["40", "a glow pop", .5], ["60", "a"]], "big") + h.x("←", "arrow", 1) + h.c("🌍 جغرافيا<small>40 متوسط</small>", "w fl", 1.5), "nw") },
         { t: "اكشفوا وحددوا مين جاوب ✅", p: "اضغطوا <b>«اكشف الإجابة»</b> ثم الفريق اللي جاوب صح. أي فريق يقدر ياخذ النقاط، والدور يروح للي بعده.", tip: "غلطتوا بالضغطة؟ «تراجع» يطلع 5 ثواني، وباقي بالقائمة ☰.", art: h.v(h.c("اكشف الإجابة", "k", 0) + h.r(h.p("الفريق الأول", "", .8) + h.p("الفريق الثاني ✓", "g", 1.1) + h.p("محد جاوب", "", 1.4))) },
-        { t: "وسائل المساعدة 🛟", p: "لكل فريق مرة وحدة: <b>② جاوب جوابين</b> و<b>×2 دبل النقاط</b>، قبل كشف الإجابة. ولكم <b>تبديل السؤال</b> مرتين باللعبة.", art: h.r(h.c(h.x("②", "big") + "جاوب جوابين", "", 0) + h.c(h.x("×2", "big") + "دبل النقاط", "y", .8), "nw wide") },
+        { t: "وسائل المساعدة 🛟", p: "لكل فريق مرة وحدة: <b>② جاوب جوابين</b> و<b>×2 دبل النقاط</b>، قبل كشف الإجابة. ولكل فريق <b>تبديل سؤال</b> مرة وحدة و<b>رجوع للّوحة</b> مرة وحدة بعد فتح سؤال بالغلط. وسؤال ما يناسب؟ <b>تخطّوه</b> بلا كشف وبلا نقاط، والدور يروح للي بعده.", art: h.r(h.c(h.x("②", "big") + "جاوب جوابين", "", 0) + h.c(h.x("×2", "big") + "دبل النقاط", "y", .8), "nw wide") },
         { t: "الأعلى نقاط يفوز 🏆", p: "تعادلتوا؟ يطلع <b>سؤال حسم</b> صعب، وأول فريق يجاوب صح يفوز — الحسم للفوز بس وبدون نقاط، وتنحسب إجابة صحيحة.", art: h.e("🏆", "xl pop", .3) }
       ];
     }
   });
 
   /* ---------- الوقت: ينبّه بس، ما يكشف ---------- */
-  function paintTime(full) { var el = $("time"); if (!el) return; if (full) { el.outerHTML = ring(); el = $("time"); if (el) el.focus({ preventScroll: true }); return; } el.style.setProperty("--p", Math.max(0, T.left / (G.S.time * 1000)).toFixed(3)); var b = el.firstChild, s = String(secs()); if (b.textContent !== s) b.textContent = s; el.classList.toggle("low", T.left > 0 && T.left <= 5000); }
+  function paintTime(full) { var el = $("time"); if (!el) return; if (full) { var had = document.activeElement === el || !document.activeElement || document.activeElement === document.body; el.outerHTML = ring(); el = $("time"); if (el && had) el.focus({ preventScroll: true }); return; } el.style.setProperty("--p", Math.max(0, T.left / (G.S.time * 1000)).toFixed(3)); var b = el.firstChild, s = String(secs()); if (b.textContent !== s) b.textContent = s; el.classList.toggle("low", T.left > 0 && T.left <= 5000); }
   setInterval(function () {
     var n = Date.now(), d = Math.min(500, n - tick); tick = n; if (view !== "play" || !G || G.S.phase !== "q" || !T.run || modal) return;
     T.left = Math.max(0, T.left - d); var s = secs();

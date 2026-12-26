@@ -76,13 +76,213 @@ body.g-ng{background:
 .ng-bar i{display:block;height:100%;background:linear-gradient(90deg,#177e89,#0b6e63);border-radius:999px}
 .ng-stand-score{flex:none;color:#0b6e63}
 .ng-verdict{font-size:clamp(30px,min(6vw,7vh),58px);margin:0;color:#f2b33d;line-height:1.3;overflow-wrap:anywhere}
-/* قرص «على نفس الموجة» نصف الدائري */
+/* ===== «على نفس الموجة» (wv) — إعادة تصميم بصرية شاملة 2026-12-25 =====
+   راديو مجلس ليلي: هيكل ليلي بحافة ذهبية، وجه كريمي بتدرّج القطبين
+   (فيروزي يمينًا/مرجاني يسارًا)، تدريج، إبرة مدبّبة، مناطق ٢-٣-٤-٣-٢.
+   كل القواعد مقيّدة بـ body[data-game="wv"] أو أصناف wv- حتى لا تتأثر
+   بقية الألعاب المشتركة في هذا الملف. الألوان من DESIGN.md فقط. */
+body[data-game="wv"] .ng-wrap{max-width:min(1120px,100%)}
+body[data-game="wv"] .ng-screen{gap:clamp(10px,1.8vh,18px)}
+body[data-game="wv"] .ng-screen *{box-sizing:border-box}
+/* الرئيسية */
+.wv-hero{width:clamp(150px,26vw,230px);line-height:0}
+.wv-hero svg{width:100%;height:auto;overflow:visible}
+.wv-hero .ic-arc{fill:none;stroke:#f2b33d;stroke-width:6;stroke-linecap:round}
+.wv-hero .ic-arc2{stroke:#177e89}
+.wv-hero .ic-needle{stroke:#ff6b4a;stroke-width:6;stroke-linecap:round;
+  transform-origin:60px 66px;animation:wv-sweep 3.2s ease-in-out infinite alternate}
+.wv-hero .ic-hub{fill:#0b2a32;stroke:#f2b33d;stroke-width:4}
+.wv-hero .ic-tip{fill:#f2b33d}
+.wv-hero .ic-wave{fill:none;stroke:#7dd3d8;stroke-width:4;stroke-linecap:round;opacity:.85}
+@keyframes wv-sweep{from{transform:rotate(-38deg)}to{transform:rotate(30deg)}}
+.wv-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0;padding:0}
+.wv-steps li{display:flex;align-items:center;gap:8px;background:rgba(255,246,233,.1);
+  border:2px solid rgba(255,246,233,.32);border-radius:999px;padding:.35em 1em;
+  font-weight:800;color:#fff6e9;font-size:clamp(14px,2vh,18px)}
+.wv-steps b{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;
+  background:#f2b33d;color:#4a3203;font-size:.95em}
+body[data-game="wv"] .wv-avatar-0{background:#1d4ed8}
+body[data-game="wv"] .wv-avatar-1{background:#c2410c}
+body[data-game="wv"] .wv-avatar-0::after,body[data-game="wv"] .wv-avatar-1::after{
+  content:"";width:18px;height:18px;border-radius:50%;background:#fff6e9}
+body[data-game="wv"] .ng-btn.big{background:#ff6b4a;color:#2a1008;
+  box-shadow:0 10px 26px rgba(255,107,74,.35)}
+body[data-game="wv"] .ng-btn.big:hover{background:#ff8266}
+body[data-game="wv"] .ng-btn.big:active{transform:translateY(2px)}
+/* شريط النتيجة */
+.wv-scorebar{align-items:stretch}
+.wv-score{display:inline-flex;align-items:center;gap:8px;background:rgba(11,42,50,.55)}
+.wv-score .wv-team-dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #fff6e9}
+.wv-team-0 .wv-team-dot{background:#1d4ed8}
+.wv-team-1 .wv-team-dot{background:#c2410c}
+.wv-score-name{overflow-wrap:anywhere}
+.wv-score b{font-size:1.35em;line-height:1}
+.wv-score.turn{border-color:#f2b33d;background:rgba(242,179,61,.24);
+  box-shadow:0 0 0 3px rgba(242,179,61,.35)}
+.wv-turn-tag{font-style:normal;background:#f2b33d;color:#4a3203;border-radius:999px;
+  padding:.05em .6em;font-size:.72em}
+.wv-goal{opacity:.85}
+/* تمرير الجهاز */
+.wv-pass{gap:clamp(12px,2.4vh,22px);padding-top:clamp(10px,4vh,44px)}
+.wv-pass-disc{width:clamp(118px,22vh,168px);height:clamp(118px,22vh,168px);border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#17505c,#0b2a32 72%);
+  border:4px solid #f2b33d;box-shadow:0 18px 44px rgba(0,0,0,.4),0 0 0 10px rgba(242,179,61,.14)}
+.wv-pass-disc svg{width:58%;height:58%}
+.wv-pass-disc .ic-eye{fill:none;stroke:#fff6e9;stroke-width:4;stroke-linejoin:round}
+.wv-pass-disc .ic-pupil{fill:#f2b33d}
+.wv-pass-disc .ic-slash{stroke:#ff6b4a;stroke-width:6;stroke-linecap:round}
+/* لوحة القرص */
+body[data-game="wv"] .wv-dial-panel{position:relative;width:min(920px,100%);display:grid;gap:10px;justify-items:center;
+  background:linear-gradient(165deg,#123c46,#0b2a32 70%);border:3px solid rgba(242,179,61,.55);
+  border-radius:26px;padding:clamp(12px,2.4vh,24px) clamp(12px,2.6vw,28px) clamp(14px,2.4vh,22px);
+  box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,233,.14)}
+.wv-dial-panel.is-secret{border-color:#f2b33d;box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 5px rgba(242,179,61,.22)}
+.wv-dial-badge{position:absolute;top:-15px;inset-inline-start:22px;z-index:2;
+  font-weight:900;font-size:clamp(13px,1.9vh,17px);border-radius:999px;padding:.28em 1em;
+  background:#f2b33d;color:#4a3203;border:3px solid #0b2a32}
+.wv-badge-locked{background:#ff6b4a;color:#2a1008}
 .ng-dial-box{width:min(880px,100%);display:grid;gap:6px;justify-items:center}
 .ng-dial{width:100%;height:auto;display:block;touch-action:none}
-.ng-dial .zone{stroke:#0b2a32;stroke-width:2}
+.wv-dial .wv-rim{stroke:#f2b33d;stroke-width:3}
+.wv-dial .wv-face{stroke:#0b2a32;stroke-width:2}
+.wv-dial .wv-guide{fill:none;stroke:rgba(11,42,50,.13);stroke-width:2;stroke-dasharray:3 7}
+.wv-dial .zone{stroke:#fff6e9;stroke-width:2.5}
+.wv-dial .wv-target-line{stroke:#0b2a32;stroke-width:3;stroke-dasharray:7 6;opacity:.65}
+.wv-dial .wv-target-dot{fill:#f2b33d;stroke:#0b2a32;stroke-width:3.5}
+.wv-zone-badge circle{fill:#fff6e9;stroke:#0b2a32;stroke-width:3}
+.wv-zone-badge text{font-size:27px;font-weight:900;fill:#0b2a32;font-family:inherit}
+.wv-dial .wv-tick{stroke:rgba(11,42,50,.5);stroke-width:2.5;stroke-linecap:round}
+.wv-dial .wv-tick-major{stroke:rgba(11,42,50,.82);stroke-width:4}
+.wv-dial .wv-tick-mid{stroke:#92400e;stroke-width:5}
+.wv-needle{transform-origin:300px 300px;transition:transform .24s cubic-bezier(.25,1.35,.45,1);
+  filter:drop-shadow(0 4px 5px rgba(11,42,50,.45))}
+.wv-dial.is-dragging .wv-needle{transition:none}
+.wv-needle-blade{fill:url(#wvNeedle);stroke:#7a1c0d;stroke-width:2;stroke-linejoin:round}
+.wv-needle-tail{fill:#0b2a32}
+.wv-needle-tip{fill:#f2b33d;stroke:#7a1c0d;stroke-width:2.5}
+.wv-dial.is-locked .wv-needle{filter:none}
+.wv-dial .wv-hub-ring{fill:#0b2a32}
+.wv-dial .wv-hub{stroke:#0b2a32;stroke-width:2.5}
+.wv-dial .wv-hub-dot{fill:#0b2a32}
+.wv-dial.is-live{cursor:grab;border-radius:18px}
+.wv-dial.is-live:active{cursor:grabbing}
+.wv-dial.is-live:focus-visible{outline:3px solid #f2b33d;outline-offset:4px;
+  box-shadow:0 0 0 7px rgba(11,42,50,.85)}
+/* الكشف: المناطق تنفتح تباعًا من القلب للطرف، والإبرة تنبض مرة */
+.wv-zone-in{transform-origin:300px 300px;animation:wv-zone-in .55s cubic-bezier(.2,1.2,.4,1) both}
+.wv-z4.wv-zone-in{animation-delay:.05s}
+.wv-z3.wv-zone-in{animation-delay:.22s}
+.wv-z2.wv-zone-in{animation-delay:.4s}
+.wv-zone-badge.wv-zone-in{animation-delay:.55s}
+@keyframes wv-zone-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.wv-needle-in{animation:wv-needle-settle .7s ease both}
+@keyframes wv-needle-settle{0%{filter:drop-shadow(0 0 0 rgba(242,179,61,0))}
+  45%{filter:drop-shadow(0 0 14px rgba(242,179,61,.95))}
+  100%{filter:drop-shadow(0 4px 5px rgba(11,42,50,.45))}}
+/* بطاقتا القطبين تحت طرفي القرص */
+.wv-poles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;justify-self:stretch}
+.wv-pole{display:flex;align-items:center;gap:9px;background:#fff6e9;color:#17323a;
+  border-radius:16px;padding:.5em .85em;font-weight:900;line-height:1.35;
+  font-size:clamp(17px,min(2.8vw,3.2vh),29px);overflow-wrap:anywhere;min-height:56px}
+.wv-pole i{flex:none;width:18px;height:18px;border-radius:50%;border:3px solid #0b2a32}
+.wv-pole-a{border-top:7px solid #177e89;justify-content:flex-start;text-align:start}
+.wv-pole-a i{background:#177e89}
+.wv-pole-b{border-top:7px solid #ff6b4a;justify-content:flex-end;text-align:end;flex-direction:row-reverse}
+.wv-pole-b i{background:#ff6b4a}
 .ng-poles{display:flex;justify-content:space-between;width:100%;gap:12px;
   font-weight:900;font-size:clamp(18px,min(3vw,3.6vh),32px)}
 .ng-poles .pole-r{color:#7dd3d8}.ng-poles .pole-l{color:#ffb4a2}
+.wv-poles .pole-r,.wv-poles .pole-l{color:#17323a}
+/* التلميح والتخمين */
+.wv-clue-banner{display:grid;justify-items:center;gap:4px;width:min(920px,100%);
+  background:#fff6e9;border-radius:20px;padding:clamp(10px,2vh,18px) 18px;
+  box-shadow:0 14px 34px rgba(0,0,0,.35);border-top:7px solid #f2b33d}
+.wv-clue-banner .ng-kicker{color:#92400e}
+.wv-clue-banner .wv-clue-text{color:#17323a}
+.wv-clue-banner .wv-clue-text{font-size:clamp(30px,min(5.4vw,6.4vh),54px)}
+.wv-timer{margin-top:4px}
+body[data-game="wv"] .ng-timer.low{animation:wv-timer-pulse .8s ease-in-out infinite alternate}
+@keyframes wv-timer-pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+.wv-clue-card{gap:10px}
+.wv-clue-input{font-size:clamp(20px,3vh,27px);min-height:60px}
+.wv-word-count{margin:0;font-weight:900;color:#4c6268;font-size:clamp(14px,2vh,18px);min-height:1.4em}
+.wv-word-count.ok{color:#0b6e63}
+.wv-word-count.bad{color:#b4232c}
+.wv-banned{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0}
+.wv-banned span{font-weight:800;font-size:clamp(13px,1.9vh,16px);border-radius:999px;
+  padding:.22em .8em;background:#ffe4ec;color:#b83a5c;border:2px solid #f3c3d2}
+.wv-banned span:first-child{background:#b4232c;color:#fff;border-color:#b4232c}
+.wv-nudges{width:min(920px,100%)}
+body[data-game="wv"] .wv-nudge{min-height:52px;background:rgba(255,246,233,.12)}
+body[data-game="wv"] .wv-nudge-a{border-color:#177e89;box-shadow:inset 0 -5px 0 #177e89}
+body[data-game="wv"] .wv-nudge-b{border-color:#ff6b4a;box-shadow:inset 0 -5px 0 #ff6b4a}
+.wv-ic-inline{width:1.15em;height:1.15em;vertical-align:-.18em}
+.wv-ic-inline .ic-lock-body{fill:#2a1008}
+.wv-ic-inline .ic-lock-shackle{fill:none;stroke:#2a1008;stroke-width:6}
+.wv-ic-inline .ic-lock-dot{fill:#ff6b4a}
+.wv-ic-inline .ic-swap{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+/* تخمين الجهة: زرا قطب بلوني القرص ومكانيهما */
+.wv-side-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(920px,100%)}
+body[data-game="wv"] .wv-side-btn{min-height:72px;overflow-wrap:anywhere}
+body[data-game="wv"] .ng-btn.big.wv-side-a{background:#0b6e63;color:#fff;box-shadow:0 10px 26px rgba(11,110,99,.4)}
+body[data-game="wv"] .ng-btn.big.wv-side-a:hover{background:#095a51}
+body[data-game="wv"] .ng-btn.big.wv-side-b{background:#ff6b4a;color:#2a1008}
+/* الكشف والنهاية */
+.wv-verdict-disc{width:clamp(72px,12vh,108px);height:clamp(72px,12vh,108px);border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#ffd98a,#f2b33d 72%);
+  border:4px solid #0b2a32;box-shadow:0 16px 38px rgba(0,0,0,.4);
+  animation:wv-verdict-pop .55s cubic-bezier(.2,1.5,.4,1) both}
+.wv-verdict-disc svg{width:62%;height:62%}
+@keyframes wv-verdict-pop{from{opacity:0;transform:scale(.5) rotate(-8deg)}to{opacity:1;transform:none}}
+.wv-verdict-disc .ic-ring1{fill:#fff6e9;stroke:#0b2a32;stroke-width:3}
+.wv-verdict-disc .ic-ring2{fill:#ff6b4a}
+.wv-verdict-disc .ic-ring3{fill:#177e89}
+.wv-verdict-disc .ic-flame{fill:#c22e1c}
+.wv-verdict-disc .ic-check{fill:none;stroke:#0b6e63;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.wv-verdict-disc .ic-arc{fill:none;stroke:#0b2a32;stroke-width:5;stroke-linecap:round}
+.wv-verdict-disc .ic-needle{stroke:#c22e1c;stroke-width:5;stroke-linecap:round}
+.wv-verdict-disc .ic-hub{fill:#0b2a32}
+.wv-verdict-disc .ic-wave{fill:none;stroke:#0b6e63;stroke-width:4;stroke-linecap:round}
+.wv-trophy-disc .ic-cup{fill:#fff6e9;stroke:#92400e;stroke-width:3;stroke-linejoin:round}
+.wv-trophy-disc .ic-ear{fill:none;stroke:#92400e;stroke-width:4}
+.wv-trophy-disc .ic-stem,.wv-trophy-disc .ic-base{fill:#92400e}
+.wv-deltas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wv-delta{display:inline-flex;align-items:center;gap:8px;background:#fff6e9;color:#17323a;
+  border-radius:999px;padding:.4em 1.1em;font-weight:900;
+  font-size:clamp(16px,2.5vh,23px);box-shadow:0 8px 20px rgba(0,0,0,.28);
+  animation:wv-verdict-pop .5s ease .35s both}
+.wv-delta b{color:#0b6e63;font-size:1.25em}
+.wv-delta.wv-team-0{border-inline-start:8px solid #1d4ed8}
+.wv-delta.wv-team-1{border-inline-start:8px solid #c2410c}
+.wv-delta-side{animation-delay:.5s}
+body[data-game="wv"] .ng-stand li{font-size:clamp(15px,2.2vh,21px)}
+body[data-game="wv"] .ng-stand-name{max-width:none;flex:0 1 auto}
+body[data-game="wv"] .ng-bar{min-width:36px}
+/* شرح اللعب: شريط مناطق */
+.wv-zone-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.wv-zl{display:grid;place-items:center;min-width:52px;min-height:44px;border-radius:12px;
+  font-weight:900;font-size:20px;color:#0b2a32;border:2.5px solid #0b2a32}
+.wv-zl-2{background:#f2b33d}.wv-zl-3{background:#ff6b4a}.wv-zl-4{background:#177e89;color:#fff}
+.wv-zl-note{font-weight:800;color:#4c6268}
+/* جوال ضيق وشاشات كبيرة/تلفزيون */
+@media (max-width:640px){
+  .wv-scorebar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .wv-score{justify-content:center;font-size:15px;padding:.3em .5em}
+  .wv-turn-tag{display:none}
+  .wv-goal{grid-column:1/-1;justify-self:center;font-size:14px;padding:.2em .9em}
+  .wv-pole{font-size:clamp(15px,4.4vw,19px);min-height:52px;padding:.45em .6em}
+  .wv-side-row{grid-template-columns:1fr}
+  body[data-game="wv"] .wv-side-btn{min-height:60px}
+  .wv-nudges{display:grid;grid-template-columns:1fr auto auto 1fr}
+  body[data-game="wv"] .wv-nudge{padding:.4em .55em;font-size:14px;overflow-wrap:anywhere}
+  .wv-dial-panel{border-radius:20px}
+}
+@media (min-width:1600px){
+  body[data-game="wv"] .ng-wrap{max-width:1400px}
+  body[data-game="wv"] .wv-dial-panel{width:min(1180px,100%)}
+  .wv-clue-banner,.wv-nudges,.wv-side-row{width:min(1180px,100%)}
+  .wv-pole{font-size:34px}
+}
 .ng-clue{font-family:var(--th-text,"Thmanyah Serif Text",serif);font-weight:900;color:#f2b33d;
   font-size:clamp(30px,min(6vw,7vh),58px);margin:0;line-height:1.4;overflow-wrap:anywhere}
 /* مجموعات إجابات / تلميحات */
@@ -125,7 +325,6 @@ body[data-game="wv"] .ng-title .acc{color:#7dd3d8}
 body[data-game="aq"] .ng-title .acc{color:#f2b33d}
 body[data-game="hn"] .ng-title .acc{color:#a7e8d8}
 body[data-game="dc"] .ng-title .acc{color:#ffb4a2}
-body[data-game="wv"] .ng-btn.big{background:#177e89;color:#fff}
 body[data-game="hn"] .ng-btn.big{background:#0b6e63;color:#fff}
 body[data-game="dc"] .ng-btn.big{background:#b83a5c;color:#fff}
 
@@ -137,3 +336,284 @@ body[data-game="dc"] .ng-btn.big{background:#b83a5c;color:#fff}
 .ng-groups .ng-group:nth-child(4),.ng-clues .ng-clue-chip:nth-child(4){animation-delay:.36s}
 .ng-groups .ng-group:nth-child(5),.ng-clues .ng-clue-chip:nth-child(5){animation-delay:.48s}
 .ng-groups .ng-group:nth-child(6),.ng-clues .ng-clue-chip:nth-child(6){animation-delay:.6s}
+
+/* ===== قسم aq «عقلية المجلس» فقط (موجة بصرية 2026-12-25، موثّق في
+   docs/visual-wave/games/aq.md): إصلاح فيض أفقي كان يقصّ البطاقة عند 390
+   (لا box-sizing وعمود شبكة max-content)، بداية مضغوطة بزر بدء لاصق لا
+   يسرق التمرير عند تركيز الريموت، وتوسيع للشاشات الكبيرة. لا يمسّ بقية
+   الألعاب: كل قاعدة مسبوقة بـ body[data-game="aq"]. ===== */
+body[data-game="aq"] *,body[data-game="aq"] *::before,body[data-game="aq"] *::after{box-sizing:border-box}
+body[data-game="aq"] .ng-wrap,body[data-game="aq"] .ng-screen,body[data-game="aq"] .ng-card,body[data-game="aq"] .ng-field,body[data-game="aq"] .ng-names,body[data-game="aq"] .ng-group{grid-template-columns:minmax(0,1fr)}
+body[data-game="aq"] .ng-wrap{padding-top:clamp(68px,9vh,88px);gap:10px}
+body[data-game="aq"] .ng-screen{gap:12px}
+body[data-game="aq"] .aq-mark{width:clamp(96px,16vw,132px);height:auto}
+body[data-game="aq"] .ng-title{font-size:clamp(34px,min(6vw,7vh),60px)}
+body[data-game="aq"] .ng-card{padding:clamp(14px,2.4vh,24px);gap:10px}
+body[data-game="aq"] .ng-names{gap:7px}
+body[data-game="aq"] .ng-avatar{width:44px;height:44px;font-size:20px}
+body[data-game="aq"] .ng-input{min-height:48px;min-width:0}
+html body.g-ng[data-game="aq"][class] .ng-chip{min-height:46px} /* خصوصية أعلى من majlis-theme: button min-height:30px */
+body[data-game="aq"] .ng-err:empty{min-height:0}
+body[data-game="aq"] .ng-groups,body[data-game="aq"] .ng-stand{min-width:0}
+/* زر البدء ثابت أسفل الشاشة (sticky داخل شبكة البطاقة بلا مجال حركة): ظاهر من أول شاشة بلا تمرير قسري عند التركيز */
+body[data-game="aq"] .aq-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));
+  inset-inline:0;margin-inline:auto;width:fit-content;z-index:5;background:rgba(255,246,233,.94);
+  padding:8px;border-radius:999px;box-shadow:0 10px 28px rgba(11,42,50,.35);max-width:calc(100% - 20px)}
+body[data-game="aq"] .ng-card:has(.aq-cta){padding-bottom:104px}
+/* كشف: بطاقات ثابتة لا توحي بالنقر، والفائزة مميزة بلون لا إطار فقط */
+body[data-game="aq"] .ng-group.aq-static{cursor:default}
+body[data-game="aq"] .ng-group.aq-win{background:#fff0cf;outline:3px solid #f2b33d}
+body[data-game="aq"] .aq-plus{background:#0b6e63;color:#fff;border-radius:999px;
+  padding:.05em .65em;font-size:.62em;font-weight:900;vertical-align:middle;white-space:nowrap}
+body[data-game="aq"] .aq-lone{background:#ffe4ec;color:#b83a5c;border-radius:999px;
+  padding:.05em .65em;font-size:.62em;font-weight:900;vertical-align:middle;white-space:nowrap}
+body[data-game="aq"] .ng-group.sel{background:#ffe9d9}
+/* شاشات كبيرة/تلفزيون: محتوى أوسع وأسماء بعمودين بدل عمود ضائع بالمنتصف */
+@media (min-width:1100px){
+  body[data-game="aq"] .ng-card{width:min(940px,100%)}
+  body[data-game="aq"] .ng-card.wide{width:min(1020px,100%)}
+  body[data-game="aq"] .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(780px,100%)}
+  body[data-game="aq"] .ng-groups{width:min(860px,100%)}
+  body[data-game="aq"] .ng-stand{width:min(760px,100%)}
+  body[data-game="aq"] .ng-question{font-size:clamp(34px,min(4vw,6vh),54px);max-width:26em}
+}
+body[data-game="aq"] .ng-card>.ng-input{width:100%}
+body[data-game="aq"] .ng-hero-ic{font-size:clamp(40px,8vh,72px)}
+body[data-game="aq"] .ng-verdict{font-size:clamp(26px,min(6vw,6vh),44px)}
+body[data-game="aq"] .ng-card .ng-verdict{font-size:clamp(22px,5vw,34px)}
+body[data-game="aq"] .ng-stand li{padding:.4em .85em}
+@media (max-width:640px){
+  body[data-game="aq"] .ng-sub{font-size:16px}
+  body[data-game="aq"] .aq-cta .ng-btn.big{padding:.55em 1.3em}
+}
+
+/* «اقتراحات ثم حسم» موجة (متعة 2.08): دبابيس الفريق + شريط المرحلة */
+.wv-pin circle{fill:#f2b33d;stroke:#0b2a32;stroke-width:3}
+.wv-pin text{font-size:20px;font-weight:900;fill:#0b2a32;font-family:inherit}
+.wv-stage{text-align:center}
+
+/* ===== wv إكمال بصري 2026-12-25 (docs/visual-wave/games/wv.md) =====
+   كل قاعدة مسبوقة بـ body[data-game="wv"] أو صنف wv- : لا تمس بقية ألعاب
+   newgames.css. تعالج: فيضًا عموديًا يسرق التمرير ويخفي العنوان/النتيجة
+   تحت التنقل الثابت، قرصًا غير واعٍ بالارتفاع عند 1920، مناطق/إبرة/أقطاب،
+   مرحلتي الاقتراح والحسم، وحركة الكشف. ألوان DESIGN.md فقط. */
+body[data-game="wv"] .ng-wrap{min-height:100dvh;box-sizing:border-box;align-content:center;
+  padding:86px clamp(12px,3vw,36px) calc(18px + env(safe-area-inset-bottom))}
+body[data-game="wv"] .ng-screen{animation:wv-screen-in .26s ease-out backwards} /* لا both: transform باقية تكسر position:fixed لزر البدء */
+@keyframes wv-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body[data-game="wv"] .ng-title .acc{color:#f2b33d}
+body[data-game="wv"] .ng-hint{color:#cfe4e2}
+body[data-game="wv"] .ng-err:empty{min-height:0}
+body[data-game="wv"] .ng-btn{transition:transform .12s ease,background .16s ease}
+body[data-game="wv"] .ng-btn:active{transform:scale(.97)}
+body[data-game="wv"] .ng-chip{transition:background .16s ease,border-color .16s ease}
+/* الرئيسية: مضغوطة، وزر البدء ثابت أسفل الجوال فلا يختفي تحت الطية */
+body[data-game="wv"] .wv-hero{width:clamp(118px,20vw,176px)}
+body[data-game="wv"] .wv-hero .ic-wave{stroke:#a7e8d8}
+body[data-game="wv"] .wv-home .ng-title{font-size:clamp(34px,min(6vw,7vh),62px)}
+body[data-game="wv"] .wv-home .ng-sub{font-size:clamp(15px,min(2.2vw,2.6vh),21px);line-height:1.55}
+body[data-game="wv"] .wv-steps li{font-size:clamp(12.5px,1.8vh,16px);padding:.3em .8em}
+body[data-game="wv"] .wv-setup{gap:9px;padding:clamp(13px,2.2vh,22px)}
+body[data-game="wv"] .wv-setup .ng-field{gap:5px}
+body[data-game="wv"] .wv-setup .ng-label{font-size:clamp(14px,2vh,18px)}
+html body.g-ng[data-game="wv"][class] .ng-chip{min-height:44px;font-size:clamp(14px,2vh,18px);padding:.32em .9em}
+body[data-game="wv"] .wv-setup .ng-input{min-height:48px}
+body[data-game="wv"] .wv-setup .ng-avatar{width:44px;height:44px}
+@media (min-width:1100px){
+  body[data-game="wv"] .wv-setup{width:min(880px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-game="wv"] .wv-setup>.ng-field:first-child,body[data-game="wv"] .wv-setup>.ng-err,
+  body[data-game="wv"] .wv-setup>.wv-cta{grid-column:1/-1}
+  body[data-game="wv"] .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(680px,100%)}
+}
+@media (max-width:760px){
+  body[data-game="wv"] .wv-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));
+    inset-inline:0;margin-inline:auto;width:fit-content;max-width:calc(100% - 16px);z-index:6;
+    background:rgba(11,42,50,.88);padding:7px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  body[data-game="wv"] .wv-setup{padding-bottom:92px}
+  body[data-game="wv"] .wv-cta .ng-btn.big{padding:.5em 1.25em}
+}
+/* شريط نتيجة بسطر واحد حتى بالجوال: الاسم يُختصر لا يلتف سطرين */
+body[data-game="wv"] .wv-scorebar{flex-wrap:nowrap;width:min(920px,100%)}
+body[data-game="wv"] .wv-score{min-width:0}
+body[data-game="wv"] .wv-score-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){
+  body[data-game="wv"] .wv-scorebar{display:flex;gap:6px}
+  body[data-game="wv"] .wv-score{font-size:14px;padding:.28em .55em;gap:6px}
+  body[data-game="wv"] .wv-score .wv-team-dot{width:13px;height:13px}
+  body[data-game="wv"] .wv-goal{font-size:13px;padding:.28em .6em}
+}
+/* لوحة قرص واعية بالارتفاع: لا فيض 1920×1080 ولا تمرير يخفي النتيجة */
+body[data-game="wv"] .wv-dial-panel{width:min(920px,100%,calc((100dvh - 600px)*1.818));min-width:min(320px,100%)}
+body[data-game="wv"] .wv-clue-screen .wv-dial-panel{width:min(780px,100%,max(330px,calc((100dvh - 690px)*1.818)))}
+body[data-game="wv"] .wv-reveal-screen .wv-dial-panel{width:min(860px,100%,calc((100dvh - 620px)*1.818))}
+body[data-game="wv"] .wv-side-screen .wv-dial-panel{width:min(880px,100%,calc((100dvh - 560px)*1.818))}
+@media (max-width:760px){
+  body[data-game="wv"] .wv-dial-panel{width:100%}
+  body[data-game="wv"] .wv-clue-screen .wv-dial-panel{width:min(100%,340px)}
+}
+/* القرص: حلقة مناطق، حدّ داخلي، علامة هدف، إبرة ليلية بهالة ومقبض */
+.wv-dial .wv-ring-in{fill:none;stroke:rgba(11,42,50,.28);stroke-width:2.5}
+.wv-dial .zone{stroke:#0b2a32;stroke-width:3}
+.wv-dial .wv-target-line{stroke:#0b2a32;stroke-width:3.5;stroke-dasharray:3 7;opacity:.8}
+.wv-dial .wv-target-mark{fill:#f2b33d;stroke:#0b2a32;stroke-width:3.5;stroke-linejoin:round}
+.wv-dial .wv-tick-dot{fill:#92400e}
+.wv-dial .wv-end{stroke:#fff6e9;stroke-width:3}
+.wv-dial .wv-end-a{fill:#0b6e63}
+.wv-dial .wv-end-b{fill:#c22e1c}
+.wv-needle-halo{fill:#fff6e9}
+.wv-needle-blade{fill:#0b2a32;stroke:none}
+.wv-needle-grip{fill:#ff6b4a;stroke:#fff6e9;stroke-width:3.5}
+.wv-needle-tip{fill:#f2b33d;stroke:#0b2a32;stroke-width:3}
+.wv-dial.is-live:focus-visible{outline-offset:2px}
+.wv-dial.is-live:focus-visible .wv-needle-grip{stroke:#f2b33d;stroke-width:6}
+.wv-cursor-line{stroke:#0b2a32;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round;opacity:.65}
+.wv-cursor-ring{fill:rgba(242,179,61,.25);stroke:#92400e;stroke-width:4}
+.wv-pin-stem{stroke:#0b2a32;stroke-width:3.5;stroke-linecap:round}
+.wv-pin circle{stroke-width:3.5}
+.wv-pin text{font-size:22px}
+.wv-pin.is-dim{opacity:.45}
+.wv-pin-pop{transform-box:fill-box;transform-origin:center;animation:wv-pin-pop .38s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wv-pin-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+/* الأقطاب: ارتفاع محجوز سطرين، ألوان داكنة مقروءة على الكريمي */
+body[data-game="wv"] .wv-pole{min-height:64px;align-content:center}
+body[data-game="wv"] .wv-pole-a{border-top-color:#0b6e63}
+body[data-game="wv"] .wv-pole-a i{background:#0b6e63}
+body[data-game="wv"] .wv-pole-b{border-top-color:#c22e1c}
+body[data-game="wv"] .wv-pole-b i{background:#c22e1c}
+body[data-game="wv"] .wv-nudge-a{border-color:#0b6e63;box-shadow:inset 0 -5px 0 #0b6e63}
+body[data-game="wv"] .wv-nudge-b{border-color:#c22e1c;box-shadow:inset 0 -5px 0 #c22e1c}
+/* التلميح: بطاقة مضغوطة، ممنوعات وعدّاد بسطرين كحد أقصى */
+body[data-game="wv"] .wv-clue-card{width:min(680px,100%);gap:8px;padding:clamp(13px,2.2vh,22px)}
+body[data-game="wv"] .wv-clue-input{min-height:54px}
+body[data-game="wv"] .wv-word-count{min-height:0}
+body[data-game="wv"] .wv-word-count.bad{color:#c22e1c}
+body[data-game="wv"] .wv-banned span:first-child{background:#c22e1c;border-color:#c22e1c}
+body[data-game="wv"] .wv-clue-screen .ng-kicker{font-size:clamp(14px,2vh,19px)}
+/* التخمين: لافتة تلميح بسطر مدمج + شريط مرحلتين واضح */
+body[data-game="wv"] .wv-clue-banner{grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  justify-items:stretch;text-align:center;padding:clamp(8px,1.6vh,14px) 16px;column-gap:12px}
+body[data-game="wv"] .wv-clue-banner .ng-kicker{grid-column:1}
+body[data-game="wv"] .wv-clue-banner .wv-clue-text{grid-column:1;font-size:clamp(26px,min(4.6vw,5.4vh),44px);line-height:1.3}
+body[data-game="wv"] .wv-clue-banner .wv-timer{grid-column:2;grid-row:1/3;margin:0;align-self:center}
+body[data-game="wv"] .wv-stagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;width:min(920px,100%)}
+.wv-stage-pill{display:inline-flex;align-items:center;gap:7px;border:2px solid rgba(255,246,233,.35);
+  color:#cfe4e2;border-radius:999px;padding:.28em .95em;font-weight:900;font-size:clamp(14px,2vh,18px);opacity:.75}
+.wv-stage-pill b{display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;
+  background:rgba(255,246,233,.18);color:#fff6e9}
+.wv-stage-pill.is-on{background:#f2b33d;border-color:#f2b33d;color:#4a3203;opacity:1;box-shadow:0 8px 22px rgba(242,179,61,.35)}
+.wv-stage-pill.is-on b{background:#0b2a32;color:#f2b33d}
+.wv-stage-pill.is-done{opacity:.95;border-color:#0b6e63;color:#a7e8d8}
+.wv-stage-pill.is-done b{background:#0b6e63;color:#fff}
+.wv-stage-arrow{color:#f2b33d;font-weight:900}
+.wv-stage-note{flex-basis:100%;text-align:center;color:#fff6e9;font-weight:800;font-size:clamp(14px,2vh,18px)}
+body[data-game="wv"] .wv-nudges{display:grid;grid-template-columns:1.35fr .8fr .8fr 1.35fr;gap:8px}
+body[data-game="wv"] .wv-nudge{min-height:56px;overflow-wrap:anywhere;line-height:1.3}
+body[data-game="wv"] #pin-count{margin:0}
+/* الجهة والكشف */
+body[data-game="wv"] .wv-side-screen .wv-clue-text{font-size:clamp(26px,min(5vw,6vh),46px)}
+body[data-game="wv"] .wv-reveal-head{display:flex;align-items:center;gap:16px;justify-content:center;max-width:100%}
+body[data-game="wv"] .wv-reveal-head .wv-verdict-disc{flex:none;width:clamp(62px,10vh,92px);height:clamp(62px,10vh,92px)}
+body[data-game="wv"] .wv-reveal-words{display:grid;gap:2px;justify-items:start;text-align:start;min-width:0}
+body[data-game="wv"] .wv-reveal-words .wv-verdict{font-size:clamp(27px,min(5vw,6vh),50px)}
+body[data-game="wv"] .wv-reveal-words .wv-clue-text{font-size:clamp(22px,min(4vw,4.6vh),38px)}
+body[data-game="wv"] .wv-pts-0 .wv-dial-panel{animation:wv-miss-shake .4s ease .45s both}
+@keyframes wv-miss-shake{0%,100%{transform:none}25%{transform:translateX(5px)}55%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.wv-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.wv-confetti i{position:absolute;top:-4vh;inset-inline-start:var(--x);width:11px;height:17px;border-radius:3px;
+  background:#f2b33d;animation:wv-confetti-fall 1.5s ease-in var(--d) both}
+.wv-confetti i:nth-child(3n){background:#ff6b4a}
+.wv-confetti i:nth-child(3n+1){background:#177e89}
+.wv-confetti i:nth-child(4n){background:#fff6e9}
+@keyframes wv-confetti-fall{to{transform:translateY(112vh) rotate(calc(var(--r) + 540deg));opacity:.15}}
+/* شرح اللعب: قرص مثال بدل شريط أرقام */
+body[data-game="wv"] .wv-how-dial{margin:0;display:grid;gap:6px;justify-items:center;width:min(540px,100%)}
+body[data-game="wv"] .wv-how-dial figcaption{font-weight:800;color:#4c6268;font-size:clamp(13px,1.9vh,16px);text-align:center}
+body[data-game="wv"] .ng-rules b{color:#c22e1c}
+body[data-game="wv"] .wv-zl-4{background:#c22e1c}
+/* تمرير وفوز: توسيط فعلي بدل فراغ سفلي */
+body[data-game="wv"] .wv-pass,body[data-game="wv"] .wv-over-screen{padding-top:0}
+body[data-game="wv"] .wv-over-screen .ng-stand li{border-inline-start:8px solid #177e89}
+body[data-game="wv"] .wv-over-screen .ng-stand li.top{border-inline-start-color:#f2b33d}
+/* تلفزيون/شاشات كبيرة: أهداف وخطوط أكبر مع بقاء الارتفاع داخل 1080 */
+@media (min-width:1600px){
+  body[data-game="wv"] .ng-wrap{max-width:1400px}
+  body[data-game="wv"] .wv-dial-panel{width:min(980px,100%,calc((100dvh - 600px)*1.818))}
+  body[data-game="wv"] .wv-clue-screen .wv-dial-panel{width:min(800px,100%,max(330px,calc((100dvh - 690px)*1.818)))}
+  body[data-game="wv"] .wv-pole{font-size:30px;min-height:72px}
+  body[data-game="wv"] .ng-btn.big{min-height:68px}
+  body[data-game="wv"] .wv-nudge{min-height:62px;font-size:19px}
+  body[data-game="wv"] .wv-stage-note,body[data-game="wv"] .wv-stage-pill{font-size:19px}
+  body[data-game="wv"] .wv-score{font-size:21px}
+}
+/* wv جولة ثانية: شارات متدرجة الأنصاف، لافتة سطر واحد، شرح بعمودين */
+body[data-game="wv"] .ng-screen{gap:12px}
+.wv-zone-badge text{font-size:25px}
+.wv-pin.is-dim{opacity:.3}
+body[data-game="wv"] .wv-clue-line{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 12px}
+body[data-game="wv"] .wv-clue-banner .wv-timer{background:#0b2a32;border-color:#f2b33d;color:#fff6e9}
+body[data-game="wv"] .wv-clue-banner .ng-timer.low{color:#ff6b4a;border-color:#ff6b4a}
+body[data-game="wv"] .wv-nudge{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wv-chev{flex:none}
+.wv-chev path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:761px){
+  body[data-game="wv"] .wv-stage-note{flex-basis:auto}
+  body[data-game="wv"] .wv-clue-banner{padding:10px 18px}
+}
+@media (min-width:1100px){
+  body[data-game="wv"] .ng-card.wide{width:min(1120px,100%);grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center}
+  body[data-game="wv"] .ng-card.wide>.ng-btn{grid-column:1/-1;justify-self:center}
+  body[data-game="wv"] .ng-rules{font-size:clamp(16px,2.2vh,20px)}
+}
+@media (max-width:760px){
+  body[data-game="wv"] .wv-clue-card{gap:6px;padding:12px 14px}
+  body[data-game="wv"] .wv-clue-card .ng-label{font-size:15px}
+  body[data-game="wv"] .wv-banned{gap:5px}
+  body[data-game="wv"] .wv-banned span{font-size:12px;padding:.16em .55em}
+  body[data-game="wv"] .wv-clue-card .ng-btn.big{min-height:52px}
+}
+/* wv: أولوية أعلى من alaab-theme (يُحمَّل أخيرًا) لشبكة الإعداد بعمودين */
+@media (min-width:1100px){
+  body.g-ng[data-game="wv"] .wv-setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.g-ng[data-game="wv"] .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(680px,100%);max-width:680px}
+}
+body[data-game="wv"] .wv-nudge{white-space:nowrap}
+body[data-game="wv"] .wv-nudge-a,body[data-game="wv"] .wv-nudge-b{white-space:normal}
+@media (max-width:760px){
+  body[data-game="wv"] .wv-nudge{font-size:13.5px;padding:.35em .45em;min-height:52px}
+}
+@media (max-width:760px){
+  body[data-game="wv"] .wv-hero{width:96px}
+  body[data-game="wv"] .wv-home .ng-title{font-size:33px}
+  body[data-game="wv"] .wv-steps{gap:6px}
+  body[data-game="wv"] .wv-steps li{font-size:12.5px;padding:.26em .65em}
+  body[data-game="wv"] .wv-setup{gap:7px}
+  body[data-game="wv"] .wv-setup .ng-input{min-height:46px}
+}
+
+/* ===== wv جولة أخيرة 2026-12-25 (docs/visual-final/wave.md) =====
+   كل قاعدة مقيّدة بـ body[data-game="wv"] أو صنف wv- : لا تمس بقية الألعاب.
+   أصلحت: انكماش بطاقتي القطبين (قاعدة .ng-poles العامة اللاحقة كانت تلغي
+   شبكة .wv-poles)، فقدان مكانية زري الجهة بالجوال، تغطية CTA لزر الصوت،
+   قرص الشرح تحت الطية بالجوال، واختلاف عرض اللافتة/التحريك عن لوحة القرص بالتلفزيون. */
+body[data-game="wv"] .wv-poles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+body[data-game="wv"] .wv-pole{width:100%}
+.wv-dial .wv-spoke{stroke:rgba(11,42,50,.10);stroke-width:2.5;stroke-linecap:round}
+.wv-dial .wv-guide{stroke:rgba(11,42,50,.20)}
+.wv-zone-badge text{font-size:22px}
+.wv-pin text{font-size:19px}
+body[data-game="wv"] .wv-nudges{align-items:stretch}
+body[data-game="wv"] .wv-nudge{height:100%}
+@media (max-width:760px){
+  /* زرا الجهة يبقيان يمينًا/يسارًا كالقطبين حتى بالجوال */
+  body[data-game="wv"] .wv-side-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-game="wv"] .wv-side-btn{min-height:64px;font-size:17px;padding:.5em .6em;line-height:1.35}
+  /* شريط البدء لا يغطي زر الصوت العائم أسفل اليسار */
+  body[data-game="wv"] .wv-cta{max-width:calc(100% - 88px)}
+  /* قرص الشرح أولًا بالجوال: المثال قبل القواعد الطويلة */
+  body[data-game="wv"] .wv-how-dial{order:-1;width:min(430px,100%)}
+}
+@media (min-width:1600px){
+  /* اللافتة وصف التحريك بنفس عرض لوحة القرص تمامًا */
+  body[data-game="wv"] .wv-clue-banner,body[data-game="wv"] .wv-nudges,body[data-game="wv"] .wv-stagebar{
+    width:min(980px,100%,calc((100dvh - 600px)*1.818))}
+}

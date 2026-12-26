@@ -16,8 +16,25 @@
   function who(s, h) { return '<div class="who">' + s.players.map(function (p) { return '<span class="fd-w">' + h.avatar(p, s.ans[p.id] ? " done" : "") + "</span>"; }).join("") + "</div>"; }
   /* عنصر الفيديو يبقى حي بين إعادة الرسم (render يستبدل innerHTML) — ينقل لـ#whv بعد كل رسم */
   var vid = { key: "", el: null };
+  function escA(x) { return String(x || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
   function vbox(it, s, mode) {
-    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '"' + (it.img2 && (it.h2 || mode === "rev") ? ' data-two="1"' : "") + ' data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '">' + (it.photo ? '<img class="wh-img" src="' + (it.img || "") + '" alt="صورة من مكان حقيقي" decoding="async">' + (it.img2 && (it.h2 || mode === "rev") ? '<img class="wh-img wh-img2" src="' + it.img2 + '" alt="صورة ثانية من نفس الدولة"><span class="wh-new2">📸 صورة ثانية من نفس الدولة</span>' : "") : "") + '<div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
+    return '<div class="wh-vbox" id="whv" data-wh="' + mode + '"' + (it.img2 && (it.h2 || mode === "rev") ? ' data-two="1"' : "") + ' data-key="' + s.gi + "." + s.ri + "." + (it.id || "") + '" data-src="' + (it.vid || "") + '" data-poster="' + (it.img || "") + '" data-lim="' + (it.lim || 0) + '" data-nomove="' + (it.nomove ? 1 : 0) + '">' + (it.photo ? '<img class="wh-img" src="' + (it.img || "") + '" alt="' + escA(it.desc || "صورة من مكان حقيقي") + '" decoding="async">' + (it.img2 && (it.h2 || mode === "rev") ? '<img class="wh-img wh-img2" src="' + it.img2 + '" alt="' + escA(it.desc2 || "صورة ثانية من نفس الدولة") + '"><span class="wh-new2">📸 صورة ثانية من نفس الدولة</span>' : "") : "") + '<div class="wh-over" aria-live="polite"><span>⏱</span><b>خلص المقطع</b><small>خمّنوا الحين!</small></div></div>';
+  }
+  /* خطأ تحميل الفيديو: البوستر صورة حقيقية من نفس المشهد — نعرضه بدل صندوق فارغ، فتستمر الجولة */
+  function showPoster(box, v) {
+    if (!box) return;
+    if (v && v.parentNode === box) box.removeChild(v);
+    if (box.querySelector(".wh-poster-fallback")) return;
+    var poster = box.getAttribute("data-poster");
+    if (!poster) { box.classList.add("bad"); return; }
+    box.classList.remove("bad");
+    var img = document.createElement("img");
+    img.className = "wh-img wh-poster-fallback"; img.src = poster;
+    img.alt = "صورة من مكان حقيقي"; img.decoding = "async";
+    var note = document.createElement("span");
+    note.textContent = "📷 تعذّر تشغيل المقطع — خمّنوا من الصورة";
+    note.setAttribute("style", "position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(11,18,32,.82);color:#fff;padding:6px 12px;border-radius:999px;font-weight:800;font-size:clamp(12px,1.6vw,18px)");
+    box.insertBefore(note, box.firstChild); box.insertBefore(img, box.firstChild);
   }
   function mount() {
     var box = document.getElementById("whv");
@@ -30,10 +47,12 @@
       v.poster = box.getAttribute("data-poster"); v.src = box.getAttribute("data-src"); v.loop = !(lim || nm);
       v.addEventListener("timeupdate", function () { if (v._play && lim && v.currentTime >= lim) { v.pause(); setOver(v, true); } });
       v.addEventListener("ended", function () { if (v._play && (lim || nm)) setOver(v, !!lim); });
-      v.addEventListener("error", function () { var b = v.parentNode; if (b) b.classList.add("bad"); });
+      v.addEventListener("error", function () { v._bad = true; showPoster(v.parentNode, v); });
       v._play = mode === "play"; vid = { key: key, el: v };
     }
-    var el = vid.el; if (el.parentNode !== box) box.insertBefore(el, box.firstChild);
+    var el = vid.el;
+    if (el._bad) { showPoster(box, el); return; }
+    if (el.parentNode !== box) box.insertBefore(el, box.firstChild);
     if (mode === "rev") { el._play = false; el.loop = true; setOver(el, false); if (el.ended || el._ov) el.currentTime = 0; }
     else setOver(el, !!el._ov);
     var pr = el.play && el.paused && !(el._ov) ? el.play() : null; if (pr && pr.catch) pr.catch(function () {});

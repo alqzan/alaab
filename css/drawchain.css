@@ -1,0 +1,123 @@
+/* «رسمة تتناقل» — تحسينات خاصة باللعبة فوق هوية «ألعاب» (DESIGN.md).
+   تُحمَّل بعد alaab-theme.css. كل القواعد مقيدة بـ body[data-game="dc"]
+   حتى لا تتسرب لبقية ألعاب ng-common. */
+body[data-game="dc"] *, body[data-game="dc"] *::before, body[data-game="dc"] *::after {
+  box-sizing: border-box; /* newgames.css بلا box-sizing: البطاقة 100%+حشوة كانت تفيض وتُقصّ على الجوال */
+}
+/* (quality4) تمركز عمودي لشاشات الكشف/التمرير القصيرة بدل فراغ سفلي */
+body[data-game="dc"] .ng-wrap { min-height: 100dvh; align-content: center; }
+body[data-game="dc"] .ng-title .acc { color: #ff8a70; }
+body[data-game="dc"] .ng-btn.small { min-height: 44px; } /* كانت 43px على الشاشات الكبيرة */
+
+/* بطل الرئيسية: رسم SVG أصلي بدل إيموجي مهيمن (DESIGN.md) */
+.dc-hero { width: clamp(150px, 34vw, 230px); height: auto; display: block; }
+.dc-flow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center;
+  font-weight: 900; color: #cfe4e2; font-size: clamp(14px, 2.1vh, 18px); margin: 0; }
+.dc-flow b { background: rgba(255,246,233,.12); border: 2px solid rgba(255,246,233,.35);
+  border-radius: 999px; padding: .18em .8em; color: #fff6e9; }
+.dc-flow i { font-style: normal; color: #f2b33d; }
+
+/* تقدم السلاسل/البذور */
+.dc-progress { width: min(520px, 100%); height: 12px; border-radius: 999px;
+  background: rgba(255,246,233,.16); overflow: hidden; }
+.dc-progress i { display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #177e89, #f2b33d); transition: width .35s ease; }
+.dc-step-note { margin: 0; font-weight: 800; color: #a8c8c6; font-size: clamp(14px, 2vh, 17px); }
+
+/* أدوات الرسم: صف ألوان مستقل (٧ ألوان × ٤٤px تدخل ٣٩٠) وصف فرشاة/تراجع */
+.dc-tools { display: grid; gap: 8px; justify-items: center; width: 100%; }
+.dc-tools .ng-tools { gap: 6px; }
+.dc-dot { display: inline-block; border-radius: 50%; background: currentColor;
+  vertical-align: middle; margin-inline-end: .45em; }
+.dc-dot.s { width: 6px; height: 6px; } .dc-dot.m { width: 11px; height: 11px; }
+.dc-dot.l { width: 17px; height: 17px; }
+body[data-game="dc"] .ng-timer { background-repeat: no-repeat; background-position: right center;
+  background-image: linear-gradient(90deg, rgba(242,179,61,.45), rgba(242,179,61,.45));
+  background-size: 100% 100%; transition: background-size .3s linear; }
+
+/* الكشف: العبارة فقاعة كريمية، والخطوات موصولة بسهم */
+.dc-step-text { background: #fff6e9; border-radius: 18px; padding: 12px 22px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.28); max-width: min(640px, 100%); }
+.dc-step-text .ng-clue { color: #17323a; font-size: clamp(26px, min(5.4vw, 6vh), 46px); }
+body[data-game="dc"] .ng-chain-step + .ng-chain-step::before {
+  content: "↓"; color: #f2b33d; font-weight: 900; font-size: 26px; line-height: 1; }
+body[data-game="dc"] .ng-chain-step .who { background: rgba(255,246,233,.12);
+  border: 2px solid rgba(255,246,233,.3); border-radius: 999px; padding: .12em .9em; }
+@keyframes dc-pop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.dc-latest { animation: dc-pop .45s ease both; }
+
+/* تصويت أدق رسم: شبكة عمودين للمقارنة بدل عمود عملاق (٢١٦٦px على ٣٩٠) */
+body[data-game="dc"] .ng-vote-grid.dc-vote-imgs { grid-template-columns: 1fr 1fr; width: min(880px, 100%); }
+body[data-game="dc"] .dc-vote-imgs .ng-vote { padding: 8px; font-size: clamp(13px, 2vh, 17px); line-height: 1.5; }
+body[data-game="dc"] .dc-vote-imgs .ng-vote img { border-radius: 10px; margin-bottom: 6px; }
+@media (max-width: 340px) {
+  body[data-game="dc"] .ng-vote-grid.dc-vote-imgs { grid-template-columns: 1fr; }
+}
+
+/* جوال: إعداد أدمج حتى يظهر العنوان وبداية البطاقة دون قفزة تمرير */
+@media (max-width: 640px) {
+  body[data-game="dc"] .ng-wrap { padding-top: 58px; }
+  body[data-game="dc"] .ng-card { padding: 16px 14px; }
+  body[data-game="dc"] .ng-input { min-height: 48px; }
+  body[data-game="dc"] .dc-hero { width: 132px; }
+}
+
+/* شاشة كبيرة/تلفزيون: أسماء بعمودين ولوحة رسم تستغل الارتفاع دون تمرير */
+@media (min-width: 1100px) {
+  body[data-game="dc"] .ng-card { width: min(880px, 100%); }
+  body[data-game="dc"] .ng-names { width: min(720px, 100%); grid-template-columns: 1fr 1fr; }
+  body[data-game="dc"] .ng-names > .ng-btn { grid-column: 1 / -1; justify-self: center; }
+  body[data-game="dc"] .ng-canvas-box {
+    width: min(920px, 100%, calc((100dvh - 360px) * 1.3333)); }
+  body[data-game="dc"] .ng-chain-img { width: min(760px, 100%); }
+  body[data-game="dc"] .ng-vote-grid { width: min(880px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-game="dc"] .dc-latest { animation: none; }
+  body[data-game="dc"] .dc-progress i { transition: none; }
+}
+/* شبكة ng-screen بلا عمود مقيد: مسارها يتمدد لمحتوى الأسماء (480px) فيفيض
+   على الجوال وتُقصّ البطاقة من اليسار رغم box-sizing */
+body[data-game="dc"] .ng-wrap, body[data-game="dc"] .ng-screen {
+  grid-template-columns: minmax(0, 1fr); }
+body[data-game="dc"] .ng-card, body[data-game="dc"] .ng-names,
+body[data-game="dc"] .ng-field, body[data-game="dc"] .ng-row { max-width: 100%; min-width: 0; }
+body[data-game="dc"] .ng-names { grid-template-columns: minmax(0, 1fr); }
+body[data-game="dc"] .ng-name-row { min-width: 0; }
+@media (min-width: 1100px) {
+  body[data-game="dc"] .ng-names { grid-template-columns: 1fr 1fr; }
+}
+/* ملاحظات لقطات «بعد»: تباين التلميح داخل البطاقة، حقل التخمين داخل الحشوة،
+   أزرار صغيرة ≥44 فعليًا على 1920، ولوحة رسم تدخل ارتفاع الشاشة الكبيرة */
+body[data-game="dc"] .ng-card .dc-step-note { color: #4c6268; }
+body[data-game="dc"] .ng-card { grid-template-columns: minmax(0, 1fr); }
+body[data-game="dc"] .ng-card .ng-input { width: 100%; }
+body[data-game="dc"] .ng-btn.small { min-height: 46px; }
+@media (min-width: 1100px) {
+  body[data-game="dc"] .ng-wrap { padding-top: 72px; }
+  body[data-game="dc"] .ng-canvas-box {
+    width: min(920px, 100%, calc((100dvh - 470px) * 1.3333)); }
+}
+@media (min-width: 1100px) {
+  /* صف أدوات واحد على الكبير حتى تدخل شاشة الرسم 1080 دون zoom تصغير majlis.js */
+  body[data-game="dc"] .dc-tools { display: flex; flex-wrap: wrap; justify-content: center; }
+  body[data-game="dc"] .ng-canvas-box {
+    width: min(920px, 100%, calc((100dvh - 500px) * 1.3333)); }
+}
+@media (min-width: 1100px) {
+  /* رئيسية تدخل 1080 حتى لا يصغّر majlis.js الشاشة كلها بـzoom */
+  body[data-game="dc"] .ng-wrap { padding-top: 64px; gap: 12px; }
+  body[data-game="dc"] .ng-screen { gap: 12px; }
+  body[data-game="dc"] .dc-hero { width: 168px; }
+  body[data-game="dc"] .ng-card { padding: 20px 26px; gap: 10px; }
+  body[data-game="dc"] .ng-input { min-height: 48px; }
+}
+
+/* visual-final group-d: أدوات/شرائح 41-43px فعليًا بعد zoom، وانتقال شاشة
+   (كان dc-pop للكشف فقط) */
+body[data-game="dc"] .ng-chip,body[data-game="dc"] .ng-btn.small{min-height:48px!important}
+@keyframes dc-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body[data-game="dc"] .ng-screen{animation:dc-screen-in .26s ease-out backwards}
+body[data-game="dc"] .ng-btn{transition:transform .12s ease,background .16s ease}
+body[data-game="dc"] .ng-btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){body[data-game="dc"] .ng-screen{animation:none}body[data-game="dc"] .ng-btn{transition:none}}

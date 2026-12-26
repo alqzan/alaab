@@ -48,7 +48,8 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 /* ---------- سرعة البديهة ---------- */
 .jw-qh { display: flex; align-items: center; gap: clamp(8px, 1.2vw, 20px); justify-content: center; flex-wrap: wrap; }
 .jw-stg { font-weight:900; background: var(--yellow); border: var(--line); border-radius: 999px; padding: .1em .8em; font-size: clamp(14px, min(1.2vw, 2.2vh), 26px); }
-.jw-grid { --cell: min(calc((100vh - clamp(330px, 46vh, 540px)) / var(--rows)), calc((100% - 80px) / var(--cols) / 1.6), 190px); display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); gap: clamp(6px, 1vh, 14px); }
+/* (visual-wave) 100vw لا 100%: الحاوية flex بعرض محتواها، فالنسبة كانت دائرية وتنهار الشبكة لنقاط */
+.jw-quick .jw-grid { --cell: min(calc((100vh - clamp(330px, 46vh, 540px)) / var(--rows)), calc((100vw - 80px) / var(--cols) / 1.6), 210px); display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); gap: clamp(6px, 1vh, 14px); }
 .jw-c { width: var(--cell); aspect-ratio: 1; background: #fff; border: var(--line); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); display: grid; place-items: center; transition: opacity .3s, transform .3s; }
 .jw-c svg, .pcell svg { width: 86%; height: 86%; }
 .jw-c.ok { background: var(--mint); transform: scale(1.08); box-shadow: 0 0 0 6px var(--green), 6px 6px 0 var(--ink); }
@@ -195,6 +196,9 @@ body.g-jw { --violet: #0f766e; --violet-2: #14b8a6; --deep: #134e4a; --soft: #e6
 .jw-yrng:focus-visible, .jw-yv input:focus-visible { outline: 5px solid var(--yellow); outline-offset: 3px; }
 .jw-ylim { display: flex; justify-content: space-between; margin: -.4em 0 0; font-weight:900; color: var(--muted); font-size: clamp(12px, min(1vw, 1.9vh), 22px); }
 .jw-yerr { margin: 0; min-height: 1.2em; color: #b91c1c; font-weight:900; font-size: clamp(13px, min(1.1vw, 2vh), 24px); }
+.jw-yopts { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.jw-yopts-t { font-weight: 900; color: var(--muted); font-size: clamp(13px, min(1.1vw, 2vh), 24px); }
+.jw-yopt.on { outline: 4px solid var(--yellow); outline-offset: 2px; }
 .jw-ypn .jw-ts { justify-content: center; }
 .jw-tchip.now { outline: 4px solid var(--yellow); }
 .jw-ypre { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
@@ -388,6 +392,7 @@ body.phone .pfs { border: 2px solid #0003; background: #fff; border-radius: 10px
 .fd-ing { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .fd-ing li { background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: .1em .75em; font-weight:900; font-size: clamp(14px, min(1.3vw, 2.4vh), 28px); }
 .fd-desc { margin: 0; font-weight: 700; font-size: clamp(14px, min(1.25vw, 2.3vh), 26px); line-height: 1.5; }
+.fd-warn { margin: 0; font-weight: 800; color: #b45309; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45); border-radius: 10px; padding: .35em .6em; font-size: var(--fdk); line-height: 1.5; }
 .fd-tip { margin: 0; color: var(--muted); font-weight: 700; font-size: var(--fdk); }
 .fd-w { display: inline-flex; flex-direction: column; align-items: center; }
 .fd-pip { letter-spacing: .15em; font-size: .85em; color: var(--ink); opacity: .7; }
@@ -581,6 +586,10 @@ html[data-mode="dark"] .srow.jw-srow { background-color: var(--dk-card-2, #2a211
 .pyv b { font-family: var(--body); font-variant-numeric: lining-nums tabular-nums; font-weight: 900; font-size: 44px; min-width: 2.6em; text-align: center; }
 .pyv .btn { padding: .5em .6em; min-width: 3em; }
 .pyr { width: 100%; height: 40px; accent-color: #0f766e; }
+.pyopts { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pyopts-t { font-weight: 900; color: var(--muted); }
+.pyopt { min-width: 3.4em; min-height: 44px; }
+.pyopt.on { outline: 4px solid var(--yellow); outline-offset: 2px; }
 /* (1.29) جدول النهاية بالجوال */
 .pgt-w { margin-top: 12px; overflow-x: auto; }
 .pgt { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: var(--line); border-radius: 14px; overflow: hidden; font-weight:900; font-size: 14px; }
@@ -807,3 +816,43 @@ html:root body .jw-solo .lfoot .btn.mj-cta { flex: 1 1 100%; width: 100%; max-wi
 .jw-land, .jw-land2 { stroke-linejoin: round; stroke-linecap: round; shape-rendering: geometricPrecision; }
 /* (1.73) الداكن: سطر الفئة فوق السؤال وتلميحات الجوال كانت غامقة على غامق (majlis-dark.css يعتبر .kicker شارة صفرا) */
 html[data-mode="dark"] .nc-pts:not(.z) { color: #8fdcb1 !important; } html[data-mode="dark"] #app .kicker { color: #e2d4b8 !important; } html[data-mode="dark"] body.phone .hint2 { color: #cdb894 !important; }
+
+/* (visual-wave) ردهة الجوال: QR أصغر وزر البدء كامل فوق الحافة — كان مقصوصًا عند 390×844 */
+@media (max-width: 900px) {
+  .jw-lobby.jw-solo { padding: 10px 12px 14px; gap: 10px; }
+  .jw-2r .jw-join { padding: 10px 12px; gap: 6px; }
+  .jw-2r .qr { width: min(44vw, 168px); }
+  .jw-2r .codebig { font-size: 30px; }
+  .jw-2r .howjoin, .jw-2r .net { font-size: 12px; line-height: 1.5; margin: 0; }
+  .jw-solo .plist .empty { font-size: 17px; margin: 6px auto; }
+  html:root body .jw-2r .lfoot .btn.mj-cta { min-height: 56px; }
+  .jw-2r .lfoot .chips { justify-content: center; }
+}
+/* (visual-wave) شريط ألعاب الجلسة بالردهة: يشرح وش بيتلعب ويملأ فراغ بطاقة اللاعبين */
+.jw-lobby-games { flex: none; margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.jw-lobby-games li { display: inline-flex; align-items: center; gap: .35em; background: var(--soft); border: 2px solid var(--ink); border-bottom: 5px solid var(--g); border-radius: 999px; padding: .12em .7em; font-weight: 900; font-size: clamp(12px, min(1vw, 1.9vh), 20px); }
+.jw-lobby-games li i { font-style: normal; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--ink); color: #fff; font-size: .72em; }
+/* (visual-wave) أزرار المقدّم وإعادة الترتيب بأهداف لمس/ريموت أكبر على الشاشات الكبيرة */
+@media (min-width: 1600px) { .hostbar .btn.sm { min-height: 60px; font-size: 22px; padding-inline: 1.1em; } }
+.modal .jw-ib { min-width: 44px; min-height: 44px; }
+
+/* (visual-final group-a) لمّة: تباين نص الدخول على بطاقة بيضاء + أهداف لمس + زر بدء بلا تمدد */
+body.g-jw .jw-join .howjoin, body.g-jw .jw-join .net { color: #17323a; }
+body.g-jw .jw-ib { min-width: 44px; min-height: 44px; }
+body.g-jw #jw-tvname { min-height: 44px; }
+body.g-jw .psug .pchip { min-height: 44px; }
+body.g-jw .jw-yopt { min-height: 48px; padding-inline: 1em; }
+body.g-jw .jw-plan .lfoot { align-items: center; }
+body.g-jw .jw-plan .lfoot .chips { justify-content: center; }
+body.g-jw .jw-plan .lfoot .btn.mj-cta { width: min(720px, 100%); margin-inline: auto; }
+@media (max-width: 560px) {
+  body.g-jw:not(.phone) .screen { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+/* (visual-final group-a) جوال لمّة: أهداف سنة الصورة وخياراتها القريبة وتباينها */
+body.g-jw.phone .pfs { min-width: 44px; min-height: 44px; }
+body.g-jw.phone .pyv .btn { min-width: 44px; min-height: 44px; }
+body.g-jw.phone #pyr { height: 44px; }
+body.g-jw.phone .pyopts-t, body.g-jw.phone .jw-ylim { color: #fff6e9; }
+body.g-jw.phone #wsh-phone-note { margin-inline: 60px 8px; }
+body.g-jw.phone input#pyr { height: 44px !important; min-height: 44px; }
+body.g-jw a[href*="credits"] { display: inline-flex; align-items: center; min-height: 44px; }

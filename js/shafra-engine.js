@@ -38,13 +38,36 @@
 
   /* ---------------- الكلمات ---------------- */
   function clash(a, b, syn) { return !!TX.related(a.n, b.n) || (syn || []).some(function (g) { return g.indexOf(a.w) >= 0 && g.indexOf(b.w) >= 0; }); }
-  /* 25 كلمة ما انلعبت بهالغرفة؛ لما تخلص الحزمة نبدأ من جديد. used يتحدّث بمكانه */
+  /* 25 كلمة ما انلعبت بهالغرفة؛ لما تخلص الحزمة نبدأ من جديد. used يتحدّث بمكانه.
+   * ترتيب الحزم دلالي (دفعات: حيوانات، طبيعة، مهن…) فاللوحة تُبذر بنحو ٤ مجموعات قرب
+   * (كلمات متجاورة بالحزمة) حتى توجد روابط تلميح حقيقية، وباقيها عشوائي من كل الحزمة:
+   * لا لوحة كلها بعيدة فلا يرتبط شي، ولا كلها فئة وحدة فيصير التلميح اسم الفئة.
+   * منع التصادم (مترادف/جذر/مفرد وجمع) يبقى كما هو فوق البذور والعشوائي معًا. */
   function pick(pool, used, syn) {
     var out = [], seen = {}, all = pool.filter(function (w) { if (seen[w] || w.length > MAXLEN || /\s/.test(w)) return false; seen[w] = 1; return true; }), u = {};
     used.forEach(function (w) { u[w] = 1; });
-    function take(list) { shuffle(list).forEach(function (w) { if (out.length >= 25) return; var o = { w: w, n: TX.norm(w) }; if (!out.some(function (x) { return x.w === w || clash(o, x, syn); })) out.push(o); }); }
-    take(all.filter(function (w) { return !u[w]; }));
-    if (out.length < 25) { used.length = 0; take(all.slice()); }
+    function tryAdd(w) {
+      if (out.length >= 25) return false;
+      var o = { w: w, n: TX.norm(w) };
+      if (out.some(function (x) { return x.w === w || clash(o, x, syn); })) return false;
+      out.push(o); return true;
+    }
+    function take(list) {
+      var fresh = list.filter(function (w) { return !u[w]; });
+      /* بذور القرب: مرساة عشوائية ثم جيرانها بترتيب الحزمة (نافذة ١٢) */
+      var pos = {}; fresh.forEach(function (w, i) { pos[w] = i; });
+      for (var c = 0; c < 4 && out.length < 12 && fresh.length > 12; c++) {
+        var a = api.rand(fresh.length), want = 2 + api.rand(2), got = 0;
+        for (var d = 0; d < 12 && got < want; d++) {
+          var w = fresh[(a + d) % fresh.length];
+          if (tryAdd(w)) got++;
+        }
+      }
+      shuffle(fresh).forEach(tryAdd);
+    }
+    if (all.filter(function (w) { return !u[w]; }).length < 25) { used.length = 0; u = {}; } /* خلصت الحزمة: نبدأ من جديد */
+    take(all);
+    if (out.length < 25) { used.length = 0; u = {}; take(all.slice()); }
     if (out.length < 25) all.forEach(function (w) { if (out.length < 25 && !out.some(function (x) { return x.w === w; })) out.push({ w: w }); }); // كلمات المضيف القليلة: لو كلها متشابهة نقبلها
     if (out.length < 25) return null;
     out.forEach(function (x) { used.push(x.w); });
@@ -218,7 +241,8 @@
       case "nom": i = m.i; x = canGuess(S, p, i); if (x) return x; if (!S.noms[i]) S.noms[i] = []; t = S.noms[i].indexOf(p.id); if (t >= 0) S.noms[i].splice(t, 1); else S.noms[i].push(p.id); if (!S.noms[i].length) delete S.noms[i]; return "";
       case "guess":
         i = m.i; if (S.pend) return "لحظة، نكشف كلمة"; if (m.pn !== S.pn) return "انكشفت كلمة قبلك، اضغط مرة ثانية"; x = canGuess(S, p, i); if (x) return x;
-        x = S.noms[i] || []; if (!x.length) return "رشّح الكلمة أول"; if (S.set.major && x.length * 2 <= guessers(S, p.team).filter(function (q) { return q.on; }).length) return "تحتاج موافقة أغلبية الفريق";
+        x = (S.noms[i] || []).filter(function (id) { var q = by(S, id); return q && q.on && !q.cap && q.team === p.team; }); // ترشيح المنقطع ما يصنع أغلبية
+        if (!x.length) return "رشّح الكلمة أول"; if (S.set.major && x.length * 2 <= guessers(S, p.team).filter(function (q) { return q.on; }).length) return "تحتاج موافقة أغلبية الفريق";
         S.pend = { i: i, by: p.id, k: !duo ? "k" : S.phase === "LAST" ? other(p.team) : S.turn, at: now }; return "";
       case "stop":
         if (S.phase !== "GUESS" || S.pend || S.disp || m.pn !== S.pn || !p.team || (duo ? mine : !mine || p.cap)) return NO; if (!S.made) return "لازم تخمين واحد على الأقل"; endTurn(S, "stop", now); return "";

@@ -36,6 +36,7 @@
 .mf-sheet { flex: 1; min-height: 0; overflow-y: auto; background: #fff; border: var(--line); border-radius: 22px; padding: clamp(12px, 2vh, 24px); display: flex; flex-direction: column; gap: 12px; }
 .mf-sheet h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 3.6vh, 44px); }
 .mf-sheet.tv { max-width: 1200px; margin: auto; max-height: 100%; flex: 0 1 auto; }
+@media (max-height: 500px) { .mf-sheet.tv { max-height: 100dvh; } } /* v208: ورقة الإعدادات بالعرض كانت 1309px تتجاوز الشاشة؛ تُمرَّر داخليًا */
 .mf-sheet .chip { min-height: 48px; min-width: 48px; font-size: clamp(14px, min(1vw, 2vh), 20px); }
 .mf-sheet .btn { align-self: center; flex: none; }
 .mf-ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -170,3 +171,56 @@ body.phone .mf-talk { width: auto; margin: 0; padding: 10px 12px; } body.phone .
 .mf-bal.mafia { background: #f9ded6; } .mf-bal.town { background: #dcecf7; } .mf-bal.chaos { background: #f3e2f7; }
 html[data-mode="dark"] .mf-talk { background: var(--dk-card) !important; color: #e2d4b8 !important; }
 html[data-mode="dark"] .mf-bal { background: #4a3d30 !important; color: #f0e2c6 !important; }
+
+/* ===== موجة بصرية: إصلاحات من لقطات 390/1920 ===== */
+/* نموذج الرمز+البصمة: ما ينضغط ولا ينقصّ التلميح (كان «مة المضيف») */
+.mf-cf { flex-wrap: wrap; justify-content: center; max-width: min(94vw, 720px); }
+.mf-cf label { flex: 1 1 100%; text-align: center; }
+.mf-cf input { width: 6em; } .mf-cf input#cfp { width: 11.5em; }
+/* شارة التوازن: سطر كامل مضغوط، مو صندوق فاضي ممتد */
+.mf-bal { grid-column: 1 / -1; align-self: start; padding: 10px 14px; text-align: center; }
+/* المعطّل يبقى مقروءاً (DESIGN: لا يختفي النص) */
+.mf-sheet .chip:disabled { opacity: .78; }
+/* لوبي الشاشة: قائمة اللاعبين على قدّهم، مو صندوق أبيض عملاق فاضي */
+.mf-lobby .plist { flex: 0 1 auto; } .mf-lobby .pgrid { flex: none; }
+.mf-lobby .pcard { min-height: 52px; }
+body.g-maf .mf-lobby .lfoot .summary { flex: 0 1 auto; align-self: center; }
+.mf-lobby .join .title { white-space: nowrap; }
+.g-maf .hostbar .btn { min-height: 48px; }
+/* سطر التوزيع المعلن بالانتظار */
+.mf-comp { margin: 0; font-weight: 900; text-align: center; background: #fff8e6; border: 2px dashed #a8683a; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
+html[data-mode="dark"] .mf-comp { background: var(--dk-card); color: #e2d4b8; }
+/* عناوين الجوال فوق الفيروزي: كريمي (تباين 4.48:1) بدل الحبر (2.82:1) */
+body.mf-phone .mf-head h2, body.mf-phone .mf-nh h2, body.mf-phone .mf-q { color: #fff6e9; text-shadow: 0 2px 12px rgba(11, 42, 50, .5); }
+body.mf-phone .mf-head p { color: #eef7f4; text-shadow: 0 1px 8px rgba(11, 42, 50, .45); }
+body.mf-phone .mf-body .hint2 { color: #e8f4f2; }
+body.mf-phone.mf-night .mf-head h2, body.mf-phone.mf-night .mf-nh h2 { text-shadow: none; }
+/* فانوس كشف الدور على الجوال */
+.mf-hi .mf-lamp { width: 58px; vertical-align: middle; }
+/* هدف لمس الحذف بالجوال 44 */
+body.phone .kick { min-width: 44px; min-height: 44px; }
+/* نهاية اللعبة على الشاشة: عنوان كريمي وصناديق على قدّ المحتوى */
+.mf-ot h2, .mf-ot p { color: #fff6e9; text-shadow: 0 2px 14px rgba(11, 42, 50, .5); }
+.mf-oc { flex: 0 1 auto; }
+.mf-box { max-height: 52vh; }
+
+/* ===== visual-final/group-b: لعب فعلي 390/1920 ===== */
+/* عنوان «المافيا»: الصندوق inline-block كان يكسر اتصال الحروف (الما|فيا) ويقصّ نقاط الياء.
+   تظليل inline يحافظ على الاتصال والشكل الاحتفالي دون كسر الكلمة */
+body.g-maf .title em { display: inline; transform: none; border: none; box-shadow: none;
+  background: linear-gradient(transparent 58%, var(--yellow, #f2b33d) 58%, var(--yellow, #f2b33d) 92%, transparent 92%);
+  padding: 0 .06em; }
+body.g-maf .mf-lobby .join .title { flex-direction: row; justify-content: center; }
+/* زر الصوت العائم (أسفل اليسار) كان يغطي طرف زر السر */
+#mfsec { padding-left: 66px; }
+/* تلفزيون: أهداف ثانوية ونموذج دخول على مقاس الريموت (DESIGN: 60-64) لا 44 */
+@media (min-width: 1600px) {
+  html:root body.g-maf .mf-home .btn, html:root body.g-maf .mf-home .mj-sec { min-height: 60px; font-size: 22px; }
+  .mf-cf { font-size: 22px; } .mf-cf input { min-height: 60px; font-size: 24px; } html:root body.g-maf .mf-cf .btn { min-height: 60px; font-size: 22px; }
+  html:root body.g-maf .mf-sheet .chip { min-height: 60px; font-size: 21px; }
+  .mf-lobby .net { font-size: 19px; line-height: 1.7; }
+  .mf-hc p { font-size: 19px; } .mf-door small { font-size: 21px; }
+}
+
+/* 6.3: كل الأحياء منقطعين والوقت واقف — شريط انتظار صريح على الشاشة والجوال */
+.mf-waitbanner { margin: 8px auto; width: fit-content; max-width: 92vw; padding: 10px 18px; border-radius: 999px; background: #fff3c4; color: #5a3a12; border: 2px dashed #a8683a; font-weight: 800; text-align: center; }

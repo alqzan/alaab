@@ -7,7 +7,6 @@
 | كبسة | Kabsa.jpg | Basel15 at en.wikipedia | Public domain | https://commons.wikimedia.org/wiki/File:Kabsa.jpg |
 | تمر | Bowl of Dates.jpg | Lebron jay | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bowl_of_Dates.jpg |
 | دلّة | A dallah a traditional Arabic coffee pot with cups and coffee beans.jpg | Canbel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg |
-| ضب | Monitor lizard swallows Uromastyx in Kuwait.jpg | Mfalhajji | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Monitor_lizard_swallows_Uromastyx_in_Kuwait.jpg |
 | فنجال | Finjan Arabic coffee.jpg | أدوّن وأوثق أيامي بالصور | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Finjan_Arabic_coffee.jpg |
 | خيمة | Camping in the desert western sahara.jpg | Alexander Leisser | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Camping_in_the_desert_western_sahara.jpg |
 | مسبحة | Tasbih1924.jpg | No machine-readable author provided. Looi~commonswiki assumed (based on copyright claims). | Public domain | https://commons.wikimedia.org/wiki/File:Tasbih1924.jpg |
@@ -28,13 +27,11 @@
 | مطبّق | Murtabak.jpg | Mojackjutaily | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Murtabak.jpg |
 | حنيذ | Overhead view, haneeth, Marib restaurant, Springfield, Virginia.jpg | Ser Amantio di Nicolao | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Overhead_view,_haneeth,_Marib_restaurant,_Springfield,_Virginia.jpg |
 | كاميرا ساهر | Red Light Camera.jpg | Joe Ravi | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Red_Light_Camera.jpg |
-| كيرم | CARROM - PICHENOTTE GAME BOARD AND PLAYING PIECES.jpg | David Victor Lagasse | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:CARROM_-_PICHENOTTE_GAME_BOARD_AND_PLAYING_PIECES.jpg |
+| كيرم | Carromboard.JPG | Akasher | Public domain | https://commons.wikimedia.org/wiki/File:Carromboard.JPG |
 | تنور | Tandoor-flatbread-inside-the-tandoor-oven.jpg | Ravi Dwivedi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tandoor-flatbread-inside-the-tandoor-oven.jpg |
 | قدر الضغط | Pressure cooker - Hawkins, Contura Model - 3 litres - 2.jpg | Cantons-de-l'Est | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pressure_cooker_-_Hawkins,_Contura_Model_-_3_litres_-_2.jpg |
 | دومينو | Domino -- 2021 -- 6766.jpg | Dietmar Rabich | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Domino_--_2021_--_6766.jpg |
 | كبدة | Fried liver, Erfurt (P1032731).jpg | Matti Blume | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fried_liver,_Erfurt_(P1032731).jpg |
-| الحلاوة الطحينية | Halva Icecream P1130769.JPG | deror_avi | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Halva_Icecream_P1130769.JPG |
-| طقم الشاهي | Kaya toast with butter set, Ya Kun Kaya Toast, KLIA1, 2025 (01).jpg | Bahnfrend | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kaya_toast_with_butter_set,_Ya_Kun_Kaya_Toast,_KLIA1,_2025_(01).jpg |
 | سمبوسة الجبن | Samosa Kentang.jpg | Miss Izzah | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Samosa_Kentang.jpg |
 | كرك | Karak Tea.jpg | Gaurav Dhwaj Khadka | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Karak_Tea.jpg |
 | فحم | Charcoal lump.jpg | Annelieke B | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Charcoal_lump.jpg |

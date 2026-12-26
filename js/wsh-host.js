@@ -43,7 +43,7 @@
   var TEAMS = [{ name: "الصقور", color: "#ef4444", icon: "🦅" }, { name: "النخيل", color: "#10b981", icon: "🌴" }, { name: "الهيل", color: "#3b82f6", icon: "☕" }, { name: "الغزلان", color: "#f59e0b", icon: "🦌" }];
   var MODES = {
     solo: { name: "كل واحد لنفسه", icon: "🙋", hint: "كل لاعب يجمع نقاطه" },
-    teams: { name: "فرق", icon: "👥", hint: "كل فريق يكتب كذبة واحدة، والنقاط للفريق" }
+    teams: { name: "فرق", icon: "👥", hint: "الكل يقترح كذبة، وقائد الفريق (يتبدل كل جولة) يعتمد وحدة" }
   };
   /* (1.55) «وضع العائلة» و«تحدي سريع» انشالوا من فوق: بداله خيارات سرعة بالإعدادات تضبط عدد الجولات ووقت الكتابة ووقت التصويت */
   var PACES = [{ id: "quick", name: "⚡⚡ خاطف (٣ جولات)", rounds: 3, writeSec: 45, voteSec: 20 }, { id: "fast", name: "⚡ سريع", rounds: 5, writeSec: 45, voteSec: 20 }, { id: "mid", name: "⚖️ متوسط", rounds: 8, writeSec: 60, voteSec: 30 }, { id: "fun", name: "🎉 ممتع", rounds: 12, writeSec: 90, voteSec: 45 }];
@@ -51,15 +51,25 @@
 
   /* ---------------- answer matching ---------------- */
   var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-  function norm(s) {
+  /* حدود المعنى (6.5): همزة أخيرة تُحذف من الطويل فقط (مساء=مسا، ماء≠ما)،
+     «ال» لا تُنزع من الله/الآن (عبد الله=عبدالله)، بدائل لهجية (شاهي=شاي، مويه=ماء) */
+  var WSH_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
+  function normWords(s) {
     s = String(s || "").toLowerCase();
     s = s.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
     s = s.replace(/[ً-ٰٟـ]/g, ""); // tashkeel + tatweel
     s = s.replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[گ]/g, "ك").replace(/[ڤ]/g, "ف").replace(/[پ]/g, "ب").replace(/ی/g, "ي");
     s = s.replace(/[^ء-يa-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-    s = s.split(" ").map(function (w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w; }).join(" ");
-    return s.replace(/ /g, "");
+    if (!s) return s;
+    return s.split(" ").map(function (w) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      if (WSH_ALIAS[w]) return WSH_ALIAS[w];
+      if (["الله", "الان", "التي", "الذي", "اللذين", "اللاتي", "اللواتي"].indexOf(w) >= 0) return w;
+      return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w;
+    }).join(" ");
   }
+  function norm(s) { return normWords(s).replace(/ /g, ""); }
   function lev(a, b) {
     if (a === b) return 0; var m = a.length, n = b.length; if (!m || !n) return m || n;
     var prev = [], cur = []; for (var j = 0; j <= n; j++) prev[j] = j;
@@ -67,26 +77,61 @@
     return prev[n];
   }
   // is this text the true answer (or close enough to count as the truth)?
+  // «جمل كبير» كذبةً والحقيقة «جمل» تُرصد بالاحتواء، لكن «مو جمل» نفيٌ لا يُرصد.
+  // fuzzy: أول حرف ثابت/لهجي، وأي رقم مختلف يرفض (سيارة١≠سيارة٢)
+  function numVal(s) { // قيمة عددية صريحة أو null: «13.0» و«013» و«+13» هي 13 نفسها
+    var x = String(s || "").replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); })
+      .replace(/[%٪\s,،]/g, "").trim();
+    return /^[+-]?\d+(\.\d+)?$/.test(x) ? parseFloat(x) : null;
+  }
   function isTruth(text, q) {
-    var t = norm(text); if (!t) return false;
-    var all = [q.answer].concat(q.alts).map(norm);
-    for (var i = 0; i < all.length; i++) {
-      var a = all[i]; if (!a) continue;
+    var tw = normWords(text); if (!tw) return false;
+    var t = tw.replace(/ /g, ""), tt = tw.split(" "), tv = numVal(text);
+    var NEG = ["مو", "مش", "ليس", "لا", "ما", "غير", "بدون", "مب", "مهو", "ماهو", "موب"];
+    var cands = [q.answer].concat(q.alts || []);
+    for (var i = 0; i < cands.length; i++) {
+      var aw = normWords(cands[i]); if (!aw) continue;
+      var a = aw.replace(/ /g, ""), at = aw.split(" ");
       if (t === a) return true;
+      var av = numVal(cands[i]);
+      if (tv !== null && av !== null && tv === av) return true; // مكافئ عددي = الحقيقة بشكل آخر
+      if (!tt.some(function (w) { return NEG.indexOf(w) >= 0 && at.indexOf(w) < 0; }) && a.length >= 3) {
+        for (var k = 0; k + at.length <= tt.length; k++)
+          if (tt.slice(k, k + at.length).join("") === a) return true;
+      }
       if (/^\d+$/.test(a) || /^\d+$/.test(t)) continue; // numbers must match exactly
+      if ((t.match(/\d+/g) || []).join() !== (a.match(/\d+/g) || []).join()) continue;
+      var firstOk = t.charAt(0) === a.charAt(0) ||
+        ["تث", "ثت", "دذ", "ذد", "ضظ", "ظض"].indexOf(t.charAt(0) + a.charAt(0)) >= 0;
       var tol = a.length >= 6 ? 1 : 0;
-      if (lev(t, a) <= tol) return true;
+      if (firstOk && lev(t, a) <= tol) return true;
     }
     return false;
   }
-  window.WSH_MATCH = { norm: norm, isTruth: isTruth };
+  /* كذبة تحوي الحقيقة حرفياً (أو جزءاً منها) تنكشف وتُعدّ صحيحة الشكل:
+     «جبل النور الكبير» و«الهندية» ليستا كذبتين عادلتين. مضللة البيت
+     المطابقة حرفياً مستثناة: البنك يضمن أنها خاطئة ولو قربت من الحقيقة
+     بحرف واحد مميِّز (جبل ثور/فيتامين أ) فلا تُرفض كأنها الحقيقة. */
+  function truthLike(text, q) {
+    var t = norm(text); if (!t) return false;
+    if (q.decoys.some(function (d) { return norm(d) === t; })) return false;
+    if (isTruth(text, q)) return true;
+    /* الأرقام مطابقة تامة فقط: «2060» كذبة بعيدة عن 206 لا تحوي الحقيقة
+       لمجرد اشتراك الأرقام (وكذلك 2-10 مقابل 2-1). */
+    if (/^\d+$/.test(t)) return false;
+    return [q.answer].concat(q.alts).some(function (a0) {
+      var a = norm(a0); if (/^\d+$/.test(a)) return false;
+      return a.length >= 3 && t.length >= 3 && (t.indexOf(a) >= 0 || a.indexOf(t) >= 0);
+    });
+  }
+  window.WSH_MATCH = { norm: norm, isTruth: isTruth, truthLike: truthLike };
 
   /* ---------------- state ---------------- */
   var KEY = "wsh_host_v1";
   /* «عائلية وأطفال» (family) ما تدخل افتراضياً ولا مع «الكل»: اختيار صريح لشريحتها بس،
      لأن أسئلتها سهلة للأطفال وتخفف مستوى لعبة الكبار لو دخلت بلا قصد. */
   var defaultCats = function () { return CATS.filter(function (c) { return c.id !== "family"; }).map(function (c) { return c.id; }); };
-  var defaults = { mode: "solo", cats: defaultCats(), familyExplicit: false, level: 0, rounds: 3, writeSec: 45, voteSec: 20, sv: 1, teamsN: 2, sound: true, joinBase: "", catPick: true };
+  var defaults = { mode: "solo", cats: defaultCats(), familyExplicit: false, level: 0, rounds: 5, writeSec: 45, voteSec: 20, sv: 2, teamsN: 2, sound: true, joinBase: "", catPick: true };
   var S = Store.get(KEY, null);
   if (!S || typeof S !== "object" || !Array.isArray(S.players)) S = null;
   else {
@@ -100,9 +145,12 @@
   if (typeof S.phase !== "string") S.phase = "lobby";
   var rawSv = S.settings && S.settings.sv; // قبل الدمج: defaults فيها sv=1 فتخفي غيابه بالمحفوظ القديم
   S.settings = Object.assign({}, defaults, S.settings || {});
-  if (!rawSv) { // الافتراضي القديم (٨ جولات/٦٠/٣٠) صار خاطف ٣ جولات مرة وحدة؛ اختيار صريح ثاني يبقى
-    if (S.settings.rounds === 8 && S.settings.writeSec === 60 && S.settings.voteSec === 30) { S.settings.rounds = 3; S.settings.writeSec = 45; S.settings.voteSec = 20; }
-    S.settings.sv = 1;
+  if (!rawSv || rawSv < 2) { // قرار عبدالرحمن: الافتراضي ٥ جولات (القديم ٣/٨ يترحّل مرة وحدة)
+    if ((S.settings.rounds === 8 && S.settings.writeSec === 60 && S.settings.voteSec === 30) ||
+        (S.settings.rounds === 3 && S.settings.writeSec === 45 && S.settings.voteSec === 20)) {
+      S.settings.rounds = 5; S.settings.writeSec = 45; S.settings.voteSec = 20;
+    }
+    S.settings.sv = 2;
   }
   if (!Array.isArray(S.settings.cats)) S.settings.cats = defaultCats();
   /* ترحيل: إعداد محفوظ من قبل إضافة family كان «كل الفئات» شاملها بالافتراض لا بقصد —
@@ -112,6 +160,7 @@
     else S.settings.familyExplicit = true;
   }
   if (S.settings.mode !== "teams") S.settings.mode = "solo"; // (1.55) أوضاع قديمة (عائلة/سريع) ترجع عادي
+  if (!S.lead || typeof S.lead !== "object") S.lead = {}; if (!S.sug || typeof S.sug !== "object") S.sug = {};
   if (S.phase === "lobby") S.settings.mode = "solo"; // كل ما تنفتح اللعبة: الافتراضي «كل واحد لنفسه» (لعبة جارية تكمل بوضعها)
   var params = new URLSearchParams(location.search);
   if (params.get("newroom") === "1") { S.code = newRoomCode(); }
@@ -136,6 +185,14 @@
     setTimeout(function () { S.roomKey = nk; S.roomKeyAt = Date.now(); save(); startNet(); render(); if (typeof broadcast === "function") broadcast(); }, 900);
   }
   ensureRoomKey(params.get("newroom") === "1");
+  /* انتهاء المفتاح يُفحص دورياً لا عند التحميل فقط: لوبي مفتوح >6 ساعات
+     يدوّر مفتاحه وQRه (الباقون يستلمون rekey)؛ أثناء اللعب يؤجَّل للوبي
+     التالي حتى لا ينقطع أحد بنص الجولة. */
+  setInterval(function () {
+    if (S.phase !== "lobby" || !S.roomKeyAt || Date.now() - S.roomKeyAt <= window.WshNet.keyTtlMs) return;
+    if (net && window.WshNet.validKey(S.roomKey)) rotateRoomKey();
+    else { ensureRoomKey(false); save(); startNet(); render(); }
+  }, 60000);
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function () { try { render(); } catch (e) {} }); // QR يحمل بصمة المضيف متى جهزت الهوية
   function startNet() {
     if (net) net.close();
@@ -150,7 +207,7 @@
   function curQ() { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === S.qid) return BANK[i]; return null; }
   function onlinePlayers() { return S.players.filter(function (p) { return p.online; }); }
   function isLast() { return S.round >= S.rounds; }
-  function mult() { return isLast() && S.rounds > 1 ? 2 : 1; }
+  function mult() { return isLast() && S.rounds > 1 && S.players.length >= 7 ? 2 : 1; } // ×2 أخيرة عند ٧ لاعبين فأكثر فقط (قرار معتمد)
   function speed() { return 1; }
 
   /* ---------------- messages from phones ---------------- */
@@ -164,12 +221,22 @@
       if (!name) return;
       if (!p) {
         if (S.kicked && S.kicked.indexOf(pid) >= 0) { net.send(pid, { t: "kicked" }); return; }
+        if (S.players.length >= 16) { net.send(pid, { t: "full", n: 16 }); return; } // سقف غرفة (v208): لا نمو بلا حد
         var taken = S.players.some(function (x) { return x.name === name; });
         if (taken) { var k = 2; while (S.players.some(function (x) { return x.name === name + " " + k; })) k++; name = name + " " + k; }
+        /* صورة مكررة تلخبط المجلس: عند التكرار نعطي أول صورة غير مستخدمة */
+        if (S.players.some(function (x) { return x.av === av; })) {
+          var AVS = ["@dabb", "@jerboa", "@dove", "@dukhal", "🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
+          for (var ai = 0; ai < AVS.length; ai++) if (!S.players.some(function (x) { return x.av === AVS[ai]; })) { av = AVS[ai]; break; }
+        }
         p = { id: pid, name: name, av: av, color: COLORS[S.players.length % COLORS.length], score: 0, fooled: 0, truths: 0, online: true, team: 0 };
         if (teamMode()) p.team = smallestTeam();
         S.players.push(p); sfx.join(); save(); render(); broadcast();
-      } else { var was = p.online; p.online = true; p.av = av || p.av; if (!was) { render(); broadcast(); } }
+      } else { var was = p.online; p.online = true; p.av = av || p.av;
+        /* عودة لاعب بعد انقطاع القائد: القيادة قد تكون عالقة عند غائب
+           (نُقلت لغير متصل لعدم وجود متصل وقتها) — نصححها عند العودة. */
+        if (ensureLeads()) { save(); broadcast(); }
+        if (!was) { render(); broadcast(); } }
       sendTo(p);
       return;
     }
@@ -180,19 +247,31 @@
     if (m.t === "vote" && S.phase === "vote" && !S.paused) { castVote(p, m.opt); return; }
     if (m.t === "catpick" && S.phase === "catpick" && !S.paused) { chooseCat(m.cat, p); return; }
   }
+  /* بعد أي انقطاع: نقل قيادة/اختيار فئة لمتصل، وإكمال المرحلة بالمتصلين
+     بدل انتظار المؤقّت كاملاً على غائب. ملاحظة: طبقة الشبكة المشتركة
+     (wsh-net) لا تستدعي onLeave فعلياً؛ المسار الحي هو كشف الصمت تحت،
+     وكلاهما يمر هنا حتى يتطابق السلوك أياً كان مصدر الانقطاع. */
+  function afterDrop() {
+    if (teamMode() && ["write", "intro", "catpick"].indexOf(S.phase) >= 0 && ensureLeads()) { save(); broadcast(); }
+    if (S.phase === "catpick" && S.catPick) {
+      var pk = player(S.catPick.pickerId);
+      if (pk && !pk.online) { // التالي بالتناوب بعد المنقطع، لا أول متصل دائماً
+        var at = S.players.indexOf(pk), nxt = null;
+        for (var k = 1; k <= S.players.length; k++) { var c = S.players[(at + k) % S.players.length]; if (c.online) { nxt = c; break; } }
+        if (nxt) { S.catPick.pickerId = nxt.id; setTimer(20 * speed()); save(); broadcast(); toast("انقطع " + pk.name + " — صار الاختيار عند " + nxt.name); } }
+    }
+    checkComplete();
+  }
   function onLeave(pid) {
     var p = player(pid); if (!p) return; p.online = false;
-    if (S.phase === "catpick" && S.catPick && S.catPick.pickerId === pid) {
-      var nxt = onlinePlayers()[0];
-      if (nxt) { S.catPick.pickerId = nxt.id; setTimer(20 * speed()); save(); broadcast(); toast("انقطع " + p.name + " — صار الاختيار عند " + nxt.name); }
-    }
+    afterDrop();
     render();
   }
   // phones on BroadcastChannel never "close": mark them offline when they stop pinging
   setInterval(function () {
     var now = Date.now(), changed = false;
     S.players.forEach(function (p) { if (p.online && now - (lastSeen[p.id] || 0) > 15000) { p.online = false; changed = true; } });
-    if (changed) render();
+    if (changed) { afterDrop(); render(); }
   }, 5000);
 
   function smallestTeam() {
@@ -219,19 +298,106 @@
     // vary categories: avoid the previous round's category when possible (not when a player chose it)
     if (!onlyCat) { var prev = S.lastCat, alt = pool.filter(function (q) { return q.cat !== prev; }); if (alt.length) pool = alt; }
     /* ذاكرة «شوهد» عبر البنوك: نفضّل إجابة لم تظهر في سين جيم/حروف (تفضيل لا منع) */
-    if (window.ALAAB_SEEN) pool = ALAAB_SEEN.prefer(pool, function (x) { return x.answer; }, 3);
+    if (window.ALAAB_SEEN) { pool = ALAAB_SEEN.preferQ(pool, function (x) { return x.text; }, 3); pool = ALAAB_SEEN.prefer(pool, function (x) { return x.answer; }, 3); }
     var q = pool[Math.floor(Math.random() * pool.length)];
-    if (window.ALAAB_SEEN) ALAAB_SEEN.mark(q.answer);
+    if (window.ALAAB_SEEN) { ALAAB_SEEN.mark(q.answer); ALAAB_SEEN.markQ(q.text); }
     S.used.push(q.id); S.lastCat = q.cat; return q;
   }
 
+  /* ===== آلية الاقتراح والاعتماد (فرق): الكل يقترح بمرحلة أولى، ثم قائد مدوّر
+     كل جولة يعتمد كذبة الفريق بمرحلة ثانية — أسرع إصبع ما يقفل الفريق. ===== */
+  function teamMembers(i) { return S.players.filter(function (p) { return p.team === i; }); }
+  function onlineIn(i) { return teamMembers(i).filter(function (p) { return p.online; }); }
+  function nextLead(i, afterId) { // العضو المتصل التالي بعد afterId بترتيب دخول الفريق (يدور)، غير الصامت أولاً
+    var ms = teamMembers(i); if (!ms.length) return null;
+    var at = ms.map(function (p) { return p.id; }).indexOf(afterId), fallback = null;
+    for (var k = 1; k <= ms.length; k++) { var c = ms[(at + k) % ms.length];
+      if (c.online && !leadSilent(c)) return c; if (c.online && !fallback) fallback = c; }
+    return fallback || ms[(at + 1) % ms.length] || ms[0];
+  }
+  function rotateLeads() { // كل جولة: قائد كل فريق ينتقل للعضو المتصل التالي
+    if (!teamMode()) return;
+    for (var i = 0; i < S.settings.teamsN; i++) { var nl = nextLead(i, S.lead[i]); if (nl) S.lead[i] = nl.id; }
+  }
+  function leadSilent(p) { // جوال القائد صامت >12ث (بينغ كل 3ث): منقطع فعلياً ولو لم يُكتشف بعد بفحص 15ث
+    return !!(p && lastSeen[p.id] && Date.now() - lastSeen[p.id] > 12000);
+  }
+  function ensureLeads() { // قائد غير متصل/صامت/غير موجود ← التالي المتصل (ما يوقف الفريق)
+    if (!teamMode()) return false;
+    var changed = false;
+    for (var i = 0; i < S.settings.teamsN; i++) {
+      var lp = player(S.lead[i]);
+      if (lp && lp.team === i && lp.online && !leadSilent(lp)) continue;
+      if (!onlineIn(i).length) continue;
+      var nl = nextLead(i, S.lead[i]);
+      if (nl && nl.id !== S.lead[i] && !leadSilent(nl)) { S.lead[i] = nl.id; changed = true; }
+    }
+    if (changed) S.leadAt = Date.now(); // لتمديد الاعتماد لو نُقلت القيادة آخر لحظة
+    return changed;
+  }
+  function isLead(p) { return teamMode() && S.lead[p.team] === p.id; }
+  function sugList(i) { var o = S.sug["t" + i] || {}; return Object.keys(o).map(function (id) { return o[id]; }); }
+  function writeSplit() { var w = S.writeSec || 45, sug = Math.max(12, Math.round(w * 0.62)); return { sug: sug, ok: Math.max(8, w - sug) }; }
+  function liveTeamIdx() { return Object.keys(teamsWithOnline()).map(Number); }
+  function allSuggested() { // كل متصل بكل فريق حي اقترح (أو فريقه اعتمد)
+    var lt = liveTeamIdx(); if (!lt.length) return false;
+    return lt.every(function (i) { if (S.lies["t" + i]) return true;
+      var o = S.sug["t" + i] || {}; return onlineIn(i).every(function (p) { return !!o[p.id]; }); });
+  }
+  function allApproved() { var lt = liveTeamIdx(); return lt.length > 0 && lt.every(function (i) { return !!S.lies["t" + i]; }); }
+  function sugAuthors(i, text) { // كل من اقترح نفس النص أو قريبه (حرف واحد) كاتب مشارك
+    var nt = norm(text);
+    return sugList(i).filter(function (x) { var nx = norm(x.text);
+      return nx === nt || (nt.length >= 4 && nx.length >= 4 && !/^\d+$/.test(nt) && !/^\d+$/.test(nx) && lev(nt, nx) <= 1);
+    }).map(function (x) { return x.by; });
+  }
+  function toOkStage() { // مرحلة الاعتماد: فريق بلاعب متصل واحد يعتمد اقتراحه هو تلقائياً
+    S.stage = "ok"; ensureLeads();
+    liveTeamIdx().forEach(function (i) {
+      if (S.lies["t" + i] || onlineIn(i).length !== 1) return;
+      /* اقتراحه هو فقط: لو اقترح زميله ثم انقطع وبقي هو صامتاً، القرار له
+         بمرحلة الاعتماد (يعتمد اقتراح زميله أو يكتب غيره) لا اعتماد صامت. */
+      var me = onlineIn(i)[0], sg = sugList(i).filter(function (x) { return x.by === me.id; })[0];
+      if (sg) S.lies["t" + i] = { text: sg.text, by: sg.by, bys: sugAuthors(i, sg.text), auto: 1 };
+    });
+    if (allApproved()) { go("read"); return; }
+    setTimer(writeSplit().ok); sfx.whoosh(); save(); render(); broadcast();
+  }
+  function autoApprove() { // انتهى وقت الاعتماد: اقتراح القائد، وإلا اختيار حتمي لا يعتمد على السرعة
+    ensureLeads();
+    liveTeamIdx().forEach(function (i) {
+      if (S.lies["t" + i]) return;
+      /* ترتيب حتمي بالنص المطبّع قبل التجزئة: اختيار الاعتماد التلقائي
+         لا يعتمد على من اقترح أولاً (ترتيب الوصول كان يغيّر النتيجة). */
+      var sg = sugList(i).sort(function (a, b) { var x = norm(a.text), y = norm(b.text);
+        return x < y ? -1 : x > y ? 1 : (a.by < b.by ? -1 : 1); });
+      if (!sg.length) return;
+      var mine = sg.filter(function (x) { return x.by === S.lead[i]; })[0];
+      if (!mine) { var h = S.round * 31 + i * 7; sg.forEach(function (x) { for (var c = 0; c < x.text.length; c++) h = (h * 33 + x.text.charCodeAt(c)) % 1000003; }); mine = sg[h % sg.length]; }
+      S.lies["t" + i] = { text: mine.text, by: mine.by, bys: sugAuthors(i, mine.text), auto: 1 };
+    });
+  }
   function startGame() {
-    if (S.players.length < 2) { toast("يلزم لاعبان على الأقل — امسحوا الرمز بالجوال"); return; }
+    /* لاعبان فعليان متصلان: اسمان بالردهة أحدهما منقطع = مشارك واحد
+       يجمع نقاط الحقيقة وحده بلا منافس. */
+    if (onlinePlayers().length < 2) { toast("يلزم لاعبان متصلان على الأقل — امسحوا الرمز بالجوال وتأكدوا أن الجوالات متصلة"); return; }
     var st = S.settings;
+    if (teamMode()) { balanceTeams();
+      /* كل فريق يحتاج متصلاً واحداً على الأقل عند البدء، وإلا فريق يلعب
+         وحده ضد فراغ ويجمع نقاط الحقيقة بلا منافس. */
+      for (var ti = 0; ti < st.teamsN; ti++) if (!onlineIn(ti).length) {
+        toast("فريق " + TEAMS[ti].name + " ما فيه لاعب متصل — وصّلوا جوالاً منه أو قلّلوا عدد الفرق من الإعدادات"); return; } }
     S.rounds = st.rounds; S.writeSec = st.writeSec; S.voteSec = st.voteSec;
     S.players.forEach(function (p) { p.score = 0; p.fooled = 0; p.truths = 0; });
-    if (teamMode()) balanceTeams();
-    S.round = 0; S.history = []; S.paused = false; S.gameUid = Date.now(); S.tie = null; S.tbRounds = 0; S.pickIdx = 0; S.catPick = null;
+    S.round = 0; S.lead = {}; S.sug = {}; S.stage = null; S.history = []; S.paused = false; S.gameUid = Date.now(); S.tie = null; S.tbRounds = 0; S.catPick = null;
+    /* بداية التناوب عشوائية: أول داخل لا يكون قائد الجولة الأولى دائماً
+       (وبالتالي قائد الجولة الأخيرة ×2 بفرق الاثنين)، ولا مختار الفئة الأول. */
+    S.pickIdx = Math.floor(Math.random() * S.players.length);
+    if (teamMode()) for (var tj = 0; tj < st.teamsN; tj++) { var ms = teamMembers(tj);
+      if (ms.length) S.lead[tj] = ms[Math.floor(Math.random() * ms.length)].id; }
+    /* مقام متوسط الفريق يثبت عند البدء: طرد لاعب منخفض لا يرفع المتوسط،
+       وداخل جديد بنص اللعبة لا يخفف فريقه بصفر جولات لم يكن فيها. */
+    S.teamBase = []; for (var tk = 0; tk < st.teamsN; tk++) S.teamBase[tk] = Math.max(1, teamMembers(tk).length);
     nextRound();
   }
   function balanceTeams() {
@@ -242,7 +408,8 @@
   }
   function nextRound() {
     S.round++;
-    S.lies = {}; S.votes = {}; S.options = null; S.roundPts = {}; S.reveal = null; S.lieErr = {};
+    S.lies = {}; S.votes = {}; S.options = null; S.roundPts = {}; S.reveal = null; S.lieErr = {}; S.sug = {}; S.stage = null; S.okExt = 0; S.leadAt = 0;
+    rotateLeads(); // قائد الاعتماد يتبدل كل جولة
     S.snapshot = S.players.map(function (p) { return [p.id, p.score, p.fooled, p.truths]; });
     /* «ألعاب» — اختيار الفئة بالتناوب على طريقة كلك: لاعب يختار فئة الجولة من جواله */
     var lv2 = +S.settings.level;
@@ -287,7 +454,7 @@
     var sp = speed();
     if (phase === "catpick") setTimer(20 * sp);
     else if (phase === "intro") setTimer(4 * sp);
-    else if (phase === "write") { setTimer(S.writeSec); sfx.start(); }
+    else if (phase === "write") { if (teamMode()) { S.stage = "sug"; ensureLeads(); setTimer(writeSplit().sug); } else { S.stage = null; setTimer(S.writeSec); } sfx.start(); }
     else if (phase === "read") { buildOptions(); setTimer(Math.max(5, Math.min(12, 3 + S.options.length)) * sp); sfx.whoosh(); }
     else if (phase === "vote") setTimer(S.voteSec);
     else if (phase === "reveal") { score(); S.reveal = { step: 0, steps: revealSteps() }; setTimer(stepTime()); }
@@ -297,10 +464,20 @@
     save(); render(); broadcast();
   }
   function stepTime() { return 2.2; }
-  function advance() {
+  function advance(auto) { // auto: انتهى المؤقّت (لا زر «التالي» ولا إكمال بالمتصلين)
     if (S.phase === "catpick") { var o = S.catPick && S.catPick.options; chooseCat(o && o[Math.floor(Math.random() * o.length)]); }
     else if (S.phase === "intro") go("write");
-    else if (S.phase === "write") go("read");
+    else if (S.phase === "write") { if (teamMode() && S.stage === "sug") toOkStage();
+      else if (auto && teamMode() && !S.okExt && !allApproved() &&
+          (liveTeamIdx().some(function (i) { return !S.lies["t" + i] && leadSilent(player(S.lead[i])) && onlineIn(i).length > 1; }) ||
+           Date.now() - (S.leadAt || 0) < 10000)) {
+        /* انقطع قائد بنص الاعتماد: ننقل القيادة ونمدّد مرة وحدة 10ث حتى
+           القائد الجديد يعتمد بنفسه بدل اعتماد تلقائي صامت بلا وقت. */
+        S.okExt = 1; liveTeamIdx().forEach(function (i) { var lp = player(S.lead[i]); if (lp && leadSilent(lp)) lp.online = false; });
+        ensureLeads(); setTimer(10); toast("انقطع قائد — انتقل الاعتماد لزميله ومدّدنا الوقت شوي 👑");
+        save(); render(); broadcast();
+      }
+      else { if (teamMode()) autoApprove(); S.stage = null; go("read"); } }
     else if (S.phase === "read") go("vote");
     else if (S.phase === "vote") go("reveal");
     else if (S.phase === "reveal") {
@@ -316,28 +493,70 @@
       var sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && sec !== lastTickSec) { lastTickSec = sec; sfx.tick(); }
       var el = $("#ring"); if (el) { el.style.setProperty("--p", (left / S.timer.total).toFixed(4)); var n = $("#ring b"); if (n) n.textContent = sec; el.classList.toggle("hot", sec <= 10); }
     }
-    if (left <= 0) advance();
+    if (left <= 0) advance(true);
   }
   var lastTickSec = -1;
 
   /* كلهم خلصوا: ننتقل بعد شوي. لو وقّفوا اللعبة (إيقاف أو «رجوع») ننتظر لين يكملون */
-  function soon(ph) { var r = S.round; setTimeout(function f() { if (S.phase !== ph || S.round !== r) return; if (S.paused) { setTimeout(f, 400); return; } advance(); }, 900); }
+  function soon(ph) { var r = S.round, st = S.stage; setTimeout(function f() { if (S.phase !== ph || S.round !== r || S.stage !== st) return; if (S.paused) { setTimeout(f, 400); return; } advance(); }, 900); }
+  /* إكمال مرحلة بالمتصلين بعد انقطاع آخر منتظَر (كتابة/اقتراح/اعتماد/تصويت).
+     بلا أي متصل لا نتقدم مبكراً: المؤقّتات تحكم حتى يعود أحد أو يتدخل المضيف. */
+  function checkComplete() {
+    if (S.paused || !onlinePlayers().length) return;
+    if (S.phase === "write") {
+      if (teamMode()) { if (S.stage === "ok" ? allApproved() : allSuggested()) soon("write"); }
+      else if (onlinePlayers().every(function (x) { return S.lies[x.id]; })) soon("write");
+    } else if (S.phase === "vote" && S.options) {
+      var voters = onlinePlayers().filter(function (x) { return S.options.some(function (o) { return canVote(x, o); }); });
+      if (voters.length && voters.every(function (x) { return S.votes[x.id]; })) soon("vote");
+    }
+  }
   function submitLie(p, text) {
-    text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    /* تهذيب أسلوب: أرقام عربية مشرقية/تشكيل/تطويل/ترقيم صارخ/إيموجي/
+       أقواس/تكرار حرف ثلاثاً تكشف الكذبة من شكلها مقابل حقيقة ومضللات
+       مهذبة — نوحّد العرض. نقطة/نقطتان/شرطة بين رقمين تبقى (3.5، 12:30، 2-1). */
+    text = String(text || "").replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); })
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")
+      .replace(/[/|\\]+/g, " ")
+      .replace(/[؟?!،؛«»"'`~…()\[\]{}<>_*+=#@%^&]+/g, "")
+      .replace(/[.:\-]/g, function (c, off, s) {
+        return /\d/.test(s.charAt(off - 1)) && /\d/.test(s.charAt(off + 1)) ? c : ""; })
+      .replace(/([ء-يa-zA-Z])\1{2,}/g, "$1")
+      .replace(/\s+/g, " ").trim().slice(0, 40);
     var q = curQ(); if (!q || !text) return;
-    var key = teamMode() ? "t" + p.team : p.id;
-    if (teamMode() && S.lies[key] && S.lies[key].by !== p.id) { sendTo(p); return; }
-    if (isTruth(text, q)) { S.lieErr[p.id] = "إجابتك صحيحة أو قريبة جداً منها! 😅 اكتب إجابة مزيّفة بدلاً منها"; sendTo(p); return; }
+    if (truthLike(text, q)) { S.lieErr[p.id] = "إجابتك صحيحة أو قريبة جداً منها! 😅 اكتب إجابة مزيّفة بدلاً منها"; sendTo(p); return; }
     var af = window.WSH_FMT(q.answer);
     var why = window.WSH_FMT_WHY(af, window.WSH_FMT(text));
     if (why) { S.lieErr[p.id] = why + "، عشان ما تنكشف كذبتك 😉"; sendTo(p); return; }
-    if (isTruth(text, q)) { S.lieErr[p.id] = "إجابتك صحيحة أو قريبة جداً منها! 😅 اكتب إجابة مزيّفة بدلاً منها"; sendTo(p); return; }
     S.lieErr[p.id] = "";
-    S.lies[key] = { text: text, by: p.id };
+    if (teamMode()) {
+      var key = "t" + p.team;
+      if (S.lies[key]) { sendTo(p); return; } // اعتُمدت خلاص
+      if (S.stage === "ok") { // مرحلة الاعتماد: القائد المدوّر وحده يعتمد
+        if (!isLead(p)) { var lp = player(S.lead[p.team]); S.lieErr[p.id] = "الاعتماد عند القائد " + (lp ? lp.name : "") + " 👑"; sendTo(p); return; }
+        /* نسبة الكاتب بالمطابقة المطبّعة لا الحرفية: اعتماد «السيدني»
+           لاقتراح «سيدني» يبقي الكاتب صاحب الاقتراح لا القائد،
+           والقريب بحرف واحد («تورنتوو» لاقتراح «تورنتو») كذلك. */
+        var src = sugList(p.team).filter(function (x) { return sugAuthors(p.team, text).indexOf(x.by) >= 0; })[0];
+        S.lies[key] = { text: text, by: src ? src.by : p.id,
+          bys: src ? sugAuthors(p.team, text) : [p.id], approvedBy: p.id };
+        sfx.pop(); save(); render(); broadcast();
+        if (allApproved()) soon("write");
+        return;
+      }
+      // مرحلة الاقتراحات: كل واحد يقترح (ويعدّل اقتراحه) — ما شيء يقفل الفريق
+      if (!S.sug[key]) S.sug[key] = {};
+      S.sug[key][p.id] = { text: text, by: p.id };
+      sfx.pop(); save(); render(); broadcast();
+      if (allSuggested()) soon("write"); // الكل اقترح ← ننتقل للاعتماد بدري
+      return;
+    }
+    if (S.lies[p.id]) { sendTo(p); return; } // أُرسلت خلاص: لا استبدال صامت بعد الإرسال
+    S.lies[p.id] = { text: text, by: p.id };
     sfx.pop(); save(); render();
     broadcast(); // everyone's phone shows who has finished writing
-    var need = teamMode() ? teamsWithOnline().length : onlinePlayers().length;
-    if (Object.keys(S.lies).length >= need) soon("write");
+    checkComplete();
   }
   function teamsWithOnline() { var t = {}; onlinePlayers().forEach(function (p) { t[p.team] = 1; }); return Object.keys(t); }
 
@@ -349,25 +568,62 @@
     var oid = function () { return "o" + (window.WshNet ? WshNet.rid().slice(0, 16) : Math.random().toString(36).slice(2, 14)); };
     opts.push({ id: oid(), text: q.answer, kind: "truth", authors: [] }); seen[norm(q.answer)] = opts[0];
     Object.keys(S.lies).forEach(function (k) {
-      var L = S.lies[k], n = norm(L.text);
-      if (seen[n] && seen[n].kind === "lie") { seen[n].authors.push(L.by); return; }
+      var L = S.lies[k], n = norm(L.text), bys = L.bys && L.bys.length ? L.bys : [L.by];
+      /* تطابق أو تشابه قريب (حرف واحد، غير عددي، طول ≥4): خيار واحد
+         بكل الكتّاب — لا تنقسم الأصوات بين صيغتين شبه متطابقتين،
+         ولا يصوّت كاتب صيغة لأختها. الأرقام لا تدمج (12≠13). */
+      var hit = seen[n] && seen[n].kind === "lie" ? seen[n] : null;
+      if (!hit && !/^\d+$/.test(n) && n.length >= 4) {
+        for (var oi = 0; oi < opts.length; oi++) {
+          var on = norm(opts[oi].text);
+          if (opts[oi].kind === "lie" && on.length >= 4 && !/^\d+$/.test(on) && lev(n, on) <= 1) { hit = opts[oi]; break; }
+        }
+      }
+      if (hit) { bys.forEach(function (a) { if (hit.authors.indexOf(a) < 0) hit.authors.push(a); });
+        hit.teams = hit.authors.map(function (a) { var ap = player(a); return ap ? ap.team : null; });
+        return; }
       if (seen[n]) return;
-      var o = { id: oid(), text: L.text, kind: "lie", authors: [L.by], team: teamMode() ? player(L.by) && player(L.by).team : null };
+      var o = { id: oid(), text: L.text, kind: "lie", authors: bys.slice(),
+        teams: bys.map(function (a) { var ap = player(a); return ap ? ap.team : null; }) };
       seen[n] = o; opts.push(o);
     });
     // fill with house answers so there is always something to doubt
     var minOpts = S.players.length <= 2 ? 5 : 4;
-    var tf = window.WSH_FMT(q.answer), decoys = shuffle(q.decoys.slice());
-    decoys = decoys.filter(function (d) { return window.WSH_FMT_OK(tf, window.WSH_FMT(d)); }).concat(decoys.filter(function (d) { return !window.WSH_FMT_OK(tf, window.WSH_FMT(d)); }));
+    /* خيارات البيت: الأقرب دلالياً وشكلياً دائماً — لا خيار بعيد.
+       نرتّب المضللات بقربها من الإجابة (صيغة مطابقة أولاً، ثم قرب عددي/طولي)
+       ونأخذ الأقرب فقط؛ الخلط النهائي للخيارات يخفي الترتيب عن اللاعبين. */
+    var tf = window.WSH_FMT(q.answer);
+    var anum = tf.num ? parseFloat(String(q.answer).replace(/[^\d.\-]/g, "")) : NaN;
+    var alen = String(q.answer).replace(/\s/g, "").length;
+    var decoys = q.decoys.slice().sort(function (a, b) {
+      var fa = window.WSH_FMT_OK(tf, window.WSH_FMT(a)) ? 0 : 1, fb = window.WSH_FMT_OK(tf, window.WSH_FMT(b)) ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      if (tf.num && !isNaN(anum)) {
+        var da = Math.abs(parseFloat(String(a).replace(/[^\d.\-]/g, "")) - anum), db = Math.abs(parseFloat(String(b).replace(/[^\d.\-]/g, "")) - anum);
+        if (da !== db) return da - db;
+      }
+      return Math.abs(String(a).replace(/\s/g, "").length - alen) - Math.abs(String(b).replace(/\s/g, "").length - alen);
+    });
     for (var i = 0; i < decoys.length && opts.length < minOpts; i++) {
       var dn = norm(decoys[i]); if (seen[dn]) continue;
+      /* مضللة بيت شبه مطابقة لكذبة لاعب (حرف واحد) تقسم الأصوات بينهما
+         فيخسر الكاتب لخيار اللعبة — نتخطاها للمضللة التالية. */
+      if (!/^\d+$/.test(dn) && dn.length >= 4 && opts.some(function (o) {
+        var on = norm(o.text); return o.kind === "lie" && on.length >= 4 && !/^\d+$/.test(on) && lev(dn, on) <= 1; })) continue;
+      /* لا توأم بيت قريب من كذبة لاعب («ملبورن» بجانب «ملبورنن»):
+         تنقسم الأصوات بين صيغتين شبه متطابقتين إحداهما بلا كاتب. */
+      if (dn.length >= 4 && !/^\d+$/.test(dn) && opts.some(function (o) {
+        var on = norm(o.text);
+        return o.kind === "lie" && on.length >= 4 && !/^\d+$/.test(on) && lev(dn, on) <= 1; })) continue;
       var d = { id: oid(), text: decoys[i], kind: "house", authors: [] }; seen[dn] = d; opts.push(d);
     }
     S.options = shuffle(opts);
   }
   function canVote(p, o) {
     if (o.authors.indexOf(p.id) >= 0) return false;
-    if (teamMode() && o.kind === "lie" && o.team === p.team) return false;
+    /* كذبة مدمجة عبر فريقين: تُمنع على فريقي الكتّاب كليهما، لا فريق
+       الكاتب الأول فقط (كان زملاء الكاتب الثاني يصوّتون لكذبة فريقهم). */
+    if (teamMode() && o.kind === "lie" && (o.teams || [o.team]).indexOf(p.team) >= 0) return false;
     return true;
   }
   function castVote(p, optId) {
@@ -375,8 +631,7 @@
     var o = (S.options || []).filter(function (x) { return x.id === optId; })[0];
     if (!o || !canVote(p, o)) { sendTo(p); return; }
     S.votes[p.id] = o.id; sfx.vote(); save(); render(); broadcast();
-    var voters = onlinePlayers().filter(function (x) { return S.options.some(function (o2) { return canVote(x, o2); }); });
-    if (voters.every(function (x) { return S.votes[x.id]; })) soon("vote");
+    checkComplete();
   }
 
   function score() {
@@ -385,13 +640,19 @@
     Object.keys(S.votes).forEach(function (vid) {
       var o = optById(S.votes[vid]); if (!o || !pts[vid]) return;
       if (o.kind === "truth") { pts[vid].truth += 2 * m; var v = player(vid); if (v) v.truths++; }
-      else if (o.kind === "lie") o.authors.forEach(function (a) { if (pts[a] && a !== vid) { pts[a].fool += m / o.authors.length; var ap = player(a); if (ap) ap.fooled++; } });
+      else if (o.kind === "lie") o.authors.forEach(function (a) { if (pts[a] && a !== vid) { pts[a].fool += 1 / o.authors.length; var ap = player(a); if (ap) ap.fooled++; } });
     });
+    /* سقف خداع ٣ نقاط أساسية لكل كاتب بالجولة (قبل ×2)، فلا يكبر مكسب الكذبة بلا حد مع العدد */
+    S.players.forEach(function (p) { pts[p.id].fool = Math.min(3, pts[p.id].fool) * m; });
     S.players.forEach(function (p) { var r = pts[p.id]; p.score += r.truth + r.fool; });
     S.roundPts = pts;
     var bestFool = Math.max.apply(null, S.players.map(function (p) { return pts[p.id].fool; }).concat([0]));
     var bests = bestFool > 0 ? S.players.filter(function (p) { return pts[p.id].fool === bestFool; }) : [];
-    S.bestLiar = bests.length ? { id: bests[0].id, fooled: bestFool / m, names: bests.map(function (p) { return p.name; }) } : null;
+    /* «عدد المخدوعين» عدد مصوّتين فعلي، لا نقاط مقسومة على كتّاب مدمجين
+       (كان يعرض 0.5 مخدوع). الاختيار بأعلى نقاط خداع كما هو. */
+    var fooledCount = function (pid) { return Object.keys(S.votes).filter(function (vid) {
+      var o = optById(S.votes[vid]); return o && o.kind === "lie" && o.authors.indexOf(pid) >= 0 && vid !== pid; }).length; };
+    S.bestLiar = bests.length ? { id: bests[0].id, fooled: fooledCount(bests[0].id), names: bests.map(function (p) { return p.name; }) } : null;
     S.history.push({ q: S.qid, pts: pts });
   }
   function optById(id) { return (S.options || []).filter(function (o) { return o.id === id; })[0]; }
@@ -435,15 +696,25 @@
   function teamBoard() {
     var t = []; for (var i = 0; i < S.settings.teamsN; i++) t.push({ i: i, name: TEAMS[i].name, icon: TEAMS[i].icon, color: TEAMS[i].color, score: 0, members: [] });
     S.players.forEach(function (p) { if (t[p.team]) { t[p.team].score += p.score; t[p.team].members.push(p); } });
-    t.forEach(function (x) { x.score = x.members.length ? Math.round(x.score / x.members.length * 10) / 10 : 0; });
+    /* متوسط دقيق للحسم: التقريب لعُشر كان يصنع تعادلاً كاذباً
+       (3.25 مقابل 3.3 يظهران 3.3/3.3) — العرض وحده يُقرَّب. */
+    t.forEach(function (x) { x.base = (S.teamBase && S.teamBase[x.i]) || x.members.length || 1;
+      x.score = x.members.length ? x.score / x.base : 0; });
     return t.sort(function (a, b) { return b.score - a.score; });
   }
 
   /* ---------------- what each phone sees ---------------- */
   function viewFor(p) {
-    var q = curQ(), rb = ranked(), rank = resPlaces(rb, function (x) { return x.score; }, null, function (x) { return x.id; })[rb.indexOf(p)] || 1;
+    var q = curQ();
+    /* أثناء الكشف النقاط محسوبة داخلياً لكن لا تُبث: مجموع/ترتيب ما قبل
+       الجولة فقط، وإلا عرف مصوّت الحقيقة (أو كاتب الكذبة) نتيجته قبل
+       خطوة كشفها من ترويسة جواله. */
+    var preScore = function (x) { var r = S.phase === "reveal" && S.roundPts && S.roundPts[x.id]; return x.score - (r ? r.truth + r.fool : 0); };
+    var preFooled = function (x) { if (S.phase !== "reveal" || !S.snapshot) return x.fooled; var s = S.snapshot.filter(function (r) { return r[0] === x.id; })[0]; return s ? s[2] : x.fooled; };
+    var rb = S.players.slice().sort(function (a, b) { return preScore(b) - preScore(a) || preFooled(b) - preFooled(a); });
+    var rank = resPlaces(rb, preScore, null, function (x) { return x.id; })[rb.indexOf(p)] || 1;
     var v = { t: "state", phase: S.phase, code: S.code, paused: !!S.paused, round: S.round, rounds: S.rounds, mult: mult(),
-      me: { name: p.name, av: p.av, color: p.color, score: p.score, rank: rank, team: teamMode() ? TEAMS[p.team] : null },
+      me: { name: p.name, av: p.av, color: p.color, score: preScore(p), rank: rank, team: teamMode() ? TEAMS[p.team] : null },
       players: S.players.length, left: timeLeft(), total: S.timer ? S.timer.total : 0 };
     if (["intro", "write", "read", "vote", "reveal"].indexOf(S.phase) >= 0 && q) { v.q = q.text; v.cat = catName(q.cat); }
     if (S.phase === "catpick" && S.catPick) {
@@ -454,13 +725,21 @@
     if (S.phase === "write") {
       var key = teamMode() ? "t" + p.team : p.id, L = S.lies[key];
       v.wrote = !!L; v.lie = L ? L.text : ""; v.err = S.lieErr[p.id] || ""; v.fmt = fmtText(q);
-      if (teamMode() && L && L.by !== p.id) { var by = player(L.by); v.mateLie = (by ? by.name : "زميلك"); }
+      if (teamMode()) {
+        var lp2 = player(S.lead[p.team]);
+        v.stage = S.stage || "sug"; v.lead = { mine: isLead(p), name: lp2 ? lp2.name : "" };
+        // اقتراحات فريق اللاعب فقط — ما توصل للفرق الثانية أبداً
+        v.sug = sugList(p.team).map(function (x) { var a = player(x.by); return { n: a ? a.name : "", text: x.text, mine: x.by === p.id }; });
+        v.matesN = onlineIn(p.team).length;
+        if (L && L.approvedBy && L.approvedBy !== p.id) { var ap = player(L.approvedBy); v.mateLie = ap ? ap.name : "القائد"; }
+        else if (L && L.by !== p.id) { var by = player(L.by); v.mateLie = (by ? by.name : "زميلك"); }
+      }
     }
     if (S.phase === "vote" || S.phase === "read") {
       v.options = S.options.map(function (o, i) { return { id: o.id, text: o.text, n: i + 1, ok: canVote(p, o) }; }).filter(function (o) { return o.ok; });
       v.voted = S.votes[p.id] || "";
     }
-    if (S.phase === "reveal" || S.phase === "scores" || S.phase === "final") {
+    if (S.phase === "scores" || S.phase === "final") {
       var r = S.roundPts && S.roundPts[p.id]; v.got = r ? r.truth + r.fool : 0; v.gotTruth = r ? r.truth : 0; v.gotFool = r ? r.fool : 0;
     }
     return v;
@@ -471,7 +750,7 @@
     if (S.phase === "lobby") return { who: S.players.map(function (p) { return who(p, p.online); }) };
     if (S.phase === "catpick" && S.catPick) { var pk = player(S.catPick.pickerId); return { picker: pk ? who(pk, true) : null, cats: S.catPick.options.map(function (id) { return catName(id); }) }; }
     if (S.phase === "write") {
-      if (teamMode()) return { teams: teamBoard().map(function (t) { return { icon: t.icon, name: t.name, color: t.color, done: !!S.lies["t" + t.i] }; }) };
+      if (teamMode()) return { stage: S.stage || "sug", teams: teamBoard().map(function (t) { var lp3 = player(S.lead[t.i]); return { icon: t.icon, name: t.name, color: t.color, done: !!S.lies["t" + t.i], lead: lp3 ? lp3.name : "", sug: sugList(t.i).length, of: onlineIn(t.i).length }; }) };
       return { who: S.players.map(function (p) { return who(p, S.lies[p.id]); }) };
     }
     if (S.phase === "read" || S.phase === "vote") return { opts: S.options.map(function (o, i) { return { n: i + 1, text: o.text }; }), who: S.players.map(function (p) { return who(p, S.votes[p.id]); }) };
@@ -479,7 +758,7 @@
     if (S.phase === "scores" || S.phase === "final") {
       var rows;
       if (teamMode()) { var tb2 = teamBoard(), tp = resPlaces(tb2, function (t) { return t.score; }, S.phase === "final" && S.tie ? S.tie.winKey : null, function (t) { return "t" + t.i; });
-        rows = tb2.map(function (t, i) { var got = t.members.reduce(function (s2, p) { var r = S.roundPts && S.roundPts[p.id]; return s2 + (r ? r.truth + r.fool : 0); }, 0); return { rank: tp[i], medal: resMedal(tp[i], t.score), icon: t.icon, name: t.name, color: t.color, score: t.score, plus: S.phase === "scores" ? got : 0 }; }); }
+        rows = tb2.map(function (t, i) { var got = t.members.reduce(function (s2, p) { var r = S.roundPts && S.roundPts[p.id]; return s2 + (r ? r.truth + r.fool : 0); }, 0) / t.base; return { rank: tp[i], medal: resMedal(tp[i], t.score), icon: t.icon, name: t.name, color: t.color, score: Math.round(t.score * 10) / 10, plus: S.phase === "scores" ? Math.round(got * 10) / 10 : 0 }; }); }
       else { var rb2 = ranked(), rp = resPlaces(rb2, function (x) { return x.score; }, S.phase === "final" && S.tie ? S.tie.winKey : null, function (x) { return x.id; });
         rows = rb2.map(function (p, i) { var r = S.roundPts && S.roundPts[p.id]; return { rank: rp[i], medal: resMedal(rp[i], p.score), av: p.av, name: p.name, color: p.color, score: p.score, plus: S.phase === "scores" && r ? r.truth + r.fool : 0 }; }); }
       var d = { rows: rows.slice(0, 12), total: rows.length, last: isLast() };
@@ -510,7 +789,7 @@
     return window.WshNet.invite(base + "?room=" + S.code + (local ? "&local=1" : ""), S.roomKey);
   }
   function qrSvg(text) {
-    try { var qr = window.qrcode(0, "M"); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; }
+    try { var qr = window.qrcode(0, "M"); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; }
   }
   function avatar(p, extra) {
     return '<span class="av' + (p.online ? "" : " off") + (extra || "") + '" style="--c:' + p.color + '"><i>' + AV(p.av) + "</i><b>" + esc(p.name) + "</b></span>";
@@ -533,7 +812,7 @@
   }
   function statusText() {
     var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[netStatus] || "";
-    if (t) t += S.roomKey ? " · 🔒 مشفّرة طرف-لطرف (الدخول بمسح QR)" : " · ⚠️ غير مشفرة (غرفة قديمة أو متصفح بلا تشفير) — أنشئ غرفة جديدة للتشفير";
+    if (t) t += S.roomKey ? " · 🔒 مشفّرة طرف-لطرف (الدخول بمسح QR؛ الوسيط يشوف توقيت/حجم الرسائل ومعرّفات عشوائية وIP)" : " · ⚠️ غير مشفرة (غرفة قديمة أو متصفح بلا تشفير) — أنشئ غرفة جديدة للتشفير";
     if (rejectNote) t += " " + rejectNote;
     return t;
   }
@@ -571,7 +850,7 @@
       '<div class="side">' +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
         '<div class="lfoot"><span class="summary">' + esc(MODES[st.mode].name) + (st.catPick ? " · 🎯 اختيار الفئة بالتناوب" : "") + " · " + st.rounds + " جولات · " + (st.level ? LEVELS[st.level - 1].name : "صعوبة منوّعة") + " · " + cats + " · كتابة " + st.writeSec + "ث · تصويت " + st.voteSec + "ث" + (st.mode === "teams" ? " · " + st.teamsN + " فرق" : "") + "</span>" +
-        '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '' + (held ? '<button class="btn mj-sec" data-a="start"' + (n < 2 ? " disabled" : "") + '>لعبة جديدة</button><button class="btn go big mj-cta" data-a="resume" data-nav-first>▶ كمّل اللعبة</button>' : '<button class="btn go big mj-cta" data-a="start"' + (n < 2 ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button>") + "</div></div>" +
+        '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings"' + (!held && n < 2 ? " data-nav-first" : "") + '>⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("wsh", "sm") + '' + (held ? '<button class="btn mj-sec" data-a="start"' + (n < 2 ? " disabled" : "") + '>لعبة جديدة</button><button class="btn go big mj-cta" data-a="resume" data-nav-first>▶ كمّل اللعبة</button>' : '<button class="btn go big mj-cta" data-a="start"' + (n < 2 ? " disabled" : " data-nav-first") + ">ابدأ اللعب 🎮</button>") + "</div></div>" +
       "</div></section>";
   }
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
@@ -591,7 +870,7 @@
           art: h.v(h.r(h.c("3 قلوب ✅<small>الحقيقة</small>", "g pop", 0) + h.c("+2", "y pop", 0.6), "nw") + h.r(h.c("8 قلوب<small>كذبة سارة — انخدع فيها اثنين</small>", "w", 1.2) + h.c("+2", "y pop", 1.8), "nw")) },
         { t: "النقاط 🏆", p: "اختيار الحقيقة يكسبك، وانخداع غيرك بكذبتك يكسبك أكثر!",
           tip: "لو العدد قليل تضيف اللعبة أجوبة مضللة من عندها (اختيارها ما يعطي نقاط).",
-          art: h.pts([["+2", "اخترت الحقيقة"], ["+1", "لكل واحد انخدع بكذبتك"], ["×2", "الجولة الأخيرة 🔥"]], 0) },
+          art: h.pts([["+2", "اخترت الحقيقة"], ["+1", "لكل مخدوع (سقف ٣)"], ["×2", "أخيرة عند ٧+ لاعبين 🔥"]], 0) },
         { t: "الأوضاع 🎮", p: "اختاروا الوضع من شاشة الانتظار قبل البدء.",
           art: h.r(Object.keys(MODES).map(function (k, i) { return h.c(MODES[k].icon + " " + MODES[k].name + "<small>" + MODES[k].hint + "</small>", i === 0 ? "a" : "", i * 0.3); }).join("")) }
       ];
@@ -613,9 +892,12 @@
   function vWrite() {
     var q = curQ(), need = teamMode() ? teamBoard() : null;
     var who = teamMode()
-      ? need.map(function (t) { var done = !!S.lies["t" + t.i]; return '<span class="tdone' + (done ? " ok" : "") + '" style="--c:' + t.color + '">' + t.icon + " " + t.name + (done ? " ✓" : " ✍️") + "</span>"; }).join("")
+      ? need.map(function (t) { var done = !!S.lies["t" + t.i], lp4 = player(S.lead[t.i]);
+          return '<span class="tdone' + (done ? " ok" : "") + '" style="--c:' + t.color + '">' + t.icon + " " + t.name +
+            (done ? " ✓ اعتمدوا" : S.stage === "ok" ? " 👑 الاعتماد عند " + esc(lp4 ? lp4.name : "") : " 💡 اقتراحات " + sugList(t.i).length + "/" + onlineIn(t.i).length) + "</span>"; }).join("")
       : S.players.map(function (p) { return avatar(p, S.lies[p.id] ? " done" : ""); }).join("");
-    return '<section class="stage write"><div class="qwrap"><p class="kicker">اكتبوا في جوالاتكم إجابة مزيّفة مقنعة 🤫</p><h2 class="question">' + esc(q.text) + '</h2><p class="fmt">✍️ اكتبوا: <b>' + esc(fmtText(q)) + "</b></p></div>" + ring() +
+    var kick = teamMode() ? (S.stage === "ok" ? "② مرحلة الاعتماد 👑 قائد كل فريق يعتمد كذبة وحدة من اقتراحات فريقه" : "① مرحلة الاقتراحات 💡 كل واحد يقترح كذبة من جواله — وبعدها القائد يعتمد") : "اكتبوا في جوالاتكم إجابة مزيّفة مقنعة 🤫";
+    return '<section class="stage write"><div class="qwrap"><p class="kicker">' + kick + '</p><h2 class="question">' + esc(q.text) + '</h2><p class="fmt">✍️ اكتبوا: <b>' + esc(fmtText(q)) + "</b></p></div>" + ring() +
       '<div class="who">' + who + "</div></section>";
   }
   function optCard(o, i, cls, extra) {
@@ -646,8 +928,8 @@
     var cap = "", names = function (list) { return list.map(function (p) { return p.name; }).join(" و"); };
     if (st.kind === "intro") cap = "لحظة الحقيقة… 🥁";
     else if (st.kind === "picked") { var o1 = optById(st.id), n1 = votersOf(o1).length;
-      cap = "اختيار " + names(votersOf(o1)) + ": «" + o1.text + "» — " + (o1.kind === "house" ? "انخدعتوا بإجابة اللعبة! 🤖 بدون نقاط" : "😈 كذبة " + names(o1.authors.map(player).filter(Boolean)) + " · المخدوعين " + n1 + " (+" + n1 * m + ")"); }
-    else if (st.kind === "author") { var o2 = optById(st.id), n2 = votersOf(o2).length; cap = o2.kind === "house" ? "انخدعتوا بإجابة اللعبة! 🤖 بدون نقاط" : "😈 كذبة " + names(o2.authors.map(player).filter(Boolean)) + " · المخدوعين " + n2 + " (+" + n2 * m + ")"; }
+      cap = "اختيار " + names(votersOf(o1)) + ": «" + o1.text + "» — " + (o1.kind === "house" ? "انخدعتوا بإجابة اللعبة! 🤖 بدون نقاط" : "😈 كذبة " + names(o1.authors.map(player).filter(Boolean)) + " · المخدوعين " + n1 + (o1.authors.length > 1 ? " (+" + (Math.min(3, n1 / o1.authors.length) * m) + " لكل كاتب)" : " (+" + Math.min(3, n1) * m + ")")); }
+    else if (st.kind === "author") { var o2 = optById(st.id), n2 = votersOf(o2).length; cap = o2.kind === "house" ? "انخدعتوا بإجابة اللعبة! 🤖 بدون نقاط" : "😈 كذبة " + names(o2.authors.map(player).filter(Boolean)) + " · المخدوعين " + n2 + (o2.authors.length > 1 ? " (+" + (Math.min(3, n2 / o2.authors.length) * m) + " لكل كاتب)" : " (+" + Math.min(3, n2) * m + ")"); }
     else if (st.kind === "truth") { var w = votersOf(optById(st.id)); cap = w.length ? "عرفها: " + names(w) + " 👏 (+" + 2 * m + ")" : "ولا أحد عرف الحقيقة! 😱"; }
     else if (st.kind === "rest") cap = "وهذي إجابات ما صدّقها أحد 😅";
     var showNote = st.kind === "truth" || S.reveal.step === S.reveal.steps.length - 1;
@@ -675,8 +957,8 @@
     if (teamMode()) {
       var tb = teamBoard(), top = Math.max(1, tb[0].score), tpl = resPlaces(tb, function (t) { return t.score; }, null, function (t) { return "t" + t.i; });
       rows = tb.map(function (t, i) {
-        var got = t.members.reduce(function (s, p) { var r = S.roundPts[p.id]; return s + (r ? r.truth + r.fool : 0); }, 0);
-        return '<div class="srow" style="--c:' + t.color + ";--w:" + (t.score / top * 100).toFixed(1) + '%;--d:' + i * 0.12 + 's"><span class="rk">' + (resMedal(tpl[i], t.score) || tpl[i]) + '</span><span class="nm">' + t.icon + " " + t.name + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + t.score + "</span>" + (got ? '<span class="plus">+' + got + "</span>" : "") + "</div>";
+        var got = Math.round(t.members.reduce(function (s, p) { var r = S.roundPts[p.id]; return s + (r ? r.truth + r.fool : 0); }, 0) / t.base * 10) / 10;
+        return '<div class="srow" style="--c:' + t.color + ";--w:" + (t.score / top * 100).toFixed(1) + '%;--d:' + i * 0.12 + 's"><span class="rk">' + (resMedal(tpl[i], t.score) || tpl[i]) + '</span><span class="nm">' + t.icon + " " + t.name + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + (Math.round(t.score * 10) / 10) + "</span>" + (got ? '<span class="plus">+' + got + "</span>" : "") + "</div>";
       }).join("");
     } else {
       var b = ranked(), top2 = Math.max(1, b[0] ? b[0].score : 1), shown = b.slice(0, 10), bpl = resPlaces(b, function (x) { return x.score; }, null, function (x) { return x.id; });
@@ -700,7 +982,7 @@
       if (teamMode()) {
         var tb = teamBoard(); if (win) tb.sort(function (x, y) { return (key(y) === win) - (key(x) === win) || y.score - x.score; });
         var tpl2 = resPlaces(tb, function (t) { return t.score; }, win || null, key); champName = tb[0].name;
-        podium = tb.slice(0, 3).map(function (t, i) { var k = tpl2[i]; return '<div class="pod p' + Math.min(3, k) + '" style="--c:' + t.color + '"><span class="pav">' + t.icon + "</span><b>" + t.name + "</b><em>" + t.score + '</em><span class="step">' + k + "</span></div>"; });
+        podium = tb.slice(0, 3).map(function (t, i) { var k = tpl2[i]; return '<div class="pod p' + Math.min(3, k) + '" style="--c:' + t.color + '"><span class="pav">' + t.icon + "</span><b>" + t.name + "</b><em>" + (Math.round(t.score * 10) / 10) + '</em><span class="step">' + k + "</span></div>"; });
       } else { var pb = ranked(); if (win) pb.sort(function (x, y) { return (key(y) === win) - (key(x) === win) || y.score - x.score || y.fooled - x.fooled; });
         var ppl = resPlaces(pb, function (x) { return x.score; }, win || null, key); champName = pb[0] ? pb[0].name : "";
         podium = pb.slice(0, 3).map(function (p, i) { var k = ppl[i]; return '<div class="pod p' + Math.min(3, k) + '" style="--c:' + p.color + '"><span class="pav">' + AV(p.av) + "</span><b>" + esc(p.name) + "</b><em>" + p.score + '</em><span class="step">' + k + "</span></div>"; }); }
@@ -804,7 +1086,24 @@
       case "rounds": case "writeSec": case "voteSec": st[a] = +v; save(); render(); break;
       case "teamsN": st.teamsN = +v; S.players.forEach(function (p, idx) { p.team = idx % st.teamsN; }); save(); render(); break;
       case "newcode": S.code = newRoomCode(); S.players = []; ensureRoomKey(true); rejectNote = ""; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
-      case "kick": var id = b.dataset.id, p = player(id); if (p) { S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (S.lies) delete S.lies[id]; if (S.votes) delete S.votes[id]; net.send(id, { t: "kicked" }); save(); render(); rotateRoomKey(); } break;
+      case "kick": var id = b.dataset.id, p = player(id); if (p) {
+        S.players = S.players.filter(function (x) { return x.id !== id; });
+        S.kicked = (S.kicked || []).concat(id);
+        if (S.lies) delete S.lies[id]; if (S.votes) delete S.votes[id];
+        /* طرد قائد/مقترح/كاتب: لا قيادة عالقة عند مطرود، ولا اقتراحه
+           يُعتمد باسمه، ولا خيار كذبة بكاتب غائب يظهر بالكشف بلا اسم. */
+        Object.keys(S.sug || {}).forEach(function (k) { delete S.sug[k][id]; });
+        Object.keys(S.lies || {}).forEach(function (k) { var L = S.lies[k];
+          if (L.bys) L.bys = L.bys.filter(function (a) { return a !== id; });
+          if (L.by === id) { L.by = (L.bys && L.bys[0]) ||
+              (L.approvedBy && L.approvedBy !== id ? L.approvedBy : null);
+            if (!L.by && S.phase === "write") delete S.lies[k]; }
+          if (L.by && (!L.bys || !L.bys.length)) L.bys = [L.by]; });
+        (S.options || []).forEach(function (o) {
+          o.authors = (o.authors || []).filter(function (a) { return a !== id; });
+          if (o.teams) o.teams = o.authors.map(function (a) { var ap = player(a); return ap ? ap.team : null; });
+          if (o.kind === "lie" && !o.authors.length) o.kind = "house"; });
+        net.send(id, { t: "kicked" }); save(); render(); afterDrop(); broadcast(); rotateRoomKey(); } break;
       case "team": var tp = player(b.dataset.id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; save(); render(); sendTo(tp); } break;
       case "pause": togglePause(); break;
       case "skip": advance(); break;
@@ -841,6 +1140,9 @@
     if (S.paused) { S.paused = false; S.timer.endsAt = Date.now() + S.timer.left; }
     else { S.timer.left = Math.max(0, S.timer.endsAt - Date.now()); S.paused = true; }
     save(); render(); broadcast();
+    /* طُرد/انقطع آخر منتظَر أو اكتملت المرحلة أثناء الإيقاف: checkComplete
+       كانت محجوبة بالإيقاف، فالاستئناف يعيد فحص الإكمال بدل انتظار المؤقّت. */
+    if (!S.paused) checkComplete();
   }
 
   var toastT;

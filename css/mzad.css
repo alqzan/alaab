@@ -1,0 +1,45 @@
+/* «المزاد» — طبقة خاصة باللعبة (visual-final group-d).
+   تُحمَّل أخيرًا في mzad.html فقط وكلها مسبوقة بـ body.g-mz.
+   قبلها: شريط النقاط مقصوص عند 390 (خالد خارج الشاشة)، ونص الفئة باهت
+   على الكريمي، وشرائح 43 وأزرار صغيرة 41، وبلا انتقال شاشة، ورئيسية
+   TV طويلة 1357px وزرها تحت الطية. ألوان DESIGN.md حصرًا. */
+body.g-mz *,body.g-mz *::before,body.g-mz *::after{box-sizing:border-box}
+body.g-mz .ng-wrap,body.g-mz .ng-screen,body.g-mz .ng-card{grid-template-columns:minmax(0,1fr);min-width:0}
+body.g-mz .ng-field,body.g-mz .ng-names{min-width:0;max-width:100%}
+body.g-mz .ng-input{min-width:0;max-width:100%}
+body.g-mz .ng-scorebar{flex-wrap:wrap;max-width:100%}
+body.g-mz .ng-score-pill{max-width:100%;overflow-wrap:anywhere;text-align:center}
+body.g-mz .ng-card .ng-hint{color:#4c6268}
+body.g-mz .ng-card .ng-kicker{color:#92400e}
+body.g-mz .ng-chip,body.g-mz .ng-btn.small{min-height:48px!important}
+body.g-mz .mz-hero{width:clamp(96px,16vh,150px);height:auto;display:block}
+@keyframes mz-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.g-mz .ng-screen{animation:mz-screen-in .26s ease-out backwards}
+body.g-mz .ng-btn{transition:transform .12s ease,background .16s ease}
+body.g-mz .ng-btn:active{transform:scale(.97)}
+@media (min-width:1100px){
+  body.g-mz .ng-wrap{max-width:1400px}
+  body.g-mz .ng-home{grid-template-columns:minmax(320px,1fr) minmax(520px,720px);
+    grid-template-areas:"hero card" "title card" "sub card" "hint card";
+    align-items:center;column-gap:clamp(28px,4vw,64px);text-align:start;justify-items:stretch}
+  body.g-mz .ng-home .mz-hero{grid-area:hero;justify-self:center}
+  body.g-mz .ng-home .ng-title{grid-area:title}
+  body.g-mz .ng-home .ng-sub{grid-area:sub}
+  body.g-mz .ng-home .ng-card{grid-area:card;width:100%}
+  body.g-mz .ng-home .ng-hint{grid-area:hint}
+}
+@media (max-width:640px){
+  body.g-mz .ng-score-pill{font-size:14px;padding:.3em .7em;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){body.g-mz .ng-screen{animation:none}body.g-mz .ng-btn{transition:none}}
+/* v208-19: زر البدء كان عند y≈1123 بجوال 390×844 (تحت الطية بكثير)؛
+   يبقى لاصقًا أسفل البطاقة أثناء التمرير. وأهداف TV لا تقل عن 60px */
+body.g-mz .ng-icon-btn{min-width:48px;min-height:48px}
+@media (max-width:640px){
+  body.g-mz .ng-home .ng-card .ng-row{position:sticky;bottom:10px;z-index:5;
+    background:var(--hatch-widget-surface,#fff6e9);border-radius:16px;padding:8px;
+    box-shadow:0 6px 24px rgba(11,42,50,.28)}
+}
+@media (min-width:1100px){
+  body.g-mz .ng-chip,body.g-mz .ng-btn.small,body.g-mz .ng-icon-btn{min-height:60px!important;min-width:60px}
+}

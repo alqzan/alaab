@@ -68,7 +68,7 @@
     year: function () {
       var y = (window.JW_YEARS || [])[0] || {}, t = y.y || 1903;
       return { say: "صورة حقيقية قديمة — خمّنوا السنة اللي انلقطت فيها", ex: "في أي سنة التُقطت هذه الصورة؟",
-        sc: '<div class="dm-split"><div class="dm-ph dm-sepia"><img src="' + esc(y.img || "img/yr/00652085.jpg") + '" alt="" loading="lazy" decoding="async"></div><div class="dm-yr"><b class="dm-yv"><span class="dm-yn1">١٩٥٠</span><span class="dm-yn2">' + (t + 7) + '</span></b><div class="dm-sl"><i class="dm-th"></i></div>' + F + '<p class="dm-key dm-in3">✅ ' + t + " — الأقرب كسب</p></div></div>",
+        sc: '<div class="dm-split"><div class="dm-ph dm-sepia"><img src="' + esc(y.img || "img/yr/y1.jpg") + '" alt="" loading="lazy" decoding="async"></div><div class="dm-yr"><b class="dm-yv"><span class="dm-yn1">١٩٥٠</span><span class="dm-yn2">' + (t + 7) + '</span></b><div class="dm-sl"><i class="dm-th"></i></div>' + F + '<p class="dm-key dm-in3">✅ ' + t + " — الأقرب كسب</p></div></div>",
         cap: ["صورة قديمة حقيقية", "كل واحد يختار السنة من جواله", "نكشف السنة الصحيحة"] };
     },
     desc: function () {
@@ -80,7 +80,7 @@
       var d = find(window.FD_DISHES, /كبة/, "ar"), cn = window.FD_COUNTRIES || {}, g = (window.FD_GEO || {}).flag || function () { return ""; };
       var op = [d.c || "LB", "IN", "MX"];
       return { say: "نعرض صورة طبق — وتخمّنون من أي دولة هو", ex: "من أي دولة يتحدر هذا الطبق؟",
-        sc: '<div class="dm-split"><div class="dm-ph"><img src="' + esc(d.img || "img/fd/kibbeh.jpg") + '" alt="" loading="lazy" decoding="async"><b class="dm-nm dm-in3">' + esc(d.ar || "كبة") + '</b></div><div class="dm-opts">' + op.map(function (c, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '"><span class="dm-fl">' + g(c) + "</span>" + esc((cn[c] || {}).n || c) + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + "</div></div>",
+        sc: '<div class="dm-split"><div class="dm-ph"><img src="' + esc(d.img || "img/fd/fd-63f311c5.jpg") + '" alt="" loading="lazy" decoding="async"><b class="dm-nm dm-in3">' + esc(d.ar || "كبة") + '</b></div><div class="dm-opts">' + op.map(function (c, i) { return '<div class="dm-op' + (i === 0 ? " dm-win" : "") + '"><span class="dm-fl">' + g(c) + "</span>" + esc((cn[c] || {}).n || c) + (i === 0 ? '<i class="dm-ck">✅</i>' : "") + "</div>"; }).join("") + F + "</div></div>",
         cap: ["صورة طبق حقيقي", "تختارون الدولة من جوالكم", "نكشف بلد الطبق"] };
     },
     hl: function () {

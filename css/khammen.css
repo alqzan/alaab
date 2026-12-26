@@ -356,3 +356,97 @@ a.btn { text-decoration: none; }
   .actionbar.ab-guess > .quick-wrong, .actionbar.ab-guess > .quick-right { font-size: 1.05em; }
   .actionbar.ab-guess .kh-w { display: none; } /* الجوال: «✅ صح» و«❌ غلط» بدون «تخمين» */
 }
+
+/* ===== موجة بصرية 2026-12-25 (kh) — نقد DESIGN.md =====
+ * قبل: خيارات التلميح 38px والأزرار الثانوية 42px وأزرار الشريط العلوي 39px
+ * (DESIGN: لمس ≥44)، عنوان الإعدادات حبر داكن على فيروزي (تباين ~2.8:1)،
+ * زر الصوت العائم يغطي «إعادة»/«ابدأ» أسفل الجوال، وعلى 1920 المسرح الكريمي
+ * فارغ حول صندوق تلميح ضيق ودائرة صغيرة. */
+body.g-kh .top-actions .btn { min-height: 44px; }
+body.g-kh .hint-opts .chip { min-height: 52px; }
+body.g-kh .page-head h2 { color: #fff6e9 !important; text-shadow: 0 2px 0 rgba(11, 42, 50, .55); }
+body.g-kh .namepick .chip { min-height: 44px; }
+body.g-kh .pchip .x, body.g-kh .pchip .team-dot { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+body.g-kh .btn.small { min-height: 44px; }
+@media (max-width: 1100px) {
+  body.g-kh .actionbar.ab-guess > .btn:not(.huge):not(.quick-wrong):not(.quick-right) { min-height: 44px; }
+}
+@media (max-height: 560px) {
+  body.g-kh .hint-opts .chip { min-height: 44px; }
+}
+/* زر الصوت العائم أسفل اليسار (alaab-audio) لا يغطي آخر زر بالصف */
+@media (max-width: 600px) {
+  body.g-kh .actionbar, body.g-kh .setup-foot { padding-inline-end: 60px; }
+}
+/* شاشة كبيرة/تلفزيون: التلميح والخيارات والدائرة تملأ المسرح بدل الفراغ */
+@media (min-width: 1101px) {
+  body.g-kh .hint-box { width: min(100%, 980px); }
+  body.g-kh .hint-opts { width: 100%; }
+  body.g-kh .stage:has(.hint-opts) .ring { width: clamp(130px, 19vh, 210px); }
+  body.g-kh .board { gap: 10px; }
+  body.g-kh .lb-row { padding: .45em .7em; }
+}
+@media (min-width: 1600px) {
+  body.g-kh .home .emoji-row { font-size: clamp(64px, 9vh, 110px); }
+  body.g-kh .subtitle { font-size: 1.2em; }
+}
+
+/* الجوال مع الخيارات الست: المحتوى كان يفيض فيُصغّر fitZoom المسرح كله (zoom .8)
+ * فتصير أزرار الخيارات 36px فعلياً رغم min-height. نضغط المسرح ليتسع بلا تصغير:
+ * صف التلميح الأول زائد بعد ظهور الخيارات، والدائرة/القلوب أصغر، وزرا ملء
+ * الشاشة والصوت بالشريط العلوي مكرران على الجوال (الصوت عائم أسفل). */
+@media (max-width: 600px) {
+  body.g-kh .top-actions [data-ui="fullscreen"], body.g-kh .top-actions [data-ui="sound"] { display: none; }
+  body.g-kh .stage:has(.hint-opts) { gap: 6px; padding-block: 10px; }
+  body.g-kh .stage:has(.hint-opts) .who { font-size: 18px !important; }
+  body.g-kh .stage:has(.hint-opts) .ring { width: 84px; }
+  body.g-kh .stage:has(.hint-opts) .ring span { font-size: 34px; }
+  body.g-kh .stage:has(.hint-opts) .hearts { font-size: 18px; }
+  body.g-kh .stage:has(.hint-opts) .hint-box { padding: 8px 10px; gap: 4px; }
+  body.g-kh .stage:has(.hint-opts) .hint-row:first-of-type { display: none; }
+  body.g-kh .lb-strip .lb-row { padding-block: 2px; }
+}
+body.g-kh .top-actions .btn { height: 44px; }
+
+/* ===== مراجعة بصرية أخيرة group-c 2026-12-25 (لعب فعلي 390/1920) ===== */
+/* «الجولة 1 من 3» كانت حبرية على الفيروزي شبه مخفية يسار الشريط */
+body.g-kh .topbar .info { color: #fff6e9; }
+@media (max-width: 600px) {
+  /* الشريط كان ٣ صفوف (فئة وحدها ثم أيقونات وحدها): صف واحد للفئة+الأيقونات */
+  body.g-kh .topbar { flex-wrap: nowrap; }
+  body.g-kh .topbar .info { flex: 1; min-width: 0; flex-wrap: nowrap; }
+  body.g-kh .topbar .pill { max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
+  body.g-kh .top-actions { flex: none; }
+  /* ملخص الإعدادات كان يُقصّ و«اختر المجموعة» ينقصّ من الطرف: الملخص سطر كامل يلتف */
+  body.g-kh .setup-foot .summary { flex: 1 1 100%; order: -1; white-space: normal; overflow-wrap: anywhere; font-size: 12.5px; color: #dceeed; }
+  body.g-kh .setup-foot .btn { flex: 1; min-width: 0; }
+}
+/* انتقالات: الشيء المكشوف وخيارات التلميح تظهر بحركة متدرجة بدل قفزة */
+body.g-kh .big-emoji, body.g-kh .big-photo, body.g-kh .item-name { animation: pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+body.g-kh .hint-opts .chip { animation: pop .4s cubic-bezier(.2,1.4,.4,1) both; }
+body.g-kh .hint-opts .chip:nth-child(2) { animation-delay: .05s; }
+body.g-kh .hint-opts .chip:nth-child(3) { animation-delay: .1s; }
+body.g-kh .hint-opts .chip:nth-child(4) { animation-delay: .15s; }
+body.g-kh .hint-opts .chip:nth-child(5) { animation-delay: .2s; }
+body.g-kh .hint-opts .chip:nth-child(6) { animation-delay: .25s; }
+@media (prefers-reduced-motion: reduce) {
+  body.g-kh .big-emoji, body.g-kh .big-photo, body.g-kh .item-name, body.g-kh .hint-opts .chip { animation: none !important; }
+}
+/* TV1920: المسرح الكريمي كان فارغًا حول دائرة صغيرة، ورقائق الأسماء 37px، والشريط 44px */
+@media (min-width: 1600px) {
+  body.g-kh .stage:not(:has(.hint-opts)) .ring { width: clamp(300px, 38vh, 430px); }
+  body.g-kh .stage:not(:has(.hint-opts)) .ring span { font-size: clamp(110px, 15vh, 170px); }
+  body.g-kh .who { font-size: clamp(56px, 7vh, 84px); }
+  body.g-kh .instr { font-size: 34px; }
+  body.g-kh .hearts { font-size: 54px; }
+  body.g-kh .lb-row { font-size: 24px; padding: .55em .8em; }
+  body.g-kh .namepick .chip { min-height: 56px; font-size: 20px; }
+  body.g-kh .tab { min-height: 64px; font-size: 22px; }
+  body.g-kh .top-actions .btn { min-height: 56px; height: auto; font-size: 18px; }
+  body.g-kh .hint-opts .chip { min-height: 64px; font-size: 24px; }
+}
+@media (max-width: 600px) {
+  body.g-kh .topbar .info > span:first-child { white-space: nowrap; flex: none; font-size: 13px; }
+  body.g-kh .topbar .pill { flex: 0 1 auto; min-width: 0; font-size: 12px; }
+  body.g-kh .setup-foot .btn { white-space: normal; font-size: 15px; line-height: 1.2; }
+}

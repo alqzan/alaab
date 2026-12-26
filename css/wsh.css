@@ -330,7 +330,7 @@ body:not(.phone) .stage.scores, body:not(.phone) .stage.final, body:not(.phone) 
 body:not(.phone) .stage.vote .question.sm, body:not(.phone) .stage.reveal .question.sm { font-size: clamp(22px, min(2.5vw, 4.6vh), 54px); }
 
 /* نافذة الإعدادات بتبويبات (نسخة 0.89 — MAJLIS_TABS، وش السالفة وصور): التبويب المفتوح بس، والنافذة ما تنزل */
-.modal.tabbed { overflow: hidden; align-self: start; margin-top: max(0px, 3vh); } /* فوق: الأزرار ما تتحرك لما يتغيّر طول التبويب */
+.modal.tabbed { overflow: hidden; align-self: start; margin-top: max(0px, 3vh); max-height: calc(100dvh - 32px - 3vh); } /* v208: الهامش كان يدفع أسفل النافذة خارج الشاشة */ /* فوق: الأزرار ما تتحرك لما يتغيّر طول التبويب */
 .modal.tabbed > .mj-tabs > .chip { min-height: 44px; font-size: clamp(14px, min(1.2vw, 2.4vh), 22px); }
 .modal.tabbed > .wsh-panes, .modal.tabbed > .sw-panes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .modal.tabbed .mj-pane { flex: 1 1 auto; align-content: start; }
@@ -349,3 +349,60 @@ body:not(.phone) .stage.vote .question.sm, body:not(.phone) .stage.reveal .quest
 /* «ألعاب» — اختيار الفئة بالتناوب (وضع كلك) */
 .catpick-opts{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:18px}
 .catpick-btn{font-size:clamp(20px,3vw,34px);padding:.7em 1.2em}
+
+/* ===== موجة بصرية 2026-12-25: نقد DESIGN.md =====
+   ألوان الهوية (ليل فيروزي/ذهبي/كريمي) بدل البنفسجي العام، عنوان لا يتداخل،
+   شريط تنبيه الجوال لا يحجب زر الدخول، وتباين/أهداف لمس أوضح. */
+:root {
+  --ink: #17323a; --violet: #177e89; --violet-2: #123c46; --deep: #0b2a32;
+  --yellow: #f2b33d; --green: #0b6e63; --red: #c22e1c; --mint: #a7e8d8;
+  --soft: #dceeed; --muted: #4c6268;
+}
+:focus-visible { outline: 3px solid #f2b33d; outline-offset: 2px; box-shadow: 0 0 0 6px #0b2a32; }
+.kicker, .hint2 { color: #fff6e9; }
+.join .title { display: flex; flex-direction: column; align-items: center; gap: .1em; line-height: 1.15; }
+.join .title em { transform: rotate(-2deg); }
+.wsh-2r .qr { width: min(100%, 30vh); }
+.join { gap: clamp(5px, 1vh, 12px); }
+.net { max-width: 36ch; line-height: 1.45; }
+.plist .empty { border: 2px dashed #c8e2e0; border-radius: 16px; padding: .8em 1.2em; }
+.opt { justify-content: center; }
+.opt .tx { flex: 0 1 auto; text-align: center; }
+.opt .voters { position: absolute; inset-inline-end: .6em; }
+.srow .track, .prow .track { background: #dceeed; }
+.ptimer b { color: #fff6e9; text-shadow: 0 1px 3px rgba(11, 42, 50, .75); }
+.kick { min-width: 44px; min-height: 44px; margin: -10px -8px -10px 0; }
+.modal .chip { min-height: 44px; }
+/* شريط تشخيص الجوال (wsh-net) كان يغطي زر «ادخل اللعبة» أسفل الشاشة:
+   نرفعه للأعلى ونكبّر زر إغلاقه لهدف لمس كامل */
+#wsh-phone-note { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+#wsh-phone-note button { min-width: 44px; min-height: 44px; top: 0 !important; }
+.logo-s, .sub, .howjoin, .net, .stitle, .pod b, .pod em, .intro .rno, .fmt, .more, .tip { color: #fff6e9; }
+.pgrid:has(.empty) { display: flex; }
+.plist .empty { margin: auto; }
+#lf .label, .pjoin label, body.phone .label { color: #fff6e9; }
+#lf .label small { color: #a7e8d8; font-weight: 700; }
+
+/* (visual-final group-a) وش الصح: ردهة المضيف على جوال 390 — البدء كامل بلا قصّ ولا تراكب مع زر الصوت */
+@media (max-width: 560px) {
+  body.g-wsh:not(.g-jw):not(.phone) .screen { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.g-wsh:not(.g-jw):not(.phone) .lobby.wsh-2r { gap: 8px; }
+  body.g-wsh:not(.g-jw):not(.phone) .join .title { font-size: 34px; }
+  body.g-wsh:not(.g-jw):not(.phone) .join .sub { font-size: 14px; }
+  body.g-wsh:not(.g-jw):not(.phone) .wsh-2r .qr { width: min(42vw, 168px); }
+  body.g-wsh:not(.g-jw):not(.phone) .wsh-2r .codebig { font-size: 30px; }
+  body.g-wsh:not(.g-jw):not(.phone) .howjoin, body.g-wsh:not(.g-jw):not(.phone) .net { font-size: 12px; line-height: 1.5; }
+  body.g-wsh:not(.g-jw):not(.phone) .plist { flex: none; max-height: 132px; overflow-y: auto; }
+  body.g-wsh:not(.g-jw):not(.phone) .wsh-2r .lfoot .row { flex-wrap: wrap; justify-content: center; }
+  body.g-wsh:not(.g-jw):not(.phone) .wsh-2r .lfoot .mj-cta { flex: 1 1 100%; min-height: 56px; }
+}
+/* اقتراح/اعتماد الجوال: رقائق الاقتراح وخيارات التصويت بأهداف لمس كاملة */
+body.g-wsh:not(.g-jw).phone .pchip.done { min-height: 44px; padding-block: 8px; }
+body.g-wsh:not(.g-jw).phone .popt { min-height: 52px; }
+body.g-wsh:not(.g-jw) .tchip { min-height: 44px; }
+/* تلفزيون: بطاقات لاعبين أكبر تملأ الردهة */
+@media (min-width: 1600px) {
+  body.g-wsh:not(.g-jw) .pgrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  body.g-wsh:not(.g-jw) .pcard { padding: 14px 16px; font-size: 24px; }
+}
+body.g-wsh:not(.g-jw).phone .ptimer { margin-bottom: 16px; }

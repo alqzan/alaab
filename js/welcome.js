@@ -203,10 +203,35 @@
     if (changing) { toGames(true); }
   }
 
+  /* وصول سريع لمونوبولي الرياض من أي شاشة ترحيب: ضغطة واحدة تفتح اللعبة
+     مباشرة (اختيار جهاز/QR داخلها)، ونعتبر الترحيب منتهيًا حتى يرجع
+     للكتالوج بعدها لا للشرح. */
+  function openMono() {
+    if (!saved.done || changing) {
+      saved = { done: true, skipped: !(state.people && state.device && state.mode),
+        people: state.people, device: state.device, mode: state.mode, at: Date.now() };
+      save(saved);
+    }
+    if (window.__alaabCatalog) {
+      window.__alaabCatalog.clearSuitability();
+      window.__alaabCatalog.setFilter("all");
+    }
+    toGames(false);
+    if (window.ALAAB_STATS) ALAAB_STATS.event("mono", "open");
+    if (window.__alaabOpenGame) window.__alaabOpenGame("monopoly.html");
+    else location.href = "monopoly.html";
+  }
+
+  /* على مستوى المستند لا #welcome: بانر «العبوها الحين» خارج الترحيب،
+     وزرّه كان ميتًا (نقر وEnter) لما كان المعالج محبوسًا داخل الترحيب. */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-mono-open]")) openMono();
+  });
+
   welcome.addEventListener("click", function (e) {
     if (e.target.closest("[data-w-all]")) { skipToAll(); return; }
     if (e.target.closest("[data-w-back]")) { back(); return; }
-    if (e.target.closest("#wstart")) { showStep(1, true); return; }
+    if (e.target.closest("#wstart,[data-w-start]")) { showStep(1, true); return; }
     var p = e.target.closest("[data-w-people]");
     if (p) { state.people = p.getAttribute("data-w-people"); showStep(2, true); return; }
     var d = e.target.closest("[data-w-device]");

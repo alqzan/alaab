@@ -48,9 +48,8 @@
     ["ضغط لطيف","لو أخطأ اتهامك، هل تعتذر أم تصر؟"],["ضغط لطيف","من يلعب للمجلس ومن يلعب لنفسه؟"],
     ["نهاية اللعبة","بقي القليل؛ من أخطر صوت هادئ؟"],["نهاية اللعبة","لا مجال لخطأين: ما الدليل الأقوى؟"],
     ["نهاية اللعبة","من نجا أكثر مما يستحق؟"],["نهاية اللعبة","لو انتهت اللعبة الليلة، من يندم على صوته؟"],
-    ["ضحية الليل","من كان آخر من تحدث مع ضحية الليلة؟"],["ليلة هادئة","ليلة بلا ضحية: حماية ناجحة أم تمويه؟"],
-    ["المهبول","من يطلب التصويت عليه بصوت عالٍ؟ احذروا الفخ."],["المزوّر","نتيجة الشايب قد تكون مزوّرة؛ ما دليلك الثاني؟"],
-    ["العمدة","صوت العمدة المضاعف: متى يستحق أن يُكشف؟"],["كلمة أخيرة","لو خرجت اليوم، ما كلمتك الأخيرة للمجلس؟"],
+    ["ضحية الليل","من كان آخر من تحدث مع ضحية الليلة؟"],["ضحية الليل","لماذا اختيرت ضحية الليلة دون غيرها؟ ما الذي كانت تعرفه أو تهدد به؟"],["ضحية الليل","من ارتاح أكثر بعد غياب ضحية الليلة؟"],["ليلة هادئة","ليلة بلا ضحية: حماية ناجحة أم تمويه؟"],["ليلة هادئة","ليلة بلا ضحية: هل أخطأت المافيا أم نجح الدكتور؟ من يتصرف كأنه يعرف؟"],["ليلة هادئة","ما أول اتهام بعد ليلة هادئة، ومن صاحبه؟"],
+    ["المهبول","من يطلب التصويت عليه بصوت عالٍ؟ احذروا الفخ."],["المهبول","من يتصرف بغرابة اليوم: مهبول يجرّكم، أم مافيا يختبئ خلفه؟"],["المزوّر","نتيجة الشايب قد تكون مزوّرة؛ ما دليلك الثاني؟"],["المزوّر","من نجا بنتيجة «مو مافيا» واحدة ولا دليل غيرها؟"],["العمدة","صوت العمدة المضاعف: متى يستحق أن يُكشف؟"],["العمدة","لو انكشف العمدة اليوم، أين يذهب صوتاه؟"],["كلمة أخيرة","لو خرجت اليوم، ما كلمتك الأخيرة للمجلس؟"],
     ["الغياب","من غاب عن نقاش الأمس ثم حضر للتصويت؟"],["تغيّر السبب","من غيّر سبب اتهامه ثلاث مرات؟"]
   ];
   var DAWN_LINES = {
@@ -61,7 +60,7 @@
   /* إعدادات مسبقة متوازنة: min/max عدد اللاعبين اللي تناسبهم؛ ما فيه إعداد «قاتلين كثير» جاهز */
   var PRESETS = [
     { id: "first", name: "أول مرة", min: 5, max: 8, desc: "واضحة وسريعة، بلا أدوار زيادة", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: [] } },
-    { id: "balanced", name: "المجلس المتوازن", min: 9, max: 12, desc: "أفضل توازن، ومعكم العمدة", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: ["mayor"] } },
+    { id: "balanced", name: "المجلس المتوازن", min: 9, max: 12, desc: "العمدة يساعد البلدة، و٩–١٠ أصعب عليها", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: ["mayor"] } },
     { id: "forger", name: "خداع الشايب", min: 9, max: 14, desc: "المزوّر بس: نتيجة الشايب مو يقين كامل", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: ["forger"] } },
     { id: "sniper", name: "طلقة واحدة", min: 10, max: 14, desc: "القنّاص بس: قرار واحد يقلب الليلة", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: ["sniper"] } },
     { id: "jester", name: "فوضى المهبول", min: 12, max: 16, desc: "لا تصدقوا كل من يطلب التصويت عليه: يفوز بالأغلبية بس", set: { killers: 0, night: 30, talk: 180, vote: 30, quiet: true, reveal: true, extras: ["jester"] } },
@@ -90,7 +89,10 @@
   function normName(s) { return String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase(); }
 
   /* ---------------- الإعدادات والتوزيع ---------------- */
-  /* محاكاة ٢٠٠٠/إعداد: ١٦ بثلاثة مافيا ٦١–٧١٪ للمافيا، وبقاتلين ٤٣٪ تقريباً؛ ١٥ بقاتلين ٤٦٪. الثلاثي يبقى خياراً يدوياً محذّراً */
+  /* محاكاة 6.3 الموسعة (docs/v208/16-63-mafia-sim.js، ٢٠٠٠/خلية، ٣ درجات مهارة):
+     هبوط حاد ٨←٩ بكل النماذج (بلدة base ‏٦٥٪←٣٤٪)، ١٢ قريب للتوازن base،
+     ١٣–١٦ تميل للبلدة base/strong وللمافيا weak، و١٦ بثلاثة قاتلين مافيا ٦٤٪ base.
+     التوزيع الافتراضي ما يتغير بلا ٢٠ مباراة بشرية؛ الشارة بس تصف الميل بصدق. */
   function autoKillers(n) { return n >= 9 ? 2 : 1; }
   function maxKillers(n) { return Math.max(1, Math.floor(n / 3)); }
   function killers(S, n) { return Math.max(1, Math.min(maxKillers(n), S.set.killers || autoKillers(n))); }
@@ -133,15 +135,26 @@
     var n = S.players.length; if (n >= MIN && (n < pr.min || n > pr.max)) return false; // قبل ما يكتمل العدد: ينحفظ وينتظر
     S.set = JSON.parse(JSON.stringify(pr.set)); clampSet(S); return true;
   }
-  /* شارة توازن حية للإعدادات: مبنية على محاكاة التقرير (٩–١٢ متوازن، الصغير للبلدة، كثرة القاتلين للمافيا) */
+  /* شارة توازن حية: ميل محاكاة 6.3 بثلاث درجات مهارة، لا وعد توازن بشري.
+     ٩–١٢ تميل للمافيا بالنموذج الأساسي (أشدها ٩–١٠)، ٧–٨ للبلدة شوي،
+     و٥ و١٣–١٦ حسّاسة لقوة النقاش فلا ادّعاء اتجاه واحد. */
   function balance(S, n) {
     n = Math.max(MIN, n || S.players.length); var k = killers(S, n), auto = autoKillers(n), ex = extras(S, n), notes = [], level = "ok";
     if (k >= auto + 2) { notes.push("يميل بقوة للمافيا"); level = "mafia"; }
     else if (k === auto + 1) { notes.push("يميل للمافيا"); level = "mafia"; }
     else if (k < auto) { notes.push("يميل للبلدة"); level = "town"; }
-    else if (n <= 7) { notes.push("يميل للبلدة شوي"); level = "town"; }
-    if (!S.set.quiet && n >= 9) { notes.push("بدون ليلة هادية: أصعب على البلدة"); if (level === "ok") level = "mafia"; }
-    if (ex.indexOf("forger") >= 0 && ex.indexOf("sniper") >= 0) { notes.push("المزوّر+القنّاص يميل للمافيا"); if (level === "ok") level = "mafia"; }
+    else if (n === 7 || n === 8) { notes.push("يميل للبلدة شوي"); level = "town"; }
+    else if (n === 9 || n === 10) { notes.push("يميل للمافيا: قاتلان من بدري"); level = "mafia"; }
+    else if (n === 11 || n === 12) { notes.push("يميل للمافيا شوي، حسب قوة النقاش"); level = "mafia"; }
+    else notes.push("حسّاس لقوة النقاش");
+    /* محاكاة مستهدفة N=1000/خلية (base، أعيدت ٢٠٢٦-١٢-٢٥): إطفاء الليلة
+       الهادية عند ٥ بلدة ٤٨٫٠٪←٣٢٫٥٪ وعند ١٦ ‏٦٠٫٠٪←٥٧٫٩٪، والمزوّر وحده
+       عند ١٢ ‏٤٧٫٢٪←٣٧٫٦٪ وعند ١٦ ‏٥٠٫٥٪، والعمدة+القنّاص عند ١٢ ‏٥٤٫١٪.
+       فالاتجاه يُذكر دائماً، لكن مستوى «مافيا» ما يُفرض على ١٥–١٦ لأن
+       البلدة ما زالت فوق النصف هناك بالنموذج الأساسي. */
+    if (!S.set.quiet) { notes.push("بدون ليلة هادية: أصعب على البلدة"); if (level === "ok" && n <= 14) level = "mafia"; }
+    if (ex.indexOf("forger") >= 0) { notes.push("المزوّر يميل للمافيا"); if (level === "ok" && n <= 14) level = "mafia"; }
+    if (ex.indexOf("mayor") >= 0 && ex.indexOf("sniper") >= 0) { notes.push("العمدة+القنّاص يميل للبلدة شوي"); if (level === "ok") level = "town"; }
     if (ex.indexOf("jester") >= 0) { notes.push("فوضوي: المهبول يفوز لحاله لو طلّعتوه بأغلبية الأحياء"); if (level === "ok") level = "chaos"; }
     return { level: level, t: notes.length ? notes.join(" · ") : "متوازن تقريباً" };
   }
@@ -174,7 +187,8 @@
     return true;
   }
   function newHost(S) {
-    var c = S.players.concat(S.wait).filter(function (p) { return p.on; })[0] || S.players[0];
+    /* المضيف من اللاعبين أولاً: منتظر الجولة الجاية ما يدير لعبة ما يلعبها */
+    var c = S.players.filter(function (p) { return p.on; })[0] || S.wait.filter(function (p) { return p.on; })[0] || S.players[0] || S.wait[0];
     if (c) S.host = c.id; else S.host = null;
   }
   function remove(S, id) { // من غرفة الانتظار بس (وقائمة المنتظرين للجولة الجاية)
@@ -189,7 +203,7 @@
   /* ---------------- المراحل ---------------- */
   function go(S, phase, sec, now, stage) {
     if (S.phase !== "LOBBY" && S.phase !== "GAME_OVER") S.players.forEach(function (p) { if (!p.on && !p.seen) p.miss++; p.seen = p.on; });
-    S.phase = phase; S.stage = stage || ""; S.pn++; S.paused = 0; S.at = now; S.total = sec * 1000; S.ends = sec ? now + sec * 1000 : 0; S.notes = {};
+    S.phase = phase; S.stage = stage || ""; S.pn++; S.paused = 0; S.holdLeft = null; S.at = now; S.total = sec * 1000; S.ends = sec ? now + sec * 1000 : 0; S.notes = {};
   }
   function start(S, now) {
     if (S.phase !== "LOBBY") return "";
@@ -232,12 +246,49 @@
     if (!free.length) { for (var j = used.length - 1; j >= 0; j--) if (used[j].indexOf(key) === 0) used.splice(j, 1); free = list.map(function (_, i) { return i; }); }
     var x = free[api.rand(free.length)]; used.push(key + x); return x;
   }
-  function talkCard(S) { S.card = pickUnused(TALK_CARDS, S.usedCards, "c"); }
+  /* بطاقة النقاش قريبة من سياق الجولة العلني فقط (لا سرّ فيها): بطاقة «ليلة هادئة»
+   * لليلة بلا ضحية، و«ضحية الليل» لو طاح أحد، وبطاقات الأدوار الإضافية لو الدور
+   * ضمن إعدادات اللعبة المعلنة، وبطاقات تصويت/خروج الأمس بعد أول تصويت فعلي،
+   * و«نهاية اللعبة» لما يقلّ الأحياء. قبل كان أي بطاقة تطلع بأي سياق فتبدو بعيدة. */
+  function talkCard(S) {
+    var dawnKind = S.dawn && S.dawn.kind, voted = (S.ballots || []).length > 0,
+      extrasOn = S.set.extras || [], aliveN = alive(S).length;
+    var allowed = [];
+    TALK_CARDS.forEach(function (c, i) {
+      var cat = c[0], ok = true;
+      if (cat === "ليلة هادئة") ok = dawnKind === "none";
+      else if (cat === "ضحية الليل") ok = dawnKind === "one" || dawnKind === "two";
+      else if (cat === "المهبول") ok = extrasOn.indexOf("jester") >= 0;
+      else if (cat === "المزوّر") ok = extrasOn.indexOf("forger") >= 0;
+      else if (cat === "العمدة") ok = extrasOn.indexOf("mayor") >= 0;
+      else if (cat === "نهاية اللعبة") ok = aliveN <= 6;
+      else if (cat === "قراءة التصويت" || /الأمس|الخارج|آخر لاعب|خروج/.test(c[1])) ok = voted;
+      if (ok) allowed.push(i);
+    });
+    var free = allowed.filter(function (i) { return S.usedCards.indexOf("c" + i) < 0; });
+    if (!free.length) { /* نفدت المناسبة: نعيدها هي فقط، لا نكسر السياق */
+      S.usedCards = S.usedCards.filter(function (k) { return allowed.indexOf(+k.slice(1)) < 0; });
+      free = allowed;
+    }
+    var x = free[api.rand(free.length)]; S.usedCards.push("c" + x); S.card = x;
+  }
+  /* فوز المافيا بالتعادل العددي مو تلقائي: عمدة حيّ (ولو ما انكشف بعد —
+     يقدر يكشف بالنقاش الجاي) صوته بصوتين فيقلب التعادل، وقنّاص بطلقة
+     باقية يقدر يقتل مافيا بالليل، ومافيا منقطع ما يصوّت فالبلدة المتصلة
+     تقدر تطلّعه الحين. ولو كل الأحياء منقطعين ما نحسم شي لين يرجع أحد:
+     الوقت أصلاً واقف (holdLeft) والحسم المبكر يظلم أول راجع من البلدة.
+     كل حالة تُعاد عند نهاية التصويت/الليل/الإقصاء فما تعلّق اللعبة. */
   function winner(S) {
-    var a = alive(S), m = a.filter(isMaf).length;
+    var a = alive(S), maf = a.filter(isMaf), m = maf.length;
     if (!m) return { team: "town" };
-    if (m >= a.length - m) return { team: "mafia" };
-    return null;
+    var w = function (p) { return p.role === "mayor" ? 2 : 1; }, rest = a.filter(function (p) { return !isMaf(p); });
+    var weight = rest.reduce(function (s, p) { return s + w(p); }, 0);
+    if (m < weight) return null;
+    if (rest.some(function (p) { return p.role === "sniper" && p.shots > 0; })) return null;
+    if (!a.some(function (p) { return p.on; })) return null;
+    var connWeight = rest.filter(function (p) { return p.on; }).reduce(function (s, p) { return s + w(p); }, 0);
+    if (connWeight > maf.filter(function (p) { return p.on; }).length) return null;
+    return { team: "mafia" };
   }
   function out(p, cause, reveal) { p.alive = false; p.cause = cause; if (reveal) p.shown = true; }
 
@@ -299,7 +350,7 @@
       case "DISCUSSION": S.votes = {}; go(S, "VOTING", S.set.vote, now); break;
       case "VOTING": case "RUNOFF": endVote(S, now); break;
       case "VOTE_RESULT":
-        if (S.stage === "word" && S.set.reveal) { by(S, S.lastVote.out).shown = true; S.stage = "role"; S.at = now; S.total = T.role * 1000; S.ends = now + S.total; }
+        if (S.stage === "word" && S.set.reveal) { by(S, S.lastVote.out).shown = true; S.stage = "role"; S.holdLeft = null; S.at = now; S.total = T.role * 1000; S.ends = now + S.total; }
         else if (S.win) over(S, now); else startNight(S, now);
         break;
     }
@@ -307,11 +358,22 @@
   /* ينادى كل ربع ثانية تقريباً. يرجّع true لو تغيّر شي */
   function tick(S, now) {
     var ch = false, h = S.host && anyBy(S, S.host);
-    if (h && !h.on && now - h.offAt > 30000 && S.players.concat(S.wait).some(function (p) { return p.on; })) { newHost(S); ch = true; }
+    /* نقل القيادة مقفل بالليل مثل زر الإخراج: التاج يتحرك على الجوالات
+       فيعلن إن المضيف بالذات منقطع، والانقطاع مخفي بالليل عمداً. أدوات
+       المضيف أصلاً مقفلة بالليل، فالنقل ينتظر الفجر بلا خسارة. */
+    if (h && !h.on && S.phase !== "NIGHT" && now - h.offAt > 30000 && S.players.some(function (p) { return p.on; })) { newHost(S); ch = true; }
     if (!S.ends || S.paused) return ch;
     var conn = alive(S).filter(function (p) { return p.on; });
+    /* غائب واحد ما يجمّد اللعبة، لكن غياب كل الأحياء (انقطاع شبكة المجلس)
+       ما يدوّر المراحل على الفاضي: الوقت يقف مكانه لين يرجع واحد على الأقل،
+       وpub().waiting يعلنها على الشاشة. الباقي من المرحلة محفوظ كما هو. */
+    if (!conn.length && alive(S).length) { // ولا حيّ أصلاً (ماتوا كلهم بنفس الليلة): ما ننتظر أحد، الفجر يمشي للنهاية
+      if (S.holdLeft == null) { S.holdLeft = Math.max(0, S.ends - now); ch = true; }
+      S.ends = now + S.holdLeft; S.at = S.ends - S.total;
+      return ch;
+    }
+    if (S.holdLeft != null) S.holdLeft = null;
     if (now >= S.ends) { next(S, now); return true; }
-    if (!conn.length) return ch;
     if (S.phase === "ROLE_REVEAL" && conn.every(function (p) { return p.knew; })) { next(S, now); return true; }
     if (S.phase === "NIGHT" && now >= S.at + T.nightMin * 1000 && conn.every(function (p) { return S.picks[p.id]; })) { next(S, now); return true; }
     if ((S.phase === "VOTING" || S.phase === "RUNOFF") && now >= S.at + 3000 && conn.every(function (p) { return S.votes[p.id]; })) { next(S, now); return true; }
@@ -339,7 +401,7 @@
         S.votes[p.id] = m.to; return true;
       case "ghostDay": // الميت يتوقع سراً مين بيطلع اليوم — ما يبان لأحد ولا يؤثر بالتصويت
         if (!p || p.alive || ["DISCUSSION", "VOTING", "RUNOFF"].indexOf(S.phase) < 0 || typeof m.to !== "string") return false;
-        var gt = by(S, m.to); if (!gt || !gt.alive || gt.id === p.id) return false;
+        var gt = by(S, m.to); if (!gt || !gt.alive || gt.id === p.id || (S.phase === "RUNOFF" && S.cands && S.cands.indexOf(gt.id) < 0)) return false;
         if (!S.ghostDay) S.ghostDay = {};
         if (S.ghostDay[p.id] === m.to) return false;
         S.ghostDay[p.id] = m.to; return true;
@@ -356,7 +418,7 @@
       case "kick": return m.id !== S.host || who === "@tv" ? remove(S, m.id) : false;
       case "pause": if (S.paused || !S.ends) return false; S.paused = now; return true;
       case "resume": if (!S.paused) return false; r = now - S.paused; S.paused = 0; S.at += r; S.ends += r; if (S.extAt) S.extAt += r; return true;
-      case "extend": if (S.phase !== "DISCUSSION" || now - (S.extAt || 0) < 1200) return false; S.extAt = now; S.ends += 60000; S.total = Math.max(S.total, S.ends - now); return true;
+      case "extend": if (S.phase !== "DISCUSSION" || now - (S.extAt || 0) < 1200) return false; S.extAt = now; S.ends += 60000; if (S.holdLeft != null) S.holdLeft += 60000; S.total = Math.max(S.total, S.ends - now); return true;
       case "endtalk": if (S.phase !== "DISCUSSION" || m.pn !== S.pn) return false; next(S, now); return true;
       case "evict":
         var e = by(S, m.id); if (!canEvict(S, e)) return false;
@@ -463,6 +525,8 @@
       wait: S.wait.map(function (p) { return { id: p.id, name: p.name, av: p.av }; })
     };
     Object.keys(EXTRAS).forEach(function (x) { v.set.why[x] = extraWhy(S, x, n); });
+    /* كل الأحياء منقطعين والوقت واقف: إعلان جماعي بس، ما يسمّي أحد ولا دوره */
+    if (S.ends && S.phase !== "LOBBY" && !done && alive(S).length && !alive(S).some(function (p) { return p.on; })) v.waiting = 1;
     if (S.phase === "DAWN" && S.dawn) { v.out = S.dawn.out; v.dawnLine = DAWN_LINES[S.dawn.kind][S.dawn.line]; }
     if (S.phase === "DISCUSSION" && S.card != null && TALK_CARDS[S.card]) v.card = { c: TALK_CARDS[S.card][0], t: TALK_CARDS[S.card][1] };
     if (S.phase === "VOTING" || S.phase === "RUNOFF") { v.voted = alive(S).filter(function (p) { return S.votes[p.id]; }).length; v.voters = alive(S).length; }
@@ -476,7 +540,7 @@
     if (!p) { if (!w) return null; v.me = { id: id, name: w.name, av: w.av, wait: 1, host: S.host === id }; return v; }
     v.me = { id: id, name: p.name, av: p.av, alive: S.phase === "LOBBY" ? true : p.alive, host: S.host === id, note: S.notes[id] || "" };
     if (S.phase === "LOBBY") return v;
-    v.me.role = p.role; v.me.knew = !!p.knew; v.me.res = p.res.slice();
+    v.me.role = p.role; v.me.knew = !!p.knew; v.me.res = p.res.slice(); if (p.role === "sniper") v.me.shots = p.shots;
     v.me.partners = isMaf(p) ? S.players.filter(function (x) { return isMaf(x) && x.id !== id; }).map(function (x) {
       return { id: x.id, pick: S.phase === "NIGHT" && p.alive && !quiet(S) && x.alive ? S.picks[x.id] || "" : "" }; }) : [];
     if (S.phase === "NIGHT") { v.me.task = task(S, p); v.me.pick = S.picks[id] || ""; }
@@ -486,6 +550,6 @@
   }
 
   api.create = create; api.useSet = useSet; api.join = join; api.setOnline = setOnline; api.start = start; api.act = act; api.tick = tick; api.shift = shift; api.view = view; api.pub = pub;
-  api.by = by; api.anyBy = anyBy; api.deck = deck; api.killers = killers; api.autoKillers = autoKillers; api.maxKillers = maxKillers; api.balance = balance; api.applyPreset = applyPreset; api.titles = titles; api.winner = winner; api.team = team; api.task = task; api.normName = normName;
+  api.by = by; api.anyBy = anyBy; api.deck = deck; api.killers = killers; api.autoKillers = autoKillers; api.maxKillers = maxKillers; api.balance = balance; api.applyPreset = applyPreset; api.titles = titles; api.talkCard = talkCard; api.winner = winner; api.team = team; api.task = task; api.normName = normName;
   if (typeof module === "object" && module.exports) module.exports = api; else root.MAFIA = api;
 })(typeof window === "object" ? window : globalThis);

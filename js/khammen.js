@@ -13,7 +13,7 @@
   var CATS = window.KH_CATS, LEVELS = window.KH_LEVELS;
   var TEAM_COLORS = ["#ffb703", "#2ec4b6", "#ff5d73", "#4cc9f0"];
   var TEAM_NAMES = ["فريق النخلة", "فريق الدلة", "فريق الصقر", "فريق الهيل"];
-  var ATTEMPTS = 5, QUICK_BONUS_SEC = 20;
+  var ATTEMPTS = 5, QUICK_BONUS_SEC = 20, REDO_MAX = 2, PAUSE_BUDGET_SEC = 60; /* (P2-9) إعادة الدور مرتين لكل لاعب بالمباراة، والإيقاف ٦٠ث بالدور ثم استئناف تلقائي — أدوات مضيف محدودة لا صيد عنصر سهل/تفكير بلا حد */
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   /* (1.11) مذكر/مؤنث: اللاعب يتخاطب حسب اسمه (MAJLIS_G)، وفرق البطولة بالجمع («يا بنات لفّن وجيهكن») */
@@ -91,6 +91,54 @@
     if (Store.raw(K.bank)) Store.set(K.bank, bank);
     Store.set("kh_bank_ver", 7);
   }
+  /* bank v8 (تدقيق بصري 2026-12-25): إيموجي كان يصوّر شيئاً ثانياً («طاولة» 🪑) يُصحَّح في البنك المحفوظ،
+     والمُعاد تسميته يتبع اسمه الجديد، والمنقول لفئة موضوعه ينتقل — بس اللي ما غيّرته العائلة بنفسها
+     (الاسم والإيموجي مثل الافتراضي القديم، والفئة مثل فئة البنك الأصلية). */
+  if (Store.get("kh_bank_ver", 1) < 8) {
+    var FX = window.KH_FIXES || {}, orig8 = {}, defId8 = {};
+    Object.keys(window.KH_RAW).forEach(function (c) { window.KH_RAW[c].forEach(function (r, i) { orig8[r[0]] = c; defId8[r[0]] = c + "-" + (i + 1); }); });
+    bank.forEach(function (it) {
+      var rn = FX.rename && FX.rename[it.name];
+      if (rn && (it.emoji === rn[1] || (it.name === "وسادة نوم" && it.emoji === "🛏️"))) { it.name = rn[0]; it.emoji = rn[1]; it.syn = rn[2] ? rn[2].split("|") : []; }
+      else if (FX.emoji && FX.emoji[it.name] && defId8[it.name] === it.id) it.emoji = FX.emoji[it.name];
+      var to8 = FX.recat && FX.recat[it.name];
+      if (to8 && it.cat === orig8[it.name]) it.cat = to8;
+    });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 8);
+  }
+  /* bank v9 (موجة بصرية 2026-12-25): إيموجي مصحّح («سبورة بيضاء» ⬜ تختفي على الكريمي،
+     «دومينو» 🎲 نرد)، «غواصة» 🤿 غوّاص فعلاً فأعيدت تسميتها ونُقلت للألعاب،
+     و«مصعد المبنى» من النقل للبيت — بنفس حماية v8 لما غيّرته العائلة. */
+  if (Store.get("kh_bank_ver", 1) < 9) {
+    var FX9 = window.KH_FIXES9 || {}, orig9 = {};
+    Object.keys(window.KH_RAW).forEach(function (c) { window.KH_RAW[c].forEach(function (r) { orig9[r[0]] = c; }); });
+    bank.forEach(function (it) {
+      var rn9 = FX9.rename && FX9.rename[it.name];
+      if (rn9) { it.name = rn9[0]; it.emoji = rn9[1]; it.syn = rn9[2] ? rn9[2].split("|") : []; }
+      else if (FX9.emoji && FX9.emoji[it.name]) it.emoji = FX9.emoji[it.name];
+      var to9 = FX9.recat && FX9.recat[it.name];
+      if (to9 && it.cat === orig9[it.name]) it.cat = to9;
+    });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 9);
+  }
+  /* bank v10 (تدقيق جودة 2026-12-25): نسخ مكررة أُعيدت تسميتها لشيء مميز، إيموجي
+     يصوّر شيئاً ثانياً صُحّح، ومرادفات مضللة/متصادمة حُذفت وأُضيفت الصحيحة —
+     بس اللي ما غيّرته العائلة (الاسم والإيموجي مثل الافتراضي القديم). */
+  if (Store.get("kh_bank_ver", 1) < 10) {
+    var FX10 = window.KH_FIXES10 || {};
+    bank.forEach(function (it) {
+      var rn10 = FX10.rename && FX10.rename[it.name];
+      if (rn10 && it.emoji === rn10[3]) { it.name = rn10[0]; it.emoji = rn10[1]; it.syn = rn10[2] ? rn10[2].split("|") : []; }
+      else if (FX10.emoji && FX10.emoji[it.name] && it.emoji === FX10.emoji[it.name][0]) it.emoji = FX10.emoji[it.name][1];
+      var rem10 = (FX10.synRemove && FX10.synRemove[it.name]) || [];
+      if (rem10.length) it.syn = (it.syn || []).filter(function (s) { return rem10.indexOf(s) < 0; });
+      ((FX10.synAdd && FX10.synAdd[it.name]) || []).forEach(function (s) { if (it.syn.indexOf(s) < 0) it.syn.push(s); });
+    });
+    if (Store.raw(K.bank)) Store.set(K.bank, bank);
+    Store.set("kh_bank_ver", 10);
+  }
   /* المتشابهات: اسم ← أسماء من نفس مجموعاته (KH_SIM)، مع عدد المجموعات المشتركة للترتيب */
   var SIM = {};
   (window.KH_SIM || []).forEach(function (g) { g.forEach(function (a) { var m = SIM[a] || (SIM[a] = {}); g.forEach(function (b) { if (b !== a) m[b] = (m[b] || 0) + 1; }); }); });
@@ -102,23 +150,67 @@
   var HINT_MAX = 2, HINT_OPTS = 6, HINT_LAST_SEC = 10;
   var HINT_NAME = ["", "🗣️ كلمة من العائلة", "🎯 ٦ خيارات"];
   function hintCostText(lv) { return lv === 1 ? "ثلث الوقت" : "فرصة وحدة"; }
-  /* خيارات 🎯: الجواب + ٥ من أقرب الأشياء له — أول من مجموعته المتشابهة (KH_SIM) بنفس الفئة، ثم من نفس الفئة، وآخر شي من برا.
-     ما ندخل شي يطابق الجواب (اسمه أو مرادفه) عشان ما يصير فيه جوابين صح. */
+  /* خيارات 🎯: الجواب + ٥ قريبة دلالياً دائماً، لا بعيدة واضحة (تدقيق 2026-12-25).
+     الترتيب بنقاط قرب: مجموعة متشابهة (KH_SIM) ×١٠٠ (تتقدّم دائماً)، كلمة مشتركة ×٤٠، نفس الإيموجي ×٣٠،
+     قرب الموضع داخل الفئة (البنك مرتب موضوعياً: الفواكه جنب بعض…) حتى ١٢، نفس المستوى ×١.
+     من نفس الفئة فقط (إلا لو البنك المحفوظ ما فيه ٥ منها). ما ندخل شي يطابق الجواب
+     (اسمه أو مرادفه) ولا اسماً يحوي اسم الجواب أو العكس («ثعلب»/«ثعلب الصحراء») عشان ما يصير جوابين صح. */
+  function nameKey(s) { return norm(s).split(" ").map(function (w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w; }).join(" "); }
   function hintPool(it) {
-    var sim = SIM[it.name] || {}, nm = {};
-    var ok = function (x) { if (!x || x.id === it.id || x.name === it.name || nm[x.name]) return false; if (matches(x.name, it) || matches(it.name, x)) return false; nm[x.name] = 1; return true; };
-    var tiers = [[], [], [], []];
-    shuffle(bank.slice()).forEach(function (x) {
-      var w = sim[x.name] || 0, sc = x.cat === it.cat;
-      tiers[w && sc ? (w > 1 ? 0 : 1) : sc ? 2 : 3].push(x);
+    var sim = SIM[it.name] || {}, nm = {}, pos = {}, same = [];
+    bank.forEach(function (x) { if (x.cat === it.cat) { pos[x.id] = same.length; same.push(x); } });
+    var aKey = nameKey(it.name), aToks = aKey.split(" "), keys = {};
+    var keyOf = function (x) { return keys[x.id] || (keys[x.id] = nameKey(x.name)); };
+    /* فحص رخيص قبل matches الثقيلة: التطابق/التسامح الإملائي يحتاج أول حرف متقارب أو مرادف مشترك */
+    var aForms = [it.name].concat(it.syn || []).map(function (s) { return norm(s).replace(/ /g, ""); });
+    var ok = function (x) {
+      if (!x || x.id === it.id || x.name === it.name || nm[x.name]) return false;
+      var bKey = keyOf(x);
+      if (aKey.indexOf(bKey) >= 0 || bKey.indexOf(aKey) >= 0) return false;
+      var bForms = [x.name].concat(x.syn || []).map(function (s) { return norm(s).replace(/ /g, ""); });
+      var near = bForms.some(function (b) { return aForms.some(function (a) { return a === b || fold(a.charAt(0)) === fold(b.charAt(0)); }); });
+      if (near && (matches(x.name, it) || matches(it.name, x))) return false;
+      nm[x.name] = 1; return true;
+    };
+    var scored = same.filter(ok).map(function (x) {
+      var s = (sim[x.name] || 0) * 100;
+      if (x.emoji === it.emoji) s += 30;
+      if (keyOf(x).split(" ").some(function (t) { return t.length > 2 && aToks.indexOf(t) >= 0; })) s += 40;
+      s += Math.max(0, 12 - Math.abs(pos[x.id] - pos[it.id]));
+      if (x.lvl === it.lvl) s += 1;
+      return { x: x, s: s };
     });
-    var out = []; tiers.forEach(function (t) { t.forEach(function (x) { if (ok(x)) out.push(x); }); });
+    shuffle(scored);
+    scored.sort(function (p, q) { return q.s - p.s; });
+    var out = scored.map(function (o) { return o.x; });
+    if (out.length < HINT_OPTS - 1) shuffle(bank.slice()).forEach(function (x) { if (x.cat !== it.cat && ok(x)) out.push(x); });
     return out;
+  }
+  /* الخمسة المعروضة (موجة بصرية 2026-12-25): متى توفرت خمسة متشابهات (KH_SIM)
+     فالخيارات منها حصراً — الخلط من أقرب عشرة كان يُدخل بعيدين («سد وادي نمار»
+     مع «مسرح مكشوف»). النقص يُستكمل بأعلى نقاط القرب (كلمة مشتركة/إيموجي/موضع). */
+  function pickOpts(it) {
+    var pool = hintPool(it), sim = SIM[it.name] || {};
+    var near = pool.filter(function (x) { return sim[x.name]; });
+    /* داخل المتشابهات نفسها: ميل لقرب الطول وعدد الكلمات وبادئة «ال» عشان الجواب
+       ما يبرز وحده أطول/أقصر بفارق واضح (تدقيق 2026-12-25: ٧٢/٢٠٢٤ توليدة قبلها)،
+       مع عشوائية تبقي الخمسة تتغير كل مرة. القرب الدلالي ما يتأثر: الكل متشابهات. */
+    var words = function (s) { return s.split(" ").length; };
+    var chosen = near.map(function (x) {
+      var s = Math.abs(x.name.length - it.name.length) + 2 * Math.abs(words(x.name) - words(it.name)) +
+        ((/^ال/.test(x.name) !== /^ال/.test(it.name)) ? 2 : 0) + Math.random() * 2;
+      return { x: x, s: s };
+    }).sort(function (p, q) { return p.s - q.s; }).slice(0, HINT_OPTS - 1).map(function (o) { return o.x; });
+    if (chosen.length < HINT_OPTS - 1) {
+      var have = {}; chosen.forEach(function (x) { have[x.id] = 1; });
+      pool.forEach(function (x) { if (chosen.length < HINT_OPTS - 1 && !have[x.id]) chosen.push(x); });
+    }
+    return chosen.map(function (x) { return x.name; }).concat(it.name);
   }
   function hintOpts(it) {
     var c = game.cur;
     if (c.hintOptsFor !== it.id || !Array.isArray(c.hintOpts)) {
-      c.hintOpts = shuffle(hintPool(it).slice(0, HINT_OPTS - 1).map(function (x) { return x.name; }).concat(it.name)); c.hintOptsFor = it.id;
+      c.hintOpts = shuffle(pickOpts(it)); c.hintOptsFor = it.id;
     }
     return c.hintOpts;
   }
@@ -135,12 +227,24 @@
   function shownPhoto(id) { return photo(id) || packPhoto(id); }
 
   /* ---------- answer matching ---------- */
+  /* حدود المعنى (6.5): أرقام عربية تتحول لا تُحذف (سيارة١≠سيارة٢)، همزة أخيرة
+     تُحذف من الطويل فقط (مساء=مسا، ماء≠ما)، «ال» لا تُنزع من الله/الآن، بدائل لهجية */
+  var KH_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
   function norm(s) {
     s = String(s || "").toLowerCase()
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
       .replace(/[ً-ْٰـ]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
       .replace(/[^ء-يa-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-    return s.split(" ").map(function (w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w; }).join(" ");
+    if (!s) return s;
+    return s.split(" ").map(function (w) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      if (KH_ALIAS[w]) return KH_ALIAS[w];
+      if (["الله", "الان", "التي", "الذي", "اللذين", "اللاتي", "اللواتي"].indexOf(w) >= 0) return w;
+      return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w;
+    }).join(" ");
   }
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 2) return 9;
@@ -150,19 +254,33 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   }
-  function matches(guess, it) {
+  /* typed=true للتخمين المكتوب فقط: يقبل «هذا جمل» باحتواء الكلمات (بلا نفي).
+     خيارات الاختيار لا احتواء فيها (خيار «سمكة قرش» ما يصح لشيء «قرش») */
+  function matches(guess, it, typed) {
     var g = norm(guess); if (!g) return false;
-    var gs = g.replace(/ /g, "");
+    var gs = g.replace(/ /g, ""), gt = g.split(" ");
+    var NEG = ["مو", "مش", "ليس", "لا", "ما", "غير", "بدون", "مب", "مهو", "ماهو", "موب"];
+    function firstOk(x, y) {
+      if (x.charAt(0) === y.charAt(0)) return true;
+      // زوج لهجي بأول الكلمة فقط: تلاجة/ثلاجة، دهب/ذهب، ضبي/ظبي — لا جمر/قمر
+      return ["تث", "ثت", "دذ", "ذد", "ضظ", "ظض"].indexOf(x.charAt(0) + y.charAt(0)) >= 0;
+    }
     return [it.name].concat(it.syn || []).some(function (c) {
       var n = norm(c); if (!n) return false;
-      var ns = n.replace(/ /g, "");
+      var ns = n.replace(/ /g, ""), nt = n.split(" ");
       if (g === n || gs === ns) return true;
+      if (typed && !gt.some(function (w) { return NEG.indexOf(w) >= 0 && nt.indexOf(w) < 0; })) {
+        for (var k = 0; k + nt.length <= gt.length; k++)
+          if (gt.slice(k, k + nt.length).join("") === ns) return true;
+      }
       // لهجتنا: برقر = برجر، تلاجة = ثلاجة… (ما لم تكن الكلمة لشيء ثاني في البنك)
-      if (fold(gs) === fold(ns) && !ownedByOther(gs, it, true)) return true;
+      if (firstOk(gs, ns) && fold(gs) === fold(ns) && !ownedByOther(gs, it, true)) return true; // برقر=برجر، بس جمر≠قمر
       if (ns.charAt(ns.length - 1) === "ه" && gs === ns.slice(0, -1)) return false; // طيار ≠ طيارة
+      if (gs.charAt(gs.length - 1) === "ه" && ns === gs.slice(0, -1)) return false; // والعكس
+      if ((gs.match(/\d+/g) || []).join() !== (ns.match(/\d+/g) || []).join()) return false;
       var tol = ns.length >= 9 ? 2 : ns.length >= 5 ? 1 : 0;
-      // التسامح الإملائي فقط لأخطاء الكتابة: أول حرف ثابت، والتخمين ما يكون اسماً أو مرادفاً لشيء ثاني في البنك (سيارة ≠ طيارة)
-      return tol > 0 && gs.charAt(0) === ns.charAt(0) && lev(gs, ns) <= tol && !ownedByOther(gs, it);
+      // التسامح الإملائي فقط لأخطاء الكتابة: أول حرف ثابت/لهجي، والتخمين ما يكون اسماً أو مرادفاً لشيء ثاني في البنك (سيارة ≠ طيارة)
+      return tol > 0 && firstOk(gs, ns) && lev(gs, ns) <= tol && !ownedByOther(gs, it);
     });
   }
   function fold(s) { return s.replace(/[قغ]/g, "ج").replace(/ث/g, "ت").replace(/ذ/g, "د").replace(/ظ/g, "ض"); }
@@ -176,7 +294,7 @@
     return false;
   }
   window.KH_MATCH = matches; // exposed for tests
-  window.KH_TEST = { pool: hintPool, bank: function () { return bank; } }; // (1.42) خيارات 🎯 للاختبار
+  window.KH_TEST = { pool: hintPool, pick: pickOpts, pickOpts: pickOpts, bank: function () { return bank; } }; // خيارات 🎯 للاختبار
 
   /* ---------- settings ---------- */
   var defaults = {
@@ -353,7 +471,7 @@
     game.cur = {
       player: p, itemId: pickItem(f.surprise), attempts: ATTEMPTS, guesses: [], lastTyped: null,
       timeLeft: game.settings.turnTime, elapsed: 0, itemElapsed: 0, memLeft: game.settings.memTime,
-      paused: false, double: f.double, surprise: f.surprise, duelCount: 0, duelPts: 0, flash: null, result: null, feedback: null
+      paused: false, pauseLeft: PAUSE_BUDGET_SEC, double: f.double, surprise: f.surprise, duelCount: 0, duelPts: 0, flash: null, result: null, feedback: null
     };
     game.phase = "handoff";
   }
@@ -395,6 +513,11 @@
       if (c.resultLeft <= 0) advance(); else saveGame();
       return;
     }
+    if (game.phase === "guess" && c.paused && !modal && !c.pendingEnd) {
+      c.pauseLeft = (c.pauseLeft == null ? PAUSE_BUDGET_SEC : c.pauseLeft) - 1;
+      if (c.pauseLeft <= 0) { c.pauseLeft = 0; c.paused = false; SFX.pop(); commit(); } else saveGame();
+      return;
+    }
     if (game.phase !== "guess" || c.paused || modal) return;
     c.timeLeft--; c.elapsed++; c.itemElapsed++;
     if (c.timeLeft <= 5 && c.timeLeft > 0) SFX.tick();
@@ -415,7 +538,7 @@
       case "peek": game.phase = "memorize"; c.memLeft = game.settings.memTime; c.flash = null; SFX.pop(); ensureTimer(); commit(); break;
       case "memdone": startGuess(); break; // حفظناها = بدء فوري
       case "start": startGuess(); break;
-      case "pause": c.paused = !c.paused; commit(); break;
+      case "pause": if (!c.paused && !(c.pauseLeft > 0)) break; c.paused = !c.paused; commit(); break;
       case "hint":
         if (game.phase === "guess" && !c.paused && !c.pendingEnd && (c.hintFor !== c.itemId || (c.hintN || 1) < HINT_MAX)) {
           c.hintN = c.hintFor === c.itemId ? (c.hintN || 1) + 1 : 1; c.hintFor = c.itemId;
@@ -433,7 +556,7 @@
         var v = (document.getElementById("guess-input") || {}).value || "";
         if (!v.trim()) return;
         modal = null;
-        if (matches(v, item(c.itemId))) correct(v.trim());
+        if (matches(v, item(c.itemId), true)) correct(v.trim());
         else wrong(v.trim(), true);
         break;
       case "judge-yes": modal = null; correct(null); break;
@@ -442,12 +565,12 @@
       case "object": modal = { type: "vote", ctx: "object", votes: {} }; render(); break;
       case "vote-done": finishVote(); break;
       case "skip": modal = { type: "confirm", what: "skip" }; render(); break;
-      case "redo": modal = { type: "confirm", what: "redo" }; render(); break;
+      case "redo": if (((game.redos || {})[c.player] || 0) >= REDO_MAX) break; modal = { type: "confirm", what: "redo" }; render(); break;
       case "end": modal = { type: "confirm", what: "end" }; render(); break;
       case "confirm-yes":
         var w = modal.what; modal = null;
         if (w === "skip") { if (game.settings.mode === "duel") duelNext("pass"); else endTurn("skip"); }
-        else if (w === "redo") { startTurn(c.player); SFX.pop(); commit(); }
+        else if (w === "redo") { game.redos = game.redos || {}; if ((game.redos[c.player] || 0) >= REDO_MAX) { render(); break; } game.redos[c.player] = (game.redos[c.player] || 0) + 1; startTurn(c.player); SFX.pop(); commit(); }
         else if (w === "end") finishGame();
         break;
       case "next": advance(); break;
@@ -480,8 +603,8 @@
     var attemptNo = ATTEMPTS - c.attempts + 1;
     var base = attemptNo === 1 ? 15 : 10, hints = c.hintFor === c.itemId ? (c.hintN || 1) : 0;
     var bonus = c.itemElapsed <= QUICK_BONUS_SEC && !hints ? 5 : 0, cost = 0; // التلميح يدفع من الوقت، والنقاط كاملة (بس بدون مكافأة السرعة)
-    var mult = c.double ? 2 : 1;
-    var total = (base + bonus) * mult;
+    var mult = c.double ? 1.5 : 1; // أخيرة ×١٫٥ لا ×٢ (تجربة 24)
+    var total = Math.round((base + bonus) * mult);
     p.score += total; p.wins++;
     game.log.push({ player: c.player, item: c.itemId, points: total, round: game.round, secs: c.itemElapsed, a: attemptNo });
     var breakdown = { base: base, bonus: bonus, mult: mult, total: total, attemptNo: attemptNo, secs: c.itemElapsed, hint: cost };
@@ -552,7 +675,7 @@
 
   function itemVisual(it, cls) {
     var ph = shownPhoto(it.id);
-    return ph ? '<img class="big-photo ' + (cls || "") + '" src="' + ph + '" alt="' + esc(it.name) + '" decoding="async">' : '<div class="big-emoji ' + (cls || "") + '" aria-hidden="true">' + it.emoji + "</div>";
+    return ph ? '<img class="big-photo ' + (cls || "") + '" src="' + ph + '" alt="صورة الشيء" decoding="async">' : '<div class="big-emoji ' + (cls || "") + '" aria-hidden="true">' + it.emoji + "</div>";
   }
 
   function rankedPlayers() { return game.players.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return b.p.score - a.p.score || b.p.wins - a.p.wins; }); }
@@ -583,7 +706,7 @@
   function topbar() {
     var c = game.cur, s = game.settings, it = c && item(c.itemId);
     var info = '<span>الجولة ' + Math.min(game.round, s.rounds) + " من " + s.rounds + "</span>";
-    if (c && c.double) info += '<span class="pill hot">🔥 الجولة دبل ×2</span>';
+    if (c && c.double) info += '<span class="pill hot">🔥 الجولة الأخيرة ×١٫٥</span>';
     if (c && c.surprise) info += '<span class="pill surprise">🎉 جولة المفاجأة</span>';
     if (s.random) info += '<span class="pill">🎲 عشوائي</span>';
     if (it && (game.phase === "guess" || game.phase === "ready" || game.phase === "result")) info += '<span class="pill">' + cat(it.cat).icon + " " + esc(cat(it.cat).name) + "</span>";
@@ -603,7 +726,7 @@
       var flash = "";
       if (c.flash) flash = c.flash.why === "correct" ? '<div class="feedback good pop">✅ صح! +' + c.flash.pts + " — كمّل!</div>"
         : '<div class="feedback bad">' + (c.flash.why === "pass" ? "⏭ باص" : "💔 خلصت المحاولات") + " — كانت: " + esc(c.flash.name) + "</div>";
-      var banner = (!c.flash && game.k === 0 && (c.double || c.surprise)) ? '<div class="banner ' + (c.double ? "hot" : "surprise") + ' pop">' + (c.double ? "🔥 الجولة الأخيرة دبل! النقاط ×2" : "🎉 جولة المفاجأة! أشياء غريبة وغير متوقعة") + "</div>" : "";
+      var banner = (!c.flash && game.k === 0 && (c.double || c.surprise)) ? '<div class="banner ' + (c.double ? "hot" : "surprise") + ' pop">' + (c.double ? "🔥 الجولة الأخيرة! النقاط ×١٫٥" : "🎉 جولة المفاجأة! أشياء غريبة وغير متوقعة") + "</div>" : "";
       stage = banner + flash + '<div class="peek-icon" aria-hidden="true">🙈</div><div class="who"><small>الدور على</small>' + who + "</div>" +
         '<p class="instr">يا ' + esc(gVoc(p.name)) + " " + gw(p.name, "لف وجهك", "لفّي وجهك", "لفّوا وجيهكم", "لفّن وجيهكن") + " عن الشاشة! والباقين اضغطوا «وريني» 👀</p>" +
         (s.mode === "duel" && c.elapsed ? '<p class="muted">باقي من وقتك ' + c.timeLeft + " ثانية · ✅ " + c.duelCount + "</p>" : "");
@@ -631,9 +754,9 @@
         '<button class="btn yes big quick-right" data-act="quick-right"' + (c.paused ? " disabled" : "") + ' title="قالها بصوت وطلعت صح: تنحسب النقاط على طول">✅ <span class="kh-w">تخمين </span>صح</button>' +
         '<button class="btn no big quick-wrong" data-act="quick-wrong"' + (c.paused ? " disabled" : "") + ' title="قال جواب غلط: تنقص محاولة">❌ <span class="kh-w">تخمين </span>غلط</button>' +
         '<button class="btn big hint-btn" data-act="hint"' + (c.paused || (c.hintFor === c.itemId && (c.hintN || 1) >= HINT_MAX) ? " disabled" : "") + ">" + (function () { var nx = c.hintFor === c.itemId ? Math.min(HINT_MAX, (c.hintN || 1) + 1) : 1; return "💡 " + HINT_NAME[nx].replace(/^\S+ /, "") + ' <small class="hc">(' + hintCostText(nx) + ")</small>"; })() + "</button>" +
-        '<button class="btn big" data-act="pause">' + (c.paused ? "▶ كمّل" : "⏸ وقف") + "</button>" +
+        '<button class="btn big" data-act="pause"' + (!c.paused && !(c.pauseLeft > 0) ? " disabled" : "") + ">" + (c.paused ? "▶ كمّل (" + Math.max(0, c.pauseLeft == null ? PAUSE_BUDGET_SEC : c.pauseLeft) + "ث)" : "⏸ وقف") + "</button>" +
         '<button class="btn big" data-act="skip">' + (s.mode === "duel" ? "باص ⏭" : "تخطي ⏭") + "</button>" +
-        (s.mode === "duel" ? "" : '<button class="btn big" data-act="redo">إعادة 🔄</button>');
+        (s.mode === "duel" ? "" : '<button class="btn big" data-act="redo"' + (((game.redos || {})[c.player] || 0) >= REDO_MAX ? " disabled" : "") + ">إعادة 🔄 (" + Math.max(0, REDO_MAX - ((game.redos || {})[c.player] || 0)) + ")</button>");
     } else if (game.phase === "result") {
       var r = c.result, b = r.breakdown, ok = r.reason === "correct";
       var why = { time: "خلص الوقت ⏰", attempts: "خلصت المحاولات الخمس 💔", skip: "تم التخطي ⏭" }[r.reason] || "";
@@ -753,7 +876,7 @@
       "</div>";
     var col4 = '<div ' + MAJLIS_TABS.pane("kh", "extras", "setup-col panel") + '>' +
       '<div class="field"><span class="label">إضافات الحماس</span><div class="toggles">' +
-      [["double", "🔥 الجولة الأخيرة دبل", "النقاط ×2 في آخر جولة"], ["surprise", "🎉 جولة المفاجأة", "جولة في النص كلها أشياء غريبة"], ["random", "🎲 النمط العشوائي", "النظام يختار التصنيف والصعوبة واللاعب"], ["sound", "🔊 الأصوات", "مؤقت وأصوات للصح والغلط"], ["photos", "📷 صور حقيقية", "صورة بدل الرمز للأشياء اللي لها صورة"]]
+      [["double", "🔥 الجولة الأخيرة ×١٫٥", "النقاط ×١٫٥ في آخر جولة"], ["surprise", "🎉 جولة المفاجأة", "جولة في النص كلها أشياء غريبة"], ["random", "🎲 النمط العشوائي", "النظام يختار التصنيف والصعوبة واللاعب"], ["sound", "🔊 الأصوات", "مؤقت وأصوات للصح والغلط"], ["photos", "📷 صور حقيقية", "صورة بدل الرمز للأشياء اللي لها صورة"]]
         .map(function (t) { return '<label class="toggle"><input type="checkbox" id="opt-' + t[0] + '" data-opt="' + t[0] + '"' + (s[t[0]] ? " checked" : "") + "><span><b>" + t[1] + "</b><small>" + t[2] + "</small></span></label>"; }).join("") +
       "</div></div></div>";
     return '<section class="screen"><div class="page-head"><h2>جهّزوا اللعبة</h2></div>' +
@@ -827,7 +950,7 @@
         }).join("") + '</div><div class="tally">👍 ' + yes + " — 👎 " + no + "</div>" +
         '<div class="actions"><button class="btn go big" data-act="vote-done"' + (yes + no ? "" : " disabled") + ">احسم النتيجة</button><button class=\"btn ghost\" data-ui=\"close\">رجوع</button></div>";
     } else if (m.type === "confirm") {
-      var t = { skip: game.settings.mode === "duel" ? ["باص؟", "تنتقل لشيء جديد بدون نقاط، والوقت يكمّل."] : ["تخطي الدور؟", "ينتقل الدور للي بعده بدون نقاط."], redo: ["إعادة الدور؟", "نفس اللاعب يبدأ من جديد بشيء ثاني ووقت كامل. مفيدة لو أحد قالها بالغلط 😅"], end: ["إنهاء اللعبة؟", "تطلع النتيجة النهائية الحين."] }[m.what];
+      var t = { skip: game.settings.mode === "duel" ? ["باص؟", "تنتقل لشيء جديد بدون نقاط، والوقت يكمّل."] : ["تخطي الدور؟", "ينتقل الدور للي بعده بدون نقاط."], redo: ["إعادة الدور؟", "نفس اللاعب يبدأ من جديد بشيء ثاني ووقت كامل — مرتين بس لكل لاعب بالمباراة. مفيدة لو أحد قالها بالغلط 😅"], end: ["إنهاء اللعبة؟", "تطلع النتيجة النهائية الحين."] }[m.what];
       inner = "<h2>" + t[0] + "</h2><p>" + t[1] + '</p><div class="actions"><button class="btn go big" data-act="confirm-yes">إيه</button><button class="btn big" data-ui="close">لا، رجوع</button></div>';
     } else if (m.type === "board") {
       inner = '<h2>الترتيب 🏆</h2><div class="board" style="padding:0">' + boardHTML(false) + '</div><div class="actions"><button class="btn big" data-ui="close">تمام</button></div>';

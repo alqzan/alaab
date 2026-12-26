@@ -2,42 +2,76 @@
  * يشيل الحالة الكاملة، يفحص كل فعل، ويرسل لكل جوال نسخته المفلترة مشفّرة بمفتاحه.
  *
  * جوالات فقط: لو جوال المضيف طفى، اللعبة ما لازم تموت. نرسل لأقدم لاعب نسخة احتياطية مشفّرة بمفتاح K،
- * ونعطي K لبقية اللاعبين (مو له). لا الوارث يقدر يفتحها لحاله، ولا البقية عندهم النسخة. وبعد ٣٠ ثانية من صمت المضيف
- * كل جوال يتأكد بنفسه ثم يعطي K للوارث، فيكمّل اللعبة من مكانها. ولو تغيّر الوارث يتغيّر K. */
+ * ونقسّم K تقسيماً الوارث فيه أساسي (K=A xor B): ‏A عند الوارث وحده وB
+ * عند كل لاعب غيره. لا الوارث يفتحها لحاله، ولا متنصّت غير وارث يلتقط
+ * النسخة من قناة الوارث يقدر يفكها ولو تواطأ كل الحاملين (P1-1)، وأي
+ * حامل يرجع يكفي مع الوارث. وبعد ٣٠
+ * ثانية من صمت المضيف كل جوال يتأكد بنفسه ثم يعطي حصته للوارث داخل ECDH
+ * بينهما فيكمّل. تغيّر الوارث
+ * أو مجموعة الحاملين = K وحصص جديدة. */
 (function () {
   "use strict";
   var E = window.MAFIA, N = window.MAFIA_NET, KEY = "maf_host_v1", ABC = "ACDEFHJKMNPQRTUVWXY3479", OFF_MS = 10000;
-  function get() { try { var r = JSON.parse(localStorage.getItem(KEY) || "null"); return r && r.S && Array.isArray(r.S.players) && r.keys && r.seats && r.code ? r : null; } catch (e) { return null; } }
-  function put(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+  /* (P2-4) TTL ٦ ساعات لحالة المضيف الحساسة (حالة كاملة + مفتاح خاص + inv):
+     كل حفظ يجدّد الانتهاء، والقراءة بعد الانتهاء تمسح ولا تستأنف. سجل قديم
+     بلا exp يُحكم بآخر حفظ (at) — أقدم من ٦ ساعات يُمسح أيضاً. */
+  function get() { try { var r = JSON.parse(localStorage.getItem(KEY) || "null"); if (!r || !r.S || !Array.isArray(r.S.players) || !r.keys || !r.seats || !r.code) return null; var exp = r.exp || ((r.at || 0) + 6 * 36e5); if (!(exp > Date.now())) { localStorage.removeItem(KEY); return null; } return r; } catch (e) { return null; } }
+  function put(r) { try { r.exp = Date.now() + 6 * 36e5; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
   function drop() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function newCode() { var s = ""; while (s.length < 4) s += ABC[E.rand(ABC.length)]; return s; }
+  /* سرّ دعوة مستقل عن بصمة المضيف: البصمة تُشتق من مفتاح عام يمر صريحاً
+     على الوسيط، فلا تصلح إذن دخول. السرّ ١٠ خانات من أبجدية ٢٣ (~٤٥ بت)
+     لا يمر إلا داخل مغلف ECDH وفي QR/شاشة المضيف؛ قناة النقل مشتقة منه،
+     ويدور عند طرد لاعب وبعد ٦ ساعات فتنتهي الدعوات القديمة فعلاً. */
+  function newInv() { /* رفض ما فوق المضاعف: بلا انحياز modulo على أبجدية ٢٣ */ var s = "", a = new Uint8Array(16), lim = Math.floor(256 / ABC.length) * ABC.length; while (s.length < 10) { window.crypto.getRandomValues(a); for (var i = 0; i < a.length && s.length < 10; i++) if (a[i] < lim) s += ABC[a[i] % ABC.length]; } return s; }
+  function invOk(R, v) { if (typeof v !== "string" || v.length !== R.inv.length) return false; var d = 0; for (var i = 0; i < v.length; i++) d |= v.charCodeAt(i) ^ R.inv.charCodeAt(i); return d === 0; }
+  function ensureInv(R) { if (!/^[A-Z0-9]{10}$/.test(R.inv || "") || Date.now() - (R.invAt || 0) > 6 * 36e5) { R.inv = newInv(); R.invAt = Date.now(); } }
+
 
   /* mode: "tv" أو "phone" — cb: onChange(event) · onLocal(msg) · onStatus(s) · onReplaced() */
   function make(R, cb) {
-    var S = R.S, net = null, closed = false, sess = {}, seen = {}, seq = Date.now(), lastTick = Date.now(), lastSend = 0, dirty = 0, status = "connecting", K = null, Kheir = null, bakAt = 0, print = "", hold = false, holdAt = 0, dead = false;
+    ensureInv(R);
+    var S = R.S, net = null, closed = false, sess = {}, seen = {}, seq = Date.now(), invT = null, probeNet = null, probeAt = {}, lastTick = Date.now(), lastSend = 0, dirty = 0, status = "connecting", K = null, Kheir = null, Kset = "", Ksplit = null, Kkid = "", bakAt = 0, print = "", hold = false, holdAt = 0, dead = false;
     function seatOf(id) { for (var p in R.seats) if (R.seats[p].id === id) return p; return null; }
     function save() { R.at = Date.now(); put(R); }
-    function keyFor(pid, pub) { return sess[pid] && sess[pid].pub === pub ? sess[pid].key : (sess[pid] = { pub: pub, key: N.shared(R.keys, pub), track: N.tracker() }).key; }
+    function keyFor(pid, pub) { return sess[pid] && sess[pid].pub === pub ? sess[pid].key : (sess[pid] = { pub: pub, key: N.shared(R.keys, pub), track: N.tracker(), at: Date.now() }).key; }
     if (!R.sq || typeof R.sq !== "object") R.sq = {};
     function sendTo(pid, o) {
       var m = {}, k; for (k in o) m[k] = o[k]; m.hs = ++seq; // ختم تسلسل لكل رسالة مضيف: إعادة kicked/closed/part/bak القديمة تنرفض عند الجوال
       if (pid === R.local) { cb.onLocal && cb.onLocal(m); return; }
       if (!sess[pid] && R.seats[pid]) keyFor(pid, R.seats[pid].pub);
-      if (sess[pid]) sess[pid].key.then(function (key) { return N.seal(key, m, "h"); }).then(function (e) { if (!dead && net) net.send(pid, { e: e }); }).catch(function () {});
+      /* إرسال مرتب لكل مقعد: ختم الرسائل غير المتزامن لا يسبق بعضه، فلا
+         تصل state جديدة قبل kicked/part أقدم منها ثم تُسقط الأخيرة بـhs. */
+      if (sess[pid]) { var ss = sess[pid]; ss.chain = (ss.chain || Promise.resolve()).then(function () { return ss.key; }).then(function (key) { return N.seal(key, m, "h"); }).then(function (e) { if (!dead && net) net.send(pid, { e: e }); }).catch(function () {}); }
     }
     function stateFor(pid) {
       var v = E.view(S, R.seats[pid].id, Date.now()); if (!v) return null;
-      v.t = "state"; v.seq = ++seq; v.code = R.code; v.mode = R.mode; v.k = print; return v;
+      v.t = "state"; v.seq = ++seq; v.code = R.code; v.mode = R.mode; v.k = print; v.i = R.inv;
+      /* اعتماد خادم الغرفة داخل state المشفّرة لكل مقعد: دخول يدوي بلا
+         r/j يبدّل للخادم، وبعد تدوير الطرد الاعتماد الجديد يصل الباقين
+         على القناة القديمة قبل التبديل — المطرود لا يراه أصلاً. */
+      var sc = window.WshNet && WshNet.ns("maf").chanServerCreds(R.code, R.inv); if (sc) v.srv = sc;
+      return v;
     }
     function push(pid) { var v = R.seats[pid] && stateFor(pid); if (v) sendTo(pid, v); }
     function broadcast() { lastSend = Date.now(); Object.keys(R.seats).forEach(push); }
-    function changed(prev) { save(); broadcast(); dirty = 1; cb.onChange && cb.onChange(prev); }
+    /* only: مقاعد محددة بس. الأفعال السرية (اختيار ليل/عرفت دوري/توقع شبح)
+       ما تبثّ للكل لحظة الضغط: وصول حالة لكل جوال بنفس لحظة ضغطة واحد
+       بالمجلس قناة توقيت تفضح مين تحرك ومتى، ولو المحتوى متطابق. صاحب
+       الفعل ياخذ تأكيده فوراً، والباقون على نبض البثّ المنتظم (٤ ثوانٍ). */
+    function changed(prev, only) { save(); if (only) only.forEach(push); else broadcast(); dirty = 1; cb.onChange && cb.onChange(prev); }
 
     function onMsg(pid, m) {
       if (closed || hold || !m || pid === R.local) return;
       if (m.t === "hi" && typeof m.pub === "string" && m.pub.length < 200) {
         if (R.seats[pid] && R.seats[pid].pub !== m.pub) return; // أحد ينتحل مكان لاعب
-        if (!sess[pid] && Object.keys(sess).length > 80) return;
+        if (!sess[pid] && Object.keys(sess).length > 80) {
+          /* إغراق بمعرّفات جديدة لا يقفل الغرفة: نطرد أقدم جلسة بلا مقعد
+             بدل رفض القادم الشرعي (من يعرف البصمة يقدر يغرق، لا يحجب). */
+          var old = Object.keys(sess).filter(function (x) { return !R.seats[x]; })
+            .sort(function (a, b) { return (sess[a].at || 0) - (sess[b].at || 0); })[0];
+          if (!old) return; delete sess[old];
+        }
         keyFor(pid, m.pub); net.send(pid, { t: "key", pub: R.keys.pub, gen: R.gen });
         /* إثبات استلام مصادَق: مختوم بمفتاح ECDH بين المضيف الحالي والسائل
            (nonce من السائل) — رسالة key الصريحة وحدها لا تقتل غرفة أحد. */
@@ -49,7 +83,7 @@
       }
       if (!m.e) return;
       if (!sess[pid]) { if (R.seats[pid]) keyFor(pid, R.seats[pid].pub); else { net.send(pid, { t: "rekey" }); return; } }
-      sess[pid].key.then(function (k) { return N.open(k, m.e, "p", sess[pid].track); }).then(function (o) { if (!closed) handle(pid, o, sess[pid].pub); }).catch(function () {});
+      var ss = sess[pid]; ss.rchain = (ss.rchain || Promise.resolve()).then(function () { return ss.key; }).then(function (k) { return N.open(k, m.e, "p", ss.track); }).then(function (o) { if (!closed) handle(pid, o, ss.pub); }).catch(function () {});
     }
     function handle(pid, o, pub) {
       var now = Date.now(), seat = R.seats[pid];
@@ -59,23 +93,36 @@
       if (typeof o.ts === "number" && o.ts < now - 30 * 60 * 1000) return;
       R.sq[pid] = o.sq;
       var sqIds = Object.keys(R.sq); if (sqIds.length > 256) sqIds.forEach(function (x) { if (!R.seats[x] && Object.keys(R.sq).length > 192) delete R.sq[x]; });
-      if (seat) { seen[pid] = now; if (E.setOnline(S, seat.id, true, now)) { changed(S.phase); } }
+      if (seat) { seen[pid] = now; if (E.setOnline(S, seat.id, true, now)) { changed(S.phase, S.phase === "NIGHT" ? [pid] : null); } } // رجوع بالليل: لا بثّ يعلن توقيته
       if (o.t === "join") {
         if (seat) { push(pid); return; }
+        if (!invOk(R, o.inv)) { sendTo(pid, { t: "badinv" }); return; }
         var r = E.join(S, o.name, o.av, now);
         if (r.err) { sendTo(pid, { t: "err", m: r.err }); return; }
         R.seats[pid] = { id: r.id, pub: pub }; seen[pid] = now; changed(S.phase);
-      } else if (o.t === "hello") { if (seat) push(pid); else sendTo(pid, { t: "nojoin", names: S.players.concat(S.wait).length, playing: S.phase !== "LOBBY" }); }
+      } else if (o.t === "hello") { if (seat) push(pid); else if (!invOk(R, o.inv)) sendTo(pid, { t: "badinv" }); else sendTo(pid, { t: "nojoin", names: S.players.concat(S.wait).length, playing: S.phase !== "LOBBY" }); }
       else if (o.t === "act" && seat) act(seat.id, o.m, pid);
-      else if (o.t === "ping" && !seat) sendTo(pid, { t: "nojoin", playing: S.phase !== "LOBBY" });
+      else if (o.t === "ping" && !seat) { if (invOk(R, o.inv)) sendTo(pid, { t: "nojoin", playing: S.phase !== "LOBBY" }); }
     }
     function act(who, m, pid) {
       var prev = S.phase, victim = m && m.a === "kick" ? seatOf(m.id) : null, start = m && m.a === "start" && S.players.length < E.MIN;
       if (start) { if (pid) sendTo(pid, { t: "err", m: "تحتاجون " + E.MIN + " لاعبين على الأقل" }); return false; }
+      var actor = E.by(S, who), wasMayor = !!(actor && actor.openMayor);
       if (!E.act(S, who, m, Date.now())) { if (pid) push(pid); return false; }
-      if (victim && !E.anyBy(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; }
+      if (victim && !E.anyBy(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; delete sess[victim]; rotateInv(); }
       if (m.a === "set" || m.a === "preset") keepSet(S);
-      changed(prev); return true;
+      /* أفعال سرية: التأكيد لصاحبها بس — واختيار قتل ناجح لشركاء المافيا
+         الأحياء بعد (يشوفون اختيار بعض بالتصميم)، إلا بالليلة الهادية
+         واختيار خاطئ (ملاحظة لصاحبه) فلا شريك يُنبَّه بتوقيته. كشف العمدة
+         العلني وحده من هذي يبثّ للكل. */
+      var only = null;
+      if (pid && (m.a === "knew" || m.a === "ghostDay" || (m.a === "mayor" && !(actor && actor.openMayor && !wasMayor)))) only = [pid];
+      else if (pid && m.a === "pick") {
+        only = [pid];
+        if (actor && actor.alive && E.team(actor) === "mafia" && !S.notes[who] && !(S.set.quiet && S.night === 1))
+          S.players.forEach(function (p) { if (p.alive && p.id !== who && E.team(p) === "mafia") { var sp = seatOf(p.id); if (sp && only.indexOf(sp) < 0) only.push(sp); } });
+      }
+      changed(prev, only); return true;
     }
 
     /* ---- النسخة الاحتياطية (جوالات فقط) ---- */
@@ -84,10 +131,14 @@
       var on = S.players.filter(function (p) { return p.on; }).map(function (p) { return seatOf(p.id); }).filter(function (p) { return p && p !== R.local; }), heir = on[0];
       if (on.length < 2) return;
       bakAt = Date.now(); dirty = 0;
-      if (heir !== Kheir) { K = N.rawKey(); Kheir = heir; }
-      var part = { t: "part", k: K, pub: R.seats[heir].pub }, snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, sq: R.sq, S: S };
-      on.slice(1).forEach(function (p) { sendTo(p, part); });
-      N.importRaw(K).then(function (k) { return N.seal(k, snap, "bak"); }).then(function (e) { sendTo(heir, { t: "bak", e: e }); });
+      var holders = on.slice(1), setKey = heir + "|" + holders.join(",");
+      /* التقسيم يُحسب مرة لكل K ويُعاد إرساله كما هو: إعادة توليده كل نسخة
+         كانت تخلط حصص تقسيمات مختلفة لو مات المضيف بين إرسال part وbak
+         فيستحيل الاستلام. kid يربط الحصص بنسختها فلا تُقبل حصة K سابق. */
+      if (setKey !== Kset) { K = N.rawKey(); Kheir = heir; Kset = setKey; Ksplit = N.splitHeir(K); Kkid = N.rid(12); }
+      var snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, sq: R.sq, inv: R.inv, invAt: R.invAt, S: S };
+      holders.forEach(function (p) { sendTo(p, { t: "part", share: Ksplit.holder, kid: Kkid, pub: R.seats[heir].pub }); });
+      N.importRaw(K).then(function (k) { return N.seal(k, snap, "bak"); }).then(function (e) { sendTo(heir, { t: "bak", e: e, share: Ksplit.heir, kid: Kkid }); });
     }
 
     function loop() {
@@ -97,13 +148,38 @@
       var ch = false;
       Object.keys(R.seats).forEach(function (pid) { if (pid === R.local) { if (E.setOnline(S, R.seats[pid].id, true, now)) ch = true; } else if (now - (seen[pid] || R.up) > OFF_MS && E.setOnline(S, R.seats[pid].id, false, seen[pid] || R.up)) ch = true; });
       if (E.tick(S, now)) ch = true;
-      if (ch) changed(prev); else if (now - lastSend > 4000) broadcast();
+      /* انقطاع يُكتشف بالليل ما يبثّ لحظتها (توقيته إعلان) — إلا لو تغيّرت
+         المرحلة أو صار كل الأحياء غائبين (شريط الانتظار لازم يوصل). */
+      var waiting = S.phase === "NIGHT" && !S.players.some(function (p) { return p.alive && p.on; });
+      if (ch && S.phase === "NIGHT" && prev === "NIGHT" && !waiting) changed(prev, []);
+      else if (ch) changed(prev); else if (now - lastSend > 4000) broadcast();
       if (dirty || now - bakAt > 6000) backup();
     }
+    /* تدوير سرّ الدعوة (طرد): الباقون يستلمون السرّ الجديد في state على
+       القناة القديمة ثم نبدّل القناة؛ المطرود بسرّه القديم لا يصل أصلاً. */
+    function rotateInv() { R.inv = newInv(); R.invAt = Date.now();
+      /* غرفة خادم السرّ الجديد تُجهَّز الآن: اعتمادها يسافر في state
+         التدوير على القناة القديمة (بثّ عند جهوزه قبل التبديل) فينتقل
+         الباقون للخادم الجديد مباشرة ولو الوسيط ساقطاً. فشلها = وسيط. */
+      if (window.WshNet) WshNet.ns("maf").prepareChanServer(R.code, R.inv).then(function (c) {
+        if (c && !closed) { broadcast(); cb.onChange && cb.onChange(S.phase); } });
+      clearTimeout(invT); invT = setTimeout(function () { if (!closed) { connect(); broadcast(); } }, 1500); }
     function connect() {
       if (net) net.close();
-      net = window.WshNet.ns("maf").host(R.code, { onMsg: onMsg, onStatus: function (s) { status = s; cb.onStatus && cb.onStatus(s); },
+      net = window.WshNet.ns("maf").host(R.code, { chan: R.inv, server: true, onMsg: onMsg, onStatus: function (s) { status = s; cb.onStatus && cb.onStatus(s); },
         onConflict: function () { if (S.players.length) return; R.code = newCode(); save(); connect(); cb.onChange && cb.onChange(S.phase); } });
+      /* اعتماد الخادم يجهز بعد أول رسم QR غالباً: إعادة رسم ليحمل r/j */
+      if (window.WshNet) WshNet.ns("maf").prepareChanServer(R.code, R.inv).then(function (c) {
+        if (c && !closed) cb.onChange && cb.onChange(S.phase); });
+      /* قناة بصمة للفحص فقط: سرّ الدعوة يدور عند الطرد، فالمضيف القديم
+         العائد لا يعرف القناة الجديدة؛ فحص superseded يبقى على قناة
+         البصمة الثابتة ولا يقبل منها انضمام ولا أفعال — إثبات sup مختوم بس. */
+      if (!probeNet && print) probeNet = window.WshNet.ns("maf").host(R.code, { chan: print, /* بلا server: فحص بصمة على الوسيط فقط */ onStatus: function () {}, onMsg: function (pid, m) {
+        if (closed || hold || !m || m.t !== "hi" || typeof m.pub !== "string" || m.pub.length >= 200 || typeof m.probe !== "string" || m.probe.length < 8 || m.probe.length >= 64) return;
+        if (Date.now() - (probeAt[pid] || 0) < 2500) return; probeAt[pid] = Date.now();
+        N.shared(R.keys, m.pub).then(function (kk) { return N.seal(kk, { t: "superseded", gen: R.gen, probe: m.probe }, "sup"); })
+          .then(function (e) { if (!dead && probeNet) probeNet.send(pid, { t: "sup", e: e }); }).catch(function () {});
+      } });
     }
     R.up = Date.now();
     N.finger(R.keys.pub).then(function (f) { print = f; connect(); cb.onChange && cb.onChange(S.phase); });
@@ -111,7 +187,8 @@
     var iv = setInterval(loop, 250);
     return {
       code: function () { return R.code; }, mode: R.mode, state: function () { return S; }, print: function () { return print; }, status: function () { return status; },
-      pub: function () { return E.pub(S, Date.now()); },
+      invite: function () { return R.inv; },
+      pub: function () { var v = E.pub(S, Date.now()); v.k = print; v.i = R.inv; v.code = R.code; return v; },
       act: function (m) { return act("@tv", m); },
       local: function (o) {
         var seat = R.seats[R.local]; if (hold) return;
@@ -124,7 +201,7 @@
       close: function (forget) {
         closed = true; clearInterval(iv);
         if (forget) { Object.keys(R.seats).forEach(function (p) { if (p !== R.local) sendTo(p, { t: "closed" }); }); drop(); }
-        setTimeout(function () { dead = true; if (net) net.close(); }, forget ? 700 : 0);
+        clearTimeout(invT); setTimeout(function () { dead = true; if (net) net.close(); if (probeNet) probeNet.close(); }, forget ? 700 : 0);
       }
     };
   }
@@ -133,15 +210,20 @@
   var SET = "maf_set_v1";
   function fresh() { var S = E.create(Date.now()); try { E.useSet(S, JSON.parse(localStorage.getItem(SET) || "null")); } catch (e) {} return S; }
   function keepSet(S) { try { localStorage.setItem(SET, JSON.stringify(S.set)); } catch (e) {} }
-  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, sq: {}, local: null, S: fresh(), at: Date.now() }; }); }
+  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, sq: {}, inv: newInv(), invAt: Date.now(), local: null, S: fresh(), at: Date.now() }; }); }
   /* رجوع بعد تحديث الصفحة: الوقت اللي راح ما ينحسب على اللاعبين */
   function resume(R) { var gap = Date.now() - (R.at || Date.now()); if (gap > 0) E.shift(R.S, gap); return R; }
 
   /* ---- جوال الوارث: يستلم اللعبة ---- */
-  function takeover(code, me, bak, done) { // me: {pid, priv, pub} — done(R)
-    var got = false, asked = {}, h = window.WshNet.ns("maf").host(code, { onMsg: function (pid, m) {
+  function takeover(code, me, bak, done, inv) { // me: {pid, priv, pub} · inv سرّ دعوة الغرفة لقناة النقل — done(R)
+    var bakE = bak && bak.e ? bak.e : bak;
+    var got = false, asked = {}, h = window.WshNet.ns("maf").host(code, { chan: inv, server: true, onMsg: function (pid, m) {
       if (got || !m) return;
-      if (m.t === "part" && m.e && m.pub) N.shared(me, m.pub).then(function (k) { return N.open(k, m.e, "part"); }).then(function (o) { return N.importRaw(o.k); }).then(function (k) { return N.open(k, bak, "bak"); }).then(function (R) {
+      if (m.t === "part" && m.e && m.pub) N.shared(me, m.pub).then(function (k) { return N.open(k, m.e, "part"); }).then(function (o) {
+        /* حصة حامل من نفس K فقط (kid) + حصة الوارث الأساسية: بلا أيٍّ منهما لا فك */
+        if (!bak || !bak.share || !o.share || o.share.x !== 1 || !bak.kid || o.kid !== bak.kid) throw new Error("share");
+        return N.importRaw(N.combineHeir(bak.share, o.share));
+      }).then(function (k) { return N.open(k, bakE, "bak"); }).then(function (R) {
         if (got || !R.seats[me.pid]) return; got = true; h.close();
         R.v = 1; R.gen++; R.mode = "phone"; R.local = me.pid; R.S.host = R.seats[me.pid].id; R.at = Date.now();
         E.setOnline(R.S, R.S.host, true, Date.now()); put(R); done(R);
@@ -157,15 +239,16 @@
   function superseded(code, me, gen, hostPub) {
     return new Promise(function (ok) {
       if (!me || !me.priv || !hostPub) { ok(false); return; }
-      var end = false, probe = N.rid(20);
-      var c = window.WshNet.ns("maf").join(code, me.pid, { quiet: true, onMsg: function (m) {
+      var end = false, probe = N.rid(20), c = null;
+      N.finger(hostPub).then(function (fp) { if (!end) start(fp); }).catch(function () { fin(false); });
+      function start(fp) { c = window.WshNet.ns("maf").join(code, me.pid, { chan: fp, quiet: true, onMsg: function (m) {
         if (!m || m.t !== "sup" || !m.e) return;
         N.shared(me, hostPub).then(function (k) { return N.open(k, m.e, "sup"); }).then(function (o) {
           if (o && o.t === "superseded" && o.probe === probe && (o.gen || 0) > gen) fin(true);
         }).catch(function () {});
-      }, onOpen: ask });
+      }, onOpen: ask }); }
       function ask() { if (c && !end) c.send({ t: "hi", pub: me.pub, probe: probe }); }
-      function fin(v) { if (end) return; end = true; clearInterval(iv); c.close(); ok(v); }
+      function fin(v) { if (end) return; end = true; clearInterval(iv); if (c) c.close(); ok(v); }
       var iv = setInterval(ask, 800); ask(); setTimeout(function () { fin(false); }, 4500);
     });
   }

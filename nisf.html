@@ -20,6 +20,84 @@
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
+<style>
+/* «النصف الآخر» — إصلاحات بصرية محصورة بهذه الصفحة (موجة بصرية nh):
+   newgames.css بلا box-sizing فكانت البطاقة ٦٤٥px على شاشة ٣٩٠ وتُقصّ. */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:88px}
+.ng-score-pill{white-space:nowrap}
+.ng-pair .word{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.ng-pair .word.missing{background:rgba(11,42,50,.45);color:#f2b33d;border-style:dashed;box-shadow:none;min-width:2.2em}
+.nh-mark{display:grid;place-items:center;line-height:0}
+.nh-mark svg{width:clamp(112px,16vh,164px);height:auto}
+.nh-mark.small svg{width:clamp(76px,11vh,108px)}
+.nh-cat{display:inline-block;background:rgba(242,179,61,.16);border:2px solid rgba(242,179,61,.55);
+  color:#f2b33d;border-radius:999px;padding:.12em 1em;font-weight:900;font-size:clamp(14px,2vh,18px)}
+.nh-links{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(760px,100%)}
+.nh-links .lab{font-weight:900;color:#cfe4e2}
+.nh-links .chip{background:#0b6e63;color:#fff;border-radius:999px;padding:.28em 1em;font-weight:900;
+  font-size:clamp(16px,2.5vh,22px)}
+.nh-results{display:grid;gap:12px;width:min(920px,100%);grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.nh-result{background:#fff6e9;color:#17323a;border-radius:20px;padding:16px 18px;display:grid;gap:10px;
+  text-align:start;box-shadow:0 14px 34px rgba(0,0,0,.3);border:3px solid transparent}
+.nh-result.hit{border-color:#0b6e63}
+.nh-result.miss{opacity:.92}
+.nh-result .who{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-weight:900;
+  font-size:clamp(17px,2.6vh,23px)}
+.nh-result .pts{flex:none;background:#0b6e63;color:#fff;border-radius:999px;padding:.15em .9em;font-size:.85em}
+.nh-result.miss .pts{background:#dceeed;color:#4c6268}
+.nh-result .gs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nh-result .g{background:#fff;border:2px solid #9db8ba;border-radius:999px;padding:.22em 1em;font-weight:900;
+  font-size:clamp(16px,2.5vh,22px);overflow-wrap:anywhere}
+.nh-result.hit .g{border-color:#0b6e63;color:#0b6e63}
+.nh-result .g2{color:#4c6268;font-weight:800;font-size:clamp(14px,2.1vh,18px)}
+.nh-result .ng-btn{justify-self:center}
+.nh-result .ng-btn.ghost{background:#fff;color:#17323a;border-color:#9db8ba}
+.nh-result .g2{flex:1 1 100%}
+.nh-entry .ng-btn.big{flex:1 1 220px}
+.ng-btn.small{min-height:46px}
+.nh-entry .ng-card{justify-items:stretch}
+.nh-entry .ng-input{width:100%}
+/* الرئيسية: أسماء بعمودين حتى لا تُدفع الهوية والعنوان فوق الطية */
+body.g-ng .nh-home .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(560px,100%);max-width:560px}
+.nh-home .ng-names>.ng-btn{grid-column:1/-1}
+.nh-home .ng-name-row{gap:6px;min-width:0}
+.nh-home .ng-avatar{width:40px;height:40px;font-size:18px}
+.nh-home .ng-input{padding:.3em .5em}
+@media (max-width:640px){
+  .nh-home .ng-avatar{display:none}
+  .ng-scorebar{gap:6px}
+  .ng-score-pill{font-size:14px;padding:.25em .7em;border-width:1.5px}
+  .ng-pair{gap:8px}
+  .ng-pair .word{font-size:clamp(24px,7.5vw,34px);padding:.3em .6em}
+  .ng-pair .plus{font-size:24px}
+  .nh-home .ng-chip{padding:.35em .75em;font-size:16px}
+}
+/* شاشة واسعة: هوية وشرح بجانب بطاقة الإعداد بدل عمود ضيق وسط فراغ */
+@media (min-width:1100px){
+  .nh-home{grid-template-columns:minmax(320px,1fr) minmax(520px,720px);
+    grid-template-areas:"mark card" "title card" "sub card" "hint card";
+    align-items:center;column-gap:clamp(28px,4vw,64px);text-align:start;justify-items:stretch}
+  .nh-home .nh-mark{grid-area:mark;justify-items:start}
+  .nh-home .ng-title{grid-area:title}
+  .nh-home .ng-sub{grid-area:sub}
+  .nh-home .ng-card{grid-area:card;width:100%}
+  .nh-home .ng-hint{grid-area:hint}
+}
+/* visual-final group-d: شرائح الرئيسية 35px فعليًا (zoom .8) وبلا انتقال */
+.ng-chip{min-height:48px!important}
+.ng-btn.small{min-height:48px!important}
+@keyframes nh-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ng-screen{animation:nh-screen-in .26s ease-out backwards}
+.ng-btn{transition:transform .12s ease,background .16s ease}
+.ng-btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.ng-screen{animation:none}.ng-btn{transition:none}}
+@media (min-width:1600px){
+  .ng-card{width:min(860px,100%)}
+  .nh-home .ng-card{width:100%}
+  .ng-pair .word{font-size:clamp(42px,3.6vw,60px)}
+}
+</style>
 </head>
 <body class="g-ng" data-home-label="ألعاب" data-back="ui:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>

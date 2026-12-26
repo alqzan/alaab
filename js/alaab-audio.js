@@ -53,7 +53,9 @@
         } catch (e) { master.connect(ctx.destination); }
       } catch (e) { ctx = null; return null; }
     }
-    if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+    /* suspended وinterrupted (iOS بعد مكالمة/قفل) كلاهما يحتاج resume:
+       كان الثاني يبقى صامتًا بقية الجلسة رغم أن الواجهة تقول شغّال */
+    if (ctx.state !== "running") { try { ctx.resume(); } catch (e) {} }
     return ctx;
   }
   function applyGain() {
@@ -226,6 +228,15 @@
     ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
       document.addEventListener(ev, onGesture, { capture: true, passive: true });
     });
+    /* إخفاء التبويب/الإطار يوقف حتى الأصوات المجدولة (تصفيق/فوز كان يكمل
+       من تبويب مخفي)، والعودة تستأنف إن سبقت إيماءة */
+    document.addEventListener("visibilitychange", function () {
+      if (!ctx) return;
+      try {
+        if (document.hidden) ctx.suspend();
+        else if (gestured) ctx.resume();
+      } catch (e) {}
+    });
     /* مزامنة الكتم/المستوى بين الرئيسية وإطار اللعبة والتبويبات */
     root.addEventListener("storage", function (e) {
       if (e.key !== KEY || !e.newValue) return;
@@ -284,6 +295,28 @@
       if (t.tagName === "SELECT") scheduleIfSilent("select", Date.now(), 60, "change");
     });
 
+    /* صوت حركة الريموت: الأسهم/رجوع تنقل التركيز بصمت في كل الصفحات
+       (النقر وحده كان مسموعًا). إن تغيّر العنصر المركّز فعلًا ولم تُصدر
+       اللعبة صوتها، نقرة خفيفة — الوضع الهادئ يكتمها (pop ضمن QUIET_SUPPRESS)
+       والخنق يمنع الازدحام عند التمرير السريع. كتابة داخل حقل لا صوت لها
+       (الأسهم للمؤشر)، ومنزلق الصوت لا يغيّر التركيز فلا صوت مكرر. */
+    document.addEventListener("keydown", function (e) {
+      var c = e.keyCode || e.which || 0;
+      var isArrow = /^Arrow(Up|Down|Left|Right)$/.test(e.key || "") || (c >= 37 && c <= 40);
+      var isBack = e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" ||
+        e.key === "XF86Back" || c === 461 || c === 10009;
+      if (!isArrow && !isBack) return;
+      var t = e.target;
+      if (t && ((/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) &&
+          !/^(checkbox|radio|button|submit)$/.test(t.type || "")) || t.isContentEditable)) return;
+      var before = document.activeElement, at = Date.now();
+      setTimeout(function () {
+        if (document.activeElement && document.activeElement !== before &&
+            document.activeElement !== document.body)
+          scheduleIfSilent(isBack ? "back" : "pop", at, 20, "remote-focus");
+      }, 30);
+    });
+
     /* أحداث صريحة من أي لعبة/نظام شبكي */
     document.addEventListener("alaab:sfx", function (e) {
       var d = e.detail || {};
@@ -340,8 +373,10 @@
 
     /* تنبيهات وشاشات تمرير: toast جديد = رسالة، .ng-pass = دور لاعب */
     var bootAt = Date.now();
+    var timerDirty = true; /* v208: إبطال كاش عناصر المؤقت عند أي تغيّر DOM */
     try {
       var mo = new MutationObserver(function (muts) {
+        timerDirty = true;
         if (Date.now() - bootAt < 800) return;
         for (var i = 0; i < muts.length; i++) {
           var m = muts[i];
@@ -381,10 +416,18 @@
       var n = s.match(/\d{1,3}/);
       return n ? +n[0] : null;
     }
+    /* v208 أداء: كان querySelectorAll على كامل DOM كل 400ms طوال الجلسة حتى
+       بلا أي مؤقت على الشاشة. الآن تُكاش العناصر ولا يُعاد المسح إلا بعد تغيّر
+       DOM فعلي (المراقب أعلاه يبطل الكاش) — تغيّر نص المؤقت نفسه تغيّر DOM
+       فيُعاد المسح وقت الحاجة بالضبط، والشاشة الساكنة بلا مسح إطلاقًا. */
+    var timerEls = null;
     setInterval(function () {
       if (document.hidden || prefs.muted || !gestured) return;
-      var els;
-      try { els = document.querySelectorAll(TIMER_SEL); } catch (e) { return; }
+      if (timerDirty || !timerEls) {
+        try { timerEls = document.querySelectorAll(TIMER_SEL); } catch (e) { return; }
+        timerDirty = false;
+      }
+      var els = timerEls;
       var now = Date.now();
       for (var i = 0; i < els.length && i < 8; i++) {
         var el = els[i];
@@ -404,12 +447,17 @@
   }
 
   /* ---------- واجهة تحكم عربية ---------- */
-  var ui = null, uiBtn = null, uiPanel = null, uiMute = null, uiRange = null, uiQuiet = null, uiVal = null;
+  var ui = null, uiBtn = null, uiQuick = null, uiPanel = null, uiMute = null, uiRange = null, uiQuiet = null, uiVal = null;
   function paintUI() {
     if (!uiBtn) return;
-    uiBtn.textContent = prefs.muted ? "🔇" : "🔊";
-    uiBtn.setAttribute("aria-label", prefs.muted ? "الصوت مكتوم — افتح إعدادات الصوت" : "إعدادات الصوت");
-    uiBtn.setAttribute("aria-pressed", String(prefs.muted));
+    uiBtn.textContent = "⚙️";
+    uiBtn.setAttribute("aria-label", "إعدادات الصوت");
+    uiBtn.removeAttribute("aria-pressed");
+    if (uiQuick) {
+      uiQuick.textContent = (prefs.muted || prefs.volume === 0) ? "🔇" : "🔊";
+      uiQuick.setAttribute("aria-label", prefs.muted ? "تشغيل الصوت" : "كتم الصوت");
+      uiQuick.setAttribute("aria-pressed", String(prefs.muted));
+    }
     if (uiMute) {
       uiMute.textContent = prefs.muted ? "🔇 الصوت مكتوم — شغّله" : "🔊 الصوت شغّال — اكتمه";
       uiMute.setAttribute("aria-pressed", String(prefs.muted));
@@ -426,10 +474,11 @@
       st.textContent =
         "#alaab-audio-ui{position:fixed;inset-inline-end:calc(12px + env(safe-area-inset-right,0px));" +
         "bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9990;font-family:inherit;direction:rtl}" +
+        "#alaab-audio-ui{display:flex;gap:8px;align-items:flex-end}" +
         "#alaab-audio-ui.inline{position:static}" +
-        "#alaab-audio-btn{width:44px;height:44px;border-radius:50%;border:3px solid #2a1d14;background:#fff8e6;" +
+        "#alaab-audio-btn,#alaab-audio-quick-mute{width:44px;height:44px;border-radius:50%;border:3px solid #2a1d14;background:#fff8e6;" +
         "font-size:20px;line-height:1;cursor:pointer;box-shadow:2px 2px 0 #2a1d14;padding:0}" +
-        "#alaab-audio-btn:focus-visible,#alaab-audio-panel button:focus-visible,#alaab-audio-panel input:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}" +
+        "#alaab-audio-btn:focus-visible,#alaab-audio-quick-mute:focus-visible,#alaab-audio-panel button:focus-visible,#alaab-audio-panel input:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}" +
         "#alaab-audio-panel{position:absolute;inset-inline-end:0;bottom:54px;width:min(260px,calc(100vw - 24px));background:#fff8e6;color:#2a1d14;" +
         "border:3px solid #2a1d14;border-radius:16px;box-shadow:3px 3px 0 #2a1d14;padding:12px;display:grid;gap:10px}" +
         "#alaab-audio-ui.inline #alaab-audio-panel{position:static;margin-top:8px}" +
@@ -439,9 +488,13 @@
         "background:#fff;color:#2a1d14;padding:9px 10px;cursor:pointer;min-height:44px}" +
         "#alaab-audio-panel>*{min-width:0;box-sizing:border-box}" +
         "#alaab-audio-panel label{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;width:100%}" +
-        "#alaab-audio-panel input[type=range]{flex:1;min-width:0;min-height:32px;accent-color:#b45309}" +
+        "#alaab-audio-panel input[type=range]{flex:1;min-width:0;min-height:44px;accent-color:#b45309}" +
         "#alaab-audio-val{min-width:3.4ch;text-align:center}" +
         "#alaab-audio-panel input[type=checkbox]{width:22px;height:22px;accent-color:#b45309}" +
+        /* تلفزيون: زر ولوحة يُقرآن ويُضغطان بالريموت من مسافة مجلس */
+        "html[data-tv='1'] #alaab-audio-btn,html[data-tv='1'] #alaab-audio-quick-mute{width:60px;height:60px;font-size:26px}" +
+        "html[data-tv='1'] #alaab-audio-panel{bottom:70px;width:min(340px,calc(100vw - 24px));font-size:19px}" +
+        "html[data-tv='1'] #alaab-audio-panel button{min-height:56px;font-size:19px}" +
         "@media print{#alaab-audio-ui{display:none}}";
       (document.head || document.documentElement).appendChild(st);
     }
@@ -450,7 +503,8 @@
     ui.setAttribute("data-no-sfx", "");
     if (container) ui.className = "inline";
     ui.innerHTML =
-      '<button type="button" id="alaab-audio-btn" aria-haspopup="true" aria-expanded="false">🔊</button>' +
+      '<button type="button" id="alaab-audio-quick-mute" aria-pressed="false">🔊</button>' +
+      '<button type="button" id="alaab-audio-btn" aria-haspopup="true" aria-expanded="false" aria-label="إعدادات الصوت">⚙️</button>' +
       '<div id="alaab-audio-panel" role="group" aria-label="إعدادات الصوت" hidden>' +
       '<div class="aa-title">🔊 صوت ألعاب</div>' +
       '<button type="button" id="alaab-audio-mute" aria-pressed="false"></button>' +
@@ -461,6 +515,7 @@
       "</div>";
     (container || document.body).appendChild(ui);
     uiBtn = ui.querySelector("#alaab-audio-btn");
+    uiQuick = ui.querySelector("#alaab-audio-quick-mute");
     uiPanel = ui.querySelector("#alaab-audio-panel");
     uiMute = ui.querySelector("#alaab-audio-mute");
     uiRange = ui.querySelector("#alaab-audio-vol");
@@ -483,6 +538,7 @@
       }
     });
     uiMute.addEventListener("click", function () { api.setMuted(!prefs.muted); });
+    uiQuick.addEventListener("click", function () { api.setMuted(!prefs.muted); });
     uiRange.addEventListener("input", function () { api.setVolume((+uiRange.value) / 100, true); });
     uiRange.addEventListener("change", function () { play("select", { source: "ui" }); });
     uiQuiet.addEventListener("change", function () { api.setQuiet(uiQuiet.checked); });

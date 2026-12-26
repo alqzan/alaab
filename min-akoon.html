@@ -21,6 +21,88 @@
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
+<style>
+/* «من أنا؟» — إصلاحات بصرية خاصة باللعبة (موجة بصرية 2026-12-25)، ألوان DESIGN.md فقط */
+/* نصوص كانت حبرية على الخلفية الليلية فشبه مخفية: عنوان الإعداد، الجولة، شاشة الفائز */
+body.g-mak .page-head h2 { color: #fff6e9 !important; }
+body.g-mak .round-info { color: #fff6e9; }
+body.g-mak .winner-name { color: #fff6e9 !important; }
+body.g-mak .winner .muted, body.g-mak .winner p.muted { color: #dceeed !important; }
+body.g-mak .winner .gold { color: #f2b33d !important; }
+/* الوصف الفرعي بالرئيسية: بني على تدرج فيروزي — سطح كريمي يضمن التباين */
+body.g-mak .home .subtitle, body.g-mak .mj-sub {
+  color: #17323a !important; background: rgba(255,246,233,.92);
+  border-radius: 16px; padding: 8px 16px; max-width: 34em;
+}
+/* علامة «؟» كانت خلف معيّن الشعار الذهبي */
+body.g-mak .logo-star span { position: relative; z-index: 1; }
+/* نصوص صغيرة دون المقروء */
+body.g-mak .home small { font-size: 12px; }
+body.g-mak .hint { font-size: 13px; }
+body.g-mak .toggle small, body.g-mak .preset small { font-size: 12.5px; }
+body.g-mak .pill { font-size: 12.5px; }
+/* أهداف لمس ≥44px (DESIGN.md): رقائق الأقسام كانت 42 وأزرار +/− على TV كانت 33×30 */
+body.g-mak .chip { min-height: 44px !important; }
+body.g-mak .setup-col .chip { min-height: 47px !important; } /* لوحة الإعداد zoom:.95 فيصير الفعلي ≥44 */
+body.g-mak .winner .mj-note { color: #dceeed; }
+body.g-mak .winner .mj-aw small, body.g-mak .summary, body.g-mak .btn.small { font-size: 12.5px; }
+body.g-mak .team-card .adj button { min-width: 44px; min-height: 44px; }
+/* شارة «الدور» كانت مقصوصة أعلى بطاقة الفريق */
+body.g-mak .scoreboard { margin-top: 2px; padding-top: 12px; }
+/* نقاط كل معلومة آلية اللعبة الأساسية — كانت مخفية على الجوال */
+@media (max-width: 640px) {
+  body.g-mak .clue .num { min-width: 48px; }
+  body.g-mak .clue .num small { display: block !important; font-size: 10.5px; }
+  /* زر الصوت العائم (أسفل جهة النهاية) كان يغطي أزرار الحكم/الحل */
+  body.g-mak .hostbar, body.g-mak .setup-foot { padding-inline-end: 76px; }
+  body.g-mak .hostbar .award-btn { white-space: normal; line-height: 1.25; }
+  body.g-mak .round-info .pill { padding: 2px 9px; }
+  body.g-mak .topbar { gap: 4px; }
+  body.g-mak .top-actions { gap: 4px; }
+  body.g-mak .top-actions .btn.ghost { min-width: 44px; min-height: 44px; padding: 6px; }
+}
+/* TV/شاشات كبيرة: بطاقات فرق ممتدة فارغة وأهداف صغيرة من مسافة مجلس */
+@media (min-width: 1600px) {
+  body.g-mak .scoreboard, body.g-mak .qcard { max-width: 1500px; margin-inline: auto; width: 100%; }
+  body.g-mak .team-card { padding-inline: 28px; }
+  body.g-mak .team-card .name { font-size: 1.15em; }
+  body.g-mak .team-card .adj button { min-width: 56px; min-height: 56px; }
+  body.g-mak .topbar .btn.ghost { min-height: 56px; }
+  body.g-mak .clue .num small { font-size: 14px; }
+}
+
+/* ===== مراجعة بصرية أخيرة group-c 2026-12-25 (لعب فعلي 390/1920) ===== */
+/* انتقال المعلومة الجديدة: وميض ذهبي وتكبير أوضح من reveal الخفيف */
+@keyframes makFresh { 0% { opacity:0; transform:translateY(14px) scale(.97); box-shadow:0 0 0 3px #f2b33d; }
+  60% { opacity:1; box-shadow:0 0 0 3px #f2b33d, 0 0 34px rgba(242,179,61,.55); }
+  100% { transform:none; } }
+body.g-mak .clue.fresh, body.g-mak .reveal-box.fresh { animation: makFresh .65s cubic-bezier(.2,.9,.3,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  body.g-mak .clue.fresh, body.g-mak .reveal-box.fresh { animation: none !important; }
+}
+/* نقاط المعلومة كانت 10px فعليًا بالجوال */
+@media (max-width: 640px) {
+  body.g-mak .clue .num small { font-size: 12px !important; }
+  /* ملخص الإعدادات يُقصّ و«اختر المجموعة» ينقصّ: سطر كامل يلتف وأزرار تتقاسم */
+  body.g-mak .setup-foot .summary { flex: 1 1 100%; order: -1; white-space: normal !important;
+    overflow-wrap: anywhere; text-align: center; font-size: 12.5px; color: #dceeed; }
+  body.g-mak .setup-foot .btn { flex: 1; min-width: 0; }
+  /* أزرار الحكم أسفل: اسم فريق طويل ما ينقصّ من الطرف */
+  body.g-mak .hostbar .award-btn { flex: 1 1 30%; min-width: 0; overflow-wrap: anywhere; }
+}
+@media (min-width: 1600px) {
+  /* TV: بطاقة الأسئلة مضغوطة أعلى الشاشة وفراغ تحتها — نص أكبر وبطاقة أطول */
+  body.g-mak .qcard { min-height: 52vh; justify-content: center; }
+  body.g-mak .clue .text { font-size: 38px; }
+  body.g-mak .clue .num { min-width: 92px; }
+  body.g-mak .clue .num b { font-size: 34px; }
+  body.g-mak .team-card .name { font-size: 30px; }
+  body.g-mak .reveal-box .answer { font-size: 84px; }
+}
+@media (max-width: 640px) {
+  body.g-mak .setup-foot .btn { white-space: normal; font-size: 15px; line-height: 1.2; }
+}
+</style>
 </head>
 <body class="g-mak" data-home-label="ألعاب" data-back="act:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>

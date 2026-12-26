@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://0.peerjs.com https://0.peerjs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://alaab-rooms.alqzan12.workers.dev wss://alaab-rooms.alqzan12.workers.dev wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://0.peerjs.com https://0.peerjs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -25,11 +25,19 @@
 </head>
 <body class="g-sj" data-home-label="ألعاب" data-back="a:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>
-<div id="app"></div>
+<div id="app"><div class="sj-boot" role="status" aria-label="نجهّز لعبة سين جيم"><b>سين جيم</b><span>نجهّز الأسئلة<i></i><i></i><i></i></span></div></div>
+<style>
+/* شاشة تحميل ثابتة لين ترسم اللعبة (الجديدة تخفي #app والقديمة تستبدل محتواه) — بدونها صفحة فارغة أثناء تحميل السكربتات */
+.sj-boot{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#9c4632;color:#fdf3df;font-family:"Thmanyah Sans","Segoe UI",Tahoma,sans-serif;text-align:center;padding:24px}
+.sj-boot b{font-family:"Thmanyah Serif Display","Thmanyah Sans",sans-serif;font-weight:700;font-size:clamp(44px,9vw,84px);line-height:1.2}
+.sj-boot span{font-size:clamp(16px,3.4vw,22px);font-weight:700}
+.sj-boot i{display:inline-block;width:.42em;height:.42em;margin-inline-start:.28em;border-radius:50%;background:#f2b33d;animation:sjBoot 1s infinite}
+.sj-boot i:nth-child(2){animation-delay:.18s}.sj-boot i:nth-child(3){animation-delay:.36s}
+@keyframes sjBoot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-.32em);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sj-boot i{animation:none;opacity:1}}
+</style>
 <div class="toast" id="toast" hidden role="status"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="js/vendor/mqtt.min.js"></script>
-<script src="js/vendor/peerjs.min.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/alaab-seen.js"></script>
 <script src="js/seenjeem-data.js"></script>

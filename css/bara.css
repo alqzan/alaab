@@ -137,3 +137,68 @@ body.g-br .screen.ts { justify-content: flex-start; align-items: stretch; }
 .br-panes > .mj-pane { display: flex; flex-direction: column; gap: var(--gap); align-items: stretch; }
 .br-panes > .mjp-rounds > .row { flex-direction: column; align-items: center; gap: clamp(12px, 3vh, 34px); }
 .screen.ts > .btn.huge, .screen.ts > .error { flex: none; align-self: center; }
+
+/* ===== موجة بصرية (visual-wave/br): إصلاحات من لعب فعلي 390/1920، ألوان DESIGN.md فقط ===== */
+/* ١) نص مباشر على الخلفية الليلية كان حبرًا داكنًا (تباين ضعيف): كريمي على الليلي،
+   والحبر يبقى داخل الأسطح الكريمية والأزرار فقط */
+body.g-br { color: #fff6e9; }
+body.g-br .panel, body.g-br .card, body.g-br .modal, body.g-br .board .line,
+body.g-br .btn, body.g-br .chip, body.g-br .badge, body.g-br .cat,
+body.g-br .order span, body.g-br .rv .tallyrow span, body.g-br input { color: #17323a; }
+body.g-br .screen > .sub, body.g-br .screen > .verdict, body.g-br .head h2 { color: #fff6e9; }
+body.g-br .btn.bad, body.g-br .btn.good { color: #fff; }
+/* ٢) بطاقة 1920: النص والزر العملاق كانا يفيضان خارج البطاقة، واسم السائل يلتف سطرين */
+body.g-br .card { width: min(100%, 860px); }
+body.g-br .card .sub { max-width: 100%; }
+body.g-br .card .btn.huge { max-width: 100%; white-space: normal; }
+body.g-br .who { font-size: clamp(36px, min(6vw, 10vh), 84px); overflow-wrap: anywhere; }
+body.g-br .card.ask .who { font-size: clamp(30px, min(4.6vw, 8vh), 64px); }
+body.g-br .secret { font-size: clamp(44px, min(8vw, 14vh), 120px); overflow-wrap: anywhere; }
+/* ٣) أهداف لمس ≥44px (DESIGN) بدل 30–40 */
+body.g-br .btn.small { min-height: 44px; }
+body.g-br .name input { min-height: 44px; }
+body.g-br .name .x { width: 44px; min-height: 44px; }
+body.g-br .namepick .chip, body.g-br .chip { min-height: 44px; }
+/* ٤) خيارات التخمين: مستطيلات متساوية بدل بيضاويات متفاوتة، وخط أصغر للكلمات الطويلة */
+body.g-br .vote.opts .btn { border-radius: 18px; min-height: clamp(52px, 8vh, 96px); font-size: clamp(15px, 2.2vh, 28px); overflow-wrap: anywhere; }
+@media (max-width: 700px) { body.g-br .vote.opts .btn { min-height: 52px; font-size: 16px; } }
+/* ٥) ألوان خارج الهوية → لوحة DESIGN: حلقة المؤقّت فيروزية/مرجانية، شارة الفئة ناعمة، الذهبي والحدود */
+body.g-br .ring { background: conic-gradient(#177e89 calc(var(--p) * 360deg), #dceeed 0); border-color: #17323a; box-shadow: 6px 6px 0 #0b2a32; }
+body.g-br .ring.warn { background: conic-gradient(#c22e1c calc(var(--p) * 360deg), #dceeed 0); }
+body.g-br .cat { background: #dceeed; border-color: #17323a; }
+body.g-br .btn.go, body.g-br .order span.now, body.g-br .card.ask .arrow { background: #f2b33d; }
+body.g-br .secret { color: #0b6e63; }
+body.g-br .secret.out { color: #c22e1c; }
+body.g-br .board .line.first { background: #f7e3b0; }
+body.g-br .board .line .plus { color: #0b6e63; }
+/* ٦) شريط علوي جوال: صف واحد (الصوت مكرر مع زر الصوت العائم أسفل الشاشة) */
+@media (max-width: 640px) {
+  body.g-br .head { flex-wrap: nowrap; gap: 6px; }
+  body.g-br .head .badge { font-size: .8em; padding-inline: .7em; white-space: nowrap; }
+  body.g-br .head .btn.small { padding-inline: .7em; }
+  body.g-br .head [data-a="sound"] { display: none; }
+}
+/* ٧) زر الصوت العائم لا يغطي زر الإجراء أسفل الشاشة + إيموجي الرئيسية أهدأ */
+body.g-br #app { padding-bottom: max(78px, env(safe-area-inset-bottom, 0px)); }
+body.g-br .emoji-row { font-size: clamp(28px, 5vh, 56px); }
+/* ٨) لوحة الإعداد على الشاشة الكبيرة: المحتوى بالمنتصف بدل فراغ سفلي ضخم */
+body.g-br .br-panes > .mj-pane { justify-content: center; }
+body.g-br .ring span, body.g-br .toast { color: #17323a; } /* رقم المؤقّت على دائرة بيضاء: حبر لا كريمي */
+body.g-br .card.ask .btn.huge { font-size: clamp(24px, 4.5vh, 44px); min-height: 72px; } /* لا يلتف ▶ سطرًا ثانيًا */
+body.g-br .card .verdict { font-size: clamp(28px, 5.5vh, 56px); } /* حكم الكشف داخل البطاقة لا يبتلعها */
+
+/* ===== visual-final/group-b: لعب فعلي 390/1920 ===== */
+/* أهداف اللمس كانت 40 جوال / 35-41 تلفزيون رغم قاعدة 44 السابقة (ثيم لاحق يغلبها) */
+/* ملحوظة مقاسة: لوحة الإعداد مصغّرة zoom≈.85 من ملف مشترك، فالهدف المرئي ~40px
+   رغم min-height:44 هنا؛ رفعها أو تمرير القائمة داخليًا جعل الملاءمة تصغّر أكثر (37/36). */
+html:root body.g-br .chip, html:root body.g-br .namepick .chip,
+html:root body.g-br .name input, html:root body.g-br .name .x,
+html:root body.g-br .btn.small { min-height: 44px; }
+html:root body.g-br .name .x { min-width: 44px; }
+@media (min-width: 1600px) {
+  html:root body.g-br .chip, html:root body.g-br .namepick .chip,
+  html:root body.g-br .name input, html:root body.g-br .name .x { min-height: 56px; font-size: 1.05em; }
+  html:root body.g-br .name .x { min-width: 56px; }
+  body.g-br .sub { text-wrap: balance; }
+}
+body.g-br .verdict, body.g-br .who, body.g-br .secret { overflow-wrap: anywhere; text-wrap: balance; }

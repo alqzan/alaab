@@ -19,10 +19,13 @@
 
   var mode = "home"; // home | host | phone | solo
   var engine = null, net = null, code = "", myPid = null, myName = "";
-  var view = null, lastSig = "", connState = "connecting", rejectNote = "";
+  var view = null, viewAt = 0, lastSig = "", connState = "connecting", rejectNote = "";
+  /* لحظة وصول العرض بساعة هذا الجهاز: المؤقت يُحسب من leftMs المضيف ناقص
+     ما مرّ منذ الوصول، لا من deadline المضيف ناقص ساعة الجوال (انحراف ساعة) */
+  function setView(v) { view = v; viewAt = Date.now(); }
   var ackNote = "", pendingAck = null, joinAt = 0; // تنبيه رفض/غياب تأكيد يظهر للاعب ولا يضيع مع إعادة الرسم
   var distDraft = null, clueDraft = null; // حالة عدّادات التوزيع واختيار كلمة الشفرة عبر إعادة الرسم
-  var actingAs = "host"; // solo: من يمسك الجهاز الآن
+  var actingAs = "host", soloCover = null; // solo: من يمسك الجهاز الآن + غطاء تمرير قبل كشف شاشة أي فاعل
   /* لعبة منفردة من الكتالوج: makrak.html?game=who&rounds=3 — نفس المحرك بجولات من لعبة وحدة */
   var ONLY = (window.MakrakMatch ? window.MakrakMatch.GAMES : []).filter(function (g) { return g.id === params.get("game"); })[0] || null;
   var ROUNDS = Math.max(1, Math.min(9, parseInt(params.get("rounds"), 10) || 3));
@@ -60,7 +63,7 @@
   /*RESULTS-2.05-END*/
   var adjUiSeq = 0, adjClickAt = {}; // معرّف لكل زر تعديل + حارس نقر مزدوج بالواجهة (المحرك يحرس أيضاً)
   if (window.WshNet && window.WshNet.identityReady) window.WshNet.identityReady.then(function () { if (mode === "host" && view) render(view, true); }); // QR يحمل بصمة المضيف متى جهزت الهوية
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
   function pname(v, pid) {
     for (var t = 0; t < 2; t++) { var p = v.teams[t].players.filter(function (x) { return x.pid === pid; })[0]; if (p) return p.name; }
     return "لاعب";
@@ -105,7 +108,7 @@
     var act; try { act = JSON.parse(b.dataset.act); } catch (err) { return; }
     if (b.dataset.input) { var inp = document.getElementById(b.dataset.input); act.text = inp ? inp.value.trim() : ""; if (!act.text) { flash("اكتب شيئاً أولاً"); return; } }
     if (act.t === "_distSubmit") { // توزيع/توقع: قراءة العدّادات مع تحقق قبل الإرسال
-      var vals = [0, 1, 2].map(function (i) { var el = document.getElementById("dist" + i); return el ? +el.textContent : 0; });
+      var vals = [0, 1, 2].map(function (i) { var el = document.getElementById("dist" + i); return el ? +(el.dataset.val != null ? el.dataset.val : el.textContent) : 0; });
       var lo = act.kind === "distribute" ? 1 : 0, hi = act.kind === "distribute" ? 6 : 10;
       if (vals.some(function (x) { return x < lo || x > hi; })) {
         flash(act.kind === "distribute" ? "كل صندوق في التوزيع من ١ إلى ٦ — عدّل العدّادات" : "كل صندوق في التوقع من ٠ إلى ١٠");
@@ -115,18 +118,33 @@
       if (sum !== 10) { flash("المجموع " + sum + " — لازم يكون ١٠ بالضبط"); return; }
       ackNote = ""; send({ t: act.kind, values: vals }); return;
     }
-    if (act.t === "_step") {
+    if (act.t === "_step") { // عدّادات «وزّع» فقط: قيمة + توكنات مرئية + مجموع حيّ
       var mn = act.min != null ? act.min : 0, mx = act.max != null ? act.max : 10;
-      var el2 = document.getElementById("dist" + act.i);
-      var cur = [0, 1, 2].map(function (i) { var x = document.getElementById("dist" + i); return x ? +x.textContent : 0; });
+      var arN = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+      var cur = [0, 1, 2].map(function (i) { var x = document.getElementById("dist" + i); return x ? +(x.dataset.val != null ? x.dataset.val : x.textContent) : 0; });
       cur[act.i] = Math.max(mn, Math.min(mx, cur[act.i] + act.d)); // الموزّع لا يصل ٠ ولا ٧ أصلاً
-      if (el2) el2.textContent = cur[act.i];
+      var el2 = document.getElementById("dist" + act.i);
+      if (el2) { el2.dataset.val = cur[act.i]; el2.textContent = arN(cur[act.i]); }
+      var pipsEl = document.getElementById("distPips" + act.i);
+      if (pipsEl) { var ph = ""; for (var pi = 0; pi < mx; pi++) ph += '<i class="' + (pi < cur[act.i] ? "" : "off") + '"></i>'; pipsEl.innerHTML = ph; }
+      app.querySelectorAll("[data-stepbtn]").forEach(function (b) {
+        var bi = +b.dataset.stepbtn, bd = +b.dataset.stepd;
+        b.disabled = bd < 0 ? cur[bi] <= mn : cur[bi] >= mx;
+      });
       distDraft = { key: act.key, vals: cur }; // تُحفظ عبر إعادة الرسم
       var s2 = cur.reduce(function (s, x) { return s + x; }, 0);
-      var sumEl = document.getElementById("distSum"); if (sumEl) sumEl.textContent = "المجموع: " + s2 + " / ١٠";
+      var sumEl = document.getElementById("distSum");
+      if (sumEl) {
+        sumEl.className = "mkd-sum " + (s2 === 10 ? "ok" : "bad");
+        sumEl.innerHTML = '<span class="pill">' + (s2 === 10 ? "✅ المجموع ١٠ — جاهز للقفل" :
+          s2 < 10 ? "باقي " + arN(10 - s2) + " توكنات توزّعها (المجموع " + arN(s2) + " / ١٠)" :
+          "زايد " + arN(s2 - 10) + " — نقصّها (المجموع " + arN(s2) + " / ١٠)") + "</span>";
+      }
+      var lockBtn = document.getElementById("distLock"); if (lockBtn) lockBtn.disabled = s2 !== 10;
       return;
     }
-    if (act.t === "_acting") { actingAs = act.pid; renderSolo(); return; }
+    if (act.t === "_acting") { if (act.pid !== actingAs) { soloCover = act.pid; renderSolo(); } return; }
+    if (act.t === "_actingGo") { actingAs = soloCover || actingAs; soloCover = null; lastSig = ""; renderSolo(); return; }
     if (act.t === "_hostJudge" && mode === "solo") { engine.act({ role: "host" }, { t: "judge", accept: act.accept }); renderSolo(); return; }
     if (act.t === "_hostAct" && mode === "solo") { engine.act({ role: "host" }, act.inner); renderSolo(); return; }
     if (act.t === "_clueWord") { // اختيار كلمة الشفرة قبل كتابة التلميح (يُحفظ عبر إعادة الرسم)
@@ -160,9 +178,9 @@
       (BADGAME ? '<p class="mk-alert" role="alert">⚠️ ما لقينا لعبة بهذا الرابط («' + esc(BADGAME) + '») — اختاروا من الكتالوج، أو العبوا المباراة الكاملة تحت.</p>' : "") +
       '<p class="mk-kicker">' + (ONLY ? "🏟️ مباراة قصيرة " + ROUNDS + " جولات · حكم وجوالات أو جهاز واحد" : "🏟️ مباراة فرق · ١١ لعبة · حكم وجوالات") + '</p>' +
       '<h1 class="mk-title"><span>' + (ONLY ? ONLY.icon + " " + esc(ONLY.name) : "مباراة كاملة") + '</span></h1>' +
-      '<p class="mk-sub mk-big">' + (ONLY ? esc(ONLY.how) + " مباراة قصيرة: " + ROUNDS + " جولات داخلية فقط بين فريقين (٢ ضد ٢)، والأكثر نقاطاً داخلها يفوز — ما تتكرر اللعبة كاملة." : "فريقان (٢ ضد ٢) يمشيان طريق ١١ لعبة مصغرة: جرس ومزايدات وشفرة وتمثيل صامت وتخاطر ومعضلة ثقة. نقطة لكل لعبة، والتعادل نقطة لكل فريق، والأكثر بعد ١١ يفوز.") + '</p>' +
-      '<div class="mk-card"><h2>🎙️ أنا المضيف/الحكم</h2>' +
-      '<p class="mk-sub">شاشة كبيرة للعرض والتحكيم، واللاعبون يدخلون من جوالاتهم بـQR. الغرفة مشفّرة طرف-لطرف: المفتاح في رابط الدعوة فقط.</p>' +
+      '<p class="mk-sub mk-big">' + (ONLY ? esc(ONLY.how) + " مباراة قصيرة: " + ROUNDS + " جولات داخلية فقط بين فريقين (٢ ضد ٢)، والأكثر نقاطاً داخلها يفوز — ما تتكرر اللعبة كاملة." : "فريقان (٢ ضد ٢) يمشيان طريق ١١ لعبة مصغرة: جرس ومزايدات وشفرة وتمثيل صامت وتخاطر ومعضلة ثقة. نقطة لكل لعبة وآخر لعبتين بنقطتين، والتعادل نصف قيمة اللعبة لكل فريق، والأكثر بعد ١١ يفوز.") + '</p>' +
+      '<div class="mk-home-grid"><div class="mk-card"><h2>🎙️ أنا المضيف/الحكم</h2>' +
+      '<p class="mk-sub">شاشة كبيرة للعرض والتحكيم، واللاعبون يدخلون من جوالاتهم بـQR. الغرفة مشفّرة طرف-لطرف: المفتاح في رابط الدعوة فقط، ومن يملك الرابط يقدر يدخل. الوسيط يشوف توقيت/حجم الرسائل ومعرّفات عشوائية وIP، ما يقرأ محتواها.</p>' +
       '<div class="mk-row">' + '<button type="button" class="mk-btn coral" id="mkCreate">أنشئ مباراة</button>' +
       '<button type="button" class="mk-btn ghost" id="mkSolo">📱 جهاز واحد (بدون جوالات)</button></div></div>' +
       '<div class="mk-card"><h2>📱 أنا لاعب</h2>' +
@@ -170,7 +188,7 @@
       (roomKey ? '<p class="mk-sub">غرفة <b dir="ltr">' + esc(room) + '</b> من رابط الدعوة المشفّر — الرقم للتعريف فقط، والدخول بالمفتاح اللي في الرابط.</p>'
         : '<label class="mk-lab" for="mkLink">الصق رابط الدعوة كاملاً (أو امسح QR من شاشة المضيف)</label><input class="mk-in" id="mkLink" dir="ltr" placeholder="https://…?room=123456#k=…" autocomplete="off">') +
       '<div class="mk-row"><button type="button" class="mk-btn teal" id="mkJoin">ادخل المباراة ←</button></div>' +
-      '<p class="mk-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط." : "الرمز الرقمي وحده ما يدخّلك غرفة مشفّرة أبداً (ما يحمل مفتاحاً) — الدخول اليدوي بلصق رابط الدعوة كاملاً هنا، أو مسح QR.") + "</p></div>" +
+      '<p class="mk-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط." : "الرمز الرقمي وحده ما يدخّلك غرفة مشفّرة أبداً (ما يحمل مفتاحاً) — الدخول اليدوي بلصق رابط الدعوة كاملاً هنا، أو مسح QR.") + "</p></div></div>" +
       '<p class="mk-sub"><a class="mk-home" href="index.html">← رجوع لألعاب</a></p>';
     document.getElementById("mkCreate").onclick = createHost;
     document.getElementById("mkSolo").onclick = startSolo;
@@ -193,6 +211,7 @@
     net = window.WshNet.ns("makrak").host(code, {
       key: roomKey,
       onReject: function () { rejectNote = "⚠️ وصلت رسالة غير مشفرة/بمفتاح خاطئ وتم تجاهلها — اللاعب لازم يفتح رابط الدعوة كاملاً أو يمسح QR."; paintConn(); },
+      onConflict: function () { rejectNote = "⚠️ شاشة مضيف ثانية تستعمل نفس الغرفة — أغلقوا وحدة منها حتى ما تتعارض الحالات."; paintConn(); },
       onMsg: function (pid, m) {
         if (!m) return;
         if (m.t === "join") {
@@ -222,11 +241,11 @@
       tm.players.forEach(function (p) { net.send(p.pid, { t: "state", v: engine.viewFor({ role: "player", pid: p.pid }) }); });
     });
   }
-  function syncHost() { broadcast(); view = engine.viewFor({ role: "host" }); render(view, true); }
+  function syncHost() { broadcast(); setView(engine.viewFor({ role: "host" })); render(view, true); }
 
   /* ---------- الجوال ---------- */
   function joinPhone(c) {
-    mode = "phone"; code = c; joinAt = Date.now(); view = null; ackNote = "";
+    mode = "phone"; code = c; joinAt = Date.now(); setView(null); ackNote = "";
     try { myPid = sessionStorage.getItem("makrak_pid") || null; } catch (e) {}
     if (!myPid) { myPid = window.WshNet.newPid("mk"); try { sessionStorage.setItem("makrak_pid", myPid); } catch (e) {} }
     app.innerHTML = '<div class="mk-card mk-center"><p class="mk-big">📱 جاري الدخول لغرفة ' + esc(c) + "…</p>" +
@@ -238,13 +257,13 @@
         if (!m) return;
         if (m.t === "ended") {
           try { net.destroy ? net.destroy() : net.close(); } catch (e) {}
-          net = null; view = null; mode = "home"; roomKey = null;
+          net = null; setView(null); mode = "home"; roomKey = null;
           try { sessionStorage.removeItem("makrak_pid"); history.replaceState(null, "", location.pathname + (ONLY ? "?game=" + ONLY.id + "&rounds=" + ROUNDS : "")); } catch (e) {}
           home(); flash("المضيف أنهى الغرفة وأبطل الدعوة — نظّفنا مقعدك ورابط الدعوة من هذا الجهاز.");
           var al = document.getElementById("mkAlert"); if (!al) app.insertAdjacentHTML("afterbegin", ackBanner());
           return;
         }
-        if (m.t === "state") { view = m.v; render(view, false); }
+        if (m.t === "state") { setView(m.v); render(view, false); }
         else if (m.t === "ack") {
           pendingAck = null;
           if (!m.ok) { flash(m.err || "رفض المحرك هذا الفعل"); if (view) { lastSig = ""; render(view, false); } }
@@ -281,6 +300,13 @@
   }
   function renderSolo() {
     var hostView = engine.viewFor({ role: "host" });
+    if (soloCover) { // غطاء تمرير: شاشة الفاعل السابق (و سرّ الحكم) ما تبان للي يستلم الجهاز
+      var nm = soloCover === "host" ? "الحكم" : ((hostView.teams[0].players.concat(hostView.teams[1].players).filter(function (p) { return p.pid === soloCover; })[0] || {}).name || "اللاعب");
+      app.innerHTML = '<div class="mk-card mk-center mk-cover"><p class="mk-kicker">📱 جهاز واحد</p><h1 class="mk-title">مرّروا الجهاز لـ' + esc(nm) + '</h1>' +
+        '<p class="mk-sub mk-big">الباقين لا يطالعون الشاشة 🤫</p>' +
+        '<button type="button" class="mk-btn coral" data-act="' + esc(JSON.stringify({ t: "_actingGo" })) + '">أنا ' + esc(nm) + ' — اعرض شاشتي</button></div>';
+      return;
+    }
     var sel = '<div class="mk-card"><h3 style="margin:.2em 0">📱 جهاز واحد — من يمسك الجهاز الآن؟</h3><div class="mk-row">' +
       '<button type="button" class="mk-btn small ' + (actingAs === "host" ? "" : "ghost") + '" data-act="' + esc(JSON.stringify({ t: "_acting", pid: "host" })) + '">🎙️ الحكم</button>' +
       hostView.teams.map(function (tm, t) {
@@ -289,8 +315,8 @@
             (t === 0 ? "🟠 " : "🔵 ") + esc(p.name) + "</button>";
         }).join("");
       }).join("") + '</div><p class="mk-sub">مرّروا الجهاز لصاحب الدور، ولا تنظروا لشاشة غيركم وقت الإدخال السري 🤫</p></div>';
-    if (actingAs === "host") { view = hostView; render(view, true, sel); }
-    else { view = engine.viewFor({ role: "player", pid: actingAs }); render(view, false, sel + refereeMini(hostView)); }
+    if (actingAs === "host") { setView(hostView); render(view, true, sel); }
+    else { setView(engine.viewFor({ role: "player", pid: actingAs })); render(view, false, sel + refereeMini(hostView)); }
   }
   function refereeMini(hv) { // الحكم يقدر يتدخل حتى وهو يمرر الجهاز
     if (hv.phase !== "play" && hv.phase !== "sudden") return "";
@@ -302,8 +328,9 @@
 
   /* ---------- أجزاء مشتركة ---------- */
   function connText() {
+    if (mode === "solo") return "📱 جهاز واحد · بدون اتصال";
     var t = { online: "🟢 متصل", connecting: "🟡 جاري الاتصال…", reconnecting: "🟡 انقطع — إعادة اتصال تلقائية…", offline: "🔴 لا إنترنت", local: "🟢 محلي" }[connState] || "🟡…";
-    return t + (mode === "solo" ? " · جهاز واحد" : roomKey ? " · 🔒 مشفّرة طرف-لطرف" : " · ⚠️ غير مشفرة (رمز فقط)");
+    return t + (mode === "solo" ? " · جهاز واحد" : roomKey ? " · 🔒 مشفّرة طرف-لطرف (الوسيط يشوف التوقيت/الحجم ومعرّفات عشوائية وIP)" : " · ⚠️ غير مشفرة (رمز فقط)");
   }
   function connLine() {
     return '<p class="mk-conn" id="mkConn">' + connText() + '</p><p class="mk-conn" id="mkReject">' + esc(rejectNote) + "</p>" +
@@ -315,7 +342,7 @@
     try { engine.state.teams.forEach(function (tm) { tm.players.forEach(function (p) { net.send(p.pid, { t: "ended" }); }); }); } catch (e) {}
     setTimeout(function () {
       try { net.destroy ? net.destroy() : net.close(); } catch (e) {}
-      net = null; engine = null; roomKey = null; code = ""; view = null; lastSig = "";
+      net = null; engine = null; roomKey = null; code = ""; setView(null); lastSig = "";
       try { history.replaceState(null, "", location.pathname + (ONLY ? "?game=" + ONLY.id + "&rounds=" + ROUNDS : "")); } catch (e) {}
       home();
     }, 450);
@@ -327,7 +354,7 @@
   }
   function paintTimer() {
     if (!view) return;
-    var left = view.deadline ? Math.max(0, view.deadline - Date.now()) : view.leftMs;
+    var left = view.leftMs == null ? null : view.deadline ? Math.max(0, view.leftMs - (Date.now() - viewAt)) : view.leftMs;
     document.querySelectorAll("[data-timer]").forEach(function (el) {
       el.textContent = left == null ? "" : Math.ceil(left / 1000);
     });
@@ -349,9 +376,9 @@
   function header(v) {
     var tt = turnTeam(v);
     var road = '<div class="mk-road">' + v.road.map(function (r, i) {
-      var cls = r.result ? (r.result.winner === "tie" ? "tie" : "w" + r.result.winner) : (i === v.gi && v.phase !== "lobby" && v.phase !== "end" ? "now" : "");
+      var cls = r.result ? (r.result.winner === "tie" || r.result.winner === "none" ? "tie" : "w" + r.result.winner) : (i === v.gi && v.phase !== "lobby" && v.phase !== "end" ? "now" : "");
       return '<div class="cell ' + cls + '"><b>' + (i + 1) + " " + r.icon + "</b>" + esc(r.name) +
-        (r.result ? "<br>" + (r.result.winner === "tie" ? "تعادل 🤝" : "🏆 " + esc(v.teams[r.result.winner].name)) : "") + "</div>";
+        (r.result ? "<br>" + (r.result.winner === "none" ? "صفر لصفر — لا نقطة" : r.result.winner === "tie" ? "تعادل 🤝" : "🏆 " + esc(v.teams[r.result.winner].name)) : "") + "</div>";
     }).join("") + "</div>";
     var score = '<div class="mk-score">' + [0, 1].map(function (t) {
       return '<div class="mk-team t' + t + '"><div class="nm">' + (t === 0 ? "🟠 " : "🔵 ") + esc(v.teams[t].name) + "</div>" +
@@ -427,7 +454,10 @@
     mkSfx(v);
     // حفظ ما يكتبه اللاعب حتى لا يضيع مع تحديث الحالة
     var saved = {}, focusId = null;
-    app.querySelectorAll("input.mk-in").forEach(function (i) { if (i.value) saved[i.id] = i.value; if (document.activeElement === i) focusId = i.id; });
+    /* المسودة مفتاحها الفاعل+الحقل: بجهاز واحد تنتقل الشاشة بين اللاعبين،
+       وحفظها بالحقل وحده كان يسرّب كلمة سرّية (تخاطر/مستحيل) للفاعل التالي.
+       وحقل تسمية ورّط لا يُستعاد: بعد «أضف» لازم يفرغ وإلا تكرر العنصر. */
+    app.querySelectorAll("input.mk-in").forEach(function (i) { if (i.value && i.id !== "warretItem") saved[actingAs + ":" + i.id] = i.value; if (document.activeElement === i) focusId = i.id; });
     lastSig = sig;
     var h = (prefix || "") + connLine() + ackBanner();
     if (v.phase === "lobby") h += isHost ? lobbyHost(v) : lobbyPhone(v);
@@ -437,7 +467,7 @@
     else if (v.phase === "result") {
       var r = v.results[v.gi];
       h += header(v) + '<div class="mk-card mk-center"><p class="mk-big">' + v.gameMeta.icon + " " + esc(v.gameMeta.name) + " — " +
-        (r.winner === "tie" ? "تعادل، نقطة لكل فريق 🤝" : "فاز «" + esc(v.teams[r.winner].name) + "» 🏆") + "</p>" +
+        (r.winner === "none" ? "صفر لصفر — لا فائز ولا نقطة لأحد" : r.winner === "tie" ? "تعادل، تقاسما نقاط اللعبة 🤝" : "فاز «" + esc(v.teams[r.winner].name) + "» 🏆") + "</p>" +
         '<p class="mk-sub">' + esc(r.detail || "") + " · النتيجة داخل اللعبة: " + r.sub[0] + " — " + r.sub[1] + "</p>" +
         (isHost ? btn(v.gi + 1 >= (v.total || 11) ? "النتيجة النهائية ←" : "اللعبة التالية: " + esc(v.road[v.gi + 1].name) + " ←", { t: "nextGame" }, "coral")
                 : '<p class="mk-wait">⏳ تتقدم تلقائياً بعد ثوانٍ…</p>') + '<p class="mk-sub">تتقدم تلقائياً بعد ٩ ثوانٍ — الحكم يقدر يضغط الحين أو يوقف مؤقتاً</p></div>' + (isHost ? referee(v) : "");
@@ -467,7 +497,7 @@
     }
     else h += header(v) + gamePanel(v, isHost) + (isHost ? referee(v) : "");
     app.innerHTML = h;
-    Object.keys(saved).forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = saved[id]; });
+    Object.keys(saved).forEach(function (k) { var id = k.slice(k.indexOf(":") + 1); var i = document.getElementById(id); if (i && !i.value) i.value = saved[actingAs + ":" + id]; });
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
     paintTimer(); paintConn();
   }
@@ -475,7 +505,12 @@
   function lobbyHost(v) {
     var link = window.WshNet.invite(location.origin.replace(/^null$/, "file://") + location.pathname + "?room=" + code, roomKey);
     var pairGame = v.only === "telepathy" || v.only === "izhalni";
-    var ready = pairGame ? v.teams[0].players.length >= 2 && v.teams[1].players.length >= 2 : v.teams[0].players.length > 0 && v.teams[1].players.length > 0;
+    /* مباراة كاملة ١ ضد ٢+: التخاطر وازهلني مستحيلتان على الوحيد — المحرك يرفض البدء */
+    var loneVsMany = !v.only && Math.min(v.teams[0].players.length, v.teams[1].players.length) < 2 &&
+      v.teams[0].players.length !== v.teams[1].players.length &&
+      v.teams[0].players.length > 0 && v.teams[1].players.length > 0;
+    var ready = pairGame ? v.teams[0].players.length >= 2 && v.teams[1].players.length >= 2
+      : v.teams[0].players.length > 0 && v.teams[1].players.length > 0 && !loneVsMany;
     var ideal = v.teams[0].players.length === 2 && v.teams[1].players.length === 2;
     return '<p class="mk-kicker">🏟️ غرفة المباراة</p><h1 class="mk-title">غرفة المباراة <span>' + (mode === "solo" ? "جهاز واحد" : code) + "</span></h1>" +
       (mode === "solo" ? '<p class="mk-sub">وضع الجهاز الواحد: الحكم يدير ويسجّل، والجهاز يمرّ بين اللاعبين وقت الإدخال السري.</p>'
@@ -491,7 +526,7 @@
       }).join("") + "</div>" +
       '<div class="mk-card"><div class="mk-row">' +
       btn(v.only ? "▶️ ابدأوا «" + esc(v.gameMeta.name) + "» (" + (v.roundsTarget || ROUNDS) + " جولات داخلية)" : "▶️ ابدأ المباراة (١١ لعبة)", { t: "startMatch" }, "coral") + "</div>" +
-      '<p class="mk-sub">' + (ideal ? "✅ ٢ ضد ٢ — التشكيلة المثالية!" : ready ? "تقدر تبدأ، والمثالي ٢ ضد ٢ (يقبل المحرك ١–٤ لكل فريق)." : pairGame ? "هذي اللعبة تحتاج لاعبين بكل فريق (٢ ضد ٢) — لاعب وحده ما يطابق نفسه." : "يحتاج كل فريق لاعباً واحداً على الأقل للبدء.") + "</p></div>";
+      '<p class="mk-sub">' + (ideal ? "✅ ٢ ضد ٢ — التشكيلة المثالية!" : ready ? "تقدر تبدأ، والمثالي ٢ ضد ٢ (يقبل المحرك ١–٤ لكل فريق)." : pairGame ? "هذي اللعبة تحتاج لاعبين بكل فريق (٢ ضد ٢) — لاعب وحده ما يطابق نفسه." : loneVsMany ? "فريق بلاعب واحد ضد فريق أكبر ما يقدر يلعب التخاطر وازهلني — وازِنوا الفرق (٢ ضد ٢ مثالي، أو ١ ضد ١)." : "يحتاج كل فريق لاعباً واحداً على الأقل للبدء.") + "</p></div>";
   }
   function lobbyPhone(v) {
     var t = v.you.team;
@@ -548,7 +583,7 @@
           "<br>الدور: «" + esc(v.teams[g.turn].name) + "» ⭐ · ١٥ ثانية للدور (انتهاؤها = تمرير، والمرّر ما يرجع)</p>";
         if (!isHost && myTeam === g.turn) {
           h += '<div class="mk-opts">' + [1, 2, 3].map(function (d) {
-            var val = Math.max(3, g.bid + d); if (val > 15) return "";
+            var val = Math.max(3, g.bid + d); if (val > ((g.list && g.list.cap) || 15)) return ""; // سقف القائمة (عدالة)
             return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "raise", value: val })) + '">أزايد ' + val + "</button>";
           }).join("") + "</div>" + '<div class="mk-row">' + btn("✋ أمرّر", { t: "pass" }, "ghost") + "</div>";
         }
@@ -628,7 +663,8 @@
     }
     else if (g.id === "impossible") {
       h += subBars(v, v.only ? (v.roundsTarget || ROUNDS) : 3) + '<p class="mk-big mk-center">' + esc(g.riddle.q) + "</p>";
-      if (isHost) h += '<div class="mk-secret">🔒 للحكم: الجواب <b>' + esc(g.riddle.a) + "</b> — " + esc(g.riddle.why) + "</div>";
+      if (isHost) h += '<div class="mk-secret">🔒 للحكم: الجواب <b>' + esc(g.riddle.a) + "</b> — " + esc(g.riddle.why) +
+        ((g.riddle.accept && g.riddle.accept.length) ? "<br>✅ تنقبل أيضًا: " + g.riddle.accept.map(esc).join("، ") : "") + "</div>";
       if (g.step === "lock") {
         if (!isHost && g.answers[myTeam] == null) h += textForm("impAns", "إجابتكم السرية…", "اقفل الإجابة 🔒", { t: "answer" });
         else h += wait(g.answers.map(function (a, t) { return esc(v.teams[t].name) + ": " + (a == null ? "⏳ يكتب" : "🔒 قفل"); }).join(" · "));
@@ -639,7 +675,8 @@
           return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> «" + esc(g.answers[t] || "—") + "» " +
             (g.judged[t] == null ? (isHost ? btn("✅ صح", { t: "judgeTeam", team: t, accept: true }, "small teal") + " " + btn("❌ غلط", { t: "judgeTeam", team: t, accept: false }, "small coral") : "⏳ الحكم يحكّم")
               : g.judged[t] ? "✅" : "❌") + "</div>";
-        }).join("") + '<p class="mk-big mk-center">الجواب: «' + esc(g.riddle.a) + "» — " + esc(g.riddle.why) + "</p>";
+        }).join("") + '<p class="mk-big mk-center">الجواب: «' + esc(g.riddle.a) + "» — " + esc(g.riddle.why) +
+          ((g.riddle.accept && g.riddle.accept.length) ? "<br>✅ تنقبل أيضًا: " + g.riddle.accept.map(esc).join("، ") : "") + "</p>";
       }
     }
     else if (g.id === "telepathy") {
@@ -662,41 +699,81 @@
       }
     }
     else if (g.id === "distribute") {
-      h += subBars(v, 30) + '<p class="mk-big mk-center">' + esc(g.theme.q) + "</p>" +
-        '<details open><summary class="mk-sub" style="cursor:pointer">🪙 جدول العوائد</summary><table class="mk-table">' +
-        "<tr><th>توقّعك لتوكنات الخصم</th><th>نقاطك</th></tr>" +
-        "<tr><td>تطابق كامل (١٠ في أماكنها)</td><td>١٠</td></tr>" +
-        "<tr><td>كل توكن في غير مكانه</td><td>ينقص نقطة</td></tr>" +
-        "<tr><td>توزيعك أنت</td><td>هدفه يصعّب توقّع الخصم (١–٦ لكل صندوق)</td></tr></table></details>";
+      var dRounds = v.only ? (v.roundsTarget || ROUNDS) : 3;
+      var arD = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+      var pipsD = function (val, max) {
+        var s = ""; for (var i = 0; i < max; i++) s += '<i class="' + (i < val ? "" : "off") + '"></i>'; return s;
+      };
+      var payD = '<details class="mkd-pay"><summary>🪙 كيف تُحسب النقاط؟</summary>' +
+        '<p>نقاطك = مجموع الأصغر في كل صندوق بين توقّعك وتوزيع الخصم: خصمك وزّع ٦-٣-١ وتوقّعت ٥-٣-٢؟ نقاطك ٥+٣+١ = ٩ من ١٠. ' +
+        'توزيعك أنت لا يجيب نقاطاً؛ وظيفته يصعّب توقّع الخصم — والمتوازن ٤-٣-٣ أسهل ما يُقرأ، فاستقطب أو خادع بعكس مكانة الصناديق.</p></details>';
+      h += subBars(v, dRounds * 10) +
+        '<div class="mkd-head"><span class="mkd-round">الجولة ' + arD(g.round + 1) + ' من ' + arD(dRounds) + '</span>' +
+        '<p class="mkd-theme">' + esc(g.theme.q) + "</p></div>";
       if (g.step === "input") {
-        var role = myTeam >= 0 ? (g.roles[myTeam].distributor === pid ? "distribute" : g.roles[myTeam].predictor === pid ? "predict" : null) : null;
-        var mineDone = myTeam >= 0 && ((role === "distribute" && g.dist[myTeam]) || (role === "predict" && g.pred[myTeam]));
-        h += '<p class="mk-sub">' + [0, 1].map(function (t) {
-          return esc(v.teams[t].name) + ": موزّع " + esc(pname(v, g.roles[t].distributor)) + (g.dist[t] ? " 🔒" : " ⏳") +
-            " · متوقّع " + esc(pname(v, g.roles[t].predictor)) + (g.pred[t] ? " 🔒" : " ⏳");
-        }).join("<br>") + "</p>";
+        /* ١ضد١: الموزّع هو المتوقّع نفسه — يعرض التوزيع أولاً ثم التوقّع،
+           وإلا ما وصل للتوقّع أبدًا وانتظر الجميع ٩٠ث كل جولة */
+        var bothRoles = myTeam >= 0 && g.roles[myTeam].distributor === pid && g.roles[myTeam].predictor === pid;
+        var role = myTeam >= 0 ? (bothRoles ? (!g.dist[myTeam] ? "distribute" : !g.pred[myTeam] ? "predict" : null)
+          : g.roles[myTeam].distributor === pid ? "distribute" : g.roles[myTeam].predictor === pid ? "predict" : null) : null;
+        var mineDone = myTeam >= 0 && (bothRoles ? (g.dist[myTeam] && g.pred[myTeam])
+          : ((role === "distribute" && g.dist[myTeam]) || (role === "predict" && g.pred[myTeam])));
+        h += '<div class="mkd-status">' + [0, 1].map(function (t) {
+          return '<span class="mkd-chip' + (g.dist[t] ? " done" : "") + '">' + (t === 0 ? "🟠 " : "🔵 ") + esc(v.teams[t].name) +
+            " · موزّع " + esc(pname(v, g.roles[t].distributor)) + (g.dist[t] ? " 🔒" : " ⏳") + "</span>" +
+            '<span class="mkd-chip' + (g.pred[t] ? " done" : "") + '">' + (t === 0 ? "🟠 " : "🔵 ") + esc(v.teams[t].name) +
+            " · متوقّع " + esc(pname(v, g.roles[t].predictor)) + (g.pred[t] ? " 🔒" : " ⏳") + "</span>";
+        }).join("") + "</div>";
         if (!isHost && role && !mineDone) {
           var distKey = v.gi + ":" + g.round + ":" + role + ":" + pid;
-          var draftVals = (distDraft && distDraft.key === distKey) ? distDraft.vals : [4, 3, 3];
+          /* مسودة متوازنة مدوّرة حسب الجولة: لا ترسيخ دائم على الصندوق الأول */
+          var draftVals = (distDraft && distDraft.key === distKey) ? distDraft.vals : [[4, 3, 3], [3, 4, 3], [3, 3, 4]][g.round % 3];
           var cMin = role === "distribute" ? 1 : 0, cMax = role === "distribute" ? 6 : 10;
-          h += '<p class="mk-big">' + (role === "distribute" ? "وزّع ١٠ توكنات سرًّا (١–٦ لكل صندوق):" : "توقّع توزيع الخصم (٠–١٠ لكل صندوق، المجموع ١٠):") + "</p>" +
-            g.theme.boxes.map(function (b, i) {
-              return '<div class="mk-stepper"><span class="mk-big">' + esc(b) + '</span><span>' +
-                '<button type="button" data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: -1, min: cMin, max: cMax, key: distKey })) + '">−</button> ' +
-                '<span class="val" id="dist' + i + '">' + draftVals[i] + "</span> " +
-                '<button type="button" data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: 1, min: cMin, max: cMax, key: distKey })) + '">+</button></span></div>';
-            }).join("") +
-            '<p class="mk-big mk-center" id="distSum">المجموع: ' + draftVals.reduce(function (s, x) { return s + x; }, 0) + ' / ١٠</p><div class="mk-row" style="justify-content:center">' +
-            '<button type="button" class="mk-btn coral" data-act="' + esc(JSON.stringify({ t: "_distSubmit", kind: role })) + '">اقفل سرًّا 🔒</button></div>';
+          var draftSum = draftVals.reduce(function (s, x) { return s + x; }, 0);
+          h += '<div class="mkd-role' + (role === "predict" ? " pred" : "") + '">' +
+            (role === "distribute"
+              ? "🪙 أنت الموزّع — اخفِ ١٠ توكنات على الصناديق الثلاثة (١–٦ لكل صندوق)" +
+                "<small>زميلك يتوقّع توزيع الخصم بنفس الوقت، ومتوقّع الخصم يحاول يقرأ توزيعك أنت — لا تخليه سهلاً.</small>"
+              : "🔮 أنت المتوقّع — اقرأ «" + esc(v.teams[1 - myTeam].name) + "» وتوقّع كيف وزّعوا توكناتهم" +
+                "<small>وزّع ١٠ توقّعاً على صناديقهم؛ كل توكن في مكانه نقطة. التوقّع المتوازن آمن، والقراءة الجريئة تكسب أكثر.</small>") +
+            "</div>" +
+            '<div class="mkd-boxes">' + g.theme.boxes.map(function (b, i) {
+              return '<div class="mkd-box"><div class="bn">' + esc(b) + '</div>' +
+                '<div class="mkd-pips" id="distPips' + i + '" aria-hidden="true">' + pipsD(draftVals[i], cMax) + "</div>" +
+                '<div class="mkd-ctl">' +
+                '<button type="button" data-stepbtn="' + i + '" data-stepd="-1" aria-label="نقّص توكن من ' + esc(b) + '"' +
+                  (draftVals[i] <= cMin ? " disabled" : "") +
+                  ' data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: -1, min: cMin, max: cMax, key: distKey })) + '">−</button>' +
+                '<span class="val" id="dist' + i + '" data-val="' + draftVals[i] + '" role="status" aria-label="' + esc(b) + ': ' + arD(draftVals[i]) + ' توكنات">' + arD(draftVals[i]) + "</span>" +
+                '<button type="button" data-stepbtn="' + i + '" data-stepd="1" aria-label="زوّد توكن في ' + esc(b) + '"' +
+                  (draftVals[i] >= cMax ? " disabled" : "") +
+                  ' data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: 1, min: cMin, max: cMax, key: distKey })) + '">+</button>' +
+                "</div></div>";
+            }).join("") + "</div>" +
+            '<p class="mkd-sum ' + (draftSum === 10 ? "ok" : "bad") + '" id="distSum"><span class="pill">' +
+              (draftSum === 10 ? "✅ المجموع ١٠ — جاهز للقفل" : "المجموع " + arD(draftSum) + " / ١٠") + "</span></p>" +
+            '<div class="mkd-lock"><button type="button" class="mk-btn coral" id="distLock"' + (draftSum !== 10 ? " disabled" : "") +
+              ' data-act="' + esc(JSON.stringify({ t: "_distSubmit", kind: role })) + '">اقفل سرًّا 🔒</button></div>';
         } else if (!isHost) h += wait(mineDone ? "🔒 انقفل إدخالك — ننتظر الباقين للكشف" : "زميلك يوزّع/يتوقّع الآن…");
+        else h += wait("الموزّعون والمتوقّعون يقفلون سرًّا من جوالاتهم… 🪙");
+        h += payD;
       } else if (g.step === "countReveal") {
-        h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">الكشف… 🪙</p>';
+        h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">انقفلت التوزيعات… الكشف 🪙</p>' +
+          '<div class="mkd-status">' + g.theme.boxes.map(function (b) { return '<span class="mkd-chip">' + esc(b) + "</span>"; }).join("") + "</div>";
       } else {
-        h += '<table class="mk-table"><tr><th></th>' + g.theme.boxes.map(function (b) { return "<th>" + esc(b) + "</th>"; }).join("") + "<th>نقاط التوقّع</th></tr>" +
-          [0, 1].map(function (t) {
-            return "<tr><td><b>" + esc(v.teams[t].name) + " وزّع</b></td>" + g.dist[t].map(function (x) { return "<td>" + x + "</td>"; }).join("") +
-              "<td rowspan=\"2\">+" + g.gained[t] + "</td></tr><tr><td>وتوقّع للخصم</td>" + g.pred[t].map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>";
-          }).join("") + "</table>";
+        /* الكشف: كل كتلة تقارن توقّع فريق بتوزيع خصمه صندوقاً صندوقاً، والأصغر مبرز */
+        h += [0, 1].map(function (t) {
+          var opp = 1 - t;
+          return '<div class="mkd-reveal"><h3>🔮 توقّع «' + esc(v.teams[t].name) + '» × توزيع «' + esc(v.teams[opp].name) +
+            '» = <span class="gain">+' + arD(g.gained[t]) + '</span> من ١٠</h3>' +
+            '<div class="mkd-rrow head"><span class="bn">الصندوق</span><span>توقّعهم</span><span>توزيع الخصم</span><span>أصبت</span></div>' +
+            g.theme.boxes.map(function (b, i) {
+              var hit = Math.min(g.pred[t][i], g.dist[opp][i]);
+              return '<div class="mkd-rrow"><span class="bn">' + esc(b) + '</span>' +
+                '<span class="num">' + arD(g.pred[t][i]) + '</span><span class="num">' + arD(g.dist[opp][i]) + "</span>" +
+                '<span class="hit">+' + arD(hit) + "</span></div>";
+            }).join("") + "</div>";
+        }).join("") + payD;
       }
     }
     else if (g.id === "trust") {
@@ -723,25 +800,41 @@
       }
     }
     else if (g.id === "izhalni") {
-      h += subBars(v, v.only ? (v.roundsTarget || ROUNDS) : 4) + '<p class="mk-big mk-center">' + esc(g.item.q) + "</p>" +
+      var izhTotal = v.only ? (v.roundsTarget || ROUNDS) : 4;
+      var izhLock = function (x) { return x != null ? "🔒" : "⏳"; }; // حالة قفل فقط، بلا كشف قيمة (عرض اللاعب يحجبها أصلًا)
+      var izhLone = [0, 1].some(function (t) { return g.roles[t].subject === g.roles[t].predictor; });
+      h += subBars(v, izhTotal) +
+        '<p class="mk-sub mk-center mki-round">الجولة ' + (g.round + 1) + " من " + izhTotal + " · التطابقات " + g.sub[0] + " — " + g.sub[1] + "</p>" +
+        '<p class="mk-big mk-center mki-q">' + esc(g.item.q) + "</p>" +
         '<p class="mk-sub mk-center">' + [0, 1].map(function (t) {
-          return esc(v.teams[t].name) + ": " + esc(pname(v, g.roles[t].subject)) + " يجاوب عن نفسه، و" + esc(pname(v, g.roles[t].predictor)) + " يتوقّع";
+          return esc(v.teams[t].name) + ": " + esc(pname(v, g.roles[t].subject)) + " يجاوب عن نفسه " + izhLock(g.self[t]) +
+            "، و" + esc(pname(v, g.roles[t].predictor)) + " يتوقّع " + izhLock(g.pred[t]);
         }).join("<br>") + "</p>";
+      if (izhLone) h += '<p class="mk-alert" role="alert">⚠️ فريق بلاعب واحد ما يقدر يطابق نفسه في «ازهلني» — نقاطه مستحيلة هذي اللعبة. الحكم يقدر ينهيها من لوحته بدل انتظار المهلة كل جولة، أو يكملها للوناسة بلا نقطة للفريق الناقص.</p>';
       if (g.step === "input") {
         var myRole = myTeam >= 0 ? (g.roles[myTeam].subject === pid ? "self" : g.roles[myTeam].predictor === pid ? "predict" : null) : null;
-        var doneMe = myTeam >= 0 && ((myRole === "self" && g.self[myTeam] != null) || (myRole === "predict" && g.pred[myTeam] != null));
-        if (!isHost && myRole && !doneMe)
-          h += '<p class="mk-big">' + (myRole === "self" ? "جاوب عن نفسك سرًّا:" : "توقّع إجابة زميلك سرًّا:") + '</p><div class="mk-opts">' +
+        var myVal = myTeam >= 0 && myRole ? (myRole === "self" ? g.self[myTeam] : g.pred[myTeam]) : null;
+        var doneMe = typeof myVal === "number";
+        if (!isHost && myRole)
+          h += '<p class="mk-big">' + (myRole === "self"
+              ? "جاوب عن نفسك سرًّا يا " + esc(pname(v, pid)) + ":"
+              : "توقّع إجابة «" + esc(pname(v, g.roles[myTeam].subject)) + "» سرًّا:") + "</p>" +
+            '<p class="mk-sub">' + (myRole === "self"
+              ? "جاوب بذوقك الحقيقي، مو بما تتوقّع شريكك يختاره — هو يحاول يازهلك."
+              : "اختر اللي تعرفه عنه فعلًا، مو اللي تتمنى يجاوبه.") +
+            (doneMe ? " اختيارك انقفل وما يتغيّر هذي الجولة." : " انتبه: أول نقرة تنقفل وما تتغيّر.") + '</p><div class="mk-opts mki-opts">' +
             g.item.o.map(function (o, i) {
-              return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: myRole, value: i })) + '">' + esc(o) + "</button>";
-            }).join("") + "</div>";
-        else h += wait(doneMe ? "🔒 انقفلت إجابتك — ننتظر الباقين" : "الإجابات السرية تنقفل…");
+              return '<button type="button" class="mk-opt" aria-pressed="' + (myVal === i ? "true" : "false") + '"' + (doneMe ? " disabled" : "") + ' data-act="' + esc(JSON.stringify({ t: myRole, value: i })) + '">' + esc(o) + "</button>";
+            }).join("") + "</div>" + (doneMe ? wait("🔒 اختيارك محفوظ سرًّا — ننتظر الباقين") : "");
+        else h += wait("الإجابات السرية تنقفل… 🔒 = قفل، ⏳ = لسه");
       } else {
         h += [0, 1].map(function (t) {
-          var match = g.self[t] != null && g.self[t] === g.pred[t];
-          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> " + esc(pname(v, g.roles[t].subject)) +
+          var samePerson = g.roles[t].subject === g.roles[t].predictor;
+          var complete = g.self[t] != null && g.pred[t] != null;
+          var match = complete && !samePerson && g.self[t] === g.pred[t];
+          return '<div class="mk-secret ' + (match ? "mki-match" : "mki-miss") + '"><b>' + esc(v.teams[t].name) + ":</b> " + esc(pname(v, g.roles[t].subject)) +
             " قال «" + esc(g.self[t] != null ? g.item.o[g.self[t]] : "—") + "» · التوقّع «" + esc(g.pred[t] != null ? g.item.o[g.pred[t]] : "—") + "» " +
-            (match ? "💘 تطابق!" : "🌗") + "</div>";
+            (match ? "💘 تطابق! +١" : samePerson && complete ? "👤 نفس اللاعب — ما تنحسب" : complete ? "🌗 ما تطابقت" : "⏳ ما اكتملت الإجابتان") + "</div>";
         }).join("");
       }
     }

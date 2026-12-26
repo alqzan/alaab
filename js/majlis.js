@@ -94,11 +94,14 @@
         try { box.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.2,.4,1)" }); } catch (e) {}
         var tick = function () { txt.textContent = "🏆 بطولة ألعاب: نشوف نتيجة اللعبة وترتيب البطولة بعد " + left + " ث"; bar.style.transform = "scaleX(" + (left / 10) + ")"; };
         tick(); fit(box); // (1.19) بعد ما ينكتب النص — قبل كان يقيس شريط فاضي
-        var iv = setInterval(function () { left--; if (left <= 0) { clearInterval(iv); send("famback"); } else tick(); }, 1000);
-        go.onclick = function () { clearInterval(iv); send("famback"); };
-        var halt = function (ev) { if (box.contains(ev.target)) return; clearInterval(iv); bar.style.display = "none"; txt.textContent = "🏆 بطولة ألعاب: اضغطوا «📊 النتيجة الحين» لما تخلصون"; fit(box); document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); };
+        /* v208: تنظيف واحد لكل مخارج الشريط — قبل كانت مستمعات halt (capture)
+           تبقى حية وماسكة DOM الشريط إن خرجنا بزر/انتهاء عدّ لا بضغطة خارجية. */
+        var halt = function (ev) { if (box.contains(ev.target)) return; stop(); bar.style.display = "none"; txt.textContent = "🏆 بطولة ألعاب: اضغطوا «📊 النتيجة الحين» لما تخلصون"; fit(box); };
+        var iv = setInterval(function () { left--; if (left <= 0) { stop(); send("famback"); } else tick(); }, 1000);
+        function stop() { clearInterval(iv); document.removeEventListener("pointerdown", halt, true); document.removeEventListener("keydown", halt, true); }
+        go.onclick = function () { stop(); send("famback"); };
         document.addEventListener("pointerdown", halt, true); document.addEventListener("keydown", halt, true);
-        stay.onclick = function () { clearInterval(iv); box.remove(); pill(); };
+        stay.onclick = function () { stop(); box.remove(); pill(); };
       }
       /* (1.05) «خلّونا هنا» ما يشيل طريق الرجوع: يبقى زر صغير «🏆 رجوع للبطولة» بالزاوية لين يرجعون (1.10: والصفحة تبقى مصغّرة فوقه شوي) */
       function pill() {
@@ -134,7 +137,7 @@
       function touched() { if (moved) return true; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!SKIP.test(k) && localStorage.getItem(k) !== snap[k]) return (moved = true); } } catch (e) {} return false; }
       /* النهاية المكتشفة ترجع للبطولة دائماً: بالنقاط المقترحة إن قُرئت،
          وإلا بترتيب يدوي — لا تبقى البطولة معلّقة لأن لعبة ما حفظت نقاطها */
-      setInterval(function () { if (!done && window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && touched() && over()) { var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
+      var famIv = setInterval(function () { if (done) { clearInterval(famIv); return; } if (window.MAJLIS_FAM_TEAMS && MAJLIS_FAM_TEAMS() && touched() && over()) { clearInterval(famIv); var w = null; try { w = winners(); } catch (e) {} if (w) send({ famscores: w }); back(); } }, 1000);
     })();
     // links to the hub close the frame instead of loading the hub inside it
     document.addEventListener("click", function (e) {
@@ -787,7 +790,7 @@
   var shell = false; try { shell = window.name === "majlis-play" && window.parent !== window; } catch (e) {}
   function tellShell(on) { if (shell) try { window.parent.postMessage({ majlis: { howto: on } }, "*"); } catch (e) {} }
   if (shell) window.addEventListener("message", function (e) { if (e.source === window.parent && e.data && e.data.majlisHowto === "close") close(); });
-  // opts.end = {label, fn}: زر آخر لقطة يسوي شي ثاني بدل «يلا نلعب» — مثل «⭐ اشترك» على قفل ألعاب المشتركين (نسخة 0.98)
+  // opts.end = {label, fn}: زر آخر لقطة يسوي شي ثاني بدل «يلا نلعب» (فعل مخصص اختياري؛ كل الألعاب مفتوحة بلا اشتراك فما فيه قفل يستخدمه)
   function open(k, at0, opts) {
     var c = REG[k]; if (!c) return false;
     ensure(); key = k; list = slidesOf(c); if (!list.length) return false;
@@ -820,7 +823,7 @@
   function shown(sel) { return sel ? [].slice.call(document.querySelectorAll(sel)).filter(function (b) { return !b.disabled && b.getClientRects().length && !b.closest("[hidden]") && !b.closest(".mjh"); })[0] : null; }
   function play() {
     var c = REG[key], sel = c && c.start;
-    if (endOpt) { var e = endOpt; close(); e.fn(); return; } // الضيف على قفل الاشتراك: ما نضغط «ابدأ» اللي ورا القفل
+    if (endOpt) { var e = endOpt; close(); e.fn(); return; } // فعل مخصص لآخر لقطة: ما نضغط «ابدأ» اللي ورا الشرح
     close();
     var btn = shown(RESUME) || shown(sel);
     if (btn) btn.click();
@@ -1074,4 +1077,201 @@
   ].join("");
   (document.head || root).appendChild(css);
   window.MAJLIS_HOME = { acts: acts };
+})();
+
+/* ---------------- 3) بوابة النقر المزدوج العامة (2.08) ----------------
+ * خارج Couples (لها بوابتها البنيوية الخاصة ولا تحمّل هذا الملف):
+ * دروع الألعاب القديمة ٣٠٠ms (ng-common transitionGuard / detail>1 /
+ * حارس مكرك ٧٠٠ms) كانت تترك نقرة ثانية بعد 330–800ms بموضع الإصبع
+ * نفسه تنفّذ إجراء الشاشة الجديدة (إيقاف يُستأنف، مزايدة تتكرر، سر
+ * اللاعب التالي ينكشف، شراء/تصويت/حكم إجابة يتقدّم جولة زيادة).
+ * البوابة هنا بهوية إجراء لا بمجرد مهلة أطول: كل تفعيل مقبول يُسجَّل
+ * بهويته (اسم الإجراء + مؤهلاته: فريق/قيمة/نوع) وموضعه ووقت الحدث،
+ * والنقرة التالية خلال ١١٠٠ms تُرفض فقط بإشارة بنيوية:
+ *   ١) detail>1 (سلسلة نقر المتصفح)؛
+ *   ٢) نفس العنصر أو نفس هوية الإجراء بعد إعادة الرسم (نقاط حكم +١،
+ *      إيقاف/استئناف، مزايدة بنفس القيمة…)؛
+ *   ٣) عنصر جديد بموضع الإصبع نفسه (≤٢٨px أو داخل مستطيله) — انتقال
+ *      الشاشة تحت الإصبع؛
+ *   ٤) ضغطة بدأت (pointerdown) قبل التفعيل السابق ووصلت نقرتها بعده؛
+ *   ٥) سلسلة Enter/مسافة (ريموت) بلا تنقّل مقصود (سهم/Tab) بينهما،
+ *      وتكرار مفتاح مضغوط؛
+ * وفوقها أرضية ٣٠٠ms انتقال→انتقال لأي موضع.
+ * النقرة المرفوضة لا تُسجَّل فلا تمدّد النافذة: نقرة مقصودة بموضع
+ * مختلف بعد ٣٠٠ms تعمل، وبعد النافذة يعمل كل شيء. إجراءات الاختيار
+ * والإعدادات وأدوات التكرار المشروع (عدّادات، تنقّل، تبويبات، فحص
+ * خانة عقار…) مستثناة من الرفض. النقرات البرمجية (detail=0 بلا مفتاح
+ * حديث: استئناف/ريموت داخلي/اختبارات) تمرّ ولا تُسجَّل. */
+(function () {
+  "use strict";
+  if (window.__majlisGate) return; window.__majlisGate = true;
+  var WIN = 1100, FLOOR = 300, KEYWIN = 1000;
+  var last = null, lastDown = null, lastKey = null, nav = false;
+  /* اختيار/إعدادات/أدوات: لا تُرفض أبداً (لكن بعضها يُسجَّل لأنه قد
+     ينقل الشاشة، فالنقرة الحساسة تحت الإصبع بعده تُرفض بالموضع).
+     وانتقالات التركيز التلقائي بالريموت (tocats/start/leave): الشاشة
+     الجديدة تركّز زرها الأساسي بنفسها، فـOK التالية خلال ثانية قصدٌ
+     مشروع لا ارتداد — رفضها بسلسلة المفتاح كان يبتلع ضغطة «اختاروا
+     الفئات» و«يلا نبدأ» و«إيه، نطلع» في سين جيم (nav-remote بالهدوء).
+     تبقى مسجّلة، فالضغطة الحساسة بعدها (فتح سؤال تحت الارتداد)
+     تُرفض كالمعتاد، وleave لا يصلها الارتداد أصلًا لأن التركيز
+     الابتدائي بنافذة الخروج على «نكمل اللعب» الآمن. */
+  var EXEMPT = {};
+  ("how howto settings setup menu gmenu qr report share copy sound music sfx mute fs fullscreen " +
+   "close modal-close ov-close close-back backdrop sec cat look setcol setface team mode sm tab view follow " +
+   "map map-show map-hide name-add name-del tadd tdel local-add local-del host-add-local host-add-ai " +
+   "price-preset merge chain tile sel-player nudge yr-step per+ per- rounds+ rounds- pl+ pl- pg " +
+   "brush color pin-undo clear gall gup gdn cedit bank-edit edit fav local-token host-token phone-token " +
+   "cats-none cats-all cat-all fill chip rounds talk ask pickname len target playmode tocats start leave").split(" ").forEach(function (n) { EXEMPT[n] = 1; });
+  /* أدوات تكرار/تصفح: لا تُرفض ولا تُسجَّل حتى لا تحجب قصداً بعدها.
+     رقائق الإعدادات (chip/rounds/talk/ask/pickname/len/target/playmode)
+     اختيار لا انتقال شاشة: تسجيلها كان يحجب «ابدأ» السريع بعدها بأرضية
+     ٣٠٠ms (كسر بدء NG/برا/رتّبها عند النقر السريع المشروع) */
+  var NORECORD = {};
+  ("nudge yr-step per+ per- rounds+ rounds- pl+ pl- pg brush color pin-undo tile sel-player " +
+   "tab view follow map map-show map-hide fav sound music sfx mute fs fullscreen " +
+   "chip rounds talk ask pickname len target playmode").split(" ")
+    .forEach(function (n) { NORECORD[n] = 1; });
+  var page = (location.pathname.split("/").pop() || "");
+  function ident(el) {
+    var name = "", qual = [];
+    var act = el.getAttribute("data-act");
+    if (act) {
+      try {
+        var o = JSON.parse(act);
+        name = o.t || "act";
+        Object.keys(o).sort().forEach(function (k) {
+          if (k !== "t" && k !== "adjId" && k !== "uid" && k !== "id" && k !== "inner")
+            qual.push(k + "=" + o[k]);
+        });
+        if (o.inner) qual.push("inner=" + (o.inner.t || ""));
+      } catch (e) { name = "act"; qual.push(act); }
+    } else {
+      name = el.getAttribute("data-a") || el.getAttribute("data-ui") ||
+        (el.hasAttribute("data-tile") ? "tile-move" : "") ||
+        (el.hasAttribute("data-move") ? "move" : "") ||
+        (el.hasAttribute("data-sc") ? "score-adj" : "") ||
+        (el.hasAttribute("data-award") ? "award" : "") ||
+        el.id || el.getAttribute("href") || el.tagName;
+      ["data-v", "data-i", "data-type", "data-amt", "data-t", "data-id",
+       "data-tile", "data-move", "data-sc", "data-award", "data-d"]
+        .forEach(function (a) { if (el.hasAttribute(a)) qual.push(a + "=" + el.getAttribute(a)); });
+      /* (P2-12) زر مجهول بلا data-a/id/href: هويته كانت BUTTON| فيُرفض أي
+         زر مجهول ثانٍ كنقرة مزدوجة ولو بعيداً. الهوية الآن نص/aria-label/
+         title + كلاس + سياق (أسلاف: id/كلاس/data، ونص الصف القصير،
+         وترتيبه بين أزرار أبيه): «دخول» في صف أحمد غير «دخول» في صف
+         سارة، وأيقونة فارغة في سياقين مختلفين إجراءان. ونفس الزر بعد
+         إعادة رسم بنفس السياق يبقى نفسه. */
+      if (name === el.tagName) {
+        var lbl = (el.getAttribute("aria-label") || el.getAttribute("title") ||
+                   el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
+        if (lbl) qual.push("lbl=" + lbl);
+        if (el.className && typeof el.className === "string") qual.push("cls=" + el.className.trim().split(/\s+/).slice(0, 3).join("."));
+        var ctx = [], anc = el.parentElement;
+        for (var d = 0; anc && anc !== document.body && d < 3; d++, anc = anc.parentElement) {
+          var tok = anc.tagName.toLowerCase() + (anc.id ? "#" + anc.id : "");
+          if (typeof anc.className === "string" && anc.className.trim())
+            tok += "." + anc.className.trim().split(/\s+/).slice(0, 2).join(".");
+          ["data-a", "data-ui", "data-mjpane", "role"].forEach(function (a) {
+            if (anc.hasAttribute && anc.hasAttribute(a)) tok += "[" + a + "=" + anc.getAttribute(a) + "]";
+          });
+          ctx.push(tok);
+          var at = (anc.textContent || "").replace(/\s+/g, " ").trim();
+          if (at && at.length <= 60 && at !== lbl) ctx.push("txt=" + at.slice(0, 40));
+        }
+        if (ctx.length) qual.push("ctx=" + ctx.join(">"));
+        if (el.parentElement) {
+          var sibs = el.parentElement.querySelectorAll(":scope > button, :scope > a");
+          for (var si = 0; si < sibs.length; si++) if (sibs[si] === el) { qual.push("idx=" + si); break; }
+        }
+      }
+    }
+    return { name: name, id: name + "|" + qual.join("&"), anon: name === el.tagName };
+  }
+  function exempt(el, name) {
+    if (EXEMPT[name] || /^set-/.test(name)) return true;
+    if (name === "add" && page !== "mzad.html") return true; /* إضافة لاعب لا إجابة مزاد */
+    if (name === "undo" && page === "drawchain.html") return true; /* تراجع رسم */
+    if (el.getAttribute("role") === "tab" || el.hasAttribute("aria-expanded")) return true;
+    if (el.closest && el.closest("#alaab-audio-ui,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev")) return true;
+    /* رقائق إعدادات تحمل صفة اختيار صريحة */
+    var chip = ["data-format", "data-level", "data-timer", "data-cat", "data-tab",
+                "data-dice", "data-set", "data-filter", "data-mode"];
+    for (var i = 0; i < chip.length; i++) if (el.hasAttribute(chip[i])) return true;
+    return false;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (/^Arrow/.test(e.key) || e.key === "Tab") nav = true;
+    else if (e.key === "Enter" || e.key === " ")
+      lastKey = { t: e.timeStamp, repeat: !!e.repeat };
+  }, true);
+  document.addEventListener("keyup", function (e) {
+    if (e.key === " ") lastKey = { t: e.timeStamp, repeat: false };
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    if (e.isPrimary === false) return;
+    lastDown = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true);
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest && e.target.closest("button,a[href]");
+    if (!el || el.disabled) return;
+    var hasPos = e.detail > 0 || e.clientX !== 0 || e.clientY !== 0;
+    var keySrc = !hasPos && lastKey && e.timeStamp - lastKey.t < 80;
+    if (!hasPos && !keySrc) return; /* برمجية: تمرّ ولا تُسجَّل */
+    var idn = ident(el), ex = exempt(el, idn.name);
+    /* (P2-13) إعفاء leave/start/tocats وحذف الأسماء مبرَّر لسلاسل ريموت
+       (تركيز تلقائي ثم OK مقصودة)، لا للمس: نقرة حساسة ثم leave/start أو
+       حذف ثانٍ تحت الإصبع خلال النافذة تُفحص كأي إجراء (موضع/أرضية).
+       وللخروج/حذف الأسماء باللمس منطقة ارتداد موسّعة: انحراف إصبع
+       الارتداد أو انزلاق قائمة الحذف صفاً يجعل النقرة الثانية على بعد
+       ٥٠–٦٠px من الأولى لا فوقها تماماً، فخلال ٦٥٠ms تُرفض إن وقعت
+       ضمن ٧٢px أو مستطيل الزر+٢٤. نقرة بعيدة بوضوح (قصد) تمرّ،
+       والمرفوضة لا تمدّد النافذة فإعادة المحاولة بعدها تعمل. start/
+       tocats باللمس بالفحص العادي فقط: بدء سريع بموضع مختلف قصد مشروع،
+       وارتداده بنفس الموضع محجوب أصلاً. Enter/ريموت بلا موضع: الإعفاء
+       باقٍ كما هو (سلاسل سين جيم المقصودة ٦٦٧–٨٩٦ms). */
+    if (ex && hasPos && /^(leave|start|tocats|name-del|local-del|tdel)$/.test(idn.name)) ex = false;
+    var destructive = hasPos && /^(leave|name-del|local-del|tdel)$/.test(idn.name);
+    if (!ex && last) {
+      var dt = e.timeStamp - last.t, reason = "";
+      if (dt <= WIN) {
+        var bothPos = hasPos && last.hasPos;
+        var dx = bothPos ? e.clientX - last.x : 0, dy = bothPos ? e.clientY - last.y : 0;
+        var dist2 = dx * dx + dy * dy, r = bothPos ? el.getBoundingClientRect() : null;
+        var nearPos = bothPos && (dist2 <= 28 * 28 ||
+          (last.x >= r.left - 8 && last.x <= r.right + 8 &&
+           last.y >= r.top - 8 && last.y <= r.bottom + 8));
+        var rebound = destructive && bothPos && dt <= 650 && (dist2 <= 72 * 72 ||
+          (last.x >= r.left - 24 && last.x <= r.right + 24 &&
+           last.y >= r.top - 24 && last.y <= r.bottom + 24));
+        if (e.detail > 1) reason = "detail";
+        else if (el === last.el) reason = "same-el";
+        /* (P2-12) مجهول الهوية ولو تطابقت هويته النصية/السياقية: نقرة
+           لمس بعيدة عن موضع الأولى قصدٌ لا ارتداد (الارتداد يقع بنفس
+           الموضع فيُحجب بـsame-pos)، فلا يسبق same-action فحصَ الموضع.
+           بالمفاتيح (ريموت) يبقى same-action/key-chain حارساً. */
+        else if (idn.id === last.id && !(idn.anon && bothPos && !nearPos)) reason = "same-action";
+        else if (rebound) reason = "rebound-destructive";
+        else if (nearPos) reason = "same-pos";
+        else if (bothPos && lastDown && lastDown.t < last.t && e.timeStamp - lastDown.t <= WIN)
+          reason = "down-before";
+        else if (keySrc && last.key && !nav && dt <= KEYWIN) reason = "key-chain";
+        else if (keySrc && lastKey.repeat && dt <= KEYWIN) reason = "key-repeat";
+        else if (dt < FLOOR && last.sensitive) reason = "floor";
+      }
+      if (reason) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        try { document.documentElement.dataset.mjGateReject =
+          idn.name + ":" + reason + ":" + Math.round(dt); } catch (err) {}
+        return; /* لا تسجيل: النافذة لا تتمدد */
+      }
+    }
+    if (ex && (NORECORD[idn.name] ||
+        (el.closest && el.closest("#alaab-audio-ui,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev"))))
+      return;
+    last = { t: e.timeStamp, x: e.clientX, y: e.clientY, hasPos: hasPos,
+             el: el, id: idn.id, name: idn.name, anon: !!idn.anon,
+             sensitive: !ex, key: !!keySrc };
+    nav = false;
+  }, true);
 })();

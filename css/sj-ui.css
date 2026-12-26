@@ -239,3 +239,55 @@ html.sj2[data-mode="dark"] #sj2 :is(h1, h2, h3, label, .mj-title small) { color:
   .s2-win { padding: 8px 16px; gap: 6px; } .s2-win > .s2-face { width: 54px; } .s2-win h2 { font-size: 26px; } .s2-fs b { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { #sj2 *, #sj2 *::before, #sj2 *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } .s2-undo i { animation: none !important; } }
+
+/* ---------- موجة بصرية: شريط الدرجات بالرئيسية + إصلاحات جوال ---------- */
+.s2-grades { display: flex; justify-content: center; gap: calc(var(--u) * 1.1); margin-block: calc(var(--u) * 1.2) calc(var(--u) * .4); }
+.s2-grades span { display: flex; align-items: center; gap: .45em; min-height: 44px; padding: .18em 1em; border: var(--bw) solid var(--i); border-radius: calc(var(--rd) * .62); box-shadow: 0 var(--sh) 0 var(--i); color: #fff; font-weight: 900; }
+.s2-grades b { font: 400 1.5em/1 var(--dsp); padding-top: .08em; }
+.s2-grades .g20 { background: var(--g20); }
+.s2-grades .g40 { background: var(--g40); color: var(--i); }
+.s2-grades .g60 { background: var(--g60); }
+html.sj2 .mj-howbtn .mj-hw-tx { line-height: 1.4; }
+html.sj2 .mj-howbtn .mj-hw-tx small { margin-top: .3em; }
+@media (max-width: 700px) and (orientation: portrait) {
+  /* زر الصوت العائم (44px أسفل الشاشة) كان يغطي آخر خلية/زر: نحجز له مساحة، ونقصّر فن اللوحة عشان تكتمل بدون نزول */
+  #sj2 { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .s2-art { flex-basis: 15.5vw; min-height: 15.5vw; }
+  .s2-cc .s2-art { flex-basis: 0; min-height: 0; }
+  /* أقسام الفئات تنزلق أفقيًا: تلاشي الحافة يلمّح إن فيه بقية */
+  .s2-secs { -webkit-mask-image: linear-gradient(to right, transparent, #000 30px); mask-image: linear-gradient(to right, transparent, #000 30px); padding-inline-start: 30px; }
+}
+
+/* (visual-final group-a) أهداف لمس كاملة + توسيط رئيسية الجوال */
+#sj2 .s2-ic { min-width: 44px; min-height: 44px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  #sj2 .mj-home { padding-top: 5vh; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #sj2 .s2-ic { width: 44px; height: 44px; }
+}
+
+/* ---------- جوال طولي قصير (360×640): أطول سؤال (113 حرفًا) كان يفيض صندوقه
+   (36px ونصه 57px بخط 13) فيتداخل مع زر الكشف، لأن أزرار المساعدة أربعة
+   صفوف. هنا تتوزع عمودين وتنضغط الترويسة والفرق، فيكبر صندوق السؤال
+   ويبقى خطه فوق 13. أهداف اللمس تبقى 44px. ---------- */
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 720px) {
+  #sj2 { gap: 5px; }
+  .s2-tm { padding-block: 3px; } .s2-tm .s2-face { width: 26px; } .s2-sc { font-size: 24px; }
+  .s2-teams .s2-nm b { font-size: 13.5px !important; } .s2-nm i { font-size: 10px; line-height: 1.3; }
+  .s2-q { padding: 9px 10px 10px; gap: 5px; }
+  .s2-q header { gap: 5px; } .s2-from { font-size: 1.02em; } .s2-from i { width: 2.2em; height: 1.6em; }
+  .s2-gr, .s2-x2, .s2-who { padding: .02em .65em; } .s2-who { font-size: 1em; }
+  #sj2 .s2-time { width: 44px; height: 44px; } .s2-time b { font-size: 17px; }
+  #sj2 .s2-flag { min-height: 40px; }
+  .s2-qt { padding-inline: 4px; }
+  .s2-q footer { gap: 7px; }
+  #sj2 .s2-q .s2-cta { font-size: 24px; min-height: 50px; padding-block: .22em .3em; }
+  .s2-q footer .s2-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 6px; }
+  #sj2 .s2-q footer .s2-s { justify-content: center; text-align: center; padding-inline: .45em; font-size: .86em; line-height: 1.25; }
+  .s2-q footer .s2-s:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .s2-q.rv .s2-qt { flex: 0 1 42%; }
+  .s2-ans { padding: 10px 12px 6px; margin-top: .55em; }
+  #sj2 .s2-ask { font-size: 1.35em; }
+  #sj2 .s2-tb { min-height: 54px; } #sj2 .s2-tb.no { min-height: 46px; }
+}

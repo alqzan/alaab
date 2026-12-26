@@ -96,9 +96,10 @@
   function parseOwn(t) { return String(t).split(/[\n,،؛;]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 400); }
   function setMsg(b) { var k = b.getAttribute("data-set"), v = b.getAttribute("data-v"); return { a: "set", k: k, v: k === "pack" || k === "mode" ? v : k === "major" ? v === "1" : +v }; }
 
-  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qr(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
   function keep() { var s = ""; ["ps", "mq", "local"].forEach(function (k) { if (params.get(k)) s += "&" + k + "=" + encodeURIComponent(params.get(k)); }); return s; }
-  function joinUrl(code, k) { return location.origin.replace(/^null$/, "file://") + location.pathname.replace(/[^/]*$/, C.page) + "?room=" + code + keep() + (k ? "#k=" + k : ""); }
+  function joinUrl(code, k, i) { var srv = i && window.WshNet ? WshNet.ns("shf").chanServerPart(code, i) : "";
+    return location.origin.replace(/^null$/, "file://") + location.pathname.replace(/[^/]*$/, C.page) + "?room=" + code + keep() + (k || i ? "#" + [k ? "k=" + k : "", i ? "i=" + i : ""].filter(Boolean).join("&") + srv : ""); } // r/j اعتماد خادم الغرفة في الـfragment متى جهز
   function toast(t) { var el = document.getElementById("s-toast"); if (!el) { el = document.createElement("div"); el.id = "s-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
   function wake() { var lock = null, ask = function () { if (document.hidden || !navigator.wakeLock || lock && !lock.released) return; try { navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} }; ask(); document.addEventListener("visibilitychange", ask); document.addEventListener("pointerdown", ask); }
 

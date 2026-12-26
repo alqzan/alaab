@@ -103,30 +103,59 @@
   }
 
   /* ---------- مطابقة النصوص العربية ---------- */
+  /* حدود المعنى (6.5): همزة أخيرة تُحذف من الطويل فقط (مساء=مسا، ماء≠ما)،
+     «ال» لا تُنزع من الله/الآن (عبد الله=عبدالله)، بدائل لهجية محسومة */
+  var SP_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
   function normSp(s) {
     s = String(s || "").toLowerCase().replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
     s = s.replace(/[ً-ٰٟـ]/g, "").replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/گ/g, "ك").replace(/[ڤ]/g, "ف").replace(/[پ]/g, "ب").replace(/چ/g, "ج");
-    return s.replace(/[^ء-يa-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    s = s.replace(/[^ء-يa-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!s) return s;
+    return s.split(" ").map(function (w) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      return SP_ALIAS[w] || w;
+    }).join(" ");
   }
-  function stripAl(w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w.length > 4 && /^(وال|بال|فال|كال)/.test(w) ? w.slice(3) : w; }
+  function stripAl(w) {
+    if (["الله", "الان", "التي", "الذي", "اللذين", "اللاتي", "اللواتي"].indexOf(w) >= 0) return w;
+    return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w.length > 4 && /^(وال|بال|فال|كال)/.test(w) ? w.slice(3) : w;
+  }
   function lev(a, b) {
     if (a === b) return 0; var m = a.length, n = b.length; if (!m || !n) return m || n;
     var prev = [], cur, i, j; for (j = 0; j <= n; j++) prev[j] = j;
     for (i = 1; i <= m; i++) { cur = [i]; for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
     return prev[n];
   }
-  /* هل النص هو الجواب (أو بديل له)؟ مسامح بحرف للكلمات الطويلة، ويقبل «هذا جمل» */
+  /* هل النص هو الجواب (أو بديل له)؟ مسامح بحرف للكلمات الطويلة، ويقبل «هذا جمل».
+     حدود fuzzy: أول حرف ثابت (أو زوج لهجي ث/ت ذ/د ظ/ض)، أرقام مختلفة ترفض،
+     وفرق تاء مربوطة أخيرة فقط يرفض (طيار≠طيارة؛ البديل الصريح بالبنك يقبل) */
   function same(text, answers) {
     var t = normSp(text); if (!t) return false;
     var toks = t.split(" ").map(stripAl), flat = toks.join("");
+    var NEG = ["مو", "مش", "ليس", "لا", "ما", "غير", "بدون", "مب", "مهو", "ماهو", "موب"];
+    function firstOk(x, y) {
+      if (x.charAt(0) === y.charAt(0)) return true;
+      var p = x.charAt(0) + y.charAt(0);
+      return ["تث", "ثت", "دذ", "ذد", "ضظ", "ظض"].indexOf(p) >= 0;
+    }
+    function fuzzyOk(x, y, tol) {
+      if (!firstOk(x, y) || lev(x, y) > tol) return false;
+      if ((x.match(/\d+/g) || []).join() !== (y.match(/\d+/g) || []).join()) return false;
+      if (x + "ه" === y || y + "ه" === x) return false;
+      return true;
+    }
     for (var i = 0; i < answers.length; i++) {
       var a = normSp(answers[i]); if (!a) continue;
       var at = a.split(" ").map(stripAl), af = at.join("");
       if (flat === af) return true;
-      if (af.length >= 5 && lev(flat, af) <= 1) return true;
-      if (af.length >= 8 && lev(flat, af) <= 2) return true;
+      /* نفي بأي موضع («ما هو جمل»، «غير جمل») ما يُحسب جوابًا ولو احتوى الكلمة،
+         إلا إن النفي نفسه جزء من الجواب المعتمد */
+      if (toks.some(function (w) { return NEG.indexOf(w) >= 0 && at.indexOf(w) < 0; })) continue;
+      if (af.length >= 5 && fuzzyOk(flat, af, 1)) return true;
+      if (af.length >= 8 && fuzzyOk(flat, af, 2)) return true;
       for (var k = 0; k + at.length <= toks.length; k++) if (toks.slice(k, k + at.length).join("") === af) return true;
-      if (at.length === 1 && af.length >= 5) for (k = 0; k < toks.length; k++) if (lev(toks[k], af) <= 1) return true;
+      if (at.length === 1 && af.length >= 5) for (k = 0; k < toks.length; k++) if (fuzzyOk(toks[k], af, 1)) return true;
     }
     return false;
   }

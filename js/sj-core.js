@@ -5,11 +5,15 @@
 (function (root) {
   "use strict";
   var GRADES = [20, 40, 60], NAME = { 20: "سهل", 40: "متوسط", 60: "صعب" }, FROM = { 200: 20, 400: 40, 600: 60, 20: 20, 40: 40, 60: 60 };
-  var CATS = 6, LENS = [18, 36], SWAPS = 2, HELPS = ["two", "dbl"]; // وسائل النسخة الحالية (تبقى لين يوافق صاحب الموقع على تغييرها)
+  var CATS = 6, LENS = [18, 36], SWAPS = 1, RETURNS = 1, HELPS = ["two", "dbl"]; // وسائل النسخة الحالية (تبقى لين يوافق صاحب الموقع على تغييرها)
+  /* التبديل والرجوع لكل فريق مرة (6.2): المشترك كان يسمح لأول فريق بحرق التبديلين
+     عن الكل، والرجوع المجاني غير المحدود يسمح باستكشاف كل أسئلة اللوحة قبل الاختيار. */
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function norm(t) { return String(t == null ? "" : t).replace(/[\u064B-\u0652\u0640]/g, "").replace(/\s+/g, " ").trim(); }
   function grade(q) { return FROM[q && q.p] || 0; }
+  /* صعوبة فرعية داخل الدرجة: 1 أسهلها، 3 أصعبها (حقل d بالبنك؛ المضاف يدويًا بلا d = 2) */
+  function sub(q) { var d = q && +q.d; return d === 1 || d === 3 ? d : 2; }
   function shuffle(a, rnd) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   /* أسئلة ناقصها مستوى أو جواب: ما نخمّن لها — تطلع بقائمة للمراجعة وما تدخل اللعب */
   function needsReview(list) { return list.filter(function (q) { return !grade(q) || !norm(q.q) || !norm(q.a); }); }
@@ -28,10 +32,15 @@
     /* الجديد أول؛ لو خلص: الأقدم مشاهدة. diff: easy/hard يختار من أول/آخر القائمة (مرتبة من الأسهل للأصعب) */
     function choose(c, g, n, used, ban, rnd, diff) {
       var ids = (ban && ban.ids) || {}, txt = (ban && ban.txt) || {};
+      /* حظر النص ما ينكسر أبدًا: كسره كان يرجّع توأم سؤال على اللوحة/الحسم
+         (نفس النص بفئة ثانية) إذا ضاقت البركة — النقص الصريح أصدق من التكرار */
       var free = pool(c, g).filter(function (q) { return !ids[q.id] && !txt[norm(q.q)]; });
-      if (free.length < n) free = pool(c, g).filter(function (q) { return !ids[q.id]; });
-      var fresh = free.filter(function (q) { return !seen(q, used); }), old = shuffle(free.filter(function (q) { return seen(q, used); }), rnd).sort(function (a, b) { return seen(a, used) - seen(b, used); });
-      var qs = fresh.length <= n ? fresh : diff === "easy" ? fresh.slice(0, n) : diff === "hard" ? fresh.slice(-n) : shuffle(fresh, rnd).slice(0, n);
+      /* «أسهل/أصعب» بالصعوبة الفرعية d داخل الدرجة، لا بموضع السؤال بالمصدر
+         (دفعات مضافة آخر البركة كانت تنعكس: الأسهل يطلع «الأصعب»). التعادل بالموضع. */
+      var all = pool(c, g), pos = function (q) { return all.indexOf(q); };
+      var byDiff = function (a, b) { return diff === "hard" ? (sub(b) - sub(a)) || (pos(b) - pos(a)) : (sub(a) - sub(b)) || (pos(a) - pos(b)); };
+      var fresh = free.filter(function (q) { return !seen(q, used); }), old = shuffle(free.filter(function (q) { return seen(q, used); }), rnd).sort(function (a, b) { return (seen(a, used) - seen(b, used)) || (diff === "easy" || diff === "hard" ? byDiff(a, b) : 0); });
+      var qs = fresh.length <= n ? fresh : diff === "easy" || diff === "hard" ? fresh.slice().sort(byDiff).slice(0, n) : shuffle(fresh, rnd).slice(0, n);
       var back = old.slice(0, Math.max(0, n - qs.length));
       return { qs: shuffle(qs.concat(back), rnd), old: back.length };
     }
@@ -54,14 +63,17 @@
   }
 
   /* ---------- اختيار الفئات بالتناوب ---------- */
-  function quota(n, t) { return Math.floor(CATS / n) + (t < CATS % n ? 1 : 0); }
-  function Draft(n, own) {
+  /* off = إزاحة بادئ المسودة: عند ٤ فرق الحصص 2/2/1/1، وبدون إزاحة تذهب الزيادة
+     دائمًا لفريقَي 0,1 ويبدأ فريق 0 الاختيار؛ الإزاحة العشوائية تدوّرها عبر المباريات */
+  function quota(n, t, off) { off = ((off || 0) % n + n) % n; return Math.floor(CATS / n) + (((t - off) % n + n) % n < CATS % n ? 1 : 0); }
+  function Draft(n, own, off) {
     own = own || []; // [{c, t}] بترتيب الاختيار
+    off = ((off || 0) % n + n) % n;
     function count(t) { return own.filter(function (x) { return x.t === t; }).length; }
     var api = {
-      own: own, count: count, quota: function (t) { return quota(n, t); },
+      own: own, count: count, off: off, quota: function (t) { return quota(n, t, off); },
       full: function () { return own.length >= CATS; },
-      turn: function () { var best = -1; for (var t = 0; t < n; t++) if (count(t) < quota(n, t) && (best < 0 || count(t) < count(best))) best = t; return best; },
+      turn: function () { var best = -1; for (var k = 0; k < n; k++) { var t = (off + k) % n; if (count(t) < quota(n, t, off) && (best < 0 || count(t) < count(best))) best = t; } return best; },
       of: function (c) { var x = own.filter(function (o) { return o.c === c; })[0]; return x ? x.t : -1; },
       tap: function (c) { // ضغطة تختار، وثانية تلغي
         for (var i = 0; i < own.length; i++) if (own[i].c === c) { own.splice(i, 1); return { ok: true, off: true }; }
@@ -92,26 +104,39 @@
     });
     if (bad) return null;
     return {
-      v: 2, id: "sj" + (o.now || Date.now()), len: len, per: per, phase: "board", turn: 0, cats: cats, own: o.own || {}, old: old,
+      /* عدالة: بادئ عشوائي — عند ٤ فرق/١٨ خلية الحصص 5/5/4/4، والبادئ الثابت
+         كان يعطيها دائمًا لفريقَي 0,1؛ العشوائي يدوّرها عبر المباريات (fairness/09 P1-5) */
+      v: 2, id: "sj" + (o.now || Date.now()), len: len, per: per, phase: "board", turn: Math.floor(rnd() * o.teams.length), cats: cats, own: o.own || {}, old: old,
       teams: o.teams.map(function (t) { return { name: String(t.name || "").trim().slice(0, 20), col: t.col || 0, face: t.face || "", score: 0, correct: 0, life: {} }; }),
-      helps: (o.helps || HELPS).slice(), time: +o.time || 0, diff: o.diff || "mix",
-      cells: cells, cur: null, swaps: SWAPS, out: [], log: [], tie: null, win: null
+      helps: (o.helps || HELPS).slice(), time: +o.time || 0, diff: o.diff === "easy" || o.diff === "hard" ? o.diff : "mix", // قيمة فاسدة من تخزين قديم = منوّعة، لا صعوبة وهمية بلا شريحة مختارة
+      cells: cells, cur: null, swaps: o.teams.map(function () { return SWAPS; }), returns: o.teams.map(function () { return RETURNS; }), out: [], log: [], tie: null, win: null
     };
   }
 
   function Game(S, env) { // env: {bank, used(), rnd}
     var rnd = (env && env.rnd) || Math.random;
+    /* حفظ قديم: swaps كان رقمًا مشتركًا وreturns غير موجود — يُحوَّل لحصص فرق */
+    if (!Array.isArray(S.swaps)) S.swaps = S.teams.map(function () { return S.swaps > 0 ? SWAPS : 0; });
+    if (!Array.isArray(S.returns)) S.returns = S.teams.map(function () { return RETURNS; });
     function used() { return env && env.used ? env.used() || {} : {}; }
     function cell() { return S.cur ? S.cells[S.cur.i] : null; }
     function left() { return S.cells.filter(function (c) { return !c.st; }).length; }
     function leaders() { var top = Math.max.apply(null, S.teams.map(function (t) { return t.score; })); return S.teams.map(function (t, i) { return t.score === top ? i : -1; }).filter(function (i) { return i >= 0; }); }
     function ban() { var b = { ids: {}, txt: {} }; S.cells.forEach(function (c) { b.ids[c.id] = 1; b.txt[norm(c.q)] = 1; }); S.out.forEach(function (id) { b.ids[id] = 1; }); return b; }
-    function tieQ() { // صعب، من فئة عشوائية، ما انسأل
-      var b = ban(), cs = {}, k, r = null;
+    function tieQ() { // صعب، ما انسأل بهاللعبة، ومن أصعب الصعب المتاح بكل الفئات
+      /* المسح كامل: الوقوف عند أول فئة فيها جديد كان يجيب d=1 رغم وجود d=3
+         جديد بفئة ثانية. الأولوية: جديد ثم أعلى d؛ ولو ما فيه جديد: أعلى d
+         ثم الأقدم مشاهدة. ولا تكرار نص: لو خلصت الأسئلة الصعبة غير المكررة
+         نرجّع false (تعادل صريح) بدل إعادة سؤال اللوحة بتوأمه. */
+      var b = ban(), u = used(), cs = {}, cand = [];
       env.bank.list.forEach(function (q) { cs[q.c] = 1; });
-      shuffle(Object.keys(cs), rnd).some(function (c) { var x = env.bank.choose(c, 60, 1, used(), b, rnd); if (x.qs.length && (!x.old || !r)) r = { q: x.qs[0], old: x.old }; return r && !r.old; });
-      if (!r) return false;
-      k = r.q; S.out.push(k.id); S.tie = fill({ c: k.c, rev: false, n: ((S.tie && S.tie.n) || 0) + 1 }, k); return true;
+      Object.keys(cs).forEach(function (c) { env.bank.pool(c, 60).forEach(function (q) { if (!b.ids[q.id] && !b.txt[norm(q.q)]) cand.push(q); }); });
+      if (!cand.length) return false;
+      var fresh = cand.filter(function (q) { return !env.bank.seen(q, u); }), pool2 = fresh.length ? fresh : cand;
+      var top = Math.max.apply(null, pool2.map(sub)); pool2 = pool2.filter(function (q) { return sub(q) === top; });
+      if (!fresh.length) { var oldest = Math.min.apply(null, pool2.map(function (q) { return env.bank.seen(q, u); })); pool2 = pool2.filter(function (q) { return env.bank.seen(q, u) === oldest; }); }
+      var k = shuffle(pool2, rnd)[0];
+      S.out.push(k.id); S.tie = fill({ c: k.c, rev: false, n: ((S.tie && S.tie.n) || 0) + 1 }, k); return true;
     }
     /* سياسة النتيجة (2.06): جولة محسوبة = سؤال انحسب بالسجل (log) حتى لو محد جاوبه.
        إنهاء مبكر بلا أي جولة محسوبة = «لم تُلعب جولة» (noRound): لا فائز ولا حسم ولا تسجيل، حتى لو عُدّلت النقاط يدويًا.
@@ -122,7 +147,7 @@
       var L = leaders(); S.cur = null;
       if (early && !counted()) { S.phase = "end"; S.win = -1; S.noRound = true; S.note = "لم تُلعب جولة"; return; }
       if (L.length === 1) { S.phase = "end"; S.win = L[0]; return; }
-      if ((early && !S.teams[L[0]].score) || !tieQ()) { S.phase = "end"; S.win = -1; if (!S.teams[L[0]].score) S.note = "صفر للكل — لا فائز"; return; }
+      if ((early && !S.teams[L[0]].score) || !tieQ()) { S.phase = "end"; S.win = -1; S.note = early && !S.teams[L[0]].score ? "صفر للكل — لا فائز" : "خلصت أسئلة الحسم — تعادل"; return; }
       S.phase = "tie";
     }
     var api = {
@@ -130,30 +155,48 @@
       catLeft: function (c) { return S.cells.filter(function (x) { return x.c === c && !x.st; }).length; },
       open: function (i) {
         var c = S.cells[i]; if (S.phase !== "board" || !c || c.st) return { ok: false };
-        S.phase = "q"; S.cur = { i: i, two: false, dbl: false, attempt: 1, sw: 0 }; return { ok: true, id: c.id };
+        /* سؤال انفتح وانقفل (رجوع) ثم انفتح: انشاف خلاص — الوسائل تنقفل عليه
+           حتى ما يصير الرجوع وسيلة اطلاع قبل الدبل (6.2 منع استغلال رجوع) */
+        var reopen = !!c.seen; c.seen = 1;
+        S.phase = "q"; S.cur = { i: i, two: false, dbl: false, attempt: 1, sw: 0, reopen: reopen }; return { ok: true, id: c.id };
       },
-      /* رجوع للّوحة لو انفتح السؤال بالغلط (قبل الكشف وبدون وسيلة ولا تبديل) */
-      canClose: function () { return S.phase === "q" && !S.cur.two && !S.cur.dbl && !S.cur.sw; },
-      close: function () { if (!api.canClose()) return { ok: false }; S.phase = "board"; S.cur = null; return { ok: true }; },
-      canHelp: function (k) { return S.phase === "q" && S.helps.indexOf(k) >= 0 && !S.teams[S.turn].life[k] && !S.cur[k]; },
+      /* رجوع للّوحة لو انفتح السؤال بالغلط (قبل الكشف وبدون وسيلة ولا تبديل):
+         مرة وحدة لكل فريق وبكلفة معلنة — السؤال انشاف، فالرجوع غير المحدود استكشاف للوحة كلها */
+      canClose: function () { return S.phase === "q" && !S.cur.two && !S.cur.dbl && !S.cur.sw && S.returns[S.turn] > 0; },
+      close: function () { if (!api.canClose()) return { ok: false }; S.returns[S.turn]--; S.phase = "board"; S.cur = null; return { ok: true, left: S.returns[S.turn] }; },
+      canHelp: function (k) { return S.phase === "q" && !S.cur.reopen && S.helps.indexOf(k) >= 0 && !S.teams[S.turn].life[k] && !S.cur[k]; },
       help: function (k) { if (!api.canHelp(k)) return { ok: false }; S.teams[S.turn].life[k] = 1; S.cur[k] = true; return { ok: true }; },
       wrong: function () { if (S.phase !== "q" || !S.cur.two || S.cur.attempt !== 1) return { ok: false }; S.cur.attempt = 2; return { ok: true }; }, // «جاوب جوابين»: الأولى غلط
       /* بدّل السؤال: نفس الفئة والدرجة. free = صورة ما تحمّلت، ما ينحسب من الحد */
-      canSwap: function (free) { return S.phase === "q" && (free || S.swaps > 0) && env.bank.choose(cell().c, cell().p, 1, used(), ban(), rnd).qs.length > 0; },
+      canSwap: function (free) { return S.phase === "q" && (free || S.swaps[S.turn] > 0) && env.bank.choose(cell().c, cell().p, 1, used(), ban(), rnd).qs.length > 0; },
       swap: function (free) {
-        if (S.phase !== "q" || (!free && S.swaps <= 0)) return { ok: false };
+        if (S.phase !== "q" || (!free && S.swaps[S.turn] <= 0)) return { ok: false };
         var c = cell(), r = env.bank.choose(c.c, c.p, 1, used(), ban(), rnd, S.diff); if (!r.qs.length) return { ok: false, why: "none" };
-        S.out.push(c.id); fill(c, r.qs[0]); S.cur.attempt = 1; S.cur.sw++; if (!free) S.swaps--;
+        /* المحاولات ما تتجدد بالتبديل: غلطت بالأولى وبدّلت، الثانية هي أخيرتك.
+           وقفل الوسائل كان على السؤال المرئي المرجوع منه؛ البديل ما انشاف،
+           فتنفتح الوسائل عليه (مثل التبديل العادي ثم دبل) */
+        S.out.push(c.id); fill(c, r.qs[0]); S.cur.sw++; S.cur.reopen = false; if (!free) S.swaps[S.turn]--;
         return { ok: true, id: c.id, old: r.old };
       },
       reveal: function () { if (S.phase === "tie" && !S.tie.rev) { S.tie.rev = true; return { ok: true }; } if (S.phase !== "q") return { ok: false }; S.phase = "a"; return { ok: true }; },
+      /* تخطّي قبل الكشف: سؤال مكسور/مكرر/ما يناسب المجلس ما يفرض كشف جوابه.
+         ينحسب جولة بلا نقاط ويمرّر الدور والخلية تنحرق (مو صيد مجاني)،
+         والوسائل المستعملة عليه تبقى مستعملة. الحسم ما يتخطى قبل الكشف
+         (صيد سؤال معروف) — طريقه «محد جاوب» بعد الكشف أو التعادل/الإحصاء. */
+      skip: function () {
+        if (S.phase !== "q") return { ok: false };
+        var c = cell();
+        S.log.push({ i: S.cur.i, t: -1, pts: 0, x2: false, turn: S.turn, cur: clone(S.cur), skip: true });
+        c.st = 1; c.by = -1; S.turn = (S.turn + 1) % S.teams.length; S.cur = null; S.phase = "board"; if (!left()) finish();
+        return { ok: true, skip: true, pts: 0, t: -1 };
+      },
       /* مين جاوب صح؟ t = الفريق أو -1. مرة وحدة للسؤال، والدور دايماً للفريق اللي بعده */
       award: function (t) {
         if (t !== -1 && !S.teams[t]) return { ok: false };
         if (S.phase === "tie") {
           if (!S.tie.rev || (t >= 0 && leaders().indexOf(t) < 0)) return { ok: false };
           /* الحسم للفوز بس: pts=0 دايمًا، لكن الإجابة الصحيحة تنحسب «صح» (correct + إحصاء) */
-          if (t >= 0) { S.win = t; S.phase = "end"; S.tie.won = t; S.teams[t].correct++; } else if (!tieQ()) { S.phase = "end"; S.win = -1; }
+          if (t >= 0) { S.win = t; S.phase = "end"; S.tie.won = t; S.teams[t].correct++; } else if (!tieQ()) { S.phase = "end"; S.win = -1; S.note = "خلصت أسئلة الحسم — تعادل"; }
           return { ok: true, tie: true, pts: 0, t: t };
         }
         if (S.phase !== "a") return { ok: false };
@@ -170,16 +213,19 @@
         var e = S.log.pop(), c = S.cells[e.i]; c.st = 0; c.by = -1;
         if (e.t >= 0) { S.teams[e.t].score = Math.max(0, S.teams[e.t].score - e.pts); S.teams[e.t].correct--; }
         if (S.tie && S.tie.won != null && S.teams[S.tie.won]) S.teams[S.tie.won].correct = Math.max(0, S.teams[S.tie.won].correct - 1); // «صح» الحسم تتراجع معه
-        S.turn = e.turn; S.cur = e.cur; S.phase = "a"; S.tie = null; S.win = null; delete S.note; delete S.noRound; return { ok: true };
+        S.turn = e.turn; S.cur = e.cur; S.phase = e.skip ? "q" : "a"; S.tie = null; S.win = null; delete S.note; delete S.noRound; return { ok: true }; // تراجع التخطي يرجع للسؤال بلا كشف جوابه
       },
-      adjust: function (t, d) { if (!S.teams[t] || !isFinite(d)) return { ok: false }; S.teams[t].score = Math.max(0, S.teams[t].score + Math.round(d)); return { ok: true }; },
+      /* لا تعديل بعد إعلان النتيجة أو أثناء الحسم: كان يغيّر النقاط بعد
+         النهاية ويبقى الفائز المعلن على حاله (نقاط بلا فائز مطابق)،
+         وتصحيح آخر سؤال طريقه التراجع لا التعديل */
+      adjust: function (t, d) { if (!S.teams[t] || !isFinite(d) || S.phase === "end" || S.phase === "tie") return { ok: false }; S.teams[t].score = Math.max(0, S.teams[t].score + Math.round(d)); return { ok: true }; },
       tieSet: function (win, note) { if (S.phase !== "tie") return { ok: false }; S.phase = "end"; S.win = win; S.note = note || ""; return { ok: true }; }, // «نخليها تعادل» أو بالإحصاء
       stop: function () { if (S.phase === "end") return { ok: false }; finish(true); return { ok: true }; },
       stats: function () {
         var z = function (v) { return S.teams.map(function () { return v; }); }, streak = z(0), run = z(0), best = z(null), x2 = z(0);
         S.log.forEach(function (e) { S.teams.forEach(function (_, t) { if (e.t !== t) { run[t] = 0; return; } streak[t] = Math.max(streak[t], ++run[t]); if (!best[t] || e.pts > best[t].pts) best[t] = { pts: e.pts, c: S.cells[e.i].c, x2: e.x2 }; if (e.x2) x2[t]++; }); });
         var tieWon = S.tie && S.tie.won != null ? S.tie.won : -1;
-        return { streak: streak, best: best, x2: x2, correct: S.teams.map(function (t) { return t.correct; }), tieWon: tieWon, tiePts: 0, counted: S.log.length, none: S.cells.filter(function (c) { return !c.st || c.by < 0; }).length };
+        return { streak: streak, best: best, x2: x2, correct: S.teams.map(function (t) { return t.correct; }), tieWon: tieWon, tiePts: 0, swapsLeft: S.swaps.slice(), returnsLeft: S.returns.slice(), counted: S.log.length, none: S.cells.filter(function (c) { return !c.st || c.by < 0; }).length };
       }
     };
     return api;
@@ -191,6 +237,6 @@
       S.turn >= 0 && S.turn < S.teams.length && Array.isArray(S.log) && Array.isArray(S.out) && ["board", "q", "a", "tie", "end"].indexOf(S.phase) >= 0 && ((S.phase !== "q" && S.phase !== "a") || !!(S.cur && S.cells[S.cur.i] && !S.cells[S.cur.i].st)) && (S.phase !== "tie" || !!S.tie);
   }
 
-  var api = { GRADES: GRADES, NAME: NAME, CATS: CATS, LENS: LENS, SWAPS: SWAPS, HELPS: HELPS, norm: norm, grade: grade, needsReview: needsReview, Bank: Bank, Draft: Draft, quota: quota, newGame: newGame, Game: Game, valid: valid, shuffle: shuffle };
+  var api = { GRADES: GRADES, NAME: NAME, CATS: CATS, LENS: LENS, SWAPS: SWAPS, RETURNS: RETURNS, HELPS: HELPS, norm: norm, grade: grade, sub: sub, needsReview: needsReview, Bank: Bank, Draft: Draft, quota: quota, newGame: newGame, Game: Game, valid: valid, shuffle: shuffle };
   root.SJ_CORE = api; if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

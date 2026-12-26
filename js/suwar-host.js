@@ -25,7 +25,7 @@
   var ANS_MS = 7000, MAXH = 5;
   var CD_MS = window.__SW_CD === 0 ? 0 : 1500;                                   // عدّ ١٫٥ث، والكامل ٣ث أول لغز بس (الصفر للاختبارات)
   var NEXT_MS = window.__SW_NEXT_MS != null ? window.__SW_NEXT_MS : 2500;        // عرض الإجابة ٢٫٥ث ثم التالي (ضغطة تتجاوز، ≤0 يعطّله)
-  var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15, bonus: 50 }, joinBase: "" };
+  var DEF = { n: 10, rounds: 1, play: "device", level: 0, sec: 30, hints: 3, sound: true, cats: [], mode: "classic", finalRound: true, pts: { first: 100, steal: 50, hint: 15, bonus: 25 }, joinBase: "" };
 
   /* ---------------- bank (built-in + custom) ---------------- */
   var BK = "sw_bank_v1";
@@ -138,6 +138,7 @@
       if (!name) return;
       if (!p) {
         if (S.kicked && S.kicked.indexOf(pid) >= 0) { net.send(pid, { t: "kicked" }); return; }
+        if (S.players.length >= 16) { net.send(pid, { t: "full", n: 16 }); return; } // سقف غرفة (v208)
         var k = 2, base = name; while (S.players.some(function (x) { return x.name === name; })) name = base + " " + k++;
         p = { id: pid, name: name, av: av, color: PCOLORS[S.players.length % PCOLORS.length], team: tm < 0 ? smallestTeam() : tm, online: true, right: 0 };
         S.players.push(p); sfx.join(); save(); render(); broadcast();
@@ -147,7 +148,7 @@
     if (!p) { net.send(pid, { t: "who" }); return; }
     if (!p.online) { p.online = true; render(); }
     if (m.t === "ping") { sendTo(p); return; }
-    if (m.t === "team" && (+m.team === 0 || +m.team === 1)) { p.team = +m.team; save(); render(); broadcast(); return; }
+    if (m.t === "team" && (+m.team === 0 || +m.team === 1)) { if (S.phase === "lobby") { p.team = +m.team; save(); render(); } broadcast(); return; } // لا تبديل فريق أثناء اللعب (v208)
     if (m.t === "buzz") { buzz(p.team, p); return; }
   }
   function onLeave(pid) { var p = player(pid); if (p) { p.online = false; render(); } delete hosts[pid]; }
@@ -204,9 +205,9 @@
     if (fresh.length < n) { S.used = S.used.filter(function (id) { return !all.some(function (p) { return p.id === id; }); }); fresh = all.slice(); }
     var pick = [];
     if (!S.settings.level && mode() !== "double") {
-      // مختلط: يبدأ سهل ويصعب تدريجياً (٤٠٪ متوسط، ٤٠٪ صعب، ٢٠٪ خبير)
-      var want = { 2: Math.round(n * .4), 3: Math.round(n * .4), 4: 0 }; want[4] = Math.max(0, n - want[2] - want[3]);
-      [4, 3, 2].forEach(function (l) { var f = shuffle(fresh.filter(function (p) { return p.l === l; })); pick = pick.concat(f.slice(0, want[l])); });
+      // مختلط: يبدأ سهل فعلًا ويصعب تدريجياً (٢٠٪ سهل، ٤٠٪ متوسط، ٣٠٪ صعب، ١٠٪ خبير — تجربة 24)
+      var want = { 1: Math.round(n * .2), 2: Math.round(n * .4), 3: Math.round(n * .3), 4: 0 }; want[4] = Math.max(0, n - want[1] - want[2] - want[3]);
+      [4, 3, 2, 1].forEach(function (l) { var f = shuffle(fresh.filter(function (p) { return p.l === l; })); pick = pick.concat(f.slice(0, want[l])); });
       if (pick.length < n) { var left = shuffle(fresh.filter(function (p) { return pick.indexOf(p) < 0; })); pick = pick.concat(left.slice(0, n - pick.length)); }
       pick.sort(function (a, b) { return a.l - b.l || Math.random() - .5; });
     } else pick = shuffle(fresh).slice(0, n);
@@ -234,15 +235,15 @@
     if (S.cdEnd) { S.timer.endsAt += cdMs; S.timer.left += cdMs; S.openAt = S.cdEnd; tick.cdn = 0; } else sfx.whoosh();
     save(); render(); broadcast();
   }
-  function bonusPts() { var w = S.settings.pts.bonus; return w == null ? 50 : +w; }
+  function bonusPts() { var w = S.settings.pts.bonus; return w == null ? 25 : +w; }
   function ptsNow(how) {
     var P = S.settings.pts, pz = curPz(), base;
     {
       base = Math.max(Math.round(P.first * .25), P.first - (S.hints || 0) * P.hint);
       if (mode() === "progressive" && pz) { var n = pz.pics.length; base = Math.round(base * (n > 1 ? 1 - .5 * ((S.picsShown || 1) - 1) / (n - 1) : 1)); }
     }
-    if (how === "steal") base += P.bonus == null ? 50 : +P.bonus; // بونص: الفريق الأول أخطأ أو ما جاوب
-    if (isFinalRound()) base *= 2;
+    if (how === "steal") base += P.bonus == null ? 25 : +P.bonus; // بونص: الفريق الأول أخطأ أو ما جاوب
+    if (isFinalRound()) base *= 1.5; // أخيرة ×١٫٥ لا ×٢ (تجربة 24)
     return Math.max(5, Math.round(base / 5) * 5);
   }
   function buzz(team, p) {
@@ -426,7 +427,7 @@
   function extra() { var l = params.get("local"); return l ? "&local=1" : ""; }
   function joinUrl() { return window.WshNet.invite(joinBase() + "?room=" + S.code + extra(), S.roomKey); }
   function hostUrl() { var u = window.WshNet.invite(joinBase() + "?room=" + S.code + extra(), S.roomKey); return u + (u.indexOf("#") >= 0 ? "&" : "#") + "host=" + S.hostKey; } // سر المقدّم في الـfragment أيضاً لا query
-  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+  function qrSvg(text) { try { var q = window.qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
   function statusText() {
     var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة" }[netStatus] || "";
     return t ? t + " · " + window.WshNet.encLabel(S.roomKey) + (rejectNote ? " " + rejectNote : "") : "";
@@ -456,7 +457,7 @@
   function topbar() {
     var pz = curPz(), c = pz ? catOf(pz.c) : null;
     return '<header class="bar"><div class="bar-r"><span class="logo-s">تحدي الصور</span>' +
-      (S.phase === "play" && !ui ? (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×٢</span>' : "") : "") +
+      (S.phase === "play" && !ui ? (S.tbr ? '<span class="pill hot">⚔️ لغز الحسم</span>' : isFinalRound() ? '<span class="pill hot">🔥 الجولة النهائية · نقاط ×١٫٥</span>' : "") : "") +
       '</div><div class="bar-l">' + '<span class="pill code" title="رمز الغرفة">🔑 ' + S.code + "</span>" +
       '<button class="btn sm" data-a="sound" aria-label="الصوت" aria-pressed="' + (S.settings.sound ? "true" : "false") + '">' + (S.settings.sound ? "🔊" : "🔇") + '</button><button class="btn sm" data-a="fs" aria-label="ملء الشاشة">⛶</button></div></header>';
   }
@@ -526,9 +527,9 @@
           art: h.r(h.ph(h.e("🔔", "sm ring") + "<b>احجز!</b>", "pop", 0) + h.x("⚡", "big", 0.8) + h.ph(h.e("🔒", "sm") + "<small>محجوز للفريق الثاني</small>", "", 1.2), "nw wide") },
         { t: "غلط؟ فرصة سرقة! 🥷", p: "الغلط، أو مرور " + (ANS_MS / 1000) + " ثواني بدون جواب، يعطي <b>الفريق الثاني</b> فرصة سرقة مع بونص.",
           art: h.v(h.r(h.c("الفريق الأول", "bl", 0) + h.b("ابرة؟", "", 0.5) + h.e("❌", "sm pop", 1), "nw") + h.r(h.c("الفريق الثاني", "o", 1.6) + h.b("ابريق!", "", 2) + h.e("✅", "sm pop", 2.5) + h.c("+" + bonusPts(), "g pop", 3), "nw")) },
-        { t: "النقاط 🏆", p: "الأسرع والأقل تلميحات ياخذ أكثر، والجولة الأخيرة النقاط فيها <b>×2</b> 🔥.",
+        { t: "النقاط 🏆", p: "الأسرع والأقل تلميحات ياخذ أكثر، والجولة الأخيرة النقاط فيها <b>×١٫٥</b> 🔥.",
           tip: "الإجابة مخفية عن التلفزيون: المقدّم يشوفها من «لوحة المقدّم» بجواله (رمز QR)، أو بضغطة طويلة على «👁 الإجابة».",
-          art: h.pts([[P.first, "من أول محاولة"], ["−" + P.hint, "لكل تلميح"], ["+" + bonusPts(), "بونص السرقة"], ["×2", "الجولة الأخيرة"]], 0) },
+          art: h.pts([[P.first, "من أول محاولة"], ["−" + P.hint, "لكل تلميح"], ["+" + bonusPts(), "بونص السرقة"], ["×١٫٥", "الجولة الأخيرة"]], 0) },
         { t: "الأنماط 🎮", p: "اختاروا اللي يناسب جمعتكم من الإعدادات.",
           art: h.r(Object.keys(MODES).map(function (k, i) { return h.c(MODES[k].icon + " " + MODES[k].name + "<small>" + MODES[k].hint + "</small>", i === 0 ? "a" : "", i * 0.3); }).join("")) }
       ];
@@ -618,7 +619,7 @@
         f("ألغاز كل جولة", '<div class="chips">' + [5, 10, 15, 20].map(function (n) { return chip("n", n, st.n === n, n); }).join("") + "</div>") +
         f('وقت التفكير قبل الحجز <small>(الإجابة بعد الحجز ' + (ANS_MS / 1000) + ' ثواني)</small>', '<div class="chips">' + [15, 30, 45, 60].map(function (n) { return chip("sec", n, st.sec === n, n + " ث"); }).join("") + "</div>") +
         f("عدد التلميحات لكل لغز", st.mode === "speed" || st.mode === "nohints" ? '<p class="fnote">لا تلميحات في نمط «' + MODES[st.mode].name + '»</p>' : '<div class="chips">' + [0, 1, 2, 3, 4, 5].map(function (n) { return chip("hints", n, st.hints === n, n); }).join("") + "</div>") +
-        f("خيارات", '<div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×٢") + "</div>")) +
+        f("خيارات", '<div class="chips">' + chip("sound", st.sound ? 0 : 1, st.sound, "🔊 الأصوات والمؤثرات") + chip("final", st.finalRound ? 0 : 1, st.finalRound, "🔥 الجولة النهائية ×١٫٥") + "</div>")) +
       pane("points",
         f("إجابة صحيحة من أول محاولة", '<div class="chips">' + [50, 100, 150, 200].map(function (n) { return chip("p-first", n, st.pts.first === n, n); }).join("") + "</div>") +
         f("بونص لو الفريق الأول أخطأ أو ما جاوب", '<div class="chips">' + [0, 25, 50, 100].map(function (n) { return chip("p-bonus", n, bonusPts() === n, "+" + n); }).join("") + "</div>") +

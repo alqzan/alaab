@@ -2,14 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://0.peerjs.com https://0.peerjs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://alaab-rooms.alqzan12.workers.dev wss://alaab-rooms.alqzan12.workers.dev wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://0.peerjs.com https://0.peerjs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<title>مونوبولي الرياض</title>
+<title>عقارات الرياض — لعبة عقارات المجلس</title>
 <meta name="theme-color" content="#0b2a32">
 <link rel="icon" href="img/alaab-logo.svg" type="image/svg+xml">
-<meta name="description" content="لعبة عقارات للمجلس في أحياء الرياض: ٢٢ حيًا من الرين إلى القيروان، شراء ومزاد وبناء ورهن ومتاجرة وقروض — جهاز واحد يتنقّل أو شاشة مشتركة وكل لاعب من جواله، حتى ٨ لاعبين مع كمبيوتر بأعلى صعوبة.">
+<meta name="description" content="عقارات الرياض: لعبة عقارات أصلية للمجلس في أحياء الرياض من الرين إلى القيروان — دورة سوق، تطوير إلى معالم، مزاد وتفاوض وتمويل وكشف حساب، أنماط سريع ومتوسط وطويل وجولات ووقت، جهاز واحد أو شاشة TV وجوالات QR حتى ٨ لاعبين مع كمبيوتر باستراتيجيات قوية.">
 <link rel="preload" href="fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/thmanyahserifdisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,8 +23,7 @@
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>
 <main id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
-<script src="js/vendor/mqtt.min.js"></script>
-<script src="js/vendor/peerjs.min.js"></script>
+<!-- MQTT/PeerJS كسولان: wsh-net يجلبها عند أول host/join (وفّر 418KiB من التحميل الأول) -->
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/wsh-net.js"></script>
 <script src="js/monopoly-data.js"></script>

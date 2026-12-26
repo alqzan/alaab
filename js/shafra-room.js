@@ -7,10 +7,20 @@
   var E = window.SHAFRA, N = window.MAFIA_NET, W = window.SHAFRA_WORDS, NS = "shf", KEY = "shf_host_v1", SET = "shf_set_v1", ABC = "ACDEFHJKMNPQRTUVWXY3479";
   var T = { kick: 12000, off: 10000, take: 30000, quiet: 20000, ask: 1200, redeal: 12000 };
   var sub = window.crypto && window.crypto.subtle;
-  function get() { try { var r = JSON.parse(localStorage.getItem(KEY) || "null"); return r && r.S && Array.isArray(r.S.players) && r.keys && r.seats && r.code ? r : null; } catch (e) { return null; } }
-  function put(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+  /* (P2-4) TTL ٦ ساعات لحالة المضيف الحساسة (حالة كاملة + مفتاح خاص + inv):
+     كل حفظ يجدّد الانتهاء، والقراءة بعد الانتهاء تمسح ولا تستأنف. سجل قديم
+     بلا exp يُحكم بآخر حفظ (at) — أقدم من ٦ ساعات يُمسح أيضاً. */
+  function get() { try { var r = JSON.parse(localStorage.getItem(KEY) || "null"); if (!r || !r.S || !Array.isArray(r.S.players) || !r.keys || !r.seats || !r.code) return null; var exp = r.exp || ((r.at || 0) + 6 * 36e5); if (!(exp > Date.now())) { localStorage.removeItem(KEY); return null; } return r; } catch (e) { return null; } }
+  function put(r) { try { r.exp = Date.now() + 6 * 36e5; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
   function drop() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function newCode() { var s = ""; while (s.length < 4) s += ABC[E.rand(ABC.length)]; return s; }
+  /* سرّ دعوة مستقل عن بصمة المضيف (انظر mafia-room): قناة النقل مشتقة
+     منه، والانضمام/المشاهدة يشترطانه داخل مغلف ECDH، ويدور عند الطرد
+     وبعد ٦ ساعات. البصمة وحدها لا إذن دخول لأنها تُشتق من مفتاح عام. */
+  function newInv() { var a = new Uint8Array(10); window.crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ABC[x % ABC.length]; }).join(""); }
+  function invOk(R, v) { if (typeof v !== "string" || v.length !== R.inv.length) return false; var d = 0; for (var i = 0; i < v.length; i++) d |= v.charCodeAt(i) ^ R.inv.charCodeAt(i); return d === 0; }
+  function ensureInv(R) { if (!/^[A-Z0-9]{10}$/.test(R.inv || "") || Date.now() - (R.invAt || 0) > 6 * 36e5) { R.inv = newInv(); R.invAt = Date.now(); } }
+
   function hash(s) { return sub.digest("SHA-256", new TextEncoder().encode(s)).then(function (h) { var a = new Uint8Array(h), o = ""; for (var i = 0; i < a.length; i++) o += String.fromCharCode(a[i]); return btoa(o); }); }
   function print(round, g, i, c, n) { return hash([NS, round, g, i, c, n].join("|")); }
 
@@ -23,16 +33,21 @@
   }
   function ring(code, seat, send) { // send: للمضيف · state(v): كل نسخة توصل · msg(m): رسائل المفتاح
     var LS = "shf_key_v1_" + code, K = null, V = null, asked = 0, finAt = 0, cb = null;
-    try { K = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) {}
-    function keep(k) { K = k; try { if (k) localStorage.setItem(LS, JSON.stringify(k)); else localStorage.removeItem(LS); } catch (e) {} if (cb) cb(); }
+    /* (P2-4) مفتاح الشفرة بالجلسة فقط: إغلاق التبويب يمسحه، وتحديث الصفحة
+       يبقيه، ولو راح يطلب الكابتن نسخته من جديد (lost). نسخة localStorage
+       القديمة تُمسح ولا تُقرأ. */
+    try { localStorage.removeItem(LS); K = JSON.parse(sessionStorage.getItem(LS) || "null"); } catch (e) {}
+    function keep(k) { K = k; try { if (k) sessionStorage.setItem(LS, JSON.stringify(k)); else sessionStorage.removeItem(LS); } catch (e) {} if (cb) cb(); }
     function grp() { return V.set.mode === "duo" ? V.me.team : "k"; }
     function good() { return !!(K && V && K.r === V.round && V.me.holds && V.com && V.com[K.g] && V.com[K.g][0] === K.c0 && K.g === grp()); }
     function boxFor(pub) { return N.shared(seat, pub).then(function (k) { return N.seal(k, { r: K.r, g: K.g, s: K.s }, "key"); }); }
     return {
       onChange: function (f) { cb = f; },
+      drop: function () { if (K) keep(null); }, // طُرد/انقفلت الغرفة: المفتاح ما يبقى بالتخزين
       key: function () { return good() ? K.s.key : ""; },
       state: function (v) {
-        V = v; if (K && (K.r !== v.round || v.phase === "LOBBY" || !v.me.holds) && !K.fresh) keep(null);
+        V = v; if (K && v.phase === "OVER" && v.full && v.full[grp()]) keep(null); // انكشف كاملًا للكل: ما عاد له حاجة عندي
+        if (K && (K.r !== v.round || v.phase === "LOBBY" || !v.me.holds) && !K.fresh) keep(null);
         if (K && K.fresh && v.phase !== "DEAL") { if (K.r === v.round && v.com) { K.fresh = false; keep(K); } else if (v.phase !== "DEAL") keep(null); }
         if (v.me.holds && v.me.key && v.com && !good() && Date.now() - asked > 1500) { asked = Date.now(); send({ t: "lost", r: v.round }); }
         if (good() && v.set.mode === "duo" && !v.fin[K.g] && Date.now() - finAt > 1000) { // كملت كلماتي الخضراء؟
@@ -59,18 +74,23 @@
 
   /* ---------------- الغرفة ---------------- mode: "tv" أو "phone" — cb: onChange · onLocal(msg) · onStatus · onWake */
   function make(R, cb) {
-    var S = R.S, net = null, closed = false, sess = {}, seen = {}, seq = Date.now(), lastTick = Date.now(), lastSend = 0, status = "connecting", bakAt = 0, bakK = null, bakHeir = null, finger = "", hold = false, holdAt = 0, dead = false, askAt = 0, keyless = 0, busy = "", duo = null;
+    ensureInv(R); if (!R.sq || typeof R.sq !== "object") R.sq = {};
+    var S = R.S, net = null, closed = false, sess = {}, seen = {}, seq = Date.now(), invT = null, probeNet = null, probeAt = {}, lastTick = Date.now(), lastSend = 0, status = "connecting", bakAt = 0, bakK = null, bakHeir = null, bakSet = "", bakSplit = null, bakKid = "", finger = "", hold = false, holdAt = 0, dead = false, askAt = 0, keyless = 0, busy = "", duo = null;
     R.screens = {};
     function pidOf(id) { for (var p in R.seats) if (R.seats[p].id === id) return p; return null; }
     function save() { R.at = Date.now(); put(R); }
-    function keyFor(pid, pub) { return sess[pid] && sess[pid].pub === pub ? sess[pid].key : (sess[pid] = { pub: pub, key: N.shared(R.keys, pub), track: N.tracker() }).key; }
+    function keyFor(pid, pub) { return sess[pid] && sess[pid].pub === pub ? sess[pid].key : (sess[pid] = { pub: pub, key: N.shared(R.keys, pub), track: N.tracker(), at: Date.now() }).key; }
     function sendTo(pid, o) {
-      if (pid === R.local) { setTimeout(function () { if (!dead && cb.onLocal) cb.onLocal(JSON.parse(JSON.stringify(o))); }, 0); return; }
+      var m = {}, kk; for (kk in o) m[kk] = o[kk]; m.hs = ++seq; // ختم مضيف: إعادة kicked/closed/part/bak/deal قديمة تنرفض عند الجوال
+      if (pid === R.local) { setTimeout(function () { if (!dead && cb.onLocal) cb.onLocal(JSON.parse(JSON.stringify(m))); }, 0); return; }
       if (!sess[pid] && R.seats[pid]) keyFor(pid, R.seats[pid].pub);
-      if (sess[pid]) sess[pid].key.then(function (k) { return N.seal(k, o, "h"); }).then(function (e) { if (!dead && net) net.send(pid, { e: e }); }).catch(function () {});
+      /* إرسال مرتب لكل مقعد حتى لا تسبق state أحدث رسالة أقدم ثم تُسقطها */
+      if (sess[pid]) { var ss = sess[pid]; ss.chain = (ss.chain || Promise.resolve()).then(function () { return ss.key; }).then(function (k) { return N.seal(k, m, "h"); }).then(function (e) { if (!dead && net) net.send(pid, { e: e }); }).catch(function () {}); }
     }
     function toPlayer(p, o) { var x = pidOf(p.id); if (x) sendTo(x, o); }
-    function dress(v) { v.t = "state"; v.seq = ++seq; v.code = R.code; v.mode = R.mode; v.k = finger; return v; }
+    function dress(v) { v.t = "state"; v.seq = ++seq; v.code = R.code; v.mode = R.mode; v.k = finger; v.i = R.inv;
+      var sc = window.WshNet && WshNet.ns(NS).chanServerCreds(R.code, R.inv); if (sc) v.srv = sc; // اعتماد الخادم داخل state المشفّرة (دخول يدوي/تدوير طرد)
+      return v; }
     function push(pid) { var v = R.seats[pid] ? E.view(S, R.seats[pid].id, Date.now()) : R.screens[pid] ? E.pub(S, Date.now()) : null; if (v) { if (!v.me) delete v.asks; sendTo(pid, dress(v)); } }
     function broadcast() { lastSend = Date.now(); Object.keys(R.seats).forEach(push); Object.keys(R.screens).forEach(push); }
     function changed(prev) { save(); broadcast(); if (cb.onChange) cb.onChange(prev); service(); }
@@ -80,7 +100,13 @@
       if (closed || hold || !m || pid === R.local) return;
       if (m.t === "hi" && typeof m.pub === "string" && m.pub.length < 200) {
         if (R.seats[pid] && R.seats[pid].pub !== m.pub) return; // أحد ينتحل مكان لاعب
-        if (!sess[pid] && Object.keys(sess).length > 80) return;
+        if (!sess[pid] && Object.keys(sess).length > 80) {
+          /* إغراق بمعرّفات جديدة لا يقفل الغرفة: نطرد أقدم جلسة بلا مقعد
+             بدل رفض القادم الشرعي (من يعرف البصمة يقدر يغرق، لا يحجب). */
+          var old = Object.keys(sess).filter(function (x) { return !R.seats[x]; })
+            .sort(function (a, b) { return (sess[a].at || 0) - (sess[b].at || 0); })[0];
+          if (!old) return; delete sess[old];
+        }
         keyFor(pid, m.pub); net.send(pid, { t: "key", pub: R.keys.pub, gen: R.gen });
         /* إثبات استلام مصادَق: مختوم بمفتاح ECDH بين المضيف الحالي والسائل
            (nonce من السائل) — رسالة key الصريحة وحدها لا تقتل غرفة أحد. */
@@ -92,18 +118,31 @@
       }
       if (!m.e) return;
       if (!sess[pid]) { if (R.seats[pid]) keyFor(pid, R.seats[pid].pub); else { net.send(pid, { t: "rekey" }); return; } }
-      sess[pid].key.then(function (k) { return N.open(k, m.e, "p", sess[pid].track); }).then(function (o) { if (!closed && !hold) handle(pid, o, sess[pid].pub); }).catch(function () {});
+      var ss = sess[pid]; ss.rchain = (ss.rchain || Promise.resolve()).then(function () { return ss.key; }).then(function (k) { return N.open(k, m.e, "p", ss.track); }).then(function (o) { if (!closed && !hold) handle(pid, o, ss.pub); }).catch(function () {});
     }
     function handle(pid, o, pub) {
       var now = Date.now(), seat = R.seats[pid], p = seat && E.by(S, seat.id);
+      /* تسلسل مقعد دائم (نمط المافيا): كان غائباً هنا، فمغلف ملتقط يُعاد
+         بعد تحديث المضيف (tracker جديد) فيُقبل ثانية خلال نافذة ts.
+         المحلي (جهاز المضيف نفسه) مستثنى لأنه لا يمر بعميل الشبكة. */
+      if (pid !== R.local) {
+        if (!o || typeof o !== "object" || !Number.isSafeInteger(o.sq) || o.sq <= (R.sq[pid] || 0)) return;
+        if (typeof o.ts === "number" && o.ts < now - 30 * 60 * 1000) return;
+        R.sq[pid] = o.sq;
+        var sqIds = Object.keys(R.sq); if (sqIds.length > 256) sqIds.forEach(function (x) { if (!R.seats[x] && Object.keys(R.sq).length > 192) delete R.sq[x]; });
+      }
       if (seat) { seen[pid] = now; if (E.setOnline(S, seat.id, true, now)) changed(S.phase); }
       switch (o.t) {
-        case "watch": if (!seat && (R.screens[pid] || Object.keys(R.screens).length < 4)) { var nw = !R.screens[pid]; R.screens[pid] = { at: now }; if (nw) push(pid); } return;
+        case "watch":
+          if (seat) return;
+          if (!R.screens[pid] && !invOk(R, o.inv)) { sendTo(pid, { t: "badinv" }); return; }
+          if (R.screens[pid] || Object.keys(R.screens).length < 4) { var nw = !R.screens[pid]; R.screens[pid] = { at: now }; if (nw) push(pid); } return;
         case "join":
           if (seat) { push(pid); return; }
+          if (pid !== R.local && !invOk(R, o.inv)) { sendTo(pid, { t: "badinv" }); return; }
           var r = E.join(S, o.name, o.av, now); if (r.err) { sendTo(pid, { t: "err", m: r.err }); return; }
           R.seats[pid] = { id: r.id, pub: pub }; seen[pid] = now; if (pid === R.local) S.host = r.id; changed(S.phase); return;
-        case "hello": case "ping": if (seat) { if (o.t === "hello") push(pid); } else if (!R.screens[pid]) sendTo(pid, { t: "nojoin", playing: E.live(S) }); return;
+        case "hello": case "ping": if (seat) { if (o.t === "hello") push(pid); } else if (pid === R.local) { if (o.t === "hello") sendTo(pid, { t: "nojoin", playing: E.live(S) }); } else if (!R.screens[pid]) { if (invOk(R, o.inv)) sendTo(pid, { t: "nojoin", playing: E.live(S) }); else if (o.t === "hello") sendTo(pid, { t: "badinv" }); } return;
         case "act": if (seat) act(seat.id, o.m, pid); return;
       }
       if (!p || o.r !== S.round) return;
@@ -133,7 +172,9 @@
 
     /* ---- شغل المفتاح: كل شي مبني على الحالة ويعيد المحاولة، فالانقطاع ما يعلّقه ---- */
     function service() {
-      if (closed || hold || !E.live(S) && S.phase !== "OVER") return; var now = Date.now();
+      var now = Date.now();
+      if (duo && now - duo.at > 120000) duo = null; // مفتاحا الثنائي عند المضيف بمهلة: بعدها الحاملون يشاركون، أو إعادة توزيع قبل أول تلميح
+      if (closed || hold || !E.live(S) && S.phase !== "OVER") return;
       if (S.phase === "DEAL") {
         if (S.set.mode === "duo") { dealDuo(); return; }
         var c = E.cap(S, S.turn), o = E.cap(S, E.other(S.turn)), d = c && c.on ? c : o && o.on ? o : null, tag = S.round + ":" + S.pn;
@@ -152,7 +193,7 @@
     /* الثنائي: الجدول المتقاطع يحتاج موزّع واحد. ينولد بالذاكرة، ينرسل لكل طرف مفتاحه بس بمفتاح مؤقت، وينمسح أول ما يوصل */
     function dealDuo() {
       if (busy === "duo" + S.pn) return; busy = "duo" + S.pn; var k = E.duoKeys(), a = secret(k.r), b = secret(k.b), r = S.round, pn = S.pn;
-      Promise.all([prints(r, "r", a), prints(r, "b", b), N.newKeys()]).then(function (x) { if (S.round !== r || S.pn !== pn) return; duo = { r: r, s: { r: a, b: b }, eph: x[2] }; E.dealt(S, { r: x[0], b: x[1] }, Date.now()); changed("DEAL"); });
+      Promise.all([prints(r, "r", a), prints(r, "b", b), N.newKeys()]).then(function (x) { if (S.round !== r || S.pn !== pn) return; duo = { r: r, s: { r: a, b: b }, eph: x[2], at: Date.now() }; E.dealt(S, { r: x[0], b: x[1] }, Date.now()); changed("DEAL"); });
     }
     function duoBox(p) { var d = duo, sec = d.s[p.team], pid = pidOf(p.id); E.saw(S, p.id); N.shared(d.eph, R.seats[pid].pub).then(function (k) { return N.seal(k, { r: d.r, g: p.team, s: sec }, "key"); }).then(function (e) { sendTo(pid, { t: "box", pub: d.eph.pub, e: e }); }).catch(function () {}); }
 
@@ -161,7 +202,7 @@
       var prev = S.phase, victim = m && m.a === "kick" ? pidOf(m.id) : null;
       var e = who === "@tv" && m.a === "verdict" ? E.tvVerdict(S, m.bad, Date.now()) : E.act(S, who, m, Date.now(), env);
       if (e) { if (pid) { sendTo(pid, { t: "err", m: e }); push(pid); } else if (cb.onErr) cb.onErr(e); if (m && m.k === "custom") changed(prev); return false; }
-      if (victim && !E.by(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; }
+      if (victim && !E.by(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; delete sess[victim]; rotateInv(); }
       if (m.a === "set") keepSet(S);
       changed(prev); return true;
     }
@@ -176,12 +217,15 @@
       if (on.length < 2) return;
       bakAt = now;
       var heir = on[0], heirPid = pidOf(heir.id);
-      if (heirPid !== bakHeir) { bakK = N.rawKey(); bakHeir = heirPid; }
-      var part = { t: "part", k: bakK, pub: R.seats[heirPid].pub };
-      var snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, S: S };
-      on.slice(1).forEach(function (p) { toPlayer(p, part); });
+      var holders = on.slice(1), setKey = heirPid + "|" + holders.map(function (p) { return pidOf(p.id); }).join(",");
+      /* تقسيم الوارث فيه أساسي (P1-1، انظر mafia-net splitHeir): A عند
+         الوارث وB عند كل حامل؛ تواطؤ الحاملين كلهم بلا الوارث لا يفك.
+         التقسيم ثابت لكل bakK وkid يربط الحصص بنسختها (لا خلط تقسيمات). */
+      if (setKey !== bakSet) { bakK = N.rawKey(); bakHeir = heirPid; bakSet = setKey; bakSplit = N.splitHeir(bakK); bakKid = N.rid(12); }
+      var snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, sq: R.sq, inv: R.inv, invAt: R.invAt, S: S };
+      holders.forEach(function (p) { toPlayer(p, { t: "part", share: bakSplit.holder, kid: bakKid, pub: R.seats[heirPid].pub }); });
       N.importRaw(bakK).then(function (k) { return N.seal(k, snap, "bak"); })
-        .then(function (e) { toPlayer(heir, { t: "bak", e: e }); }).catch(function () {});
+        .then(function (e) { toPlayer(heir, { t: "bak", e: e, share: bakSplit.heir, kid: bakKid }); }).catch(function () {});
     }
     function loop() {
       if (closed || hold) return;
@@ -193,32 +237,46 @@
       if (ch) changed(prev); else { if (now - lastSend > 4000) broadcast(); service(); }
       backup();
     }
+    function rotateInv() { R.inv = newInv(); R.invAt = Date.now();
+      if (window.WshNet) WshNet.ns(NS).prepareChanServer(R.code, R.inv).then(function (c) {
+        if (c && !closed) { broadcast(); if (cb.onChange) cb.onChange(S.phase); } }); // اعتماد الخادم الجديد في state التدوير قبل التبديل
+      clearTimeout(invT); invT = setTimeout(function () { if (!closed) { connect(); broadcast(); } }, 1500); }
     function connect() {
       if (net) net.close();
-      net = window.WshNet.ns(NS).host(R.code, { onMsg: onMsg, onStatus: function (s) { status = s; if (cb.onStatus) cb.onStatus(s); },
+      net = window.WshNet.ns(NS).host(R.code, { chan: R.inv, server: true, onMsg: onMsg, onStatus: function (s) { status = s; if (cb.onStatus) cb.onStatus(s); },
         onConflict: function () { if (S.players.length) return; R.code = newCode(); save(); connect(); if (cb.onChange) cb.onChange(S.phase); } });
+      if (window.WshNet) WshNet.ns(NS).prepareChanServer(R.code, R.inv).then(function (c) {
+        if (c && !closed && cb.onChange) cb.onChange(S.phase); }); // إعادة رسم QR باعتماد r/j
+      /* قناة بصمة لفحص superseded فقط (انظر mafia-room): لا انضمام منها. */
+      if (!probeNet && finger) probeNet = window.WshNet.ns(NS).host(R.code, { chan: finger, onStatus: function () {}, onMsg: function (pid, m) {
+        if (closed || hold || !m || m.t !== "hi" || typeof m.pub !== "string" || m.pub.length >= 200 || typeof m.probe !== "string" || m.probe.length < 8 || m.probe.length >= 64) return;
+        if (Date.now() - (probeAt[pid] || 0) < 2500) return; probeAt[pid] = Date.now();
+        N.shared(R.keys, m.pub).then(function (kk) { return N.seal(kk, { t: "superseded", gen: R.gen, probe: m.probe }, "sup"); })
+          .then(function (e) { if (!dead && probeNet) probeNet.send(pid, { t: "sup", e: e }); }).catch(function () {});
+      } });
     }
     S.pin = R.mode === "phone"; R.up = Date.now();
     N.finger(R.keys.pub).then(function (f) { finger = f; connect(); if (cb.onChange) cb.onChange(S.phase); });
     save(); var iv = setInterval(loop, 250);
     return {
       code: function () { return R.code; }, mode: R.mode, state: function () { return S; }, print: function () { return finger; }, status: function () { return status; },
-      pub: function () { var v = E.pub(S, Date.now()); v.code = R.code; v.mode = R.mode; v.k = finger; v.custom = S.custom; return v; },
+      invite: function () { return R.inv; },
+      pub: function () { var v = E.pub(S, Date.now()); v.code = R.code; v.mode = R.mode; v.k = finger; v.i = R.inv; v.custom = S.custom; return v; },
       act: function (m) { return act("@tv", m); },
       local: function (o) { if (!hold) handle(R.local, JSON.parse(JSON.stringify(o)), o.pub || (R.seats[R.local] || {}).pub); },
       setHold: function (v) { if (v === hold) return; hold = v; var n = Date.now(); if (v) holdAt = n; else { E.shift(S, n - holdAt); lastTick = n; for (var p in seen) seen[p] = n; } },
-      close: function (forget) { closed = true; clearInterval(iv); if (forget) { Object.keys(R.seats).concat(Object.keys(R.screens)).forEach(function (p) { if (p !== R.local) sendTo(p, { t: "closed" }); }); drop(); } setTimeout(function () { dead = true; if (net) net.close(); }, forget ? 700 : 0); }
+      close: function (forget) { closed = true; clearInterval(iv); if (forget) { Object.keys(R.seats).concat(Object.keys(R.screens)).forEach(function (p) { if (p !== R.local) sendTo(p, { t: "closed" }); }); drop(); } clearTimeout(invT); setTimeout(function () { dead = true; if (net) net.close(); if (probeNet) probeNet.close(); }, forget ? 700 : 0); }
     };
   }
   function fresh() { var S = E.create(Date.now()); try { var s = JSON.parse(localStorage.getItem(SET) || "null"); if (s && s.set) { if (Array.isArray(s.custom)) S.custom = E.cleanCustom(s.custom); ["tc", "tg", "turns", "major"].forEach(function (k) { E.act(S, "@tv", { a: "set", k: k, v: s.set[k] }, 0); }); if (Array.isArray(s.set.packs)) { var p = s.set.packs.filter(function (x) { return W.has(x) || x === "custom" && S.custom.length >= 25; }); if (p.length) S.set.packs = p; } } } catch (e) {} return S; }
   function keepSet(S) { try { localStorage.setItem(SET, JSON.stringify({ set: S.set, custom: S.custom })); } catch (e) {} }
-  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, local: null, S: fresh(), at: Date.now() }; }); }
+  function create(mode) { return N.newKeys().then(function (k) { return { v: 1, code: newCode(), gen: 1, mode: mode, keys: k, seats: {}, sq: {}, inv: newInv(), invAt: Date.now(), local: null, S: fresh(), at: Date.now() }; }); }
   function resume(R) { var gap = Date.now() - (R.at || Date.now()); if (gap > 0) E.shift(R.S, gap); return R; }
 
   /* ---------------- جوال اللاعب أو شاشة عرض ---------------- */
   function client(code, seat, k, h) {
-    var key = null, hostPub = null, closed = false, good = 0, asked = {}, kicked = 0, hostTrack = N.tracker();
-    var net = window.WshNet.ns(NS).join(code, seat.pid, { onMsg: got, onOpen: hi, onStatus: function (s) { if (h.onStatus) h.onStatus(s); } });
+    var key = null, hostPub = null, closed = false, good = 0, asked = {}, kicked = 0, hostTrack = N.tracker(), seq = (h && h.seq0) || 0, chain = Promise.resolve(), rchain = Promise.resolve();
+    var net = window.WshNet.ns(NS).join(code, seat.pid, { chan: (h && h.inv) || k, onMsg: got, onOpen: hi, onStatus: function (s) { if (h.onStatus) h.onStatus(s); } });
     function hi() { if (net && !closed) net.send({ t: "hi", pub: seat.pub }); }
     function got(m) {
       if (closed || !m) return;
@@ -229,22 +287,36 @@
       else if (m.t === "need" && m.pub) { // الوارث يطلب جزء مفتاح النسخة: القرار عند الهاتف (صمت المضيف عنده)
         if (Date.now() - (asked[m.pub] || 0) < 1500) return; asked[m.pub] = Date.now();
         if (h.onNeed) h.onNeed(m.pub, function (o) { net.send(o); });
-      } else if (m.e && key) N.open(key, m.e, "h", hostTrack).then(function (o) { good = Date.now(); h.onMsg(o); }).catch(function () {});
+      } else if (m.e && key) { var kk = key; rchain = rchain.then(function () { return N.open(kk, m.e, "h", hostTrack); }).then(function (o) { good = Date.now();
+        if (o && o.srv && o.i && window.WshNet) { WshNet.ns(NS).stashChanServer(code, o.i, o.srv);
+          if (o.i === ((h && h.inv) || k) && net.setServer) net.setServer(o.srv); }
+        h.onMsg(o); }).catch(function () {}); }
     }
-    function send(o) { if (key && !closed) return N.seal(key, o, "p").then(function (e) { if (!closed) net.send({ e: e }); }); hi(); }
+    /* تسلسل مقعد رتيب + إرسال مرتب (نمط المافيا): إعادة مغلف ملتقط تُرفض
+       عند المضيف حتى بعد تحديثه، ورسالة لا تسبق أختها بالختم. */
+    function send(o) {
+      seq = Math.max(Date.now(), seq + 1); o.sq = seq; o.ts = Date.now(); if (h.onSeq) h.onSeq(seq);
+      if (!key || closed) { hi(); return chain; }
+      chain = chain.then(function () { return N.seal(key, o, "p"); }).then(function (e) { if (!closed) net.send({ e: e }); }).catch(function () {});
+      return chain;
+    }
     var iv = setInterval(function () { var n = Date.now(); if (good && n - good > T.kick && n - kicked > T.kick) { kicked = n; if (net.kick) net.kick(); } if (key) send(h.hello || { t: "ping" }); else hi(); }, 3000); hi();
     return { send: send, last: function () { return good; }, close: function () { closed = true; clearInterval(iv); net.close(); } };
   }
   /* جوال الوارث يستلم الغرفة: snapshot مختوم عنده، ومفتاح فكّه يصله من لاعب
      آخر بعد صمت المضيف عند ذلك اللاعب (تقسيم النسخة — لا فك فوري منفرد) */
-  function takeover(code, me, bak, done) {
-    var got = false, asked = {}, h = window.WshNet.ns(NS).host(code, { onMsg: function (pid, m) {
+  function takeover(code, me, bak, done, inv) { // inv سرّ دعوة الغرفة لقناة النقل
+    var bakE = bak && bak.e ? bak.e : bak;
+    var got = false, asked = {}, h = window.WshNet.ns(NS).host(code, { chan: inv, server: true, onMsg: function (pid, m) {
       if (got || !m) return;
       if (m.t === "part" && m.e && m.pub) N.shared(me, m.pub).then(function (k) { return N.open(k, m.e, "part"); })
-        .then(function (o) { return N.importRaw(o.k); }).then(function (k) { return N.open(k, bak, "bak"); })
+        .then(function (o) {
+          if (!bak || !bak.share || !o.share || o.share.x !== 1 || !bak.kid || o.kid !== bak.kid) throw new Error("share");
+          return N.importRaw(N.combineHeir(bak.share, o.share));
+        }).then(function (k) { return N.open(k, bakE, "bak"); })
         .then(function (snap) {
           if (got || !snap.seats[me.pid]) return; got = true; h.close();
-          var R = { v: 1, code: snap.code, gen: snap.gen + 1, mode: "phone", keys: snap.keys, seats: snap.seats, local: me.pid, S: snap.S, at: Date.now() };
+          var R = { v: 1, code: snap.code, gen: snap.gen + 1, mode: "phone", keys: snap.keys, seats: snap.seats, sq: snap.sq || {}, inv: snap.inv, invAt: snap.invAt, local: me.pid, S: snap.S, at: Date.now() };
           R.S.host = R.seats[me.pid].id; E.setOnline(R.S, R.S.host, true, Date.now()); put(R); done(R);
         }).catch(function () {});
       else if (pid !== me.pid && Date.now() - (asked[pid] || 0) > 2500) { asked[pid] = Date.now(); h.send(pid, { t: "need", pub: me.pub }); }
@@ -258,15 +330,16 @@
   function superseded(code, me, gen, hostPub) {
     return new Promise(function (ok) {
       if (!me || !me.priv || !hostPub) { ok(false); return; }
-      var end = false, probe = N.rid(20);
-      var c = window.WshNet.ns(NS).join(code, me.pid, { quiet: true, onMsg: function (m) {
+      var end = false, probe = N.rid(20), c = null;
+      N.finger(hostPub).then(function (fp) { if (!end) start(fp); }).catch(function () { fin(false); });
+      function start(fp) { c = window.WshNet.ns(NS).join(code, me.pid, { chan: fp, quiet: true, onMsg: function (m) {
         if (!m || m.t !== "sup" || !m.e) return;
         N.shared(me, hostPub).then(function (k) { return N.open(k, m.e, "sup"); }).then(function (o) {
           if (o && o.t === "superseded" && o.probe === probe && (o.gen || 0) > gen) fin(true);
         }).catch(function () {});
-      }, onOpen: ask });
+      }, onOpen: ask }); }
       function ask() { if (c && !end) c.send({ t: "hi", pub: me.pub, probe: probe }); }
-      function fin(v) { if (end) return; end = true; clearInterval(iv); c.close(); ok(v); }
+      function fin(v) { if (end) return; end = true; clearInterval(iv); if (c) c.close(); ok(v); }
       var iv = setInterval(ask, 800); ask(); setTimeout(function () { fin(false); }, 4500);
     });
   }

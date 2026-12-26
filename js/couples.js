@@ -1,7 +1,8 @@
 /* ألعاب Couples — محرك اللعب الثنائي على جهاز واحد (تمرير الجهاز بين الشريكين)
    الأنماط: تخمين، هذا ولا ذاك، مين أكثر؟، ذكريات وحوار، تحديات، ليلة كاملة.
    المستويات: خفيف (أساسي) / رومانسي (أساسي+رومانسي) / جريء (جريء+رومانسي).
-   ذاكرة «شوهدت» محلية تمنع تكرار البطاقات بين الجلسات لين يخلص البنك. */
+   ذاكرة «شوهدت» محلية ببصمات hash فقط (لا نص بطاقات) تمنع التكرار بين
+   الجلسات لين يخلص البنك؛ والبيانات المحفوظة وزر مسحها معلنة بالواجهة. */
 (function () {
   "use strict";
   var D = window.COUPLES_DATA;
@@ -11,8 +12,8 @@
   var statusEl = document.querySelector("[data-alaab-status]");
   var MODES = {
     guess: { ic: "💘", name: "من يعرف الثاني أكثر؟", desc: "واحد يجاوب عن نفسه سرًّا، والثاني يخمّن إجابته. كل تخمين صح يقربكم أكثر." },
-    either: { ic: "⚖️", name: "هذا ولا ذاك؟", desc: "كل واحد يختار سرًّا بين خيارين… إذا تطابقتوا: قلبا توافق (+٢) ونقطة لكل واحد، وإذا اختلفتوا: بلا قلوب." },
-    more: { ic: "👉", name: "مين أكثر؟", desc: "عبارة وحدة، وكل واحد يشير سرًّا لمين تنطبق عليه أكثر. إذا اتفقتوا على نفس الشخص: قلبا توافق (+٢) ونقطة لكل واحد." },
+    either: { ic: "⚖️", name: "هذا ولا ذاك؟", desc: "كل واحد يختار سرًّا بين خيارين… إذا تطابقتوا: قلبان (+٢)، وإذا اختلفتوا: بلا قلوب." },
+    more: { ic: "👉", name: "مين أكثر؟", desc: "عبارة وحدة، وكل واحد يشير سرًّا لمين تنطبق عليه أكثر. إذا اتفقتوا على نفس الشخص: قلبان (+٢)." },
     talk: { ic: "💬", name: "ذكريات وحوار", desc: "أسئلة قرب وذكريات وامتنان. اكتبوا سرًّا أو قولها بصوت، ثم اكشفوا وقارنوا." },
     challenge: { ic: "🎭", name: "تحديات الثنائي", desc: "تحديات مرحة بمؤقت: تقليد، تمثيل، ضحك، وذكريات سريعة." },
     mix: { ic: "🌙", name: "ليلة كاملة", desc: "مزيج من كل الألعاب الخمس بالتناوب — سهرة ثنائية متكاملة من أولها لآخرها." }
@@ -75,7 +76,8 @@
     if (el.closest && el.closest("#cpCover")) return { kind: "transition", name: "uncover" };
     if (el.id === "cpPlus" || el.id === "cpPause" || el.id === "cpStart" ||
         el.id === "cpSwap" || el.id === "cpCopy") return { kind: "repeat", name: el.id };
-    if (el.hasAttribute("data-level") || el.hasAttribute("data-len")) return { kind: "select", name: "select" };
+    if (el.hasAttribute("data-level") || el.hasAttribute("data-len"))
+      return { kind: "select", name: "select:" + (el.dataset.level || el.dataset.len) };
     if (el.tagName === "A") return { kind: "transition", name: "link" };
     return { kind: "transition", name: el.id || el.className || "button" };
   }
@@ -107,7 +109,7 @@
     else if (lastKeyAct && Math.abs(t - lastKeyAct.t) <= 2 &&
              (lastKeyAct.el === el || keyFamily(lastKeyAct.key) === "Escape")) { src = "key"; key = lastKeyAct.key; }
     /* زر منفصل/قديم من شاشة سابقة: معرّفه لا يطابق الشاشة الحالية */
-    if (app.contains(el) && el.dataset.cpTok && +el.dataset.cpTok !== screenSeq) {
+    if (act.name !== "uncover" && el.dataset.cpTok && +el.dataset.cpTok !== screenSeq) {
       return gateReject(e, "stale-screen", act);
     }
     if (src === "key" && lastKeyAct && lastKeyAct.repeat) {
@@ -117,14 +119,15 @@
     /* كشف الغطاء يُقبل دائماً (هو الإجراء الوحيد المتاح، وإعادة إخفاء
        سريعة لا تحبس صاحب الدور)؛ حمايته أن يُسجَّل تفعيلاً فتُرفض النقرة
        الثانية الواقعة على ما تحته بنفس الموضع. */
+    var sameSelect = act.kind === "select" && prev && prev.kind === "select" && act.name === prev.name;
     if (prev && dt >= 0 && act.name !== "uncover") {
-      if (e.detail > 1 && act.kind !== "select" && dt <= CHAIN_GUARD_MS) {
+      if (e.detail > 1 && !sameSelect && dt <= CHAIN_GUARD_MS) {
         return gateReject(e, "detail-chain", act);
       }
       if (act.kind === "transition" && prev.kind === "transition" && dt < TRANSITION_GUARD_MS) {
         return gateReject(e, "transition-guard", act);
       }
-      if (el === prev.el && act.kind !== "select" && dt <= POS_GUARD_MS) {
+      if (el === prev.el && !sameSelect && dt <= POS_GUARD_MS) {
         return gateReject(e, "same-element", act);
       }
       if (el !== prev.el && hasPos && prev.hasPos && dt <= POS_GUARD_MS) {
@@ -134,9 +137,17 @@
                      prev.y >= r.top - 8 && prev.y <= r.bottom + 8;
         if (dx * dx + dy * dy <= 28 * 28 || inside) return gateReject(e, "same-position-new-element", act);
       }
-      if (src === "key" && prev.src === "key" && keyFamily(key) === keyFamily(prev.key) &&
-          act.kind !== "select" && dt <= KEY_GUARD_MS && !deliberateNav) {
-        return gateReject(e, "key-chain", act);
+      /* سلسلة مصدر بلا موضع (مفتاح/برمجي/تقنية مساعِدة) على شاشة وُلدت
+         بعد الفعل السابق: Enter جاهز ثم رقم يختار سرّاً، أو نقرة برمجية
+         ثانية تتخطى جولة ثانية — لا موضع يقارَن ولا detail، فالهوية هي
+         تغيّر الشاشة/المرحلة نفسها. تنقّل مقصود (سهم/Tab) بعد ولادة
+         الشاشة يثبت القصد فيمرّ، والمرفوضة لا تحجز ولا تمدّد. كشف الغطاء
+         يعادل تغيّر الشاشة: ما تحته لم يكن متاحاً قبل لحظة. */
+      if (src !== "pointer" && act.kind !== "select" && prev.kind !== "select" &&
+          dt <= POS_GUARD_MS && !deliberateNav &&
+          (prev.tok !== screenSeq || prev.name === "uncover") &&
+          el.closest && el.closest(".cp-wrap")) {
+        return gateReject(e, "chain-source", act);
       }
     }
     /* ضغطة بدأت على الشاشة السابقة ووصلت نقرتها بعد الرسم (جهاز بطيء) */
@@ -146,10 +157,11 @@
         Math.abs(e.clientX - lastDown.x) <= 40 && Math.abs(e.clientY - lastDown.y) <= 40) {
       return gateReject(e, "press-before-screen", act);
     }
-    if (act.kind !== "select") {
-      lastAct = { t: t, x: e.clientX, y: e.clientY, hasPos: hasPos, el: el,
-                  tok: screenSeq, kind: act.kind, name: act.name, src: src, key: key };
-    }
+    /* اختيار الإعدادات يُسجَّل أيضاً: نقرة ثانية بنفس الموضع على اختيار
+       مختلف بعد إزاحة التخطيط سلسلة نقر لا اختيار مقصود؛ المتماثل وحده
+       معفى (idempotent) ولا يحجب انتقالاً بموضع مختلف فعلاً. */
+    lastAct = { t: t, x: e.clientX, y: e.clientY, hasPos: hasPos, el: el,
+                tok: screenSeq, kind: act.kind, name: act.name, src: src, key: key };
   }, true);
 
   function esc(s) {
@@ -173,8 +185,60 @@
     if (h) { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
   }
 
-  /* ---------- ذاكرة البطاقات المشاهدة (مفاتيح فقط، بلا إجابات) ---------- */
-  function seenMap() { var m = store("couples_seen_v1"); return (m && typeof m === "object") ? m : {}; }
+  /* ---------- ذاكرة البطاقات المشاهدة (بصمات hash فقط، بلا نص/إجابات) ----------
+     v1 القديمة كانت تحفظ نص السؤال/الخيارين حرفياً. أول قراءة بعد التحديث
+     ترحّلها لبصمات v2 وتمسح v1 فوراً. صدقاً: البصمة تمنع القراءة العابرة
+     للتخزين، لكنها ليست تشفيراً — من يملك التخزين والبنك العام يقدر يطابق
+     كل بصمة ببطاقتها بحساب بصمات البنك كله. لا ملح/سر يغيّر هذا ما دام
+     السر نفسه محفوظاً على الجهاز نفسه. */
+  var SEEN_KEY = "couples_seen_v2", SEEN_LEGACY_KEY = "couples_seen_v1";
+  function seenHash(kind, key) { // cyrb53 ببذرتين ≈106 بت، متزامن لأن الاختيار متزامن
+    var s = "alaab-couples-seen-v2\0" + kind + "\0" + String(key);
+    function cyrb(seed) {
+      var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+    }
+    return cyrb(0x9e3779b9) + cyrb(0x85ebca6b);
+  }
+  function cleanSeen(m, legacy) {
+    var out = {};
+    if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+    Object.keys(m).forEach(function (kind) {
+      if (!Array.isArray(m[kind])) return;
+      var seen = {}, list = [];
+      m[kind].forEach(function (v) {
+        if (typeof v !== "string" || !v) return;
+        var h = legacy ? seenHash(kind, v) : (/^[0-9a-f]{32}$/.test(v) ? v : null);
+        if (h && !seen[h]) { seen[h] = 1; list.push(h); }
+      });
+      if (list.length) out[kind] = list;
+    });
+    return out;
+  }
+  function seenMap() {
+    var cur = cleanSeen(store(SEEN_KEY), false), legacyRaw = null;
+    try { legacyRaw = localStorage.getItem(SEEN_LEGACY_KEY); } catch (e) {}
+    if (legacyRaw != null) {
+      var legacy = {};
+      try { legacy = cleanSeen(JSON.parse(legacyRaw), true); } catch (e) { legacy = {}; }
+      Object.keys(legacy).forEach(function (kind) {
+        var have = {}; (cur[kind] || []).forEach(function (h) { have[h] = 1; });
+        cur[kind] = (cur[kind] || []).concat(legacy[kind].filter(function (h) { return !have[h]; }));
+      });
+      try { // الترحيل والمسح معاً: النص القديم لا يبقى بعد أول تشغيل ناجح
+        localStorage.setItem(SEEN_KEY, JSON.stringify(cur));
+        localStorage.removeItem(SEEN_LEGACY_KEY);
+      } catch (e) {}
+    }
+    return cur;
+  }
   function cardKey(kind, x) {
     if (kind === "talk") return x[1];
     if (kind === "either") return x.slice().sort().join("|");
@@ -183,15 +247,60 @@
   /* يختار n بطاقة: غير المشاهدة أولاً؛ إذا خلصت غير المشاهدة يُصفَّر النوع ويبدأ دورة جديدة */
   function pick(kind, pool, n, seen) {
     var used = {};
-    (seen[kind] || []).forEach(function (k) { used[k] = 1; });
-    var fresh = shuffle(pool.filter(function (x) { return !used[cardKey(kind, x)]; }));
-    var old = shuffle(pool.filter(function (x) { return used[cardKey(kind, x)]; }));
+    (seen[kind] || []).forEach(function (h) { used[h] = 1; });
+    var isSeen = function (x) { return !!used[seenHash(kind, cardKey(kind, x))]; };
+    var fresh = shuffle(pool.filter(function (x) { return !isSeen(x); }));
+    var old = shuffle(pool.filter(isSeen));
     if (fresh.length < n) { seen[kind] = []; fresh = fresh.concat(old); old = []; }
-    var out = fresh.slice(0, n);
-    seen[kind] = (seen[kind] || []).concat(out.map(function (x) { return cardKey(kind, x); }));
-    if (seen[kind].length > pool.length) seen[kind] = seen[kind].slice(-pool.length);
+    var out = fresh.slice(0, n), have = {};
+    (seen[kind] || []).forEach(function (h) { have[h] = 1; });
+    out.forEach(function (x) {
+      var h = seenHash(kind, cardKey(kind, x));
+      if (!have[h]) { have[h] = 1; seen[kind] = (seen[kind] || []).concat(h); }
+    });
+    if (seen[kind] && seen[kind].length > pool.length) seen[kind] = seen[kind].slice(-pool.length);
     return out;
   }
+  /* مسح بيانات Couples من هذا المتصفح: المحلي الدائم + جلسة الأونلاين بهذا
+     التبويب + مقاعد WshNet القديمة الخاصة بـCouples. لا يمس هوية «ألعاب»
+     المشتركة (IndexedDB، كل الألعاب) ولا جهاز الشريك ولا سجل المتصفح. */
+  function clearCouplesData() {
+    try {
+      ["couples_names", "couples_prefs", "couples_best", SEEN_KEY, SEEN_LEGACY_KEY]
+        .forEach(function (k) { localStorage.removeItem(k); });
+      var dead = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("wsh_seat_majlis-couples/v1/") === 0) dead.push(k);
+      }
+      dead.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    try {
+      var sdead = [];
+      for (var j = 0; j < sessionStorage.length; j++) {
+        var sk = sessionStorage.key(j);
+        if (sk && (sk === "cp_host_resume_v1" || sk.indexOf("cp_seat_") === 0 ||
+                   sk.indexOf("wsh_seat_majlis-couples/v1/") === 0)) sdead.push(sk);
+      }
+      sdead.forEach(function (k) { sessionStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  /* مقاعد WshNet القديمة الخاصة بـCouples أسرار ميتة (seatStorage:"none"
+     أونلاين، وpid جديد كل تحميل): لا تنتظر زر المسح — تُمسح عند فتح صفحة
+     جهاز واحد أيضاً، من التخزينين، كما تُمسح عند فتح صفحة الأونلاين.
+     استكمال/مقعد cp_* بهذا التبويب لا يُمسّ هنا: قد يخص غرفة قائمة. */
+  (function clearLegacyWshSeats() {
+    [localStorage, sessionStorage].forEach(function (st) {
+      try {
+        var dead = [];
+        for (var i = 0; i < st.length; i++) {
+          var k = st.key(i);
+          if (k && k.indexOf("wsh_seat_majlis-couples/v1/") === 0) dead.push(k);
+        }
+        dead.forEach(function (k) { st.removeItem(k); });
+      } catch (e) {}
+    });
+  })();
   function seenCount() {
     var m = seenMap(), c = 0;
     Object.keys(m).forEach(function (k) { c += (m[k] || []).length; });
@@ -203,9 +312,7 @@
     if (backEl) backEl.hidden = false;
     scoreEl.hidden = false;
     scoreEl.innerHTML =
-      "<span>💗 توافق: " + S.hearts + "</span>" +
-      "<span>" + esc(S.names[0]) + ": " + S.pts[0] + "</span>" +
-      "<span>" + esc(S.names[1]) + ": " + S.pts[1] + "</span>" +
+      "<span>💗 قلوبكم: " + S.hearts + "</span>" +
       (S.streak >= 2 ? "<span>🔥 سلسلة " + S.streak + "</span>" : "");
   }
   function roundWeight(r) { return (r.kind === "either" || r.kind === "talk" || r.kind === "more") ? 2 : 1; }
@@ -228,7 +335,7 @@
       S.maxHearts = Math.max(0, S.maxHearts - roundWeight(r));
       if (S.stats[r.kind]) S.stats[r.kind].max = Math.max(0, S.stats[r.kind].max - roundWeight(r));
     }
-    S.streak = 0;
+    /* السلسلة ما تنكسر بالتخطي: تخطي بطاقة ما يريّحهم ما يعاقبهم بأي شكل */
     advance();
   }
   /* تخطي/إنهاء من أدوات الجولة: البوابة أعلاه فحصت النقرة (موضع/سلسلة/
@@ -290,6 +397,7 @@
      خلف الغطاء: inert على كل الواجهة (لا نقر ولا تركيز ولا أرقام)، حصر
      تركيز في زر الكشف، وإعادة التركيز لعنصره قبل الإخفاء بعد الكشف. */
   var coverPrevFocus = null;
+  var privacyScreen = false; // شاشة سرية أو موافقة جريء: تُغطى عند إخفاء التبويب/رجوع bfcache
   function showCover() {
     if (document.getElementById("cpCover")) return;
     coverPrevFocus = document.activeElement;
@@ -316,12 +424,19 @@
     };
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden && S && S.secret) showCover();
+    if (document.hidden && (privacyScreen || (S && S.secret))) showCover();
     else if (!document.hidden) {
       var uncover = document.getElementById("cpUncover");
       if (uncover) uncover.focus();
     }
   });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && (privacyScreen || (S && S.secret))) showCover();
+  });
+  /* فقدان تركيز النافذة بلا إخفاء التبويب (نافذة جنب نافذة/Alt-Tab بلا
+     تصغير) كان يترك السر مقروءاً؛ والرجوع من bfcache يعيد الشاشة كما هي.
+     الغطاء يظهر ولا يُرفع تلقائياً عند عودة التركيز — صاحب الدور يكشفه. */
+  window.addEventListener("blur", function () { if (privacyScreen || (S && S.secret)) showCover(); });
 
   /* ---------- شاشة البداية ---------- */
   function bankTotal(level) {
@@ -330,10 +445,18 @@
     return t;
   }
   function home(note, presetLevel) {
-    S = null; renderScore(); stopTimer();
+    S = null; privacyScreen = false; renderScore(); stopTimer();
+    /* غطاء خصوصية من جلسة انتهت لا يحبس شاشة البداية ولا يبقي inert عليها */
+    var staleCover = document.getElementById("cpCover");
+    if (staleCover) {
+      staleCover.remove();
+      var wrap0 = document.querySelector(".cp-wrap");
+      if (wrap0) { wrap0.inert = false; wrap0.removeAttribute("inert"); wrap0.removeAttribute("aria-hidden"); }
+      coverPrevFocus = null;
+    }
     sessionSeq++;
     var tok = newScreen();
-    var n = savedNames(), best = bestHearts(), prefs = store("couples_prefs") || {};
+    var n = savedNames(), prefs = store("couples_prefs") || {};
     var len0 = [6, 10, 16, 24].indexOf(prefs.len) >= 0 ? prefs.len : 10;
     /* الجريء لا يُحفظ افتراضياً للجلسة التالية أبداً: أي تفضيل قديم محفوظ
        بمستوى جريء يُرحَّل لرومانسي ويُعاد كتابته، والاختيار الجريء يلزم كل مرة. */
@@ -367,11 +490,15 @@
       }).join("") + "</div>" +
       '<p class="cp-sub" id="cpLevelNote"></p>' +
       '<div class="cp-modes">' + modes + "</div>" +
-      '<div class="cp-row"><a class="cp-btn gold" style="text-decoration:none" href="couples-online.html">📱📱 كل واحد من جهازه (غرفة برمز)</a></div>' +
-      (best ? '<p class="cp-sub">🏆 أعلى توافق وصلتوا له: ' + best + "٪</p>" : "") +
+      '<div class="cp-row"><a class="cp-btn gold" style="text-decoration:none" href="couples-online.html">📱 كل واحد من جهازه — غرفة برمز</a></div>' +
       (seen ? '<p class="cp-sub">🃏 ذاكرة البطاقات: ' + seen + ' بطاقة شفتوها قبل — ما تتكرر لين يخلص البنك. ' +
         '<button type="button" class="cp-link" id="cpResetSeen">تصفير الذاكرة</button></p>' : "") +
-      '<p class="cp-sub">🔒 الإجابات السرية تبقى على هذا الجهاز بس، ولا تُحفظ بعد الجلسة. أي بطاقة تقدرون تتخطونها بدون ما تنقص نسبتكم.</p></div>';
+      '<p class="cp-sub">🔒 وش ينحفظ على هذا الجهاز؟ الاسمين، طول الجلسة ومستوى «خفيف/رومانسي» (الجريء ما ينحفظ افتراضياً أبداً)، ' +
+      'بصمات رقمية للبطاقات المشاهدة — مو نصها ولا إجاباتكم؛ البصمة تمنع القراءة العابرة، لكن من عنده تخزين الجهاز والبنك العام يقدر يطابقها ببطاقتها. ' +
+      'الإجابات السرية تعيش بذاكرة الجلسة بس ولا تُحفظ بعدها. أي بطاقة تقدرون تتخطونها بدون عقوبة.</p>' +
+      '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="cpClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
+      '<p class="cp-sub">المسح يشيل الأسماء والتفضيلات وبصمات البطاقات، واستكمال/مقعد غرفة الأونلاين بهذا التبويب. ' +
+      'ما يمسح جهاز الشريك ولا سجل المتصفح ولا لقطات الشاشة، ولا يبطل دعوة سبق شاركتوها — الإبطال من «إنهاء للجميع» داخل الغرفة.</p></div>';
     var len = len0, level = level0;
     function levelNote() {
       document.getElementById("cpLevelNote").textContent =
@@ -385,7 +512,18 @@
       var a = document.getElementById("cpN1"), b = document.getElementById("cpN2"), t = a.value; a.value = b.value; b.value = t;
     };
     var rs = document.getElementById("cpResetSeen");
-    if (rs) rs.onclick = function () { if (!claim(tok)) return; try { localStorage.removeItem("couples_seen_v1"); } catch (e) {} home(); };
+    if (rs) rs.onclick = function () {
+      if (!claim(tok)) return;
+      try { localStorage.removeItem(SEEN_KEY); localStorage.removeItem(SEEN_LEGACY_KEY); } catch (e) {}
+      home("صُفّرت ذاكرة البطاقات — البطاقات ممكن تتكرر من جديد.");
+    };
+    var cd = document.getElementById("cpClearData");
+    if (cd) cd.onclick = function () {
+      if (!confirm("مسح بيانات Couples من هذا الجهاز؟ بينمسح الاسمين والتفضيلات وبصمات البطاقات واستكمال/مقعد الأونلاين بهذا التبويب. جهاز الشريك وسجل المتصفح ما ينمسحان.")) return;
+      if (!claim(tok)) return;
+      clearCouplesData();
+      home("انمسحت بيانات Couples من هذا الجهاز. 💗");
+    };
     app.querySelectorAll("[data-level]").forEach(function (b) {
       b.onclick = function () {
         level = b.dataset.level;
@@ -422,26 +560,28 @@
   function boldConsent(mode, len, names, onBothAgree) {
     var answers = [null, null];
     function ask(who) {
+      privacyScreen = false;
       var ptok = newScreen();
       app.innerHTML =
         '<div class="cp-card cp-pass"><div class="big" aria-hidden="true">📱🔥</div>' +
         "<h2 data-focus>مرّروا الجهاز إلى " + esc(names[who]) + "</h2>" +
         '<p class="cp-sub">قبل المستوى الجريء، كل واحد يقرر لوحده. الشاشة الجاية خاصة بـ' + esc(names[who]) + " بس.</p>" +
-        '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpConsentReady">أنا ' +
+        '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpConsentReady" data-remote-first data-nav-first>أنا ' +
         esc(names[who]) + "، جاهز/ة</button></div></div>";
       focusHead();
       var rb = document.getElementById("cpConsentReady");
       rb.disabled = true; setTimeout(function () { rb.disabled = false; }, 650);
       rb.onclick = function () {
         if (!claim(ptok)) return;
+        privacyScreen = true; // قرار الموافقة خاص بصاحبه: غطاء عند إخفاء التبويب
         var ctok = newScreen();
         app.innerHTML =
           '<div class="cp-card"><span class="cp-tag">🔥 موافقة — ' + esc(names[who]) + " بس</span>" +
           '<h2 class="cp-q" data-focus>توافق على المستوى الجريء الليلة؟</h2>' +
-          '<p class="cp-sub">أسئلة وتحديات قرب للبالغين بتلميح ذكي. تقدر تتخطى أي بطاقة بدون ما تنقص نسبتكم، ' +
+          '<p class="cp-sub">أسئلة وتحديات قرب للبالغين بتلميح ذكي. بضغطك «أوافق» أنت تقرّ إنك بالغ/ة وموافق/ة على هالمستوى الليلة. تقدر تتخطى أي بطاقة بدون ما تنقص نسبتكم ولا تنكسر سلسلتكم، ' +
           "وتقدر توقف الجلسة بأي وقت، وحدودك محترمة دايمًا. قرارك ما يظهر لشريكك: بنسأله لوحده بعدك، " +
           "والجريء ما يبدأ إلا بموافقتكم الاثنين.</p>" +
-          '<div class="cp-row"><button type="button" class="cp-btn" id="cpConsentYes">✅ أوافق على الجريء</button>' +
+          '<div class="cp-row"><button type="button" class="cp-btn" id="cpConsentYes">✅ أنا بالغ/ة وأوافق على الجريء</button>' +
           '<button type="button" class="cp-btn ghost" id="cpConsentNo">لا، أفضّل مستوى ثاني</button></div></div>';
         focusHead();
         function decide(v) {
@@ -504,7 +644,7 @@
         if (i > len * 6) break;
       }
     }
-    store("couples_seen_v1", seen);
+    store(SEEN_KEY, seen);
     return out;
   }
 
@@ -520,11 +660,11 @@
     renderScore(); next();
   }
   function stopTimer() { if (S && S.timer) { clearInterval(S.timer); S.timer = null; } }
-  function addHearts(n) { S.hearts += n; var k = S.rounds[S.idx].kind; if (S.stats[k]) S.stats[k].hearts += n; }
+  function addHearts(n) { var add = Math.max(0, Math.min(n, S.maxHearts - S.hearts)); S.hearts += add; var k = S.rounds[S.idx].kind; if (S.stats[k]) S.stats[k].hearts += add; } // قلوب إكمال بسقف الجلسة
   function next() {
     stopTimer();
     if (S.idx >= S.rounds.length) return end();
-    var r = S.rounds[S.idx]; S.resolved = false; S.secret = false;
+    var r = S.rounds[S.idx]; S.resolved = false; S.secret = false; privacyScreen = false;
     S.kindCount[r.kind] = (S.kindCount[r.kind] || 0); S.subject = S.kindCount[r.kind] % 2; S.kindCount[r.kind]++; // تناوب عادل داخل كل نوع لعبة حتى في «ليلة كاملة»
     announce("الجولة " + (S.idx + 1) + " من " + S.rounds.length + ": " + MODES[r.kind].name);
     ({ guess: guessSecret, either: eitherSecret, more: moreSecret, talk: talkWrite, challenge: challengeCard })[r.kind](r);
@@ -532,20 +672,20 @@
   function advance() { S.idx++; renderScore(); next(); }
 
   function passScreen(toIdx, note, cb) {
-    S.secret = false;
+    S.secret = false; privacyScreen = false;
     var tok = newScreen();
     app.innerHTML = progress() +
       '<div class="cp-card cp-pass"><div class="big" aria-hidden="true">📱💗</div>' +
       "<h2 data-focus>مرّروا الجهاز إلى " + esc(S.names[toIdx]) + "</h2>" +
       '<p class="cp-sub">' + esc(note) + "</p>" +
-      '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpReady">أنا ' +
+      '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn" id="cpReady" data-remote-first data-nav-first>أنا ' +
       esc(S.names[toIdx]) + "، جاهز/ة</button></div></div>";
     focusHead();
     var rb = document.getElementById("cpReady"); rb.disabled = true; setTimeout(function () { rb.disabled = false; }, 650);
     rb.onclick = function () { if (claim(tok)) cb(); };
   }
   function secretCard(tag, inner) {
-    S.secret = true;
+    S.secret = true; privacyScreen = true;
     newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">' + esc(tag) + "</span>" + inner + "</div>";
     focusHead();
@@ -560,6 +700,11 @@
   }
   function wireNext() {
     var tok = newScreen(); // شاشة كشف جديدة بمعرّف جديد: زر «التالي» يُحجز مرة واحدة
+    /* claim عطّل كل أزرار الشاشة السرية ومنها أدوات الجولة؛ الكشف شاشة
+       جديدة فتُعاد الأدوات (تخطي/إنهاء) بدل بقائها ميتة حتى الجولة التالية */
+    ["cpSkipRound", "cpEndSession"].forEach(function (id) {
+      var b = document.getElementById(id); if (b) b.disabled = false;
+    });
     document.getElementById("cpNext").onclick = function () { if (claim(tok)) advance(); };
     focusHead();
   }
@@ -585,8 +730,8 @@
       app.querySelectorAll(".cp-opt").forEach(function (b) {
         b.onclick = function () {
           if (!claim(tok)) return;
-          var pickI = +b.dataset.i, ok = pickI === secret; S.resolved = true; S.secret = false;
-          if (ok) { S.pts[other] += 2; addHearts(1); S.streak++; } else S.streak = 0;
+          var pickI = +b.dataset.i, ok = pickI === secret; S.resolved = true; S.secret = false; privacyScreen = false;
+          if (ok) { addHearts(1); S.streak++; } else S.streak = 0;
           renderScore();
           app.querySelectorAll(".cp-opt").forEach(function (x) {
             var i = +x.dataset.i;
@@ -596,7 +741,7 @@
             else x.classList.add("dim");
           });
           app.querySelector(".cp-card").insertAdjacentHTML("beforeend",
-            '<p class="cp-verdict">' + (ok ? "🎯 عرفته! +٢ لـ" + esc(S.names[other]) + " وقلب توافق 💗" + (S.streak >= 2 ? " 🔥 سلسلة " + S.streak : "")
+            '<p class="cp-verdict">' + (ok ? "🎯 عرفته! قلب لكم 💗" + (S.streak >= 2 ? " 🔥 سلسلة " + S.streak : "")
                                             : "🙈 لا… إجابة " + esc(S.names[me]) + " كانت: " + esc(r.opts[secret])) + "</p>" +
             '<p class="cp-sub" style="text-align:center">' + (ok ? "معرفة حقيقية، مو حظ." : "اسأله/ا ليه اختار هذي — هنا تبدأ السالفة الحلوة.") + "</p>" + nextRow());
           wireNext();
@@ -628,9 +773,9 @@
     ask(first);
   }
   function duoReveal(r, picks, labels, matchTxt, diffTxt, hintMatch, hintDiff) {
-    S.resolved = true; S.secret = false;
+    S.resolved = true; S.secret = false; privacyScreen = false;
     var match = picks[0] === picks[1];
-    if (match) { addHearts(2); S.pts[0] += 1; S.pts[1] += 1; S.streak++; } else S.streak = 0;
+    if (match) { addHearts(2); S.streak++; } else S.streak = 0;
     renderScore();
     app.innerHTML = progress() + '<div class="cp-card">' +
       '<h2 class="cp-verdict" data-focus>' + (match ? matchTxt : diffTxt) + "</h2>" +
@@ -638,18 +783,18 @@
       "<div><b>" + esc(S.names[0]) + "</b><p>" + esc(labels[picks[0]]) + "</p></div>" +
       "<div><b>" + esc(S.names[1]) + "</b><p>" + esc(labels[picks[1]]) + "</p></div></div>" +
       '<p class="cp-sub" style="text-align:center;margin-top:12px">' + (match ? hintMatch : hintDiff) + "</p>" +
-      '<p class="cp-sub" style="text-align:center">' + (match ? "التطابق = قلبا توافق (+٢) ونقطة لكل واحد." : "الاختلاف = بلا قلوب هالجولة، وبلا خصم من نسبتكم غير هالجولة نفسها.") + "</p>" + nextRow() + "</div>";
+      '<p class="cp-sub" style="text-align:center">' + (match ? "التطابق = قلبان (+٢)." : "الاختلاف = بلا قلوب هالجولة، وبلا عقوبة.") + "</p>" + nextRow() + "</div>";
     wireNext();
   }
   function eitherSecret(r) {
     duoSecret(r, "⚖️", "هذا… ولا ذاك؟", r.opts, function (picks) {
-      duoReveal(r, picks, r.opts, "💗 تطابقتوا! +٢ توافق", "🌗 اختلفتوا… وهذي سالفة حلوة",
+      duoReveal(r, picks, r.opts, "💗 تطابقتوا! قلبان", "🌗 اختلفتوا… وهذي سالفة حلوة",
         "نفس الذوق، نفس الموجة.", "كل واحد يقول ليه اختار خياره بدقيقة — يمكن تقنعون بعض.");
     });
   }
   function moreSecret(r) {
     duoSecret(r, "👉", r.q, S.names, function (picks) {
-      duoReveal(r, picks, S.names, "👉 اتفقتوا على نفس الشخص! +٢ توافق", "🤔 كل واحد شايفها غير…",
+      duoReveal(r, picks, S.names, "👉 اتفقتوا على نفس الشخص! قلبان", "🤔 كل واحد شايفها غير…",
         "تعرفون بعض زين، حتى بنقاط الضعف اللطيفة.", "دافعوا عن اختياركم بضحكة — مين حجته أقوى؟");
     });
   }
@@ -662,10 +807,10 @@
         secretCard("💬 " + r.tag + " — " + S.names[who],
           '<h2 class="cp-q" data-focus>' + esc(r.q) + "</h2>" +
           '<label class="cp-sr" for="cpWrite">إجابتك السرية</label>' +
-          '<textarea class="cp-write" id="cpWrite" maxlength="400" placeholder="اكتب إجابتك هنا… أو اتركها فاضية وقولها بصوت وقت الكشف"></textarea>' +
+          '<textarea class="cp-write" id="cpWrite" maxlength="400" autocomplete="off" spellcheck="false" placeholder="اكتب إجابتك هنا… أو اتركها فاضية وقولها بصوت وقت الكشف"></textarea>' +
           '<p class="cp-sub cp-count"><span id="cpCount">0</span>/400</p>' +
-          '<div class="cp-row"><button type="button" class="cp-btn" id="cpDone">خلصت، مرّر الجهاز</button>' +
-          '<button type="button" class="cp-btn ghost" id="cpVoice">🎙️ بقولها بصوت</button></div>');
+          '<div class="cp-row"><button type="button" class="cp-btn" id="cpDone" data-remote-never>خلصت، مرّر الجهاز</button>' +
+          '<button type="button" class="cp-btn ghost" id="cpVoice" data-remote-never>🎙️ بقولها بصوت</button></div>');
         var tok = screenSeq;
         var ta = document.getElementById("cpWrite"); ta.focus();
         ta.oninput = function () { document.getElementById("cpCount").textContent = ta.value.length; };
@@ -684,7 +829,11 @@
     ask(first);
   }
   function talkReveal(r, answers) {
-    S.secret = false;
+    /* انكشفت الإجابتان: الجولة انحسبت مثل كشف guess/either، فتخطي التقييم
+       بعد الكشف ما يخرجها من المقام ويرفع النسبة. التخطي قبل الكشف (أثناء
+       الكتابة) يبقى بلا عقوبة ويخرج من المقام. */
+    S.resolved = true;
+    S.secret = false; privacyScreen = false;
     var tok = newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">💬 ' + esc(r.tag) + "</span>" +
       '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><div class="cp-reveal">' +
@@ -703,7 +852,7 @@
 
   /* ---------- تحديات ---------- */
   function challengeCard(r) {
-    S.secret = false;
+    S.secret = false; privacyScreen = false;
     var tok = newScreen();
     app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">🎭 تحدي الثنائي</span>' +
       '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><div class="cp-timer" id="cpTimer" role="timer" aria-label="الوقت المتبقي بالثواني">' + r.secs + "</div>" +
@@ -714,34 +863,41 @@
       '<button type="button" class="cp-btn gold" id="cpDid">✅ سويناها!</button>' +
       '<button type="button" class="cp-btn ghost" id="cpSkip">تخطي</button></div></div>';
     focusHead();
-    var left = r.secs, el = document.getElementById("cpTimer");
+    /* مؤقت بموعد نهائي لا بعدّ تنازلي: إخفاء التبويب يخنق setInterval
+       فيمتد الوقت فعلياً؛ الموعد يجعل المتبقي زمناً حقيقياً مهما تأخر tick */
+    var remainMs = r.secs * 1000, deadline = 0, el = document.getElementById("cpTimer");
     var startBtn = document.getElementById("cpStart"), pauseBtn = document.getElementById("cpPause");
+    function leftSec() { return Math.max(0, Math.ceil((S.timer ? deadline - Date.now() : remainMs) / 1000)); }
     function paint() {
-      el.textContent = Math.max(0, left);
+      var left = leftSec();
+      el.textContent = left;
       el.classList.toggle("urgent", left <= 5 && left > 0);
     }
     function tick() {
-      left--; paint();
-      if (left <= 0) {
-        stopTimer(); el.textContent = "⏰ خلص الوقت!"; el.classList.remove("urgent");
+      paint();
+      if (deadline - Date.now() <= 0) {
+        remainMs = 0; stopTimer(); el.textContent = "⏰ خلص الوقت!"; el.classList.remove("urgent");
         pauseBtn.disabled = true; startBtn.disabled = false; startBtn.textContent = "↻ من جديد";
         announce("خلص وقت التحدي");
         try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
       }
     }
+    function run() { deadline = Date.now() + remainMs; stopTimer(); S.timer = setInterval(tick, 250); paint(); }
     startBtn.onclick = function () {
-      if (left <= 0) left = r.secs;
-      paint(); stopTimer(); S.timer = setInterval(tick, 1000);
-      startBtn.disabled = true; startBtn.textContent = "⏳ يمشي…"; pauseBtn.disabled = false;
+      if (remainMs <= 0) remainMs = r.secs * 1000;
+      run();
+      startBtn.disabled = true; startBtn.textContent = "⏳ يمشي…"; pauseBtn.disabled = false; pauseBtn.textContent = "⏸️ إيقاف";
     };
     pauseBtn.onclick = function () {
-      if (S.timer) { stopTimer(); pauseBtn.textContent = "▶️ كمّل"; }
-      else { S.timer = setInterval(tick, 1000); pauseBtn.textContent = "⏸️ إيقاف"; }
+      if (S.timer) { remainMs = Math.max(0, deadline - Date.now()); stopTimer(); paint(); pauseBtn.textContent = "▶️ كمّل"; }
+      else { run(); pauseBtn.textContent = "⏸️ إيقاف"; }
     };
-    document.getElementById("cpPlus").onclick = function () { left += 15; paint(); };
+    document.getElementById("cpPlus").onclick = function () {
+      remainMs += 15000; if (S.timer) deadline += 15000; paint();
+    };
     document.getElementById("cpDid").onclick = function () {
       if (!claim(tok)) return;
-      S.resolved = true; addHearts(1); S.pts[0] += 1; S.pts[1] += 1;
+      S.resolved = true; addHearts(1);
       if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("score", { source: "couples" });
       advance();
     };
@@ -750,36 +906,29 @@
 
   /* ---------- النهاية ---------- */
   function end() {
-    stopTimer(); S.secret = false;
+    stopTimer(); S.secret = false; privacyScreen = false;
     /* حدث انتهاء فعلي لمنظّم الجلسة (2.04): يُبث عند شاشة النهاية فقط،
        لا عند الخروج المبكر. Couples لا تحمّل majlis.js فتبث الرسالة الخام. */
     try { if (window.parent !== window) window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: "cp", at: Date.now() } } }, "*"); } catch (e) {}
     if (window.ALAAB_AUDIO) ALAAB_AUDIO.play("finish", { source: "couples" });
     var tok = newScreen();
-    var maxHearts = S.maxHearts;
-    var pct = maxHearts ? Math.round((S.hearts / maxHearts) * 100) : null; // كل الجولات اتخطّت: ما فيه نسبة أصلاً
-    var title = pct == null ? "🌙 سهرة خفيفة" :
-                pct >= 80 ? "💞 ثنائي على نفس الموجة" :
-                pct >= 55 ? "💗 قربكم يبان" :
-                pct >= 30 ? "🌤️ بداية حلوة لمعرفة أعمق" : "🌱 كل اختلاف سالفة تنتظركم";
-    var best = bestHearts();
-    if (pct != null && pct > best) { try { localStorage.setItem("couples_best", pct); } catch (e) {} best = pct; }
-    /* تخطي الكل: لا قلب ولا نسبة ولا «أعلى توافق» يُحتسب من جلسة بلا جولة محسوبة */
-    var heartsRow = pct == null ? "🌙" : "💗".repeat(Math.max(1, Math.min(10, Math.round(pct / 10))));
+    var maxHearts = S.maxHearts; // سقف قلوب الإكمال لهذه الجلسة
+    var played = maxHearts > 0;
+    var title = !played ? "🌙 سهرة خفيفة" : S.hearts >= maxHearts * 0.8 ? "💞 ثنائي على نفس الموجة" :
+                S.hearts >= maxHearts * 0.55 ? "💗 قربكم يبان" :
+                S.hearts >= maxHearts * 0.3 ? "🌤️ بداية حلوة لمعرفة أعمق" : "🌱 كل اختلاف سالفة تنتظركم";
+    var heartsRow = !played ? "🌙" : "💗".repeat(Math.max(1, Math.min(10, S.hearts)));
     var breakdown = Object.keys(S.stats).filter(function (k) { return S.stats[k].max > 0; }).map(function (k) {
-      return "<span>" + MODES[k].ic + " " + MODES[k].name + ": " + S.stats[k].hearts + "/" + S.stats[k].max + " 💗</span>";
+      return "<span>" + MODES[k].ic + " " + MODES[k].name + ": " + S.stats[k].hearts + " 💗</span>";
     }).join("");
     app.innerHTML =
       '<div class="cp-hero"><p class="cp-kicker">خلصت السهرة</p><h1 data-focus>' + esc(title) + "</h1></div>" +
       '<div class="cp-card cp-end"><div class="hearts" aria-hidden="true">' + heartsRow + "</div>" +
-      (pct == null
-        ? '<p class="cp-q">ما انلعبت جولة محسوبة الليلة — تخطيتوا الكل، فما فيه قلوب ولا نسبة توافق.</p>'
-        : '<p class="cp-q">توافقكم الليلة: ' + S.hearts + " قلب (" + pct + "٪)</p>") +
-      '<div class="cp-stats"><span>' + esc(S.names[0]) + ": " + S.pts[0] + " نقطة</span>" +
-      "<span>" + esc(S.names[1]) + ": " + S.pts[1] + " نقطة</span>" +
-      (pct == null ? "" : "<span>🏆 أعلى توافق: " + best + "٪</span>") + "</div>" +
+      (!played
+        ? '<p class="cp-q">ما انلعبت جولة محسوبة الليلة — تخطيتوا الكل، فما فيه قلوب.</p>'
+        : '<p class="cp-q">قلوبكم الليلة: ' + S.hearts + " قلب</p>") +
       (breakdown ? '<div class="cp-stats cp-breakdown">' + breakdown + "</div>" : "") +
-      '<p class="cp-sub">النقاط للضحك، والقلوب للذكرى. أهم نتيجة: السوالف اللي فتحتها اللعبة.</p>' +
+      '<p class="cp-sub">القلوب للذكرى، وأهم نتيجة: السوالف اللي فتحتها اللعبة.</p>' +
       '<div class="cp-row" style="justify-content:center">' +
       '<button type="button" class="cp-btn" id="cpAgain">🔁 العبوا مرة ثانية</button>' +
       '<button type="button" class="cp-btn gold" id="cpCopy">📋 انسخوا النتيجة</button>' +
@@ -790,8 +939,7 @@
     var mode = S.mode, len = S.rounds.length, names = S.names, level = S.level;
     var summary = "💞 ألعاب Couples — " + names[0] + " و" + names[1] + "\n" +
       MODES[mode].ic + " " + MODES[mode].name + " · " + LEVELS[level] + " · " + len + " جولة\n" +
-      title + " — توافق " + S.hearts + " قلب" + (pct == null ? "" : " (" + pct + "٪)") +
-      "\nالنقاط: " + names[0] + " " + S.pts[0] + " · " + names[1] + " " + S.pts[1];
+      title + " — قلوبنا " + S.hearts + " قلب";
     document.getElementById("cpAgain").onclick = function () {
       if (!claim(tok)) return;
       if (level === "bold") boldConsent(mode, len, names, function () { start(mode, len, names, "bold"); });

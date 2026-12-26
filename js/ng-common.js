@@ -22,35 +22,57 @@
   var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; }); }
 
-  /* تطبيع عربي للمقارنة: همزات، تاء مربوطة، ألف مقصورة، تشكيل، «ال» التعريف، ترقيم */
+  /* تطبيع عربي للمقارنة: همزات، تاء مربوطة، ألف مقصورة، تشكيل، «ال» التعريف، ترقيم.
+     حدود المعنى (6.5): الهمزة الأخيرة تُحذف من الطويل فقط (مساء=مسا، لكن ماء≠ما)،
+     و«ال» لا تُنزع من الله/الآن/التي/الذي (كانت الله=له والآن=ان)، والأرقام العربية
+     تتحول لا تُحذف (كانت سيارة١=سيارة٢)، وبدائل لهجية محسومة (شاهي=شاي، مويه=ماء). */
+  var NORM_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
+  var NORM_KEEP_AL = { "الله": 1, "الان": 1, "التي": 1, "الذي": 1, "اللذين": 1, "اللاتي": 1, "اللواتي": 1 };
   function norm(s) {
     s = String(s == null ? "" : s).trim().toLowerCase();
-    s = s.replace(/[\u064B-\u0652\u0640]/g, "");
+    s = s.replace(/[٠-٩]/g, function (d) { return AR_DIGITS.indexOf(d); })
+         .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+    s = s.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "");
     s = s.replace(/[إأآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-         .replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ء/g, "");
+         .replace(/ة/g, "ه").replace(/ى/g, "ي");
     s = s.replace(/[^\u0621-\u064Aa-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-    s = s.split(" ").map(function (w) { return w.length > 3 && w.indexOf("ال") === 0 ? w.slice(2) : w; }).join(" ");
-    return s;
+    if (!s) return s;
+    return s.split(" ").map(function (w) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      if (NORM_ALIAS[w]) return NORM_ALIAS[w];
+      return w.length > 3 && w.indexOf("ال") === 0 && !NORM_KEEP_AL[w] ? w.slice(2) : w;
+    }).join(" ");
   }
-  /* تقارب صرفي: تساوٍ بعد التطبيع، أو أحدهما بادئة للآخر بفرق قصير (بحر/بحري، قهوة/قهوتي) */
+  /* تقارب صرفي: تساوٍ بعد التطبيع، أو بادئة بلاحقة صرفية فقط (بحر/بحري، كتاب/كتابي)
+     لا أي حرفين (باب≠بابا، بحر≠بحرا) — اللاحقة من قائمة مغلقة */
   function nearWord(a, b) {
     a = norm(a); b = norm(b);
     if (!a || !b) return false;
     if (a === b) return true;
     var s = a.length <= b.length ? a : b, l = a.length <= b.length ? b : a;
-    return s.length >= 3 && l.indexOf(s) === 0 && l.length - s.length <= 2;
+    if (s.length < 3 || l.indexOf(s) !== 0) return false;
+    return ["ي", "تي", "ات", "ون", "ين", "ان", "ه", "ها", "هم", "نا", "ك", "كم", "كن"].indexOf(l.slice(s.length)) >= 0;
   }
 
-  /* بنك بلا تكرار عبر الجلسات: يُحفظ المستعمل في localStorage، ويتصفّر عند النفاد */
+  /* بنك بلا تكرار عبر الجلسات: يُحفظ المستعمل في localStorage. عند النفاد
+     لا يتصفّر الكل دفعة واحدة (كان يعيد عناصر لُعبت قبل جلستين): يبقى أحدث
+     ٢٠٪ محظورًا ويُفتح الباقي، فلا يتكرر القريب أبدًا (مسار متعة 2.08) */
   function deck(key, items, idOf) {
     var used = Store.get(key, []);
     if (!Array.isArray(used)) used = [];
+    function reopen() {
+      var keep = Math.min(used.length, Math.max(1, Math.floor(items.length / 5)));
+      used = keep ? used.slice(-keep) : [];
+      var p = items.filter(function (it) { return used.indexOf(idOf(it)) < 0; });
+      return p.length ? p : items.slice();
+    }
     var pool = items.filter(function (it) { return used.indexOf(idOf(it)) < 0; });
-    if (pool.length < Math.min(12, items.length)) { used = []; pool = items.slice(); }
+    if (pool.length < Math.min(12, items.length)) pool = reopen();
     var order = shuf(pool), at = 0;
     return {
       next: function () {
-        if (at >= order.length) { used = []; order = shuf(items); at = 0; }
+        if (at >= order.length) { order = shuf(reopen()); at = 0; }
         var it = order[at++];
         used.push(idOf(it)); Store.set(key, used.slice(-2000));
         return it;
@@ -254,7 +276,7 @@
       '<p class="ng-kicker">مرّروا الجهاز إلى</p>' +
       '<h2 class="ng-pass-name">' + esc(name) + "</h2>" +
       (sub ? '<p class="ng-sub">' + esc(sub) + "</p>" : "") +
-      '<button type="button" class="ng-btn big" data-a="pass-ok" data-remote-first>' + esc(btn || "أنا " + name + " — يلا") + "</button>" +
+      '<button type="button" class="ng-btn big" data-a="pass-ok" data-remote-first data-nav-first>' + esc(btn || "أنا " + name + " — يلا") + "</button>" +
       '<p class="ng-hint">الباقون: لا تطالعون الشاشة 🙈</p></section>';
   }
 
@@ -321,12 +343,23 @@
   /* استئناف طبيعي: تُحفظ حالة اللعبة الجارية، وبعد تحديث/انقطاع تُعرض
      «كمّلوا من وين وقفتوا» بدل ضياع الجلسة. */
   function saveState(key, state) { Store.set(key, state); }
-  function loadState(key) { var s = Store.get(key, null); return s && typeof s === "object" ? s : null; }
+  /* حالة محفوظة ناقصة/من إصدار أقدم لا تقتل الصفحة: مدقّق اللعبة يفحص
+     الشكل كاملاً، والفاسد يُمسح وترجع اللعبة لشاشتها الأولى (P2 موجة/رسم). */
+  function loadState(key, validate) {
+    var s = Store.get(key, null);
+    if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+    if (validate) {
+      var ok = false;
+      try { ok = !!validate(s); } catch (e) { ok = false; }
+      if (!ok) { clearState(key); return null; }
+    }
+    return s;
+  }
   function clearState(key) { try { localStorage.removeItem(key); } catch (e) {} }
   function resumeHTML(label) {
     return '<div class="ng-card" role="group" aria-label="استئناف لعبة محفوظة">' +
       '<p class="ng-sub" style="color:#17323a">⏸️ عندكم لعبة ما خلصت' + (label ? " — " + esc(label) : "") + "</p>" +
-      '<div class="ng-row"><button type="button" class="ng-btn big" data-a="resume" data-remote-first>▶ كمّلوا من وين وقفتوا</button>' +
+      '<div class="ng-row"><button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا من وين وقفتوا</button>' +
       '<button type="button" class="ng-btn ghost" data-a="discard">لعبة جديدة</button></div></div>';
   }
 
@@ -341,8 +374,10 @@
     saveState: saveState, loadState: loadState, clearState: clearState, resumeHTML: resumeHTML,
     setSound: function (on) { soundOn = !!on; },
     focusFirst: function (root) {
-      var el = root.querySelector("[data-remote-first]") || root.querySelector("input:not([type=hidden])") ||
-        root.querySelector("button:not([disabled])");
+      /* العلامتان بمنتقيين منفصلين: جمعهما داخل قوسين واحدين بمسافة منتقٍ
+         غير صالح يرمي بكل رندر، وحذف إحداهما يركّز على أول زر عادي بدل الأساسي */
+      var el = root.querySelector("[data-remote-first]") || root.querySelector("[data-nav-first]") ||
+        root.querySelector("input:not([type=hidden])") || root.querySelector("button:not([disabled])");
       if (el && window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) el.focus();
       else if (el && el.tagName === "BUTTON") el.focus();
     }

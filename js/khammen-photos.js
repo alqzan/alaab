@@ -21,13 +21,6 @@ window.KH_PHOTOS = {
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg"
  },
- "animals-46": {
-  "src": "img/kh/animals-46.jpg",
-  "title": "Monitor lizard swallows Uromastyx in Kuwait.jpg",
-  "author": "Mfalhajji",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Monitor_lizard_swallows_Uromastyx_in_Kuwait.jpg"
- },
  "saudi-9": {
   "src": "img/kh/saudi-9.jpg",
   "title": "Finjan Arabic coffee.jpg",
@@ -170,10 +163,10 @@ window.KH_PHOTOS = {
  },
  "saudi-59": {
   "src": "img/kh/saudi-59.jpg",
-  "title": "CARROM - PICHENOTTE GAME BOARD AND PLAYING PIECES.jpg",
-  "author": "David Victor Lagasse",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:CARROM_-_PICHENOTTE_GAME_BOARD_AND_PLAYING_PIECES.jpg"
+  "title": "Carromboard.JPG",
+  "author": "Akasher",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Carromboard.JPG"
  },
  "saudi-57": {
   "src": "img/kh/saudi-57.jpg",
@@ -202,20 +195,6 @@ window.KH_PHOTOS = {
   "author": "Matti Blume",
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Fried_liver,_Erfurt_(P1032731).jpg"
- },
- "saudi-67": {
-  "src": "img/kh/saudi-67.jpg",
-  "title": "Halva Icecream P1130769.JPG",
-  "author": "deror_avi",
-  "license": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Halva_Icecream_P1130769.JPG"
- },
- "saudi-76": {
-  "src": "img/kh/saudi-76.jpg",
-  "title": "Kaya toast with butter set, Ya Kun Kaya Toast, KLIA1, 2025 (01).jpg",
-  "author": "Bahnfrend",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kaya_toast_with_butter_set,_Ya_Kun_Kaya_Toast,_KLIA1,_2025_(01).jpg"
  },
  "saudi-75": {
   "src": "img/kh/saudi-75.jpg",
@@ -304,4 +283,7 @@ window.KH_PHOTOS = {
 };
 
 /* إعادة ربط صور خمّن 2026-12-24: مفاتيح saudi-* إلى معرّفات البنك الحالي */
-(function(){var map={"saudi-4":"folk-1","saudi-3":"hosp-2","saudi-1":"hosp-1","saudi-9":"hosp-3","saudi-6":"barr-1","saudi-5":"heritage-2","saudi-17":"barr-3","saudi-16":"ramadan-1","saudi-14":"hosp-6","saudi-12":"heritage-4","saudi-22":"folk-3","saudi-20":"heritage-8","saudi-18":"folk-2","saudi-28":"heritage-10","saudi-25":"hosp-13","saudi-23":"folk-4","saudi-36":"barr-5","saudi-42":"heritage-15","saudi-41":"daily-5","saudi-51":"folk-13","saudi-50":"folk-12","saudi-48":"folk-10","saudi-46":"daily-8","saudi-59":"games-2","saudi-57":"heritage-14","saudi-62":"daily-10","saudi-71":"games-3","saudi-68":"folk-19","saudi-67":"folk-18","saudi-76":"hosp-12","saudi-75":"food-48","saudi-74":"hosp-11","saudi-72":"barr-6","saudi-2":"heritage-1","saudi-8":"daily-1","saudi-33":"folk-8","saudi-61":"daily-9","saudi-38":"hosp-8"};Object.keys(map).forEach(function(old){if(window.KH_PHOTOS[old]&&!window.KH_PHOTOS[map[old]]){window.KH_PHOTOS[map[old]]=window.KH_PHOTOS[old];delete window.KH_PHOTOS[old]}});})();
+(function(){var map={"saudi-4":"folk-1","saudi-3":"hosp-2","saudi-1":"hosp-1","saudi-9":"hosp-3","saudi-6":"barr-1","saudi-5":"heritage-2","saudi-17":"barr-3","saudi-16":"ramadan-1","saudi-14":"hosp-6","saudi-12":"heritage-4","saudi-22":"folk-3","saudi-20":"heritage-8","saudi-18":"folk-2","saudi-28":"heritage-10","saudi-25":"hosp-13","saudi-23":"folk-4","saudi-36":"barr-5","saudi-42":"heritage-15","saudi-41":"daily-5","saudi-51":"folk-13","saudi-50":"folk-12","saudi-48":"folk-10","saudi-46":"daily-8","saudi-59":"games-2","saudi-57":"heritage-14","saudi-62":"daily-10","saudi-71":"games-3","saudi-68":"folk-19","saudi-75":"food-48","saudi-74":"hosp-11","saudi-72":"barr-6","saudi-2":"heritage-1","saudi-8":"daily-1","saudi-33":"folk-8","saudi-61":"daily-9","saudi-38":"hosp-8"};Object.keys(map).forEach(function(old){if(window.KH_PHOTOS[old]&&!window.KH_PHOTOS[map[old]]){window.KH_PHOTOS[map[old]]=window.KH_PHOTOS[old];delete window.KH_PHOTOS[old]}});})();
+
+
+/* 2026-12-25: حُذفت من المصدر سجلات/صور animals-46 وsaudi-67 وsaudi-76 المستبعدة بصريًا (كانت تُحذف بفلاتر لاحقة) — الحيّ 40. */

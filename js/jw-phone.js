@@ -24,7 +24,7 @@
   var pid = me.pids[code] || (me.pids[code] = window.WshNet.newPid("p"));
   saveMe();
 
-  var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false;
+  var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false, full = false;
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment QR
   try { var rk0 = sessionStorage.getItem("jw_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {} // مفتاح مدوَّر بعد طرد: ينجو من تحديث الصفحة
   var endsAt = 0, t0 = 0, lastKey = "", lastSig = "";
@@ -46,6 +46,7 @@
   function onMsg(m) {
     if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; try { sessionStorage.setItem("jw_roomkey_" + code, m.key); } catch (e) {} if (net && net.close) net.close(); joinNet(); return; }
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
+    if (m.t === "full") { full = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;
     verCheck(m.ver);
@@ -58,6 +59,7 @@
       if (m.g === "hl" && m.phase === "play" && m.p && m.p.f) beep(m.p.f.me && m.p.f.me.pts > 0 ? "win" : m.p.f.me && m.p.f.me.pts < 0 ? "lose" : "tick"); else if (m.phase === "play") beep("start"); else if (m.phase === "reveal") beep(m.p && m.p.pts > 0 ? "win" : m.p && m.p.pts < 0 ? "lose" : "tick"); else if (m.phase === "board") beep("board"); else if (m.phase === "final") beep("win");
     }
     V = m; endsAt = m.paused ? 0 : Date.now() + (m.left || 0); status = "online";
+    lockEndsAt = m.p && m.p.lock ? Date.now() + m.p.lock : 0;
     paint();
   }
   var tstat = "connecting", startedAt = Date.now();
@@ -147,7 +149,7 @@
     if (ph === "lobby") return '<div class="msg big">أنت داخل! 🎉<br><small>' + (V.solo ? "🙋 كل واحد يلعب لحاله" : "فريقك: " + V.me.ticon + " " + esc(V.me.tname) + (lead ? " — وأنت القائد 👑" : "")) + "</small></div>" + (V.solo ? "" : mates()) + '<p class="hint2">انتظروا المقدّم يبدأ الجولات</p>';
     if (ph === "intro") return '<div class="msg"><span class="pbig">' + V.gicon + "</span><br>" + esc(V.gname) + '<br><small>اللعبة ' + (V.gi + 1) + " من " + V.gN + "</small></div>" +
       '<ol class="phow">' + (V.how || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" +
-      (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد: تشاوروا وأنت ترسل جواب الفريق" : "👑 " + esc(leadName()) + " يرسل جواب فريقكم — وأنت ترسل له اقتراحات") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
+      (V.gmode === "lead" ? '<p class="pnote">' + (lead ? "👑 أنت القائد هالجولة: اسمع اقتراحات فريقك ثم اعتمد جوابهم" : "👑 " + esc(leadName()) + " يعتمد جواب فريقكم — وأنت ترسل له اقتراحاتك") + "</p>" : V.gmode === "all" ? '<p class="pnote">👥 كل واحد يجاوب من جواله</p>' : "") + pickDrawer();
     if (ph === "ready") return '<div class="msg big">استعدوا… 🥁<br><small>' + V.gicon + " " + esc(V.gname) + " · الجولة " + (V.ri + 1) + "</small></div>" + pickDrawer();
     if (ph === "play") return play(p, lead);
     if (ph === "rate") {
@@ -160,7 +162,9 @@
     if (ph === "reveal") return '<div class="msg big' + (p.pts > 0 ? " ok" : "") + '">' + (p.pts > 0 ? "+" + p.pts + (V.solo ? " لك 🎉" : " لفريقك 🎉") : p.pts < 0 ? p.pts + " 😬" : "ما فيه نقاط هالمرة 😅") + "<br><small>" + esc(p.line || "") + "</small>" + (p.mine != null ? '<br><small>نقاطك أنت: ' + p.mine + "</small>" : "") + "</div>";
     if (ph === "board" || ph === "final") {
       var b = V.board || [], top = Math.max(1, b[0] ? (V.duel ? b[0].gw : b[0].score) : 1);
-      var head = ph === "final" ? (V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? (V.solo ? "🏆 " + gw(V.me.name, "فزت", "فزتي") + "!" : "🏆 فاز فريقكم!") : (function (wn) { return "🏆 " + esc(wn) + " " + gw(wn, "فاز", "فازت", "فازوا", "فازن") + "!"; })((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
+      var head = ph === "final" ? (V.end === "none" ? '<div class="msg big">🏁 لا فائز<br><small>' + (V.counted ? "صفر للكل" : "ما انحسبت جولة") + "</small></div>"
+        : V.end === "shared" ? '<div class="msg big ok">🤝 فوز مشترك: ' + esc(b.filter(function (r) { return (V.duel ? r.gw : r.score) === (V.duel ? b[0].gw : b[0].score); }).map(function (r) { return r.name; }).join(" و ")) + "</div>"
+        : V.tied ? '<div class="msg big">⚔️ تعادل!<br><small>المقدّم يحسمها</small></div>' : '<div class="msg big ok">' + (V.win === V.me.team ? (V.solo ? "🏆 " + gw(V.me.name, "فزت", "فزتي") + "!" : "🏆 فاز فريقكم!") : (function (wn) { return "🏆 " + esc(wn) + " " + gw(wn, "فاز", "فازت", "فازوا", "فازن") + "!"; })((b.filter(function (x) { return x.i === V.win; })[0] || {}).name || "")) + "</div>") : '<p class="label">📊 الترتيب</p>';
       return head + '<div class="pboard">' + b.map(function (r, i) { return '<div class="prow' + (r.i === V.me.team ? " me2" : "") + '" style="--c:' + r.color + ";--w:" + (Math.max(0, V.duel ? r.gw : r.score) / top * 100).toFixed(1) + '%"><span class="rk">' + (i + 1) + '</span><span class="nm">' + (r.av && r.av.charAt(0) === "@" ? AV(r.av) : r.icon) + " " + esc(r.name) + '</span><span class="track"><span class="fill"></span></span><span class="sc">' + (V.duel ? (r.gw || 0) + " 🏆" : r.score) + "</span><span></span></div>"; }).join("") + "</div>" + (V.duel ? '<p class="pnote">⚔️ مواجهة: كل لعبة نقطة للأحسن فيها</p>' : "") + finTable(b);
     }
     return '<div class="msg">…</div>';
@@ -172,9 +176,19 @@
       V.gt.map(function (g) { var best = Math.max.apply(null, b.map(function (r) { return g.o[r.i] || 0; })); return "<tr><td>" + esc(g.n) + "</td>" + b.map(function (r) { var x = g.o[r.i] || 0; return '<td class="' + (r.i === V.me.team ? "me " : "") + (x === best && x > 0 ? "b" : "") + '">' + x + "</td>"; }).join("") + "</tr>"; }).join("") +
       '<tr class="tot"><td>المجموع</td>' + b.map(function (r) { return '<td class="' + (r.i === V.me.team ? "me" : "") + '">' + r.score + "</td>"; }).join("") + "</tr></tbody></table></div>";
   }
-  function sugList(p) {
+  function sugList(p, lead) {
     if (!p.sug || !p.sug.length) return '<p class="hint2">💡 اقتراحات فريقك تطلع هنا</p>';
-    return '<p class="label">💡 اقتراحات فريقك (اضغط وحدة تعبّيها)</p><div class="psug">' + p.sug.map(function (s, i) { return '<button class="pchip done" data-p="usesug" data-i="' + i + '">' + esc(s.n) + ": <b>" + esc(fmtVal(s.v)) + "</b></button>"; }).join("") + "</div>";
+    return '<p class="label">💡 اقتراحات فريقك' + (lead ? " (اضغط وحدة تعبّيها ثم اعتمد)" : "") + '</p><div class="psug">' + p.sug.map(function (s, i) {
+      var inner = esc(s.n) + (s.mine ? " (أنت)" : "") + ": <b>" + esc(fmtVal(s.v)) + "</b>";
+      return lead ? '<button class="pchip done" data-p="usesug" data-i="' + i + '">' + inner + "</button>"
+                  : '<span class="pchip' + (s.mine ? " done" : "") + '">' + inner + "</span>";
+    }).join("") + "</div>";
+  }
+  function stageBar(p, lead) { // ① اقتراحات ② اعتماد القائد
+    if (V.solo) return "";
+    var locked = p.lock > 0, n = (p.sug || []).length, of = p.sugOf || 0;
+    return '<div class="pstage" role="status"><span class="' + (locked ? "on" : "") + '">① اقتراحات ' + n + "/" + of + '</span>' +
+      '<span class="' + (locked ? "" : "on") + '">② ' + (lead ? "اعتمادك 👑" : "اعتماد " + esc(leadName()) + " 👑") + "</span></div>";
   }
   function fmtVal(v) { if (v && typeof v === "object") return "📍 " + v.lat.toFixed(1) + "، " + v.lon.toFixed(1); return typeof v === "number" ? U.fmtNum(v) : String(v == null ? "" : v); }
   /* (1.48) صورة «وش سنة الصورة؟» بجوال اللاعب (نفس صورة التلفزيون) — لو ما انفتحت تختفي والتلفزيون يعرضها */
@@ -185,8 +199,9 @@
       return yrPhoto(p) + '<p class="pq sm">🗓️ في أي سنة التُقطت الصورة؟' + (p.grp ? "<br><small>اتفقوا على سنة وحدة</small>" : "") + '</p>' +
         '<div class="pyv" dir="ltr"><button class="btn" data-p="yrstep" data-v="-10">−10</button><button class="btn" data-p="yrstep" data-v="-1">−1</button><b id="pyn">' + yv + '</b><button class="btn" data-p="yrstep" data-v="1">+1</button><button class="btn" data-p="yrstep" data-v="10">+10</button></div>' +
         '<input id="pyr" class="pyr" type="range" dir="ltr" min="' + p.lo + '" max="' + p.hi + '" step="1" value="' + yv + '" aria-label="السنة"><p class="jw-ylim" dir="ltr"><span>' + p.lo + "</span><span>" + p.hi + "</span></p>" +
+        ((p.opts && p.opts.length) ? '<div class="pyopts" dir="ltr" role="group" aria-label="خيارات سنوات قريبة"><span class="pyopts-t">خيارات قريبة:</span>' + p.opts.map(function (o) { return '<button class="btn pyopt' + (o === yv ? " on" : "") + '" data-p="yropt" data-v="' + o + '" aria-pressed="' + (o === yv) + '">' + o + "</button>"; }).join("") + "</div>" : "") +
         '<button class="btn go big" data-p="yrok">✅ أكّد ' + yv + "</button>"; }
-    if (g === "year" && p.yw) return yrPhoto(p) + (p.done ? '<div class="msg big">✅ وصلت إجابتكم<br><small>انتظروا الباقين — السنة تنكشف على التلفزيون</small></div>' : '<div class="msg big">👀 شوفوا الصورة<br><small>' + (p.lo && p.hi ? 'السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>');
+    if (g === "year" && p.yw) return yrPhoto(p) + (p.done ? '<div class="msg big">✅ وصلت إجابتكم<br><small>انتظروا الباقين — السنة تنكشف على التلفزيون</small></div>' : p.leadName ? '<div class="msg big">👀 شوفوا الصورة وتشاوروا<br><small>👑 الاعتماد عند القائد ' + esc(p.leadName) + (p.lo && p.hi ? ' — السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>' : '<div class="msg big">👀 شوفوا الصورة<br><small>' + (p.lo && p.hi ? 'السنة بين ' + p.lo + ' و' + p.hi : '') + '</small></div>');
     if (p.tv || V.gmode === "tv") return '<div class="msg big">📺 شوفوا التلفزيون<br><small>' + esc(V.gname || "") + " تنلعب بالدور على الشاشة بالريموت</small></div>";
     if (window.FD_UI && FD_UI.sync) FD_UI.sync(V.key);
     if (window.WH_UI && WH_UI.K[g]) return WH_UI.phone(V, p, { esc: esc, pin: !!myPin, pinAt: myPin, q: draft.fdq || "", m: draft.fdm || "list" });
@@ -247,15 +262,20 @@
     if (g === "pin") input = '<div class="pmap" id="pmap" data-mj-nozoom></div><div class="row pmapb"><button class="btn sm" data-p="zin" aria-label="تقريب">＋</button><button class="btn sm" data-p="zout" aria-label="تبعيد">－</button><button class="btn sm" data-p="zreset" aria-label="رجوع للخريطة كاملة">⟲</button></div>' +
       '<p class="hint2">' + (myPin ? "📍 الدبوس جاهز — " : "اضغط على الخريطة تحط الدبوس · ") + "اسحب بإصبع وقرّب بإصبعين</p>";
     else input = '<input id="pv" ' + (g === "snap" ? 'maxlength="40" placeholder="اكتب الجواب"' : 'inputmode="decimal" maxlength="14" dir="ltr" placeholder="' + (g === "price" ? "مثلاً 2500" : "اكتب رقم") + '"') + ' value="' + esc(draft.v) + '" aria-label="الجواب">' + (g !== "snap" ? '<p class="hint2" id="pvf">' + (draft.v && isFinite(U.parseNum(draft.v)) ? "= " + U.fmtNum(U.parseNum(draft.v)) + (g === "price" ? " ريال" : "") : "") + "</p>" : "");
-    var dis = g === "pin" ? !myPin : !draft.v;
-    if (lead) return top + input + '<button class="btn go big" data-p="send"' + (dis ? " disabled" : "") + ">" + (V.solo ? "✅ أرسل جوابك" : "👑 أرسل جواب الفريق") + "</button>" + (V.solo ? "" : sugList(p));
-    return top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" + (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b></p>" : '<p class="hint2">👑 ' + esc(leadName()) + " هو اللي يرسل جواب الفريق</p>");
+    var dis = g === "pin" ? !myPin : !draft.v, locked = !V.solo && p.lock > 0;
+    if (lead) return stageBar(p, true) + top + input +
+      '<button class="btn go big" data-p="send"' + (dis || locked ? " disabled" : "") + ">" +
+      (V.solo ? "✅ أرسل جوابك" : locked ? "⏳ اسمعوا الاقتراحات أولاً… (" + Math.ceil(p.lock / 1000) + ")" : "👑 اعتمد وأرسل جواب الفريق") + "</button>" +
+      (V.solo ? "" : sugList(p, true));
+    return stageBar(p, false) + top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" +
+      (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b> — تقدر تعدّله قبل الاعتماد</p>" : '<p class="hint2">👑 ' + esc(leadName()) + " يعتمد جواب الفريق بعد الاقتراحات</p>") + sugList(p, false);
   }
-  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, status, kicked, joined, verBad]); }
+  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, V && V.end, V && V.counted, status, kicked, joined, verBad]); }
   function paint(force) {
     var app = $("#app"); if (!app) return;
     if (!code) { app.innerHTML = '<section class="pjoin"><h1 class="title sm"><em>لمّة</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
     if (kicked) { app.innerHTML = '<div class="msg big">انشلت من الغرفة 👋<br><small>اسأل المقدّم يرجعك</small></div>'; return; }
+    if (full) { app.innerHTML = '<div class="msg big">الغرفة ممتلئة 🙏<br><small>اكتمل عدد اللاعبين — جرّب بعد ما يطلع أحد</small></div>'; return; }
     if (!joined) { if (!force && app.querySelector("#jf")) return; app.innerHTML = vJoin(); return; }
     if (!V) { app.innerHTML = '<div class="msg big">جاري الاتصال… 📡</div>' + netLine(); return; }
     var sig = sigOf();
@@ -272,7 +292,9 @@
     if (window.HL_UI) HL_UI.count();
   }
   var tickSec = 0;
+  var lockEndsAt = 0;
   function tickTimer() {
+    if (lockEndsAt && Date.now() >= lockEndsAt) { lockEndsAt = 0; lastSig = ""; paint(true); } // انفتح الاعتماد
     if (window.HL_UI) HL_UI.tick(V);
     var el = $("#pt"); if (!el || !V || !V.total) return;
     var left = V.paused ? V.left : Math.max(0, endsAt - Date.now());
@@ -370,6 +392,7 @@
       draft.ord = o; buzz(); paint(true); return;
     }
     if (a === "yrstep") { var yp = V.p || {}, y0 = draft.yr != null ? draft.yr : yp.val; draft.yr = Math.max(yp.lo, Math.min(yp.hi, (+y0 || 0) + (+b.getAttribute("data-v")))); lastSig = ""; paint(true); return; }
+    if (a === "yropt") { var yo = V.p || {}, ov = +b.getAttribute("data-v"); if (ov >= yo.lo && ov <= yo.hi) { draft.yr = ov; lastSig = ""; paint(true); } return; }
     if (a === "yrok") { var yq = V.p || {}, y1 = draft.yr != null ? draft.yr : yq.val; send({ t: "yr", v: y1 }); b.disabled = true; buzz(); return; }
     if (a === "ordsend") { if ((draft.ord || []).length !== ((V.p || {}).cards || []).length) return; send({ t: "ans", v: draft.ord, ms: ms }); b.disabled = true; buzz(); return; }
     if (a === "whsend") { if (!myPin) return; send({ t: "ans", v: myPin, ms: ms }); b.disabled = true; buzz(); return; }

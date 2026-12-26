@@ -1,0 +1,112 @@
+/* «السوق الأسود» (bm) — طبقة خاصة باللعبة فوق newgames/commerce/alaab-theme.
+   تُحمَّل أخيرًا في souq.html فقط، وكلها مسبوقة بـ body.g-bm فلا تمس ألعابًا أخرى.
+   ألوان من DESIGN.md حصرًا: ليل #0b2a32/#123c46، فيروزي #177e89/#0b6e63،
+   مرجاني #ff6b4a/#c22e1c، ذهبي #f2b33d/#92400e، كريمي #fff6e9، حبر #17323a،
+   باهت #4c6268، وردي داكن #b83a5c، أزرق داكن #1d4ed8، برتقالي داكن #c2410c. */
+
+/* إصلاح الفيض الأفقي (كان عند 390px: بطاقة الإعداد 645px منزاحة -244px،
+   وبطاقة السوق 413px): صفحات ng بلا box-sizing عام، فعرض 100% + الحشوة
+   يفيض، وأعمدة الشبكة الضمنية تتمدد لأوسع محتوى. هنا فقط للسوق الأسود. */
+body.g-bm *,body.g-bm *::before,body.g-bm *::after{box-sizing:border-box}
+body.g-bm .ng-wrap{grid-template-columns:minmax(0,1fr)}
+body.g-bm .ng-screen{grid-template-columns:minmax(0,1fr);min-width:0}
+body.g-bm .ng-card{grid-template-columns:minmax(0,1fr);min-width:0}
+body.g-bm .ng-field,body.g-bm .ng-names,body.g-bm .ng-form{min-width:0;max-width:100%}
+body.g-bm .ng-name-row{min-width:0}
+body.g-bm .ng-input,body.g-bm .ng-select{min-width:0;max-width:100%}
+body.g-bm .ng-sub,body.g-bm .ng-hint,body.g-bm .ng-kicker{overflow-wrap:anywhere}
+body.g-bm .ng-btn{max-width:100%;overflow-wrap:anywhere}
+body.g-bm .ng-btn.small{min-height:44px}
+body.g-bm .ng-goods{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));min-width:0}
+body.g-bm .ng-stand{min-width:0}
+body.g-bm .ng-stand li{min-width:0;flex-wrap:wrap}
+body.g-bm .ng-badge{overflow-wrap:anywhere}
+
+/* تباين: .ng-hint لونها فاتح للخلفية الليلية، وداخل البطاقة الكريمية كانت
+   محافظ التجار وسجل الصفقات شبه غير مقروءة — داخل البطاقة باهت DESIGN. */
+body.g-bm .ng-card .ng-hint{color:#4c6268}
+body.g-bm .ng-card .ng-err:empty{min-height:0}
+
+/* هوية اللعبة: هلال وميزان سوق ليلي (SVG أصلي في souq.js بدل إيموجي مهيمن) */
+body.g-bm .bm-hero{width:clamp(96px,16vh,150px);height:auto;display:block}
+body.g-bm .ng-title .acc{color:#f2b33d}
+
+/* بطاقة البضاعة: صفوف واضحة (كان الوصف والسعر يلتصقان في سطر واحد
+   «من البحر سعر السوق» والأرقام تنفصل عن وحدتها) */
+body.g-bm .ng-good{grid-template-columns:minmax(0,1fr);align-content:start;min-width:0}
+body.g-bm .ng-good h3{overflow-wrap:anywhere}
+body.g-bm .ng-good .desc{display:block;line-height:1.6;overflow-wrap:anywhere}
+body.g-bm .bm-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;
+  border-top:2px dashed #c8e2e0;padding-top:8px;font-weight:900;color:#0b6e63}
+body.g-bm .bm-price .bm-num{font-size:clamp(24px,3.4vh,32px);line-height:1.1}
+body.g-bm .bm-bank{display:block;font-weight:800;color:#17323a;line-height:1.7}
+body.g-bm .bm-bank b{color:#92400e}
+body.g-bm .bm-stock{display:block;font-weight:700;color:#4c6268}
+body.g-bm .bm-delta{font-weight:900}
+body.g-bm .bm-delta.up{color:#0b6e63}
+body.g-bm .bm-delta.down{color:#c22e1c}
+/* شارة الفئة بلون ثابت المعنى لكل فئة (من لوحة DESIGN، نص داكن على فاتح) */
+body.g-bm .ng-good .cat{justify-self:start}
+body.g-bm .bm-cat-food{background:#fff1c2;color:#92400e}
+body.g-bm .bm-cat-craft{background:#dceeed;color:#0b6e63}
+body.g-bm .bm-cat-perfume{background:#ffe4ec;color:#b83a5c}
+body.g-bm .bm-cat-treasure{background:#e0e7ff;color:#1d4ed8}
+body.g-bm .bm-cat-animals{background:#ffe8d9;color:#c2410c}
+body.g-bm .bm-cat-custom{background:#dceeed;color:#17323a}
+
+/* السر: ليل DESIGN بدل البني خارج اللوحة، وصفوف منفصلة لا سطر ملتصق */
+body.g-bm .ng-secret{background:#0b2a32;color:#fff6e9;grid-template-columns:minmax(0,1fr);
+  text-align:center;min-width:0}
+body.g-bm .ng-secret .bm-secret-row{display:block;overflow-wrap:anywhere}
+body.g-bm .ng-secret .bm-secret-demand{font-size:1.12em}
+
+/* محافظ التجار: بطاقات صغيرة بدل سطر باهت واحد طويل */
+body.g-bm .bm-wallets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:8px;width:100%;text-align:start}
+body.g-bm .bm-wallet{background:#dceeed;border-radius:14px;padding:8px 12px;min-width:0}
+body.g-bm .bm-wallet b{display:block;color:#17323a;overflow-wrap:anywhere}
+body.g-bm .bm-wallet span{color:#4c6268;font-weight:700;overflow-wrap:anywhere}
+body.g-bm .bm-log{width:100%;text-align:start}
+
+/* نموذج الصفقة على الجوال: الحقول بعرض كامل وأهداف لمس ≥44 */
+body.g-bm .ng-form label{min-width:0}
+body.g-bm .ng-select{width:100%}
+body.g-bm .ng-form .ng-input{width:100%}
+
+/* شاشات كبيرة: تتسع الحاويات بدل الانكماش بالمنتصف (DESIGN ≥1600) */
+@media (min-width:1600px){
+  body.g-bm .ng-wrap{max-width:1400px}
+  body.g-bm .ng-card{width:min(860px,100%)}
+  body.g-bm .ng-card.wide{width:min(1120px,100%)}
+  body.g-bm .ng-goods{width:min(1180px,100%)}
+  body.g-bm .ng-stand{width:min(760px,100%)}
+}
+@media (max-width:640px){
+  body.g-bm .ng-wrap{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+  body.g-bm .ng-good{padding:14px}
+  body.g-bm .ng-score-pill{font-size:14px;padding:.3em .7em;white-space:nowrap}
+}
+
+body.g-bm .ng-scorebar{flex-wrap:wrap;max-width:100%}
+body.g-bm .ng-score-pill{max-width:100%;overflow-wrap:anywhere;text-align:center}
+
+/* visual-final group-d: شرائح/أزرار صغيرة 43px، بلا انتقال شاشة إطلاقًا،
+   ورئيسية TV طويلة (1307px) وزرها تحت الطية */
+body.g-bm .ng-chip,body.g-bm .ng-btn.small{min-height:48px!important}
+@keyframes bm-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.g-bm .ng-screen{animation:bm-screen-in .26s ease-out backwards}
+body.g-bm .ng-btn{transition:transform .12s ease,background .16s ease}
+body.g-bm .ng-btn:active{transform:scale(.97)}
+@media (min-width:1100px){
+  body.g-bm .ng-wrap{max-width:1400px}
+  body.g-bm .ng-home{grid-template-columns:minmax(320px,1fr) minmax(520px,720px);
+    grid-template-areas:"hero card" "title card" "sub card" "warn card" "hint card";
+    align-items:center;column-gap:clamp(28px,4vw,64px);text-align:start;justify-items:stretch}
+  body.g-bm .ng-home .bm-hero{grid-area:hero;justify-self:center}
+  body.g-bm .ng-home .ng-title{grid-area:title}
+  body.g-bm .ng-home .ng-sub{grid-area:sub}
+  body.g-bm .ng-home .bm-warn{grid-area:warn}
+  body.g-bm .ng-home .ng-card{grid-area:card;width:100%}
+  body.g-bm .ng-home .ng-hint:last-child{grid-area:hint}
+}
+@media (prefers-reduced-motion:reduce){body.g-bm .ng-screen{animation:none}body.g-bm .ng-btn{transition:none}}

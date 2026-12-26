@@ -1,9 +1,9 @@
 /* «كود نيمز» — فوق تنسيق حروف وألوف (css/hurouf.css): نفس الصفحة البنفسجية واللوحات البيضاء والحدود السوداء. */
-body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
+body.g-cn { --r: #c22e1c; --b: #1d4ed8; --sand: #e9d8a6; }
 .cn-pls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cn-pl { display: flex; align-items: center; gap: 6px; }
 .cn-pl input, .cn-tm input { flex: 1; min-width: 0; border: var(--line); border-radius: 14px; padding: .25em .6em; background: #fff; font-weight:900; width: 100%; }
-.cn-dot { width: 40px; height: 40px; flex: none; border: var(--line); border-radius: 50%; background: #fff; font-size: 18px; padding: 0; }
+.cn-dot { width: 44px; height: 44px; flex: none; border: var(--line); border-radius: 50%; background: #fff; font-size: 18px; padding: 0; }
 .cn-dot:disabled { opacity: .6; cursor: default; }
 .cn-tm { display: grid; gap: 6px; border: var(--line); border-radius: 18px; padding: 8px 10px; background: #fff; position: relative; overflow: hidden; margin-bottom: 8px; }
 .cn-tm .tbar { height: 8px; border-radius: 99px; background: var(--r); border: 2px solid var(--ink); }
@@ -106,20 +106,20 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
 @media (max-width: 900px) {
   .cn-top { grid-template-columns: 1fr 1fr; padding-top: 52px; }
   .cn-mid { grid-column: 1 / -1; order: -1; }
-  .cn-card { font-size: clamp(11px, 3vw, 22px); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); }
+  .cn-card { font-size: clamp(13px, 3.6vw, 22px); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); }
   .cn-board { min-height: 300px; }
   .cn-pls { grid-template-columns: 1fr; }
   #app > .screen.cn-game { flex: 1; min-height: 0; }
   .cn-team { grid-template-columns: 1fr auto; padding: .15em .6em; border-top-width: 7px; }
   .cn-left { font-size: 30px; } .cn-team small { font-size: .75em; }
   .cn-mid { padding: .2em .5em; } .cn-turn { font-size: 18px; } .cn-clue { font-size: 26px; } .cn-sub { font-size: .8em; }
-  .cn-tools .btn { min-height: 34px; padding: .05em .9em; font-size: 1em; } .cn-tools .tx { display: none; }
+  .cn-tools .btn { min-height: 44px; padding: .05em .9em; font-size: 1em; } .cn-tools .tx { display: none; }
   .cn-top { padding-top: 46px; } .cn-game:not([data-phase="over"]) .cn-turn { display: none; }
   .cn-ctl { min-height: 40px; }
   .cn-clueform { padding: 6px 8px; gap: 6px; } .cn-clueform > b { display: none; }
   .cn-clueform input { order: 1; flex: 1 1 55%; min-width: 0; font-size: 1em; } .cn-clueform > .btn { order: 2; flex: none; min-height: 40px; padding-inline: .8em; }
   .cn-clueform .chips { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
-  .cn-clueform .chip { min-width: 0; min-height: 34px; padding: 0; font-size: .95em; }
+  .cn-clueform .chip { min-width: 0; min-height: 44px; padding: 0; font-size: .95em; }
 }
 @media (max-width: 900px), (max-height: 700px) {
   .cn-game[data-phase="over"] { overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -138,7 +138,7 @@ body.g-cn { --r: #ef4444; --b: #3b82f6; --sand: #e9d8a6; }
   .cn-game .cn-mid { grid-column: 1 / -1; }
   .cn-game .cn-board { height: calc(100vh - 34px); }
   .cn-game[data-phase="over"] .cn-board { height: calc(100vh - 34px); }
-  .cn-tools .btn { min-height: 30px; }
+  .cn-tools .btn { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .cn-card.rev.just, .cn-card.sel, .cn-banner span, .cn-trophy, .cn-conf { animation: none !important; } .cn-banner { display: none; } }
 
@@ -169,3 +169,12 @@ html[data-mode="dark"] :is(.cn-hc, .cn-lcol) { background-color: var(--dk-card, 
 .setup.tabbed .cn-pls { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr)); }
 .setup.tabbed .cn-tm { margin-bottom: 0; }
 @media (max-width: 600px) { .setup.tabbed .cn-pls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setup.tabbed .cn-tm > .note.mem { display: none; } .setup.tabbed .cn-tm { padding: 6px 8px; gap: 4px; } }
+
+/* ===== visual-final/group-b: لعب فعلي 390/1920 ===== */
+/* ملخص الإعداد أسفل الشاشة كان حبرًا فوق فيروزي (تباين ضعيف) */
+.setup-foot .summary { color: #fff6e9; text-shadow: 0 1px 8px rgba(11,42,50,.55); font-weight: 900; }
+@media (min-width: 1600px) {
+  .cn-tools .btn, .cn-ctl .btn { min-height: 56px; font-size: 20px; padding-inline: 1.2em; }
+  .cn-box.wide { max-width: min(92vw, 1400px); }
+  .cn-kmap .cn-km { font-size: 26px; }
+}

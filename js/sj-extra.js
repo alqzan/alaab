@@ -80,14 +80,14 @@
       if (!roomKey) roomKey = Net.storedKey("sj_roomkey_v1"); // E2EE: مشترك مع النسخة القديمة، في fragment QR فقط
       net = Net.host(room, { key: roomKey, onMsg: onPhone, onStatus: function (s) { st = s; netPaint(); },
         onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — يمسح QR الحالي."; netPaint(); },
-        onConflict: function () { room = newCode(); X.put(X.K.room, room); roomKey = Net.storedKey("sj_roomkey_v1", true); roster = {}; try { net.close(); } catch (e) {} net = null; startNet(); if (X.modal() === "qr") X.modal("qr"); } });
+        onConflict: function () { if (Object.keys(roster).length) return; room = newCode(); X.put(X.K.room, room); roomKey = Net.storedKey("sj_roomkey_v1", true); roster = {}; try { net.close(); } catch (e) {} net = null; startNet(); if (X.modal() === "qr") X.modal("qr"); } });
     }
     function url() {
       var q = new URLSearchParams(location.search), b = location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split("?")[0].split("#")[0];
       return Net.withHs(Net.invite(b + "?room=" + room + "&v=2" + (q.get("local") ? "&local=1" : ""), roomKey), Net.presenterSecret("sj_presenter_v1"));
     }
     if (Net && Net.identityReady) Net.identityReady.then(function () { if (X.modal() === "qr") X.modal("qr"); }); // QR يحمل بصمة المضيف متى جهزت الهوية
-    function qr(t) { try { var q = window.qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 4, scalable: true }); } catch (e) { return ""; } }
+    function qr(t) { try { var q = window.qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }); } catch (e) { return ""; } }
     function send(pid, m) { try { net.send(pid, m); } catch (e) {} }
     function push() { if (net && count()) { var v = X.state(); Object.keys(roster).forEach(function (p) { send(p, v); }); } }
     function onPhone(pid, m) {

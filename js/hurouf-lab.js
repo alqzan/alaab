@@ -447,7 +447,7 @@
   /* ---------- الأحداث ---------- */
   function collectNames() {
     [].forEach.call(document.querySelectorAll("[data-n]"), function (inp) { cfg.names[+inp.getAttribute("data-n")] = inp.value.trim().slice(0, 18) || DEFN[+inp.getAttribute("data-n")]; });
-    var h = hs(), tm = (h.teams && h.teams.length >= 2) ? h.teams.slice() : [{ name: DEFN[0], color: "#3B82F6", players: 2 }, { name: DEFN[1], color: "#F97316", players: 2 }];
+    var h = hs(), tm = (h.teams && h.teams.length >= 2) ? h.teams.slice() : [{ name: DEFN[0], color: "#1D4ED8", players: 2 }, { name: DEFN[1], color: "#C2410C", players: 2 }];
     tm[0] = Object.assign({}, tm[0], { name: cfg.names[0] }); tm[1] = Object.assign({}, tm[1], { name: cfg.names[1] }); hsSave({ teams: tm });
   }
   function act(a, el) {

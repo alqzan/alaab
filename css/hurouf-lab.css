@@ -99,3 +99,41 @@ body.lab { --c0: #3b82f6; --c1: #f97316; --c2: #16a34a; --c3: #a855f7; }
 .hxc.frame { pointer-events: none; }
 .hxc.frame polygon.fc { stroke-width: .05; }
 a.mode { text-decoration: none; color: inherit; cursor: pointer; }
+
+/* ===== مراجعة بصرية أخيرة group-c 2026-12-25 (لعب فعلي 390/1920) ===== */
+/* ألوان فرق من جدول DESIGN (كانت #3b82f6/#f97316 خارج الهوية وتباينها ضعيف) */
+body.lab { --c0: #1d4ed8; --c1: #c2410c; --c2: #15803d; --c3: #9333ea; }
+/* انتقالات: السؤال/الجرس/النتيجة كانت تظهر بقفزة بلا أي حركة */
+body.lab .dock { animation: labpop .35s cubic-bezier(.2,1.3,.4,1) both; }
+body.lab .dock .qt, body.lab .dock .msg { animation: labpop .4s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes labpop { from { transform: scale(.92); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  body.lab *, body.lab *::before, body.lab *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 700px) {
+  /* اللوحة كانت صغيرة وسط مسرح كريمي طويل فارغ: مربع بعرض الشاشة والدك أسفل */
+  body.lab .lab-game { grid-template-rows: auto auto auto minmax(0, 1fr); }
+  body.lab .boardwrap { aspect-ratio: 1 / 1.02; width: 100%; padding: 2px; }
+  body.lab .dock { align-self: end; padding-inline-end: 64px; }
+  /* ثلاث رقائق فرق بصف واحد متساوٍ بدل اثنتين وواحدة ممتدة */
+  body.lab .tchip { flex: 1 1 30%; min-width: 0; }
+  body.lab .bell { min-height: 44px; }
+  body.lab .lab-top .btn.sm { min-height: 44px; }
+  /* زر البدء وشريط الدور: زر الصوت العائم كان يغطي الطرف ويقصّ النص */
+  body.lab .setup-foot { padding-inline-end: 64px; }
+  body.lab .setup-foot .summary { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (min-width: 1600px) {
+  /* TV: اللوحة ما تضيع وسط مسرح عريض فارغ، ونص الدور/السؤال يُقرأ من المجلس */
+  body.lab .boardwrap { width: min(100%, calc((100dvh - 360px) * 1.18)); margin-inline: auto; }
+  body.lab .dock .msg, body.lab .dock .qt { font-size: 48px; }
+  body.lab .dock .hint { font-size: 22px; }
+  body.lab .bell { min-height: 76px; font-size: 32px; }
+  body.lab .tchip b { font-size: 36px; }
+  body.lab .tchip small { font-size: 20px; }
+  body.lab .lab-top .btn.sm, body.lab .modechip { min-height: 56px; font-size: 20px; }
+  body.lab .setup.tabbed > .mj-pane { justify-content: center; }
+  body.lab .setup.tabbed .panel { padding: 34px 40px; }
+  body.lab .setup.tabbed .chip { min-height: 56px; font-size: 22px; }
+  body.lab .setup.tabbed .tcard input, body.lab .lab-names input { min-height: 64px; font-size: 28px; }
+}

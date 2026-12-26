@@ -152,3 +152,331 @@ html body[class]:not([data-hub]) :is(input,textarea)::placeholder{
   font-family:inherit;color:var(--al-muted);opacity:1;
 }
 html[data-mode="dark"] body[class]:not([data-hub]) :is(input,textarea)::placeholder{color:#cfe4e2}
+
+/* ===== v208 (مسار ٦ تصميم/UX): هوية سعودية ظاهرة في كل شاشة ولعبة =====
+   مصدر الإلهام: أخضر النخلة، رمل النفود، طين الدرعية، ونقشة سدو هندسية
+   أصلية مرسومة بـCSS (لا شعار دولة ولا علم ولا نص ديني). الطبقة زخرفية فقط:
+   لا منطق، لا تغيير ألوان فرق/حالات، ولا إخفاء لأي عنصر لعب.
+   تباين محسوب: كريمي/نخلي #006c35 = 6.14، أبيض/نخلي = 6.57،
+   كريمي/نخلي داكن #004d26 = 9.39، رملي #e8cf9f/ليلي = 9.96،
+   حبر/رملي = 8.92، أبيض/طيني داكن #9a3f1c = 6.77. */
+:root{
+  --al-palm:#006c35; --al-palm-d:#004d26; --al-sand:#e8cf9f;
+  --al-clay:#b4552d; --al-clay-d:#9a3f1c;
+  --al-sadu:
+    linear-gradient(45deg,transparent 38%,var(--al-gold) 38% 62%,transparent 62%),
+    linear-gradient(-45deg,transparent 38%,var(--al-cream) 38% 62%,transparent 62%);
+}
+/* شريط سدو علوي ثابت: يظهر في الرئيسية وكل لعبة لأن هذا الملف يُحمَّل في
+   الصفحات الـ٢٨ كلها. pointer-events:none فلا يسرق نقرة، وارتفاعه ٩px
+   (١٢px تلفزيون) فلا يغطي هدف لمس. ثيم سدو الاختياري مستثنى: هويته قائمة.
+   ملاحظة: في الوضع الداكن مع data-pat كان body::before طبقة تعتيم للزخرفة؛
+   الشريط يأخذ مكانه وتبقى الزخرفة نفسها من body::after. */
+html:not([data-theme="sadu"]) body::before{
+  content:"" !important; position:fixed !important; inset:0 0 auto 0 !important;
+  height:9px !important; z-index:2147483000 !important; pointer-events:none !important;
+  background-color:var(--al-palm-d) !important;
+  background-image:var(--al-sadu) !important; background-size:18px 9px !important;
+  background-repeat:repeat-x !important;
+  box-shadow:0 1px 0 rgba(11,42,50,.45) !important;
+}
+html[data-tv="1"]:not([data-theme="sadu"]) body::before{
+  height:12px !important; background-size:24px 12px !important;
+}
+@media print{ html body::before{display:none !important} }
+/* تحديد النص وشريط التمرير بنفس الأخضر النخلي */
+::selection{background:var(--al-palm);color:var(--al-cream)}
+html{scrollbar-color:var(--al-palm) var(--al-night)}
+/* عناوين عربية متوازنة الأسطر بلا يتيم أخير، في كل الشاشات */
+html body :is(h1,h2,h3){text-wrap:balance}
+/* فواصل/خطوط زخرفية شائعة تأخذ الرملي بدل الرمادي البارد */
+html body hr{border:0;height:3px;border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--al-sand),var(--al-gold),var(--al-sand),transparent)}
+
+/* v208 شرح مصوّر مطوّل (الرئيسية): إصلاحات بصرية فوق catalog.css بتخصيص أعلى،
+   بلا لمس منطق الترحيب. أغلفة الفئات كانت تتمدد عموديًا (stretch لعنصر شبكة
+   مع aspect-ratio) فتظهر بطاقات طولية مشوّهة عند 390؛ تُثبَّت 8/5. */
+#welcome .w-cat{align-content:start}
+#welcome .w-cat img{align-self:start;aspect-ratio:8/5;object-fit:cover}
+/* عنوان كل قسم شرح تحته خط سدو قصير (نخلي/ذهبي/رملي) */
+#welcome .w-sec-title{padding-bottom:12px;
+  background:linear-gradient(90deg,var(--al-palm),var(--al-gold),var(--al-sand),var(--al-gold),var(--al-palm))
+    center bottom/148px 4px no-repeat}
+#welcome .w-steps li{border-top:4px solid var(--al-palm)}
+#welcome .w-trio-card,#welcome .w-mode{border-top:4px solid var(--al-sand)}
+@media (max-width:400px){
+  #welcome .mono-feat-name{font-size:22px}
+  #welcome .mono-badge{font-size:12.5px;white-space:nowrap}
+  #welcome .mono-feat-desc{font-size:13.5px}
+}
+
+/* v208 موجة/الألعاب الجديدة: شاشة الإعداد عند 390 كانت 537px مقصوصة من
+   الطرفين (عنصر شبكة min-width:auto يتوسع لمحتواه، وoverflow-x يخفي القص
+   فلا يظهر فيض مستند). تقييد أبناء الشبكة بعرض الحاوية يصلحها بلا منطق. */
+body.g-ng .ng-wrap,body.g-ng .ng-screen,body.g-ng .ng-card{box-sizing:border-box}
+body.g-ng .ng-wrap>*,body.g-ng .ng-screen>*{min-width:0;max-width:100%}
+body.g-ng .ng-card>*{min-width:0;max-width:100%}
+body.g-ng .ng-chips,body.g-ng .ng-names{max-width:100%}
+body.g-ng .ng-names{width:100%;max-width:480px}
+
+/* إصلاح موجة الأخير: مسار شبكة الحقل نفسه كان بعرض المحتوى (480) */
+body.g-ng .ng-field,body.g-ng .ng-card{grid-template-columns:minmax(0,1fr)}
+
+/* ===== v208 مرجع «قمنم» كمبادئ فقط، بهوية «ألعاب» الأصلية =====
+   لا نسخ هوية/أصول/ألوان من المرجع؛ المبادئ المنقولة: جوال واضح من نظرة،
+   مؤقّت ومراحل ظاهرة دائمًا، سؤال بصورة كبيرة، جواب الفريق عند لاعب محدد
+   (القائد) واقتراحات الزملاء قبله، وزر إجراء واحد واضح. التطبيق على جوال
+   «لمّة» (body.phone) بصري فقط — لا منطق ولا تغيير نصوص/أحداث. */
+/* رأس اللاعب + المؤقّت لاصقان تحت شريط السدو: لا يختفيان مع التمرير */
+body.phone header.me{position:sticky;top:9px;z-index:30;
+  box-shadow:0 8px 22px rgba(11,42,50,.28)}
+body.phone .ptimer{position:sticky;top:calc(9px + 58px);z-index:29;
+  height:16px;border-radius:999px;overflow:visible;
+  background:rgba(11,42,50,.22);box-shadow:inset 0 0 0 2px rgba(11,42,50,.25)}
+body.phone .ptimer>span{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--al-palm),#2e9e5b)}
+body.phone .ptimer>b{position:absolute;inset-inline-end:0;top:50%;
+  transform:translateY(-50%);min-width:44px;height:44px;padding:0 .4em;
+  display:grid;place-items:center;border-radius:999px;
+  background:var(--al-night);color:var(--al-cream);
+  border:3px solid var(--al-gold);font-size:20px;line-height:1}
+body.phone .ptimer.hot>span{background:linear-gradient(90deg,var(--al-coral-d),var(--al-coral))}
+body.phone .ptimer.hot>b{background:var(--al-coral-d);color:#fff;border-color:#fff}
+/* السؤال بطاقة واضحة، ورقم المرحلة (١/٣) حبة ذهبية ظاهرة لا نص صغير */
+body.phone .pbody .pq{background:var(--al-cream);color:var(--al-ink);
+  border:3px solid var(--al-night);border-radius:20px;
+  padding:14px 16px;box-shadow:0 10px 26px rgba(11,42,50,.22);
+  text-wrap:balance}
+body.phone .pbody .pq small{display:inline-block;margin-top:6px;
+  padding:.1em .8em;border-radius:999px;background:var(--al-gold);
+  color:#4a3203;font-weight:900}
+/* سؤال بصورة: أكبر ما يمكن بالجوال، إطار ذهبي ليلي، بلا قصّ للصورة */
+body.phone .pyph{height:min(42vh,380px);border:4px solid var(--al-gold);
+  border-radius:20px;background:var(--al-night);
+  box-shadow:0 0 0 3px var(--al-night),0 16px 36px rgba(11,42,50,.35)}
+/* دور القائد/المقترح: شريط واضح قبل الإدخال، لا سطر يضيع */
+body.phone .pnote{background:#fff3d6;color:#4a3203;
+  border:3px dashed var(--al-gold);border-radius:16px;
+  padding:10px 14px;font-weight:900;text-align:center}
+/* اقتراحات الزملاء عند القائد: بطاقات لمس كبيرة قابلة للاعتماد بضغطة */
+body.phone .psug{gap:8px;justify-content:center}
+body.phone .psug .pchip{min-height:52px;padding:.45em 1.1em;
+  border:3px dashed var(--al-palm);border-radius:999px;
+  background:#eaf6ee;color:var(--al-ink);font-size:17px;font-weight:900;
+  cursor:pointer}
+body.phone .psug .pchip:active{background:var(--al-palm);color:var(--al-cream)}
+/* إدخال الجواب كبير ومتمركز */
+body.phone .pbody #pv{min-height:60px;font-size:24px;font-weight:900;
+  text-align:center;border:3px solid var(--al-night);border-radius:16px;
+  background:#fff;color:var(--al-ink);width:100%;box-sizing:border-box}
+/* زر إجراء واحد واضح: لاصق أسفل الشاشة، بعرض كامل، فوق المحتوى.
+   الاعتماد (القائد) أخضر نخلي، والاقتراح (الزميل) ذهبي — لا يتشابهان. */
+body.phone .pbody .btn.big{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:28;width:100%;min-height:66px;border-radius:999px;
+  font-size:22px;font-weight:900;border:3px solid var(--al-night);
+  box-shadow:0 16px 36px rgba(11,42,50,.4)}
+body.phone .pbody .btn.go.big{background:linear-gradient(135deg,#0a8a4a,var(--al-palm-d));
+  color:var(--al-cream)}
+body.phone .pbody .btn.big[data-p="sug"]{background:linear-gradient(135deg,#ffd166,var(--al-gold));
+  color:#4a3203}
+body.phone .pbody .btn.big.sugbtn{background:linear-gradient(135deg,#ffd166,var(--al-gold));color:#4a3203}
+/* شريط المراحل: ① اقتراحات ② اعتماد — المرحلة الحالية مضيئة */
+body.phone .pstage{display:flex;gap:8px;margin:8px 0}
+body.phone .pstage span{flex:1;text-align:center;padding:8px 4px;border-radius:999px;
+  border:3px solid var(--al-night);background:var(--al-cream);color:var(--al-ink);
+  font-weight:900;font-size:15px;opacity:.45}
+body.phone .pstage span.on{opacity:1;background:var(--al-palm);color:var(--al-cream)}
+body.phone .psug span.pchip{cursor:default}
+body.phone .pbody .btn.big:disabled{opacity:.45;box-shadow:none}
+/* الثانويات أصغر وباهتة حتى لا تنافس الإجراء الواحد */
+body.phone .pbody .btn.sm{min-height:44px;opacity:.92}
+@media (prefers-reduced-motion:reduce){body.phone .ptimer>span{transition:none}}
+body.g-ng .ng-names{grid-template-columns:minmax(0,1fr)}
+body.g-ng .ng-names>*{min-width:0;max-width:100%}
+body.g-ng .ng-input{min-width:0}
+
+/* ===== مبادئ تصميم أصلية (تقييم 20 مهارة، 2026-12-25) =====
+   anti-template/hierarchy/motion/brand دون نسخ أي مهارة:
+   إجراء رئيسي واحد بارز، حركة قصيرة قابلة للمقاطعة (transform/opacity فقط)،
+   ضغط لمسي فوري، وعمق بطاقة بحد سدو جانبي لا ظل قالب عام.
+   prefers-reduced-motion أعلاه يوقفها كلها. */
+:root{--al-ease:cubic-bezier(.22,1,.36,1);--al-dur:160ms}
+html body :is(button,.btn,.chip,.pill,.tab,.game,.w-cat,.w-trio-card){
+  transition:transform var(--al-dur) var(--al-ease),box-shadow var(--al-dur) var(--al-ease),background-color var(--al-dur) var(--al-ease)}
+html body :is(button,.btn):active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){
+  html body :is(.game,.w-cat):hover{transform:translateY(-3px);
+    box-shadow:0 14px 30px rgba(11,42,50,.28),inset 4px 0 0 var(--al-palm)}
+}
+/* تسلسل: الأساسي أثقل بصريًا من الثانوي دون تغيير ألوان الحالات */
+html body :is(.btn.primary,.btn-main,.cta,.mono-open){
+  box-shadow:0 8px 20px rgba(194,46,28,.32);font-weight:800}
+html body :is(h1,h2){text-wrap:balance;line-height:1.25}
+html body p{text-wrap:pretty}
+
+/* ===== تفاعلات دقيقة أصلية (ui-moments كمبدأ لا كود) =====
+   تأكيد فوري قصير لكل فعل: تبديل/كتم/نسخ/إرسال/مؤشرات، بلا تأخير لعب.
+   تقليل الحركة أعلاه يوقفها كلها. */
+/* تبديل: بطاقة كاملة تُميَّز عند تركيز مربعها، والصح يظهر بنبضة قصيرة */
+html body label.toggle{transition:border-color .15s ease,background-color .15s ease,transform .12s var(--al-ease,ease)}
+html body label.toggle:has(input:focus-visible){outline:3px solid var(--al-gold);outline-offset:2px;
+  box-shadow:0 0 0 6px var(--al-night)}
+html body label.toggle:active{transform:scale(.99)}
+html body label.toggle input{transition:transform .12s var(--al-ease,ease)}
+html body label.toggle:has(input:checked) input{transform:scale(1.15)}
+html body button.toggle i{transition:transform .15s var(--al-ease,ease),opacity .15s ease}
+html body button.toggle[aria-pressed="true"] i{transform:scale(1.2)}
+/* كتم/صوت: ضغط مرن وحالة مضغوطة واضحة دون اهتزاز */
+#alaab-audio-btn,#alaab-audio-mute{transition:transform .12s var(--al-ease,ease),background-color .15s ease}
+#alaab-audio-btn:active,#alaab-audio-mute:active{transform:scale(.9)}
+#alaab-audio-btn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--al-gold)}
+/* نسخ/إرسال/مشاركة: تأكيد ضغط، والمعطّل أثناء الإرسال يبقى مقروءًا */
+html body :is([data-a="copy"],[data-a="copy-invite"],[data-a="copypack"],#cpCopy,#share):active{transform:scale(.96)}
+html body button:disabled{transition:opacity .15s ease}
+/* مؤشرات تقدم/مراحل: انتقال ناعم للحالة الحالية فقط */
+html body :is(.cp-prog,.dc-progress,.wv-stagebar,.pstage,.jw-steps,.mjh-dots) :is(span,b,i,button){
+  transition:transform .18s var(--al-ease,ease),background-color .18s ease,opacity .18s ease}
+html body .mjh-dots button{min-height:40px}
+
+/* ===== توكنز وحالات مكونات (مبدأ أنظمة التصميم كمفهوم لا كود) =====
+   طبقات: أساسيات (توكنز) ← مكونات (حالات موحدة) ← أنماط (شاشات الألعاب).
+   الثيم يُبدَّل بمتغيرات CSS فقط؛ لا مكتبة ولا بناء. القيم من DESIGN.md. */
+:root{
+  --al-space-1:4px; --al-space-2:8px; --al-space-3:12px; --al-space-4:16px;
+  --al-space-5:24px; --al-space-6:32px;
+  --al-radius-s:10px; --al-radius-m:16px; --al-radius-l:20px; --al-radius-pill:999px;
+  --al-ease:cubic-bezier(.22,1,.36,1);
+  --al-dur-fast:.12s; --al-dur:.22s; --al-dur-slow:.45s;
+  --al-shadow-card:0 6px 18px rgba(11,42,50,.18);
+  --al-shadow-pop:0 14px 36px rgba(11,42,50,.32);
+  --al-touch:44px; --al-touch-tv:64px;
+}
+/* حالة ضغط موحدة لكل زر فعّال: تعتيم لحظي لا يغيّر التخطيط ولا يتعارض
+   مع تحويلات الألعاب الخاصة (نرد/قطع/إبرة ليست أزرارًا عامة) */
+html body button:not(:disabled):active{filter:brightness(.95)}
+/* معطّل موحد ومقروء (DESIGN.md: 0.35–0.45) */
+html body button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+@media (prefers-reduced-motion:reduce){
+  html body button:not(:disabled):active{filter:none}
+}
+
+/* ===== صوت/انتقالات/ريموت/TV — طبقة مشتركة لكل الصفحات (هذا الملف وحده
+   يُحمَّل في الصفحات الـ٢٨ كلها، وjs/majlis-nav.js + js/alaab-remote.js
+   يفعّلان data-tv من ?tv=1 أو alaab_tv المحفوظة في ٢٧ منها) ===== */
+/* انتقال بين الصفحات (رئيسية ↔ لعبة، وداخل إطار اللعبة): View Transitions
+   أصلية بلا مكتبة؛ المتصفحات بلا دعم (Firefox/WebKit قديم) تتجاهلها وتبقى
+   حركة دخول body تحت هي الانتقال. قصيرة (≤٢٢٠ms) فلا تؤخر إدخالًا ولا
+   تبتلع نقرة، وtransform/opacity فقط. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:al-vt-out .16s ease both}
+::view-transition-new(root){animation:al-vt-in .22s var(--al-ease,cubic-bezier(.22,1,.36,1)) both}
+@keyframes al-vt-out{to{opacity:0}}
+@keyframes al-vt-in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:no-preference){
+  /* دخول الصفحة/الشاشة الأولى: شفافية فقط (لا transform على body حتى لا
+     يصير مرجعًا للعناصر الثابتة ولا تنكسر أغطية الخصوصية) */
+  html body{animation:al-page-in .2s ease both}
+  @keyframes al-page-in{from{opacity:0}}
+  /* النوافذ الأصلية تدخل بنعومة بدل الظهور الفجائي */
+  dialog[open]{animation:al-dlg-in .18s var(--al-ease,cubic-bezier(.22,1,.36,1)) both}
+  @keyframes al-dlg-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none !important}
+  html body,dialog[open]{animation:none !important}
+}
+/* حلقة التركيز تنتقل بنعومة على الروابط/العناصر القابلة للتركيز أيضًا
+   (الأزرار مغطاة فوق) حتى يرى لاعب الريموت حركتها لا قفزتها */
+html body :is(a,[tabindex],summary,input,select,textarea){
+  transition:box-shadow .15s ease,background-color .15s ease}
+/* وضع التلفزيون العام (كان محصورًا بكتالوج الرئيسية ومونوبولي): حلقة
+   تركيز تُقرأ من مسافة مجلس، وهدف لمس/ريموت أكبر، وتركيز لا يلتصق
+   بالحواف عند التمرير بالأسهم. لا تكبير خط عام: كل لعبة مصممة TV أصلًا،
+   وتكبير أعمى يكسر الشاشات ثابتة الارتفاع. */
+html[data-tv="1"] :focus{
+  outline:6px solid var(--al-gold) !important; outline-offset:4px;
+  box-shadow:0 0 0 11px var(--al-night) !important;
+  scroll-margin-block:14vh; scroll-margin-inline:6vw;
+}
+/* أزرار بداية الألعاب (قاعدة محقونة من majlis.js بخصوصية أعلى وحلقة ٤px):
+   في TV تكبر الحلقة لـ٦px مثل غيرها */
+html[data-tv="1"]:root body [data-mjhome] .btn:is(.mj-cta,.mj-new,.mj-sec):focus{
+  outline:6px solid var(--al-gold) !important; outline-offset:4px;
+}
+/* خلايا اللوحات مستثناة: شبكاتها ثابتة الارتفاع وحدّ أدنى أعمى يقصّها */
+html[data-tv="1"] body :is(button,.btn,.chip,.pill,.tab,[role="button"],summary):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-height:56px;
+}
+html[data-tv="1"]{scroll-padding-block:12vh}
+@media print{html body{animation:none !important}}
+
+/* ===== قبول تصميم نهائي 23 (docs/v208/23-design-final.md) =====
+   إصلاحات مؤكدة من تدقيق 23a–23d، في الطبقة المشتركة فقط حتى لا تُمس
+   ملفات ألعاب يعمل عليها غيرنا. */
+/* لمس ≥44 جوالًا لكل تحكّم ظاهر (خلايا اللوحات مستثناة: شبكات ثابتة) */
+html body :is(button,.btn,.chip,.pill,.tab,[role="button"],summary,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,textarea):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-height:44px;
+}
+html body :is(button,.chip,.pill,[role="button"]):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-width:44px;
+}
+html body .mjh-dots button{min-height:44px;min-width:44px}
+/* TV: DESIGN.md يشترط 60–64px (كانت القاعدة العامة 56) */
+html[data-tv="1"] body :is(button,.btn,.chip,.pill,.tab,[role="button"],summary,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,textarea):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-height:60px;
+}
+html[data-tv="1"] body :is(button,.chip,.pill,[role="button"]):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-width:60px;
+}
+/* تباين: عدد الموسوعة داخل حبة مضغوطة ذهبية كان #4c6268 على #f2b33d
+   = 3.47:1 وبخط 9px؛ الحبر على الذهبي >7:1 وحجم مقروء */
+html body .chip[aria-pressed="true"] small{color:var(--al-ink,#17323a) !important}
+html body .chip small{font-size:max(12px,.72em) !important}
+/* placeholder عربي لا ينكسر اتصاله بـletter-spacing حقول الرموز */
+html body input::placeholder,html body textarea::placeholder{letter-spacing:0}
+/* transition:all الوحيدة (جرس حروف) صارت خصائص رسم صريحة */
+html body .bell-btn{transition:transform .1s ease,box-shadow .1s ease,opacity .1s ease}
+/* زخرفة لا نهائية (أكواب فوز/إيموجي/لهب/شارة) تنتهي بعد ٣ دورات:
+   احتفال قصير لا حركة دائمة، وتتوقف أصلًا مع تقليل الحركة */
+html body :is(.cn-trophy,.win .trophy,.trophy,.emoji-row span,.mf-lamp .fl,.readme,#new-j){
+  animation-iteration-count:3 !important;
+}
+/* رسوم دخول/كشف عامة >0.45s تُسقّف عند حد التوكن --al-dur-slow */
+html body :is(.catbig,.question,.reveal .opt.truth,.award,.srow,.pod,
+  .sw-pic,.sw-answer,.sn-l .hchip,.sw-team .rw i.on,.jw-how li,.jw-prod,
+  .jw-mk,.jw-yrv .jw-yph img,.fd-card,.wh-vbox .wh-img2,.wh-new2,
+  .hx.o0.fresh .face,.hx.o1.fresh .face,.clue.fresh,.reveal-box.fresh){
+  animation-duration:var(--al-dur-slow,.45s) !important;
+}
+html body body.g-kh :is(.big-emoji,.big-photo,.item-name),
+html body .q .ans{animation-duration:var(--al-dur-slow,.45s) !important}
+/* تقليل الحركة يشمل الزائفة أيضًا (قاعدة html body * لا تصلها) */
+@media (prefers-reduced-motion:reduce){
+  html body *::before,html body *::after{
+    animation:none !important;transition:none !important;
+  }
+}
+/* قبول 23 جولة ٢: قواعد ألعاب بخصوصية أعلى/روابط أزرار كانت تبقي 44–56px
+   في TV؛ وتسرّب grid-area من تخطيط بيت hint1 إلى داخل البطاقة كان يخلق
+   أعمدة ضمنية 0px فيسحق حقول الأسماء (مؤكد DOM: cols=0/316/316) */
+html[data-tv="1"] body :is(button,.btn,.chip,.pill,.tab,[role="button"],summary,
+  a.home-pill,a.mk-home,a.cp-home,a.cp-btn,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,textarea):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-height:60px !important;
+}
+html[data-tv="1"] body :is(button,.chip,.pill,[role="button"],a.home-pill,a.mk-home,a.cp-home,a.cp-btn):not(.word,.cell,.tile,.pcell,.jw-cell){
+  min-width:60px !important;
+}
+html body :is(a.home-pill,a.mk-home,a.cp-home,a.cp-btn){min-height:44px}
+body.g-ng .ng-card :is(.ng-hint,.ng-title,.ng-sub,.ng-hero-img){grid-area:auto !important}
+html body .lt[aria-pressed="true"] small{color:var(--al-ink,#17323a) !important}
+html body .lt small{font-size:11px !important}
+html[data-tv="1"] body .foot a{min-height:60px !important}
+html{scroll-padding-bottom:120px}
+body[data-game="aq"] .ng-card:has(.aq-cta){padding-bottom:170px}
+html[data-tv="1"] body a.w-scrollhint{min-height:60px !important;display:inline-flex;align-items:center}

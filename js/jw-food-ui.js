@@ -25,7 +25,7 @@
     if (k === "fd1") {
       return '<section class="stage jw-play fd fd1" style="--g:' + g.color + '">' + head + '<div class="fd-body"><figure class="fd-photo"><img src="' + h.esc(it.img) + '" alt="صورة الطبق"></figure><div class="fd-info">' +
         '<h2 class="fd-q">من أي دولة ينحدر هذا الطبق؟ 🌍</h2><p class="fd-lbl">🧂 المكونات</p><ul class="fd-ing">' + (it.ing || []).map(function (x) { return "<li>" + h.esc(x) + "</li>"; }).join("") + "</ul>" +
-        '<p class="fd-desc">' + h.esc(it.desc) + '</p><p class="fd-tip">📱 اختاروا الدولة من جوالاتكم — ٣ محاولات، وكل غلطة تجيكم بوصلة ومسافة</p></div></div>' +
+        (it.warn ? '<p class="fd-warn" role="note">' + h.esc(it.warn) + '</p>' : "") + '<p class="fd-desc">' + h.esc(it.desc) + '</p><p class="fd-tip">📱 اختاروا الدولة من جوالاتكم — ٣ محاولات، وكل غلطة تجيكم بوصلة ومسافة</p></div></div>' +
         who(s, h, function (p) { return s.ans[p.id] && s.ans[p.id].done; }) + "</section>";
     }
     if (k === "fd2") {
@@ -44,14 +44,14 @@
       rows.forEach(function (p, i) { p._n = i + 1; var a = s.ans[p.id], c = okOf(p) ? it.c : a.tries.slice().sort(function (x, y) { return x.km - y.km; })[0].c; if (!okOf(p) && M()[c]) pins.push({ lat: M()[c].lat, lon: M()[c].lon, c: h.C.tInfo(p.team).color, k: "team", n: p._n, t: p.name }); });
       var vb = fitBox(pins, U);
       return '<div class="fd-rev fd1r"><figure class="fd-photo sm"><img src="' + e(it.img) + '" alt="' + e(it.ar) + '"><figcaption>' + e(it.ar) + (it.orig ? " <small dir=\"auto\">" + e(it.orig) + "</small>" : "") + "</figcaption></figure>" +
-        '<div class="fd-rinfo"><h2 class="fd-ans">' + flag(it.c) + " " + e(cn(it.c)) + (it.also && it.also.length ? " <small>· تُنسب أيضاً: " + it.also.map(function (c) { return flag(c) + " " + e(cn(c)); }).join("، ") + "</small>" : "") + '</h2><p class="fd-lbl">🧂 ' + (it.ing || []).map(e).join("، ") + '</p><p class="fd-hist">📜 ' + e(it.hist) + '</p><p class="fd-fact">💡 ' + e(it.fact) + "</p>" + credit(it, h) +
+        '<div class="fd-rinfo"><h2 class="fd-ans">' + flag(it.c) + " " + e(cn(it.c)) + (it.also && it.also.length ? " <small>· تُنسب أيضاً: " + it.also.map(function (c) { return flag(c) + " " + e(cn(c)); }).join("، ") + "</small>" : "") + '</h2>' + (it.warn ? '<p class="fd-warn" role="note">' + e(it.warn) + '</p>' : "") + '<p class="fd-lbl">🧂 ' + (it.ing || []).map(e).join("، ") + '</p><p class="fd-hist">📜 ' + e(it.hist) + '</p><p class="fd-fact">💡 ' + e(it.fact) + "</p>" + credit(it, h) +
         '<div class="fd-map">' + U.mapSvg(vb, pins, { grid: true }) + '</div></div><ol class="fd-res">' + (rows.length ? rows.map(function (p) { var a = s.ans[p.id], pt = R.p[p.id] != null ? R.p[p.id] : 0;
           return '<li style="--c:' + h.C.tInfo(p.team).color + '"><i class="jw-rn' + (okOf(p) ? " ok" : "") + '">' + (okOf(p) ? "✓" : p._n) + '</i><span>' + h.AV(p.av) + " " + e(p.name) + '</span><span class="fd-tries">' + a.tries.map(function (t) { return '<i class="' + (t.ok ? "ok" : "") + '" title="' + e(t.n) + '">' + flag(t.c) + (t.ok ? "✅" : "") + "</i>"; }).join("") + "</span><b>" + pt + "</b></li>"; }).join("") : "<li><span>ما أحد خمّن 😅</span></li>") + "</ol></div>";
     }
     var t = it.t || {};
     if (k === "fd2") {
       return '<div class="fd-rev fd2r"><div class="fd-rl"><div class="fd-country sm"><span class="fd-flag">' + flag(it.c) + "</span><h2>" + e(it.cn) + "</h2></div>" + cards(it, { esc: e, s: s, C: h.C, AV: h.AV }, { rev: 1 }) + "</div>" +
-        '<div class="fd-rinfo"><h2 class="fd-ans">' + e(t.ar) + (t.orig ? " <small dir=\"auto\">" + e(t.orig) + "</small>" : "") + '</h2><p class="fd-lbl">🧂 ' + (t.ing || []).map(e).join("، ") + '</p><p class="fd-hist">📜 ' + e(t.hist) + '</p><p class="fd-fact">💡 ' + e(t.fact) + "</p>" + credit(t, h) + "</div></div>";
+        '<div class="fd-rinfo"><h2 class="fd-ans">' + e(t.ar) + (t.orig ? " <small dir=\"auto\">" + e(t.orig) + "</small>" : "") + '</h2>' + (t.warn ? '<p class="fd-warn" role="note">' + e(t.warn) + '</p>' : "") + '<p class="fd-lbl">🧂 ' + (t.ing || []).map(e).join("، ") + '</p><p class="fd-hist">📜 ' + e(t.hist) + '</p><p class="fd-fact">💡 ' + e(t.fact) + "</p>" + credit(t, h) + "</div></div>";
     }
     return "";
   }

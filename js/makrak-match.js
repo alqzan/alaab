@@ -14,16 +14,33 @@
     { id: "oskari", icon: "🎭", name: "الأوسكاري", how: "تمثيل صامت: الممثل يرى البطاقة على جواله ويمثّل بلا كلام ولا إشارة حروف، وشريكه يخمّن. الخصم يقدر يضغط «مخالفة!» فيقف المؤقت ويحكم المضيف. كل فريق له ٩٠ ثانية، والأكثر بطاقات يفوز." },
     { id: "impossible", icon: "🧩", name: "الجواب المستحيل", how: "لغز خداعي، وكل فريق يقفل إجابته سرًّا من الجوال. تنكشف الإجابتان معاً ويحكّم المضيف. ٣ ألغاز، والأكثر إجابات صحيحة يفوز." },
     { id: "telepathy", icon: "🧠", name: "التخاطر", how: "يظهر موضوع، وكل زميلين يكتبان كلمة واحدة سرًّا بنفس الوقت من جواليهما. تطابقت الكلمتان؟ نقطة. ٤ مواضيع، والحكم يقدر يحتسب القريب." },
-    { id: "distribute", icon: "🪙", name: "وزّع يا الحبيب", how: "كل فريق يوزّع سرًّا ١٠ توكنات على ٣ صناديق (من ١ إلى ٦ في الصندوق)، وزميل الموزّع يتوقّع توزيع الخصم (مجموعه ١٠). نقاطك = عدد توكنات الخصم التي توقّعت مكانها صح: تطابق كامل = ١٠، وكل توكن في غير مكانه ينقص نقطة. ٣ جولات بكشف عدّ تنازلي، والمجموع الأعلى يفوز. وزّع بطريقة يصعب توقّعها… وتوقّع خصمك أفضل!" },
-    { id: "trust", icon: "🤝", name: "عون ولا فرعون", how: "٥ جولات ثقة: تناقشون، ثم كل فريق يقفل سرًّا «عون» أو «تخريب». العوائد: عون+عون = ٣ و٣ · تخريب ضد عون = ٥ للمخرب و٠ للمعين · تخريب+تخريب = ١ و١. الجولة الأخيرة ×٢. المجموع الأعلى يفوز… فهل تثق بخصمك؟" },
+    { id: "distribute", icon: "🪙", name: "وزّع يا الحبيب", how: "كل فريق فيه موزّع ومتوقّع، والأدوار تتبدّل كل جولة. الموزّع يخفي ١٠ توكنات على ٣ صناديق (١–٦ في الصندوق)، والمتوقّع يوزّع ١٠ توقّعاً على صناديق الخصم. نقاطك مجموع الأصغر في كل صندوق: خصمك وزّع ٦-٣-١ وتوقّعت ٥-٣-٢؟ نقاطك ٥+٣+١ = ٩. توزيعك أنت ما يجيب نقاطاً؛ وظيفته يصعّب توقّع الخصم — والمتوازن ٤-٣-٣ أسهل ما يُقرأ، فاستقطب أو خادع بعكس مكانة الصناديق. ٣ جولات بكشف عدّ تنازلي، والمجموع الأعلى يفوز. اللي ما يقفل قبل انتهاء الوقت ينحسب إدخاله عشوائياً (مو قيمة معروفة يقدر الخصم ينتظرها ويستغلها)." },
+    { id: "trust", icon: "🤝", name: "عون ولا فرعون", how: "٥ جولات ثقة: تناقشون، ثم كل فريق يقفل سرًّا «عون» أو «تخريب». العوائد: عون+عون = ٣ و٣ · تخريب ضد عون = ٥ للمخرب و٠ للمعين · تخريب+تخريب = ١ و١. الجولة الأخيرة ×٢. اللي ما يقفل قبل انتهاء الوقت ينحسب قراره عشوائياً (مو «عون» معروف يقدر الخصم ينتظره ويخرب عليه). المجموع الأعلى يفوز… فهل تثق بخصمك؟" },
     { id: "izhalni", icon: "💘", name: "ازهلني", how: "سؤال تفضيلات: اللاعب يجاوب عن نفسه سرًّا، وشريكه يتوقّع إجابته بنفس الوقت. تطابق؟ نقطة. ٤ أسئلة يتبدّل فيها صاحب الإجابة، والفريقان يلعبان معاً." },
     { id: "silent", icon: "🤐", name: "بدون كلام", how: "الختام الأصعب: تمثيل صامت لعبارات مركّبة، ٧٥ ثانية لكل فريق، ومخالفات يحكمها المضيف. الأكثر بطاقات يفوز بالمباراة… وإذا تعادلت المباراة كلها، بطاقة حسم فاصلة." }
   ];
 
+  /* تطبيع كامل (6.5): كان يفقد ؤ/ئ والتطويل والترقيم والأرقام العربية و«ال» وسط
+     العبارة، فتخاطر «سؤال/سوال» و«كتــاب/كتاب» و«قهوة!/قهوة» و«عبد الله/عبدالله»
+     ما يتطابق. المسافات تُحذف (مفتاح مقارنة فقط)، همزة أخيرة تُحذف من الطويل
+     فقط (مساء=مسا، ماء≠ما)، «ال» لا تُنزع من الله/الآن، بدائل لهجية محسومة */
+  var MK_ALIAS = { "شاهي": "شاي", "مويه": "ماء", "مويا": "ماء", "تلاجه": "ثلاجه",
+    "برقر": "برجر", "بطاطا": "بطاطس", "شي": "شيء", "الام": "ام", "الاب": "اب", "الاخ": "اخ" };
   function norm(s) {
-    return String(s == null ? "" : s).trim().toLowerCase()
-      .replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
-      .replace(/^ال/, "").replace(/\s+/g, " ");
+    s = String(s == null ? "" : s).trim().toLowerCase()
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+      .replace(/[ً-ٰٟـ]/g, "").replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/[^ء-يa-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!s) return s;
+    return s.split(" ").map(function (w) {
+      if (w.length >= 4) w = w.replace(/ء/g, "");
+      if (MK_ALIAS[w]) return MK_ALIAS[w];
+      if (["الله", "الان", "التي", "الذي", "اللذين", "اللاتي", "اللواتي"].indexOf(w) >= 0) return w;
+      if (w.length > 3 && w.indexOf("ال") === 0) w = w.slice(2);
+      return MK_ALIAS[w] || w;
+    }).join("");
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -65,6 +82,14 @@
     };
     var adjustSeen = {}; // معرّفات نقرات تعديل انحسبت: إعادة إرسال نفس النقرة لا تكرّرها
     var adjustSeq = 0;
+    /* نقر مزدوج حكم على أفعال تبديلية (شطب/احتساب قريب): الثانية خلال ٧٠٠ms
+       كانت تلغي الأولى بدل تكرارها، فتُرفض؛ التبديل المقصود بعدها يعمل */
+    var refereeToggleAt = {}, lastRevealRejectAt = null, pausedAt = null;
+    function refereeToggleDup(key) {
+      var n = nowFn();
+      if (refereeToggleAt[key] != null && n - refereeToggleAt[key] < 700) return true;
+      refereeToggleAt[key] = n; return false;
+    }
     var used = {}; // مفاتيح محتوى مستخدمة حتى لا يتكرر داخل المباراة
     function fresh(list, key, n) {
       var pool = list.filter(function (x, i) { return !used[key + i]; });
@@ -74,12 +99,42 @@
       return out;
     }
 
+    /* كلمات الشفرة الخمس أهداف مستقلة: القرب الشديد هنا يلتبس لا يقرّب، فتُختار
+     * بلا تصادم (احتواء/جذر مشترك: مكتب/مكتبة، بحر/بحري) حتى يدل التلميح على كلمة
+     * وحدة، مع بقاء عدم التكرار داخل المباراة كما في fresh. */
+    function codeClash(a, b) {
+      var x = norm(a), y = norm(b);
+      if (!x || !y || x === y) return true;
+      if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
+      var n = Math.min(x.length, y.length), i = 0;
+      while (i < n && x[i] === y[i]) i++;
+      return i >= 4;
+    }
+    function pickCodeWords() {
+      var list = data.codeWords.map(function (w) { return typeof w === "string" ? w : w.w; }).filter(Boolean);
+      var pool = list.filter(function (w, i) { return !used["code" + i]; });
+      if (pool.length < 5) { list.forEach(function (w, i) { delete used["code" + i]; }); pool = list.slice(); }
+      var out = [];
+      shuf(pool).forEach(function (w) {
+        if (out.length < 5 && !out.some(function (o) { return codeClash(o, w); })) out.push(w);
+      });
+      if (out.length < 5) shuf(pool).forEach(function (w) { if (out.length < 5 && out.indexOf(w) < 0) out.push(w); });
+      out.forEach(function (w) { used["code" + list.indexOf(w)] = 1; });
+      return out;
+    }
+
     /* ---------- أدوات ---------- */
     function teamOf(pid) { for (var t = 0; t < 2; t++) if (S.teams[t].players.some(function (p) { return p.pid === pid; })) return t; return -1; }
     function player(pid) { var t = teamOf(pid); return t < 0 ? null : S.teams[t].players.filter(function (p) { return p.pid === pid; })[0]; }
+    function uniqName(name, pid) { name = String(name || "لاعب").replace(/\s+/g, " ").trim().slice(0, 24) || "لاعب"; var base = name, k = 2;
+      while (S.teams.some(function (tm) { return tm.players.some(function (p) { return p.pid !== pid && p.name === name; }); })) name = base + " " + k++;
+      return name; } // اسم مكرر يُميَّز بلاحقة (v208)
     function pair(t, round) { // لاعبان من الفريق يتبدّلان كل جولة (مرونة أحجام: ١..٤)
       var ps = S.teams[t].players; if (!ps.length) return [null, null];
-      var a = ps[round % ps.length], b = ps.length > 1 ? ps[(round + 1) % ps.length] : a;
+      /* إزاحة برقم اللعبة: بلا إزاحة كان اللاعبان ٠,١ هما الزوج في كل لعبة
+         بجولة واحدة (الشفرة/الأوسكاري/بدون كلام) وبادئا كل لعبة متعددة
+         الجولات، فلا يمثّل ولا يلمّح من بعدهما أبدًا بفريق ٣-٤ */
+      var a = ps[(round + S.gi) % ps.length], b = ps.length > 1 ? ps[(round + S.gi + 1) % ps.length] : a;
       return [a.pid, b.pid];
     }
     function setTimer(secs, label) {
@@ -88,21 +143,29 @@
     }
     function clearTimer() { S.deadline = null; S.timerTotal = 0; S.timerLabel = ""; S._left = null; }
     function freezeTimer() { if (S.deadline) { S._left = Math.max(0, S.deadline - nowFn()); S.deadline = null; } }
-    function thawTimer() { if (!S.paused && S._left != null && S.timerTotal) S.deadline = nowFn() + S._left; }
+    /* المؤقت محجوب ما دام قرار حكم معلّقًا (تخمين/مخالفة/مراجعة تلميح):
+       إيقاف+استئناف أو حكم مخالفة فوق تخمين معلّق لا يذيبه قبل الحكم */
+    function timerHeld() {
+      var g = S.g; if (!g) return false;
+      return !!g.pending || !!g.violation ||
+        (g.id === "shafra" && g.teams && g.teams.some(function (tm) { return tm.clue && tm.clue.status === "review"; }));
+    }
+    function thawTimer() { if (!S.deadline && !S.paused && !timerHeld() && S._left != null && S.timerTotal) S.deadline = nowFn() + S._left; }
     function say(m) { S.msg = m; }
 
     function finishGame(winner, detail) {
-      clearTimer();
-      if (winner === "tie") { S.teams[0].pts++; S.teams[1].pts++; }
-      else if (winner === 0 || winner === 1) S.teams[winner].pts++;
+      clearTimer(); if (S.g) S.g._next = null;
+      var wgt = (!onlyGame && S.gi >= PLAYLIST.length - 2) ? 2 : 1; // آخر لعبتين بنقطتين (تجربة 24)
+      if (winner === "tie") { S.teams[0].pts += wgt / 2; S.teams[1].pts += wgt / 2; }
+      else if (winner === 0 || winner === 1) S.teams[winner].pts += wgt;
       S.results[S.gi] = { winner: winner, detail: detail || "", sub: S.g ? S.g.sub.slice() : [0, 0] };
       S.phase = "result";
-      say(winner === "tie" ? "تعادل! نقطة لكل فريق 🤝" : "نقطة المباراة لـ«" + S.teams[winner].name + "» 🏆");
+      say(winner === "none" ? "انتهت بلا نقاط — صفر لصفر، لا فائز ولا نقطة لأحد" : winner === "tie" ? (wgt === 2 ? "تعادل! نقطة لكل فريق 🤝" : "تعادل! نصف نقطة لكل فريق 🤝") : (wgt === 2 ? "نقطتا المباراة لـ«" : "نقطة المباراة لـ«") + S.teams[winner].name + "» 🏆");
       setTimer(9, S.gi + 1 >= PLAYLIST.length ? "النتيجة النهائية بعد" : "اللعبة التالية بعد"); // تقدّم تلقائي؛ الحكم يقدر يضغط قبلها أو يوقف مؤقتاً
     }
     function finishBySub(detail) {
       var a = S.g.sub[0], b = S.g.sub[1];
-      finishGame(a === b ? "tie" : a > b ? 0 : 1, detail || (a + " — " + b));
+      finishGame(a === b ? (a === 0 ? "none" : "tie") : a > b ? 0 : 1, detail || (a + " — " + b));
     }
     function roundEnd(next) { // عرض نتيجة الجولة ثم التالي (مؤقت أو زر الحكم)
       S.g.step = "roundEnd"; S.g._next = next; setTimer(5, "الجولة التالية");
@@ -133,7 +196,7 @@
       } else if (id === "reveal") { g.items = fresh(data.reveal, "reveal", R(3)); startRevealRound(); }
       else if (id === "warret") { g.lists = fresh(data.lists, "lists", R(3)); startWarretRound(); }
       else if (id === "shafra") {
-        var words = fresh(data.codeWords, "code", 5).map(function (w) { return typeof w === "string" ? w : w.w; });
+        var words = pickCodeWords();
         g.words = words; g.step = "play";
         g.teams = [0, 1].map(function (t) { var pr = pair(t, 0); return { giver: pr[0], guesser: pr[1], solved: words.map(function () { return false; }), clue: null, lastGuess: null, log: [] }; });
         setTimer(240, "الشفرة"); say("كل فريق يكمل ٤ من ٥ كلمات!");
@@ -162,7 +225,8 @@
     }
     function startWarretRound() {
       var g = S.g; g.list = g.lists[g.round]; g.bid = 2; g.bidder = null; g.bidderPid = null;
-      g.turn = g.round % 2; g.passed = [false, false]; g.items = []; g.namer = null; g.step = "auction";
+      if (g.off == null) g.off = rnd() < .5 ? 0 : 1; // عدالة: بادئ مزايدة عشوائي ثم يتبدل (كان فريق 0 أولًا دائمًا) — بمولّد المحرك المزروع لا Math.random حتى تبقى المحاكاة حتمية
+      g.turn = (g.round + g.off) % 2; g.passed = [false, false]; g.items = []; g.namer = null; g.step = "auction";
       setTimer(15, "مزايدة " + S.teams[g.turn].name); say("القائمة: " + g.list.q + " — كم يقدر خويك يسمّي؟ ١٥ ثانية لكل دور، واللي يمرّر ما يرجع للمزايدة.");
     }
     function warretNaming() {
@@ -183,9 +247,11 @@
       say(S.teams[team].name + (timedOut ? " خلص وقته وانحسب تمريراً" : " مرّر") + " — الدور على الخصم، والمرّر ما يرجع.");
     }
     function startMime(hard) {
-      var g = S.g; g.hard = !!hard; g.cards = fresh(hard ? data.mimeHard : data.mime, hard ? "mimeH" : "mime", 24);
+      var g = S.g; g.hard = !!hard; g.cards = fresh(hard ? data.mimeHard : data.mime, hard ? "mimeH" : "mime", 60);
       g.cardIdx = 0; g.got = [0, 0]; g.sub = [0, 0]; g.challenges = [3, 3]; g.violation = null;
-      S.mimeStarts = (S.mimeStarts || 0) + 1; g.startTeam = (S.mimeStarts - 1) % 2; // تبديل البادئ بين الأوسكاري وبدون كلام
+      g.totalRounds = R(1); g.turnsDone = 0; g.round = 0; // منفردة rounds=3: ثلاث جولات×دور لكل فريق (كانت rounds تُتجاهل فتنتهي بدورين)
+      if (S.mimeStarts == null) S.mimeStarts = rnd() < .5 ? 0 : 1; // عدالة: أول بادئ عشوائي (منفردة كانت فريق 0 دائمًا) — بمولّد المحرك المزروع
+      S.mimeStarts += 1; g.startTeam = (S.mimeStarts - 1) % 2; // تبديل البادئ بين الأوسكاري وبدون كلام
       mimeTurn(g.startTeam);
     }
     function mimeTurn(t) {
@@ -197,9 +263,10 @@
     function mimeNextCard() { S.g.cardIdx++; S.g.pending = null; if (S.g.cardIdx >= S.g.cards.length) S.g.cards = S.g.cards.concat(shuf(S.g.cards)); }
     function startSudden() {
       S.phase = "sudden";
+      var st = rnd() < .5 ? 0 : 1; // عدالة: بادئ الحسم عشوائي (كان فريق 0 دائمًا، وأول إصابة تحسم)
       S.g = { id: "silent", step: "mime", sub: [0, 0], round: 0, pending: null, hard: true, sudden: true, suddenN: 0,
-              cards: fresh(data.mimeHard, "mimeH", 10), cardIdx: 0, got: [0, 0], challenges: [1, 1], turnTeam: 0, violation: null };
-      mimeTurn(0); S.phase = "sudden"; setTimer(30, "بطاقة الحسم");
+              cards: fresh(data.mimeHard, "mimeH", 10), cardIdx: 0, got: [0, 0], challenges: [1, 1], turnTeam: st, violation: null };
+      mimeTurn(st); S.phase = "sudden"; setTimer(30, "بطاقة الحسم");
       say("تعادلت المباراة! بطاقة حسم: أول فريق يخمّن بطاقته يفوز — سقف الحسم محاولتان لكل فريق، وبعدها تحسم مجموعات النقاط الداخلية ⚡");
     }
     function startImpossibleRound() {
@@ -223,7 +290,10 @@
       setTimer(25, "نقاش"); say((g.round === (g.totalRounds || 5) - 1 ? "الجولة الأخيرة ×٢! " : "") + g.scene);
     }
     function startIzhRound() {
-      var g = S.g; g.item = g.items[g.round];
+      var g = S.g;
+      /* خيارات ازهلني مؤلفة من نفس المجال؛ ترتيبها يُخلط كل جولة حتى لا يصير موضع
+       * الخيار المؤلف أولًا/أخيرًا إشارة، والفريقان يريان الترتيب نفسه فتبقى المقارنة عادلة */
+      g.item = { q: g.items[g.round].q, o: shuf(g.items[g.round].o) };
       g.roles = [0, 1].map(function (t) { var pr = pair(t, g.round); return { subject: pr[0], predictor: pr[1] }; });
       g.self = [null, null]; g.pred = [null, null]; g.step = "input";
       setTimer(45, "جاوب وتوقّع"); say("ازهلني: كل واحد يجاوب عن نفسه وشريكه يتوقّع 💘");
@@ -265,8 +335,11 @@
               return;
             }
             var t = 1 - g.turnTeam; mimeNextCard(); mimeTurn(t); S.phase = "sudden"; setTimer(30, "بطاقة الحسم");
-          } else if (g.turnTeam === (g.startTeam || 0)) { g.round = 1; mimeTurn(1 - g.turnTeam); }
-          else { g.sub = g.got.slice(); finishBySub("البطاقات: " + g.got[0] + " — " + g.got[1]); }
+          } else {
+            g.turnsDone = (g.turnsDone || 0) + 1;
+            if (g.turnsDone >= (g.totalRounds || 1) * 2) { g.sub = g.got.slice(); finishBySub("البطاقات: " + g.got[0] + " — " + g.got[1]); }
+            else { g.round = Math.floor(g.turnsDone / 2); mimeNextCard(); mimeTurn(1 - g.turnTeam); }
+          }
           break;
         case "impossible":
           if (g.step === "lock") impossibleCount();
@@ -368,12 +441,24 @@
     }
     function distReveal() {
       var g = S.g; g.defaulted = [];
+      /* غائب = عشوائي لا [٤،٣،٣] معروفة: حالة القفل ظاهرة للكل، فالمتوقّع
+         كان ينتظر لآخر ثانية، يرى موزّع الخصم ما قفل، ويقفل [٤،٣،٣] فيصيب ١٠ */
+      function randDist() {
+        var a = [1, 1, 1], left = 7;
+        while (left > 0) { var i = Math.floor(rnd() * 3); if (a[i] < 6) { a[i]++; left--; } }
+        return a;
+      }
+      function randPred() {
+        var a = [0, 0, 0];
+        for (var k = 0; k < 10; k++) a[Math.floor(rnd() * 3)]++;
+        return a;
+      }
       [0, 1].forEach(function (t) {
-        if (!g.dist[t]) { g.dist[t] = [4, 3, 3]; g.defaulted.push(S.teams[t].name + " (توزيع)"); }
-        if (!g.pred[t]) { g.pred[t] = [4, 3, 3]; g.defaulted.push(S.teams[t].name + " (توقع)"); }
+        if (!g.dist[t]) { g.dist[t] = randDist(); g.defaulted.push(S.teams[t].name + " (توزيع)"); }
+        if (!g.pred[t]) { g.pred[t] = randPred(); g.defaulted.push(S.teams[t].name + " (توقع)"); }
       });
       g.step = "countReveal"; setTimer(3.2, "الكشف");
-      say("انقفلت التوزيعات… الكشف بعد العدّ 🪙" + (g.defaulted.length ? " الغائب انحسب له الافتراضي المعلن [٤،٣،٣]: " + g.defaulted.join("، ") : ""));
+      say("انقفلت التوزيعات… الكشف بعد العدّ 🪙" + (g.defaulted.length ? " الغائب انحسب إدخاله عشوائياً: " + g.defaulted.join("، ") : ""));
     }
     function distScore() {
       var g = S.g;
@@ -394,14 +479,16 @@
     }
     function trustReveal() {
       var g = S.g; g.step = "reveal"; g.defaulted = [];
-      [0, 1].forEach(function (t) { if (!g.choices[t]) { g.choices[t] = "help"; g.defaulted.push(S.teams[t].name); } });
+      /* غائب = عشوائي لا «عون» معروف: القائد كان ينتظر، يرى الخصم ما قفل،
+         فيخرب آخر ثانية ويضمن ٥ على عونٍ مفروض */
+      [0, 1].forEach(function (t) { if (!g.choices[t]) { g.choices[t] = rnd() < .5 ? "help" : "sabotage"; g.defaulted.push(S.teams[t].name); } });
       var mult = g.round === (g.totalRounds || 5) - 1 ? 2 : 1;
       var p = PAYOFF[g.choices[0]][g.choices[1]];
       g.gained = [p[0] * mult, p[1] * mult];
       g.sub[0] += g.gained[0]; g.sub[1] += g.gained[1]; clearTimer();
       var names = { help: "عون 🤝", sabotage: "تخريب 😈" };
       say(S.teams[0].name + ": " + names[g.choices[0]] + " · " + S.teams[1].name + ": " + names[g.choices[1]] +
-          " ← +" + g.gained[0] + " / +" + g.gained[1] + (g.defaulted.length ? " (الغائب انحسب «عون» الافتراضي المعلن: " + g.defaulted.join("، ") + ")" : ""));
+          " ← +" + g.gained[0] + " / +" + g.gained[1] + (g.defaulted.length ? " (الغائب انحسب قراره عشوائياً: " + g.defaulted.join("، ") + ")" : ""));
       roundEnd(function () {
         if (g.round + 1 >= (g.totalRounds || 5)) finishBySub("مجموع الثقة: " + g.sub[0] + " — " + g.sub[1]);
         else { g.round++; startTrustRound(); }
@@ -426,17 +513,22 @@
       function done() { return { ok: true }; }
       function no(e) { return { ok: false, err: e }; }
 
+      if (a.t !== "ping" && a.t !== "join" && !S.paused && S.deadline && nowFn() >= S.deadline) {
+        tick(); return no("انتهى الوقت قبل هالفعل — انحسب انتهاء المرحلة أولاً");
+      }
       /* إدارة اللاعبين والفرق */
       if (a.t === "join") { // لاعب يدخل/يرجع (نفس pid = نفس المقعد)
         if (!pid) return no("pid");
         var ex = player(pid);
-        if (ex) { ex.online = true; ex.lastSeen = nowFn(); if (a.name) ex.name = String(a.name).slice(0, 24); return done(); }
+        /* عودة بنفس pid: المقعد والاسم كما هما أثناء المباراة (إعادة تحميل
+           باسم افتراضي «لاعب» كانت تمسح الاسم الأصلي)؛ التسمية بالردهة فقط */
+        if (ex) { ex.online = true; ex.lastSeen = nowFn(); if (a.name && S.phase === "lobby") ex.name = uniqName(String(a.name).slice(0, 24), pid); return done(); }
         if (S.phase !== "lobby") return no("المباراة بدأت");
         var t = S.teams[0].players.length <= S.teams[1].players.length ? 0 : 1;
         if ((a.team === 0 || a.team === 1) && S.teams[a.team].players.length < 4) t = a.team;
         if (S.teams[t].players.length >= 4) t = 1 - t;
         if (S.teams[t].players.length >= 4) return no("الفرق ممتلئة");
-        S.teams[t].players.push({ pid: pid, name: String(a.name || "لاعب").slice(0, 24), online: true, lastSeen: nowFn() });
+        S.teams[t].players.push({ pid: pid, name: uniqName(String(a.name || "لاعب").slice(0, 24), pid), online: true, lastSeen: nowFn() });
         return done();
       }
       if (a.t === "ping") { var p = player(pid); if (p) { p.online = true; p.lastSeen = nowFn(); } return done(); }
@@ -447,19 +539,31 @@
       }
       if (isHost && a.t === "teamName" && (a.team === 0 || a.team === 1)) { S.teams[a.team].name = String(a.name || "").slice(0, 24) || S.teams[a.team].name; return done(); }
       if (isHost && a.t === "startMatch") {
+        if (S.phase !== "lobby") return no("المباراة بدأت خلاص — البدء المكرر ما يعيدها");
         if (!S.teams[0].players.length || !S.teams[1].players.length) return no("يحتاج كل فريق لاعباً على الأقل");
-        if (onlyGame && (onlyGame.id === "telepathy" || onlyGame.id === "izhalni") &&
+        if (onlyGame && ["telepathy","izhalni","shafra","oskari","silent","warret","distribute"].indexOf(onlyGame.id) >= 0 &&
             (S.teams[0].players.length < 2 || S.teams[1].players.length < 2))
-          return no("«" + onlyGame.name + "» تحتاج لاعبين بكل فريق (٢ ضد ٢) — لاعب وحده ما يطابق نفسه");
-        S.gi = 0; startCountdown(); return done();
+          return no("«" + onlyGame.name + "» تحتاج لاعبين بكل فريق (٢ ضد ٢) — الأدوار السرية ما تنلعب بلاعب وحده");
+        /* مباراة كاملة ١ ضد ٢+: التخاطر وازهلني مستحيلتان على الوحيد وممكنتان
+           على خصمه — لعبتان محسومتان قبل اللعب. ١ ضد ١ متماثلة فتبقى. */
+        if (!onlyGame && Math.min(S.teams[0].players.length, S.teams[1].players.length) < 2 &&
+            S.teams[0].players.length !== S.teams[1].players.length)
+          return no("فريق بلاعب واحد ضد فريق أكبر ما يقدر يلعب التخاطر وازهلني — وازِنوا الفرق (٢ ضد ٢ مثالي، أو ١ ضد ١)");
+        S.gi = 0; S.paused = false; startCountdown(); return done();
       }
       /* أدوات الحكم العامة */
       if (isHost && a.t === "pause") {
-        if (!S.paused) { S.paused = true; freezeTimer(); say("⏸️ إيقاف مؤقت من الحكم"); }
+        if (!S.paused) { S.paused = true; pausedAt = nowFn(); freezeTimer(); say("⏸️ إيقاف مؤقت من الحكم"); }
         return done();
       }
       if (isHost && a.t === "resume") {
-        if (S.paused) { S.paused = false; thawTimer(); say("▶️ استؤنفت المباراة"); }
+        if (S.paused) {
+          S.paused = false;
+          /* ساعة كشف تلميحات «اكشف» تُزاح بمدة الإيقاف، وإلا انكشف التلميح
+             التالي فور الاستئناف وسرق الإيقافُ فاصلَ التفكير بين تلميحين */
+          if (pausedAt != null && g && g.id === "reveal" && g.clueAt) g.clueAt += nowFn() - pausedAt;
+          pausedAt = null; thawTimer(); say("▶️ استؤنفت المباراة");
+        }
         return done();
       }
       if (isHost && a.t === "adjust" && (a.team === 0 || a.team === 1)) {
@@ -502,11 +606,13 @@
         return done();
       }
       if (isHost && a.t === "nextGame" && S.phase === "result") { nextGame(); return done(); }
-      if (isHost && a.t === "nextRound" && g && g.step === "roundEnd") { clearTimer(); advanceRound(); return done(); }
+      if (isHost && a.t === "nextRound" && S.phase === "play" && g && g.step === "roundEnd" && g._next) { clearTimer(); advanceRound(); return done(); }
       if (isHost && a.t === "rematch") {
+        if (S.phase !== "lobby" && S.phase !== "end") return no("المباراة جارية — الإعادة بعد نهايتها بس");
         S.teams.forEach(function (tm) { tm.pts = 0; }); S.results = PLAYLIST.map(function () { return null; });
-        S.adjustLog = []; adjustSeen = {};
-        S.gi = 0; S.phase = "lobby"; S.g = null; S.suddenWinner = null; clearTimer(); return done();
+        S.adjustLog = []; adjustSeen = {}; S.paused = false; S.msg = ""; pausedAt = null; // إيقاف مباراة سابقة لا يجمّد الجديدة
+        refereeToggleAt = {}; lastRevealRejectAt = null;
+        S.gi = 0; S.phase = "lobby"; S.g = null; S.suddenWinner = null; S.paused = false; S.msg = ""; clearTimer(); return done();
       }
       if (!g || (S.phase !== "play" && S.phase !== "sudden")) return no("لا لعبة جارية");
       if (S.paused && !isHost) return no("موقوفة مؤقتاً");
@@ -514,9 +620,28 @@
       /* تحكيم عام: قبول/رفض إجابة معلّقة */
       if (isHost && a.t === "judge") {
         if (g.id === "who" && g.step === "guess") { whoJudge(!!a.accept); return done(); }
-        if (g.id === "reveal" && (g.step === "answer" || g.step === "answer2")) { revealJudge(!!a.accept); return done(); }
+        if (g.id === "reveal" && (g.step === "answer" || g.step === "answer2")) {
+          /* لا تحكيم بلا إجابة معلّقة: قبول بلا إجابة كان يكسب الجولة من فراغ،
+             ورفض ثانٍ بعد نقل الفرصة كان يلغي فرصة الخصم قبل أن يجيب */
+          if (!g.pending) return no("لا إجابة معلّقة عند الحكم — الفريق لسه يجيب");
+          /* رفض مزدوج: الأول نقل الفرصة للخصم (answer2)، والثاني بلا إجابة
+             معلّقة خلال ٧٠٠ms كان يلغي فرصة الخصم قبل أن يجيب */
+          var rjNow = nowFn();
+          if (!a.accept && g.step === "answer2" && !g.pending && lastRevealRejectAt != null && rjNow - lastRevealRejectAt < 700)
+            return no("انحسب الرفض مرة وحدة — فرصة الخصم قائمة");
+          if (!a.accept && g.step === "answer") lastRevealRejectAt = rjNow;
+          revealJudge(!!a.accept); return done();
+        }
         if ((g.id === "oskari" || g.id === "silent") && g.step === "mime" && !g.violation) {
-          if (a.accept) { mimeGot(); if (S.phase !== "end") thawTimer(); }
+          if (a.accept) {
+            /* حارس نقر مزدوج كتعديل الحكم: قبول ثانٍ خلال ٧٠٠ms بلا تخمين معلّق جديد
+               لا يصنع بطاقة ثانية (الزر يُعاد رسمه فيقع النقر على البطاقة التالية) */
+            var mjNow = nowFn();
+            if (!g.pending && g.lastMimeJudgeAt != null && mjNow - g.lastMimeJudgeAt < 700)
+              return no("انحسبت مرة وحدة — النقر المزدوج ما يضيف بطاقة ثانية");
+            g.lastMimeJudgeAt = mjNow; g.pending = null;
+            mimeGot(); if (S.phase !== "end") thawTimer();
+          }
           else { g.pending = null; thawTimer(); say("الحكم رفض التخمين — كمّلوا التمثيل! (المؤقت كمّل من وقفته)"); }
           return done();
         }
@@ -548,14 +673,20 @@
           break;
         case "reveal":
           if (a.t === "bid" && g.step === "bid" && myTeam >= 0) {
-            var v = Math.max(1, Math.min(g.cap, a.value | 0)); g.bids[myTeam] = v;
+            /* لا قصّ صامت: مزايدة ٠ كانت تصير ١ (الأجرأ) بتأكيد نجاح كاذب */
+            if (!Number.isInteger(a.value) || a.value < 1 || a.value > g.cap)
+              return no("المزايدة عدد صحيح من ١ إلى " + g.cap);
+            g.bids[myTeam] = a.value;
             if (g.bids[0] != null && g.bids[1] != null) resolveRevealBid();
             return done();
           }
           if (a.t === "answer" && myTeam >= 0 && (g.step === "answer" || g.step === "answer2" || g.step === "race")) {
             if (g.step !== "race" && myTeam !== g.winTeam) return no("مو دوركم");
+            if (g.pending) return no("إجابتكم عند الحكم خلاص — ما تتبدّل وهي تنتظر قراره");
+            var ansTxt = String(a.text || "").trim().slice(0, 60);
+            if (!ansTxt) return no("إجابة فارغة ما توصل الحكم — اكتبوا شيئاً");
             if (g.step === "race") { g.winTeam = myTeam; g.step = "answer"; }
-            g.pending = { team: myTeam, pid: pid, text: String(a.text || "").slice(0, 60) };
+            g.pending = { team: myTeam, pid: pid, text: ansTxt };
             freezeTimer(); say("وصلت إجابة " + S.teams[myTeam].name + " — المؤقت واقف والحكم يقرر ⏸️");
             return done();
           }
@@ -565,7 +696,8 @@
             if (g.passed[myTeam]) return no("مرّرت قبل — ما ترجع للمزايدة");
             if (a.t === "raise") {
               var rv = a.value | 0;
-              if (rv <= g.bid || rv > 15) return no("المزايدة لازم تزيد ولا تتجاوز ١٥");
+              var cap = (g.list && g.list.cap) || 15; // عدالة: سقف القائمة من البيانات (10/12/15) — فوقه رقم مستحيل بنيويًا
+              if (rv <= g.bid || rv > cap) return no("المزايدة لازم تزيد ولا تتجاوز " + cap);
               g.bid = rv; g.bidder = myTeam; g.bidderPid = pid;
               if (g.passed[1 - myTeam]) { warretNaming(); return done(); } // الخصم مرّر: ما يرجع، تنتهي المزايدة
               g.turn = 1 - myTeam; setTimer(15, "مزايدة " + S.teams[g.turn].name);
@@ -580,7 +712,14 @@
             g.items.push({ text: txt, valid: !dup, dup: dup });
             return done();
           }
-          if (isHost && a.t === "strike" && g.step === "naming" && g.items[a.i]) {
+          if (isHost && a.t === "strike" && g.step === "naming" &&
+              Number.isInteger(a.i) && a.i >= 0 && a.i < g.items.length) {
+            /* المكرر مشطوب بنيوياً: ضغط الحكم عليه كان يعيده «صحيحاً» فينحسب
+               العنصر الواحد مرتين نحو المزايدة */
+            if (g.items[a.i].dup && !g.items[a.i].valid)
+              return no("هذا مكرر — المكرر ما ينحسب ولو ضغطته");
+            if (refereeToggleDup("strike:" + S.gi + ":" + g.round + ":" + a.i))
+              return no("انحسب الشطب مرة وحدة — النقر المزدوج ما يعيد العنصر");
             g.items[a.i].valid = !g.items[a.i].valid; return done();
           }
           if (isHost && a.t === "endNaming" && g.step === "naming") { warretScore(); return done(); }
@@ -593,7 +732,9 @@
             var wi = a.word | 0, ct = String(a.text || "").trim();
             if (wi < 0 || wi >= g.words.length || tm.solved[wi]) return no("كلمة غير صالحة");
             if (!ct || /\s/.test(ct)) return no("التلميح كلمة واحدة فقط");
-            if (norm(ct) === norm(g.words[wi]) || norm(g.words[wi]).indexOf(norm(ct)) >= 0) return no("التلميح ما يكون من الكلمة نفسها");
+            // احتواء بالاتجاهين: «بحري» تلميحًا لـ«بحر» مشتق ممنوع مثل العكس
+            if (norm(ct) === norm(g.words[wi]) || (norm(ct).length >= 3 && norm(g.words[wi]).length >= 3 &&
+                (norm(g.words[wi]).indexOf(norm(ct)) >= 0 || norm(ct).indexOf(norm(g.words[wi])) >= 0))) return no("التلميح ما يكون من الكلمة نفسها");
             tm.clue = { word: wi, text: ct.slice(0, 30), status: "review" };
             freezeTimer(); say("تلميح من " + S.teams[myTeam].name + " عند الحكم — المؤقت واقف ⏸️");
             return done();
@@ -628,7 +769,10 @@
         }
         case "oskari": case "silent":
           if (a.t === "guess" && g.step === "mime" && pid === g.guesser && !g.violation) {
-            g.pending = { team: g.turnTeam, pid: pid, text: String(a.text || "").slice(0, 80) };
+            if (g.pending) return no("تخمينك عند الحكم خلاص — ما يتبدّل وهو ينتظر قراره");
+            var mimeTxt = String(a.text || "").trim().slice(0, 80);
+            if (!mimeTxt) return no("تخمين فارغ ما يوقف المؤقت — اكتب شيئاً أو قله بصوت");
+            g.pending = { team: g.turnTeam, pid: pid, text: mimeTxt };
             freezeTimer(); say("وصل تخمين المخمّن — المؤقت واقف والحكم يقرر ⏸️");
             return done();
           }
@@ -643,19 +787,32 @@
             g.violation = null; thawTimer(); return done();
           }
           if ((isHost || pid === g.actor) && a.t === "skipCard" && g.step === "mime" && !g.violation) {
+            if (S.phase === "sudden") return no("بطاقة الحسم ما تتخطى — مثّلوها أو تنتهي محاولتكم بالوقت");
+            /* تخطٍّ فوق تخمين معلّق كان يمسح التخمين ويترك المؤقت مجمّداً بلا
+               قرار ولا موعد — دور بلا نهاية. الحكم يقرر أولاً. */
+            if (g.pending) return no("فيه تخمين عند الحكم — يقرر فيه قبل أي تخطٍّ");
             if ((g.skips || 0) >= (g.skipMax || 3)) return no("خلص حد التخطي (" + (g.skipMax || 3) + " بطاقات بالدور) — مثّلوا هذي");
+            var skipNow = nowFn();
+            if (g.lastSkipAt != null && skipNow - g.lastSkipAt < 700)
+              return no("انحسب التخطي مرة وحدة — النقر المزدوج ما يتخطى بطاقتين");
+            g.lastSkipAt = skipNow;
             g.skips = (g.skips || 0) + 1;
-            say("تخطّي بطاقة: " + g.cards[g.cardIdx] + " (باقي تخطي " + ((g.skipMax || 3) - g.skips) + ")"); mimeNextCard(); return done();
+            say("تخطّوا بطاقة بلا كشفها (باقي تخطي " + ((g.skipMax || 3) - g.skips) + ")"); mimeNextCard(); return done(); // نص البطاقة سرّي: الرسالة تصل كل المشاهدين
           }
           break;
         case "impossible":
           if (a.t === "answer" && g.step === "lock" && myTeam >= 0 && g.answers[myTeam] == null) {
-            g.answers[myTeam] = String(a.text || "").slice(0, 80);
+            var impTxt = String(a.text || "").trim().slice(0, 80);
+            if (!impTxt) return no("إجابة فارغة ما تنقفل — اكتبوا شيئاً أو انتظروا انتهاء الوقت");
+            g.answers[myTeam] = impTxt;
             say(S.teams[myTeam].name + " قفل إجابته 🔒");
             if (g.answers[0] != null && g.answers[1] != null) impossibleCount();
             return done();
           }
-          if (isHost && a.t === "judgeTeam" && g.step === "reveal" && g.judged[a.team] == null) {
+          if (isHost && a.t === "judgeTeam" && g.step === "reveal" &&
+              (a.team === 0 || a.team === 1) && g.judged[a.team] == null) {
+            if (a.accept && !(g.answers[a.team] && String(g.answers[a.team]).trim()))
+              return no("فريق بلا إجابة ما ينحسب صح — احكموا عليه غلط أو اتركوه");
             g.judged[a.team] = !!a.accept; if (a.accept) g.sub[a.team]++;
             if (g.judged[0] != null && g.judged[1] != null) {
               roundEnd(function () {
@@ -667,22 +824,37 @@
           break;
         case "telepathy":
           if (a.t === "write" && g.step === "write" && myTeam >= 0 && g.pairs[myTeam].indexOf(pid) >= 0 && g.inputs[pid] == null) {
-            g.inputs[pid] = String(a.text || "").trim().slice(0, 30);
+            var teleTxt = String(a.text || "").trim().slice(0, 30);
+            if (!teleTxt || !norm(teleTxt)) return no("كلمة فارغة ما تنقفل — اكتب كلمة وحدة");
+            if (/\s/.test(teleTxt)) return no("كلمة واحدة بس — العبارة تغيّر طبيعة التطابق");
+            g.inputs[pid] = teleTxt;
             var all = g.pairs[0].concat(g.pairs[1]).every(function (x) { return g.inputs[x] != null; });
             if (all) teleReveal();
             return done();
           }
-          if (isHost && a.t === "toggleMatch" && g.step === "reveal") { g.matched[a.team] = !g.matched[a.team]; return done(); }
+          if (isHost && a.t === "toggleMatch" && g.step === "reveal" && (a.team === 0 || a.team === 1)) {
+            var tp = g.pairs[a.team];
+            if (!tp || tp[0] === tp[1] || !g.inputs[tp[0]] || !g.inputs[tp[1]])
+              return no("فريق ناقص إدخال ما ينحسب تطابقاً");
+            if (refereeToggleDup("toggleMatch:" + S.gi + ":" + g.round + ":" + a.team))
+              return no("انحسب الاحتساب مرة وحدة — النقر المزدوج ما يلغي القريب");
+            g.matched[a.team] = !g.matched[a.team]; return done();
+          }
           if (isHost && a.t === "confirmTele" && g.step === "reveal") { teleScore(); return done(); }
           break;
         case "distribute": {
           if (g.step !== "input" || myTeam < 0) break;
-          var arr = (Array.isArray(a.values) ? a.values : []).map(function (x) { return x | 0; });
-          if (arr.length !== 3 || arr.reduce(function (s, x) { return s + x; }, 0) !== 10) return no("المجموع لازم ١٠");
+          var arr = Array.isArray(a.values) ? a.values.slice() : [];
+          if (arr.length !== 3 || !arr.every(function (x) { return Number.isInteger(x); }) ||
+              arr.reduce(function (s, x) { return s + x; }, 0) !== 10) return no("المجموع لازم ١٠ بأعداد صحيحة");
+          /* القفل قفل: الواجهة تعرض «انقفل إدخالك»، والمحرك كان يقبل تبديله
+             لين يقفل آخر واحد — آخر متحرك يقرأ حالة أقفال الكل ويبدّل */
           if (a.t === "distribute" && g.roles[myTeam].distributor === pid) {
+            if (g.dist[myTeam]) return no("توزيعك مقفل خلاص — ما يتبدّل");
             if (arr.some(function (x) { return x < 1 || x > 6; })) return no("كل صندوق من ١ إلى ٦");
             g.dist[myTeam] = arr;
           } else if (a.t === "predict" && g.roles[myTeam].predictor === pid) {
+            if (g.pred[myTeam]) return no("توقّعك مقفل خلاص — ما يتبدّل");
             if (arr.some(function (x) { return x < 0 || x > 10; })) return no("التوقع من ٠ إلى ١٠");
             g.pred[myTeam] = arr;
           } else break;
@@ -691,7 +863,8 @@
         }
         case "trust":
           if (a.t === "choose" && g.step === "lock" && myTeam >= 0 && g.captains[myTeam] === pid && g.choices[myTeam] == null) {
-            g.choices[myTeam] = a.choice === "sabotage" ? "sabotage" : "help";
+            if (a.choice !== "help" && a.choice !== "sabotage") return no("القرار «عون» أو «تخريب» بس");
+            g.choices[myTeam] = a.choice;
             say(S.teams[myTeam].name + " قفل قراره 🔒");
             if (g.choices[0] && g.choices[1]) trustCount();
             return done();
@@ -702,8 +875,8 @@
           break;
         case "izhalni":
           if (g.step !== "input" || myTeam < 0) break;
-          var vi = a.value | 0;
-          if (vi < 0 || vi >= g.item.o.length) return no("خيار غير صالح");
+          if (!Number.isInteger(a.value) || a.value < 0 || a.value >= g.item.o.length) return no("خيار غير صالح");
+          var vi = a.value;
           if (a.t === "self" && g.roles[myTeam].subject === pid && g.self[myTeam] == null) g.self[myTeam] = vi;
           else if (a.t === "predict" && g.roles[myTeam].predictor === pid && g.pred[myTeam] == null) g.pred[myTeam] = vi;
           else break;

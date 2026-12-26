@@ -18,7 +18,7 @@
     challenge: { name: "جولة التحدي 🧩", desc: "بطاقات أكثر وترتيب أصعب" },
     all: { name: "جولة الكل يشارك 👥", desc: "كل الفرق تحل نفس السؤال، فريق بعد فريق" },
     unknown: { name: "جولة المجهول ❓", desc: "البطاقات تظهر… وطريقة الترتيب تنكشف بعد شوي" },
-    decider: { name: "جولة الحسم 🔥", desc: "سؤال صعب والنقاط مضاعفة" }
+    decider: { name: "جولة الحسم 🔥", desc: "سؤال صعب لكل الفرق بنفس السؤال — والنقاط مضاعفة للكل" }
   };
   var SPEED_TIME = 25, UNKNOWN_DELAY = 8, PICK_TIME = 25, pickLeft = null;
   /* (1.10) اللعبة ما تلعب نفسها: الاختيار التلقائي للرقم وانتهاء الوقت «تصرفات بدالكم». لو صار واحد منها ومحد لمس شي بعده،
@@ -82,13 +82,18 @@
       if (!g || !Array.isArray(g.teams) || g.teams.length < 2 || !Array.isArray(g.tiles) || typeof g.turn !== "number") return null;
       if (["pick", "intro", "cover", "play", "reveal", "scores", "over"].indexOf(g.phase) < 0) return null;
       if (g.teams.length > 6 || !(g.turn >= 0) || g.tiles.some(function (t) { return !t || typeof t.n !== "number" || (t.opened && !(t.team >= 0 && t.team < g.teams.length)); })) return null;
+      if (!g.settings || typeof g.settings !== "object" || !(g.total >= g.teams.length) || g.turn > g.total || !(g.start >= 0 && g.start < g.teams.length)) return null;
+      if (!(g.tiebreaks >= 0 && g.tiebreaks <= 2) || !(g.specialsSeen >= 0)) return null;
       if (g.phase !== "pick" && g.phase !== "over") {
         var c = g.cur, qq = c && q(c.qid);
         if (!c || !qq || !Array.isArray(c.order) || !Array.isArray(c.start) || !Array.isArray(c.queue) || !Array.isArray(c.results)) return null;
         var perm = function (a) { return a.length === qq.items.length && a.slice().sort(function (x, y) { return x - y; }).every(function (v, i) { return v === i; }); };
         if (!perm(c.order) || !perm(c.start)) return null;
         if (!c.queue.length || c.queue.some(function (t) { return !(t >= 0 && t < g.teams.length); }) || !(c.qi >= 0 && c.qi < c.queue.length)) return null;
-        if (c.results.some(function (r) { return !r || !(r.team >= 0 && r.team < g.teams.length) || !Array.isArray(r.order) || !perm(r.order); })) return null;
+        if (new Set(c.queue).size !== c.queue.length) return null; // فريق مكرر بالطابور يلعب مرتين بنفس السؤال
+        if ([null, "speed", "challenge", "all", "unknown", "decider"].indexOf(c.special || null) < 0) return null;
+        if (!(c.limit >= 0) || !(c.timeLeft >= 0) || !(c.elapsed >= 0) || !(c.ruleLeft >= 0) || !(c.autoLeft >= 0)) return null;
+        if (c.results.length > c.queue.length || c.results.some(function (r) { return !r || !(r.team >= 0 && r.team < g.teams.length) || !Array.isArray(r.order) || !perm(r.order); })) return null;
       }
       g.teams.forEach(function (t) { t.score = +t.score || 0; t.perfect = +t.perfect || 0; t.streak = +t.streak || 0; t.name = String(t.name || "فريق"); });
       if (!Array.isArray(g.used)) g.used = []; if (!Array.isArray(g.log)) g.log = [];
@@ -165,19 +170,24 @@
     var total = settings.perTeam * teams.length;
     var tilesN = Math.min(30, total + Math.max(3, Math.ceil(total * .25)));
     var tiles = []; for (var i = 1; i <= tilesN; i++) tiles.push({ n: i, opened: false, team: -1 });
-    game = { uid: Date.now(), settings: clone(settings), teams: teams, turn: 0, total: total, tiles: tiles, used: [], phase: "pick", cur: null, specialsSeen: 0, lastSpecial: null, tiebreaks: 0, log: [] };
+    /* عدالة: بادئ عشوائي — الجولات الخاصة لا تظهر بالدور الأول، فالبادئ الثابت
+       كان يعطي الفريق الثاني فرصًا خاصة أكثر (fairness/09 P1-5) */
+    game = { uid: Date.now(), settings: clone(settings), teams: teams, turn: 0, start: Math.floor(Math.random() * teams.length), total: total, tiles: tiles, used: [], phase: "pick", cur: null, specialsSeen: 0, lastSpecial: null, tiebreaks: 0, log: [] };
     focusTile = 0;
   }
-  function teamOfTurn(t) { return t % game.teams.length; }
+  function teamOfTurn(t) { return ((game.start || 0) + t) % game.teams.length; }
 
   function chooseSpecial() {
     var s = game.settings;
     if (window.RT_FORCE_SPECIAL !== undefined) return window.RT_FORCE_SPECIAL; // test hook
-    if (!s.specials || game.turn === 0) return null;
+    /* عدالة البداية: لا جولة خاصة في أول دورة كاملة (كان البادئ وحده محمياً
+       والبقية يتحملون سرعة/تحدي/مجهول بلا تعويض)، والمفروضة آخر المباراة
+       لضمان جولة خاصة تكون مشتركة (الكل/الحسم) فلا تثقل فريقاً واحداً */
+    if (!s.specials || game.turn < game.teams.length) return null;
     var remaining = game.total - game.turn;
     var force = game.specialsSeen === 0 && remaining <= 2;
-    if (!force && Math.random() > .32) return null;
-    var opts = ["speed", "challenge", "all", "unknown", "decider"].filter(function (k) { return k !== game.lastSpecial; });
+    if (!force && Math.random() > .20) return null; // خاصة ٢٠٪ لا ٣٢٪ (تجربة 24)
+    var opts = (force ? ["all", "decider"] : ["speed", "challenge", "all", "unknown", "decider"]).filter(function (k) { return k !== game.lastSpecial; });
     return pick(opts);
   }
 
@@ -229,7 +239,9 @@
     tile.opened = true; tile.team = team;
     if (special) { game.specialsSeen++; game.lastSpecial = special; }
     var qid = pickQuestion(special);
-    startRound({ team: team, tile: tile.n, special: special, qid: qid, queue: special === "all" ? game.teams.map(function (t, i) { return (team + i) % game.teams.length; }) : [team] });
+    /* عدالة: الحسم ×2 لكل الفرق بنفس السؤال (كان لفريق السحب وحده بالحظ —
+       fairness/09 P0-4)؛ وكـ«الكل يشارك» لا ياكل دور ساحبه */
+    startRound({ team: team, tile: tile.n, special: special, qid: qid, queue: (special === "all" || special === "decider") ? game.teams.map(function (t, i) { return (team + i) % game.teams.length; }) : [team] });
   }
 
   function startRound(o) {
@@ -308,7 +320,7 @@
   function nextTurn() {
     if (game.phase !== "scores") return;
     if (game.cur && game.cur.tiebreak) { afterTiebreak(); return; }
-    if (!(game.cur && game.cur.special === "all")) game.turn++; // «الكل يشارك» جولة إضافية للجميع، ما تاكل دور الفريق اللي سحبها
+    if (!(game.cur && (game.cur.special === "all" || game.cur.special === "decider"))) game.turn++; // «الكل يشارك»/الحسم جولة إضافية للجميع، ما تاكل دور الفريق اللي سحبها
     if (game.turn < game.total) {
       /* long matches: when every number has been opened, deal a fresh board */
       if (game.tiles.every(function (t) { return t.opened; })) {
@@ -355,12 +367,13 @@
     }
     if (game.phase === "play" && c && !c.paused && !modal) {
       c.elapsed++;
+      var ruleHidden = c.ruleLeft > 0; // ثواني إخفاء القاعدة لا تأكل من مؤقّت الحل (كانت تنقصه)
       if (c.ruleLeft > 0) {
         c.ruleLeft--;
         if (c.ruleLeft === 0) { SFX.whoosh(); render(); }
         else { var rl = document.getElementById("rule-left"); if (rl) rl.textContent = c.ruleLeft; }
       }
-      if (c.limit) {
+      if (c.limit && !ruleHidden) {
         c.timeLeft--;
         if (c.timeLeft <= 5 && c.timeLeft > 0) SFX.beep(c.timeLeft <= 3);
         if (c.timeLeft <= 0) {
@@ -403,13 +416,16 @@
 
   function vPick() {
     var team = teamOfTurn(game.turn), t = game.teams[team], n = game.tiles.length;
-    var cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * 1.9))));
+    /* جوال طولي: أعمدة أقل حتى لا تصير الأرقام شرائط ضيقة؛ --rows يحدّ ارتفاع الصف بالـCSS */
+    var portrait = window.innerWidth < window.innerHeight;
+    var cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * (portrait ? 1 : 1.9)))));
+    var rows = Math.ceil(n / cols);
     var tiles = game.tiles.map(function (x, i) {
       return '<button class="tile" data-tile="' + i + '" id="tile-' + i + '"' + (x.opened ? " disabled" : "") + ' aria-label="رقم ' + x.n + '">' + (x.opened ? '<span class="used">' + esc(game.teams[x.team].name) + "</span>" : x.n) + "</button>";
     }).join("");
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") + strip(team) +
       '<div class="spot" style="--c:' + t.color + '"><span class="muted">الدور على</span><span class="who">' + esc(t.name) + '</span><span class="muted">اختاروا رقماً ليفتح سؤالكم — بعض الأرقام فيها مفاجآت 🎁</span>' + (game.settings.host !== "host" ? '<span class="muted pickcd">' + (pickIdle ? "⏸ اللعبة واقفة لين ترجعون — اختاروا رقم" : '⏱ يُفتح رقم عشوائي بعد <b id="pick-left">' + (pickLeft == null ? PICK_TIME : Math.max(0, pickLeft)) + "</b> ث") + "</span>" : "") + '</div>' +
-      '<div class="board" style="--cols:' + cols + '">' + tiles + "</div></section>";
+      '<div class="board" style="--cols:' + cols + ';--rows:' + rows + '">' + tiles + "</div></section>";
   }
 
   function vIntro() {
@@ -424,7 +440,7 @@
 
   function vCover() {
     var c = game.cur, t = game.teams[c.queue[c.qi]];
-    return '<section class="screen">' + topbar("<span>" + turnLabel() + '</span><span class="pill sp">' + (c.tiebreak ? "جولة فاصلة" : SPECIALS.all.name) + "</span>") + strip(c.queue[c.qi]) +
+    return '<section class="screen">' + topbar("<span>" + turnLabel() + '</span><span class="pill sp">' + (c.tiebreak ? "جولة فاصلة" : (SPECIALS[c.special] || SPECIALS.all).name) + "</span>") + strip(c.queue[c.qi]) +
       '<div class="cover"><div class="round-no">الفريق ' + (c.qi + 1) + " من " + c.queue.length + '</div><div class="spot" style="--c:' + t.color + '"><span class="who">' + esc(t.name) + "</span></div>" +
       '<p class="subtitle" style="font-size:1.2em">جاء دوركم! بقية الفرق: لا تشوفون الشاشة ولا تتكلمون 🤐</p>' +
       '<button class="btn go huge" data-ui="start-play">جاهزين 🚀</button></div></section>';
@@ -512,7 +528,7 @@
   }
 
   function vScores() {
-    var c = game.cur, step = c.special === "all" ? 0 : 1; // «الكل يشارك» ما تاكل دور
+    var c = game.cur, step = (c.special === "all" || c.special === "decider") ? 0 : 1; // «الكل يشارك»/الحسم ما تاكل دور
     var last = !c.tiebreak && game.turn + step >= game.total;
     var nextTeam = !last && !c.tiebreak ? game.teams[teamOfTurn(game.turn + step)] : null;
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") +
@@ -590,7 +606,7 @@
 
   /* «طريقة اللعب» المصوّرة (نسخة 0.92 — MAJLIS_HOWTO في majlis.js) */
   MAJLIS_HOWTO.add("rt", {
-    name: (window.ALAAB_NAME ? ALAAB_NAME("rt") : "رتّبها"), icon: "🔢", color: "#8a5a14", btn: "كيف نرتّبها؟", peek: ["🔢", "🃏", "🏆"], start: '[data-ui="homestart"]',
+    name: (window.ALAAB_NAME ? ALAAB_NAME("rt") : "رتّبها"), icon: "🔢", color: "#c22e1c", btn: "كيف نرتّبها؟", peek: ["🔢", "🃏", "🏆"], start: '[data-ui="homestart"]',
     slides: function () {
       var h = MAJLIS_HOWTO.h;
       return [
@@ -822,7 +838,7 @@
       var onTile = e.target.closest && e.target.closest("[data-tile]");
       if (!onTile && e.target.closest && e.target.closest("button, a[href]")) return;
       if (onTile) focusTile = +onTile.dataset.tile; // وصلوا لرقم بـTab: Enter يفتح نفس الرقم المركّز عليه
-      var n = game.tiles.length, cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * 1.9)))), d = 0;
+      var n = game.tiles.length, cols = Math.min(n, Math.max(3, Math.ceil(Math.sqrt(n * (window.innerWidth < window.innerHeight ? 1 : 1.9))))), d = 0;
       if (k === "ArrowLeft") d = 1; else if (k === "ArrowRight") d = -1; else if (k === "ArrowDown") d = cols; else if (k === "ArrowUp") d = -cols;
       // نتخطى الأرقام المفتوحة؛ وعند طرف اللوحة نخلي السهم لتنقّل الريموت العام عشان يوصل لأزرار فوق
       if (d) { var nx = focusTile + d; while (nx >= 0 && nx < n && game.tiles[nx].opened) nx += d; if (nx >= 0 && nx < n) { e.preventDefault(); focusTile = nx; var t = document.getElementById("tile-" + nx); if (t) t.focus(); SFX.tick(); } return; }
