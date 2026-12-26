@@ -246,3 +246,14 @@ body:has(.cp-cover) #alaab-audio-ui{display:none!important}
   .cp-cover p{font-size:30px}
   .cp-cover .big{font-size:88px}
 }
+/* v209 visual-fixes ٦: بعد الكشف الخيارات معطلة — لا إطار مرور/تركيز
+   ينافس تمييز الصح، والشارة النصية تفسّر التمييز الوحيد */
+.cp-opt:disabled{cursor:default}
+.cp-opt:disabled:hover,.cp-opt:disabled:focus,.cp-opt:disabled:focus-visible{
+  outline:none;box-shadow:none}
+.cp-opt.right{border-color:var(--cp-good);border-width:3.5px;background:#dff2e6}
+.cp-opt.wrong{border-width:3.5px}
+.cp-mark{display:block;margin-top:6px;font-size:14px;font-weight:900;color:var(--cp-good)}
+.cp-opt.wrong .cp-mark{color:#c0392b}
+/* v209 visual-fixes ٣: حجز سفلي بمقدار زري الصوت العائمين */
+@media (max-width:760px){.cp-wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}

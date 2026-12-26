@@ -271,3 +271,236 @@ body[data-tv="1"] .btn{min-height:60px;font-size:20px}
   .board3d,.wealth-bar span{transition:none}
   .tok.cur,.die.rolling,.present-card{animation:none}
 }
+
+/* ================= v209: إعادة تصميم تجربة عقارات الرياض =================
+   جوال: لوحة ملخص مكبّرة افتراضيًا حول صاحب الدور + قرار إبهام ثابت +
+   بطاقة عقار كبيرة + قائمة بديلة. TV: كل شيء في شاشة واحدة بلا تمرير.
+   مساحة ثابتة لشريط الرجوع (فوق) وأزرار الصوت (تحت-يسار) بلا تداخل. */
+html{scroll-padding-top:76px}
+#app{padding-top:calc(68px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.chip-btn.dark-chip{color:var(--ink);border-color:var(--muted)}
+.chip-btn.dark-chip[aria-pressed="true"]{background:#f2b33d;border-color:#f2b33d}
+
+/* اللوحة: منفذ تمرير/تكبير، خانة ملخص مقروءة بخط لا يقل عن ١٠px */
+.board-viewport{overflow:auto;overscroll-behavior:contain;border-radius:20px;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.board-stage{padding:26px 18px 34px;min-width:min-content}
+.board3d{width:calc(var(--board) * var(--zoom,1))}
+.board-face{container-type:inline-size}
+.tile{font-size:clamp(10px,2.7cqw,19px);padding-bottom:16px}
+.tile .band{position:relative;overflow:hidden}
+.band-art{position:absolute;inset:0;width:100%;height:100%;opacity:.5;color:#fff!important}
+.tile .owner-dot{position:absolute;top:19%;inset-inline-start:3px;width:11px;height:11px;
+  border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:2}
+.tile .pips{display:flex;gap:2px;margin-top:1px}
+.pips i{width:7px;height:7px;border-radius:50%;background:#d8c9a3;display:block}
+.pips i.on{background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold-d)}
+.tok{width:clamp(16px,4.6cqw,26px);height:clamp(16px,4.6cqw,26px)}
+.board-hint{color:var(--soft);font-size:14px;text-align:center;margin:4px 8px 0}
+.zoom-tools{display:inline-flex;gap:6px;align-items:center}
+.zoom-btn{font-size:20px;line-height:1;padding:9px 15px}
+@container (max-width:520px){
+  .tile .tprice,.tile .lvl,.tile .bld,.tile .tic{display:none}
+  .tile{padding-bottom:20px}
+  .tile.corner .tname{font-size:1.05em}
+  .bc-dice .die{width:44px;height:44px}
+}
+
+/* وسط اللوحة: القرار الحالي وأثره */
+.board-center{gap:8px;padding:12px;justify-content:center;overflow:hidden}
+.bc-top{display:flex;flex-direction:column;gap:2px;align-items:center}
+.bc-title{font-size:clamp(17px,3.6cqw,32px);line-height:1.2}
+.bc-market{font-size:clamp(11.5px,2.2cqw,17px)}
+.bc-dice{gap:16px;min-height:0;flex-wrap:wrap;justify-content:center}
+.bc-turn{font-size:clamp(14px,2.8cqw,21px)}
+.bc-decision{position:relative;background:rgba(255,246,233,.1);border:2px solid rgba(242,179,61,.65);
+  border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;align-items:center;
+  font-size:clamp(12.5px,2.55cqw,19px);line-height:1.55;max-width:100%}
+.bc-decision>b{font-size:1.22em;color:#f2b33d}
+.bc-decision.danger{border-color:#ff6b4a}.bc-decision.danger>b{color:#ffb59f}
+.bc-decision .bc-art{width:54px;height:46px;opacity:.9}
+.bc-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bc-stat{background:rgba(11,42,50,.55);border-radius:12px;padding:5px 12px;min-width:86px}
+.bc-stat small{display:block;color:var(--mint);font-size:.78em;font-weight:700}
+.bc-stat b{font-size:1.08em}
+.bc-stat.bad b{color:#ffb59f}
+.bc-parts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.bc-part{font-style:normal;border:2px solid var(--pc,#888);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.88em}
+.bc-part.out{opacity:.45;text-decoration:line-through}
+.bc-part.high{background:#f2b33d;color:var(--ink);border-color:#f2b33d}
+.auction-bar{display:block;width:min(320px,80%);height:9px;background:rgba(255,255,255,.22);
+  border-radius:99px;overflow:hidden}
+.auction-bar i{display:block;height:100%;background:var(--coral);border-radius:99px;transition:width 1s linear}
+.decision .auction-bar{background:var(--soft);width:100%}
+.auction-count{font-weight:800;color:var(--gold-d)}
+.bc-decision .auction-count{color:#f2b33d}
+
+/* قائمة الأحياء البديلة */
+.tile-list{display:flex;flex-direction:column;gap:14px;max-width:860px;margin:8px auto}
+.tile-group h3{color:var(--cream);font-size:20px;display:flex;gap:8px;align-items:center;margin:4px 2px 8px}
+.group-art{width:34px;height:30px}
+.tile-row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--cream);
+  color:var(--ink);border:2px solid var(--soft);border-inline-start:8px solid var(--zc,#177e89);
+  border-radius:16px;padding:10px 14px;margin:6px 0;min-height:62px;font-size:16px}
+.tile-row b{font-size:18px}
+.tile-row small{display:block;color:var(--muted);line-height:1.55}
+.row-art{width:46px;height:40px;flex:0 0 auto;display:grid;place-items:center;color:var(--teal-d)}
+.row-zone-art{width:46px;height:40px}
+.row-price{font-weight:900;font-size:19px;color:var(--gold-d)}
+
+/* بطاقة عقار كبيرة */
+.card-backdrop{position:fixed;inset:0;z-index:320;background:rgba(5,20,25,.66);
+  display:flex;align-items:flex-end;justify-content:center;padding:0}
+.big-card{background:var(--cream);color:var(--ink);width:min(720px,100%);max-height:90dvh;overflow:auto;
+  border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.5);
+  animation:cardpop .25s cubic-bezier(.2,1.4,.4,1)}
+.big-card-head{position:relative;border-bottom:5px solid var(--zc,#177e89)}
+.skyline{width:100%;height:118px;display:block}
+.big-card-title{position:absolute;inset-inline-start:20px;bottom:12px}
+.big-card-title small{font-weight:900;color:var(--zc,#177e89)}
+.big-card-title h2{font-size:clamp(30px,6vw,44px);line-height:1.15}
+.card-x{position:absolute;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;
+  border:2px solid var(--soft);background:#fff;font-size:20px;font-weight:900;color:var(--ink)}
+.big-card-body{padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.big-card-body p{line-height:1.75}
+.buy-impact{background:#fff3d6;border:2px solid #f2b33d;border-radius:14px;padding:12px 14px;font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 4px;align-items:end}
+.rung{position:relative;background:#fff;border:2px solid var(--soft);border-radius:14px;
+  padding:10px 4px 8px;text-align:center;overflow:hidden;min-height:118px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.rung i{position:absolute;inset-inline:0;bottom:0;background:linear-gradient(0deg,rgba(23,126,137,.35),rgba(23,126,137,.05));z-index:0}
+.rung>*{position:relative;z-index:1}
+.rung.cur{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+.rung b{font-size:15px}.rung small{color:var(--muted);line-height:1.5;font-size:12.5px}
+.rung-bld{width:40px;height:40px;display:grid;place-items:center}
+.rung-bld .bld{width:40px;height:40px}
+.rung-art{width:40px;height:36px}
+.big-card-nav{justify-content:space-between;margin-top:14px}
+@media (min-width:981px){
+  .card-backdrop{align-items:center;padding:24px}
+  .big-card{border-radius:24px;max-height:92dvh}
+}
+
+/* قرعة / توزيع / درافت / تبادل */
+.lottery{text-align:center;background:var(--night2);border:2px solid #1d5563;border-radius:22px;
+  padding:24px 16px;max-width:920px;margin:14px auto}
+.lottery h2{font-size:clamp(28px,5vw,42px);color:#f2b33d}
+.lottery-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.lot-card{background:var(--cream);color:var(--ink);border-top:8px solid var(--pc,#888);border-radius:18px;
+  width:158px;min-height:148px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  opacity:.55;transform:scale(.96);transition:all .3s}
+.lot-card.shown{opacity:1;transform:none;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.lot-rank{font-family:"Thmanyah Serif Display",serif;font-size:44px;line-height:1;color:var(--gold-d)}
+.lot-card b{font-size:19px;overflow-wrap:anywhere}
+.lot-card small{color:var(--teal-d);font-weight:900}
+.bundles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.bundle{background:var(--cream);color:var(--ink);border-radius:18px;padding:14px;
+  border-top:7px solid var(--pc,#888);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.bundle.picking{box-shadow:0 0 0 3px #f2b33d,0 14px 30px rgba(0,0,0,.35)}
+.bundle header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bundle header b{font-size:18px;overflow-wrap:anywhere}
+.bundle-total{margin-inline-start:auto;font-weight:900;color:var(--gold-d);white-space:nowrap}
+.bundle-lands{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.land-chip{display:inline-flex;gap:7px;align-items:center;background:var(--zs,#fff);
+  border:2px solid var(--zc,#888);border-radius:999px;padding:5px 12px 5px 8px}
+.land-chip .chip-art{width:26px;height:23px}
+.land-chip small{color:var(--muted);font-weight:700}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.pick-grid.small{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.pick-land{background:linear-gradient(180deg,var(--zs,#fff),#fff);color:var(--ink);
+  border:2px solid var(--zc,#888);border-radius:16px;padding:12px;min-height:96px;text-align:start;
+  display:flex;flex-direction:column;gap:3px;font-size:15px}
+.pick-land b{font-size:18px}
+.pick-land small{color:var(--muted);line-height:1.5}
+.pick-land span{font-weight:900;color:var(--gold-d)}
+.pick-land.sel{box-shadow:0 0 0 3px var(--coral);border-color:var(--coral)}
+.pick-land:disabled{opacity:.55}
+.pick-art{width:44px;height:39px}
+.pick-grid.small .pick-land{min-height:64px}
+.exchange h3{margin:16px 0 8px}
+.swap-public{font-size:18px;line-height:1.8}
+.swap-diff{font-weight:800;color:var(--teal-d);line-height:1.7}
+.draft-board{max-width:680px;margin:16px auto 0}
+.draft-board .board-viewport{max-height:52dvh}
+
+/* تبادل مركزي داخل اللعب + انسحاب */
+.quick-swap{background:#fff;border:2px solid var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0}
+.swap-vs{text-align:center;font-size:26px;color:var(--teal-d);font-weight:900;line-height:1.2}
+.cash-stepper{justify-content:center}
+.swap-cash-val{font-size:22px;min-width:64px;text-align:center}
+.trade-adv{margin-top:10px}
+.trade-adv summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.decision-sub{margin-top:10px;justify-content:center}
+.resign-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;
+  border-top:1px dashed var(--soft);padding-top:12px;color:var(--muted);font-weight:700}
+
+/* جوال: قرار إبهام ثابت، مساحة صوت محجوزة، لوحة مكبرة بمنفذ */
+@media (max-width:980px){
+  #app{padding-top:calc(64px + env(safe-area-inset-top,0px))}
+  :root{--board:min(96vw,640px)}
+  .board-viewport{max-height:min(60dvh,540px)}
+  .board-stage{padding:14px 8px 20px}
+  body.in-game .game-grid{padding-bottom:250px}
+  .decision:not(.gameover){position:fixed;inset-inline:8px;z-index:150;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    padding:14px 14px 14px calc(14px + 104px); /* حجز مكان أزرار الصوت يسارًا */
+    max-height:48dvh;overflow:auto;margin:0;
+    box-shadow:0 -12px 36px rgba(0,0,0,.5)}
+  .decision .row .btn{flex:1 1 40%;min-height:56px;font-size:18px}
+  .decision .big-roll{min-height:62px}
+  .present-card{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .setup-actions{padding-inline-end:116px}
+  .game-head{margin-top:2px}
+  .pick-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}
+  .lot-card{width:calc(50% - 8px);min-height:132px}
+  .bundles{grid-template-columns:1fr}
+  .ladder{gap:5px}.rung b{font-size:13px}.rung small{font-size:11.5px}
+}
+
+/* TV: شاشة واحدة بلا تمرير صفحة */
+body[data-tv="1"]{--board:min(56vw,calc(100dvh - 252px),850px)}
+body[data-tv="1"].in-game{height:100dvh;overflow:hidden}
+body[data-tv="1"].in-game #app{height:100dvh;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body[data-tv="1"] .game-grid{grid-template-columns:minmax(0,1fr) 500px;height:calc(100dvh - 168px)}
+body[data-tv="1"] .board-viewport{max-height:calc(100dvh - 238px)}
+body[data-tv="1"] .tv-side{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
+body[data-tv="1"] .tv-side .decision{margin-bottom:0}
+body[data-tv="1"] .tv-standings .card{margin:0;padding:12px 14px}
+body[data-tv="1"] .tv-standings .player-row{padding:6px 10px;margin:4px 0}
+body[data-tv="1"] .tv-standings .player-row small{display:none}
+body[data-tv="1"] .side-scroll{overflow-y:auto;min-height:0;flex:1 1 auto;padding-inline-end:2px}
+body[data-tv="1"] .tile{font-size:clamp(12px,2.7cqw,19px)}
+body[data-tv="1"] .pick-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+body[data-tv="1"] .pick-land{min-height:118px;font-size:17px}
+body[data-tv="1"] .pick-land b{font-size:21px}
+@media (prefers-reduced-motion:reduce){
+  .lot-card,.big-card{transition:none;animation:none}
+  .auction-bar i{transition:none}
+}
+/* v209 ضبط بعد الصور */
+.tile .lvl{display:none}
+.tile .bld{width:38%;max-height:30%}
+@container (max-width:700px){.tile .bld{display:none}}
+@media (max-width:980px){
+  .board-viewport{max-height:min(50dvh,470px)}
+  .game-head .head-pill.market{display:none}
+  .game-head h1{font-size:20px}
+  .head-pill{padding:5px 10px;font-size:13px}
+}
+body[data-tv="1"] .tv-side .pass-banner,body[data-tv="1"] .tv-side .wait-banner{margin-bottom:0}
+body[data-tv="1"]{--board:min(54vw,calc(100dvh - 302px),820px)}
+.board-tools{row-gap:6px}
+.game-grid>*{min-width:0}
+.board-col{min-width:0}
+.board-viewport{max-width:100%}
+.board-tools{max-width:100%}
+body[data-tv="1"] .draft-board{display:none} /* TV: القرعة/الدرافت/التبادل في شاشة واحدة */
+/* v209 visual-fixes ٢: مسرح اللوحة بعرض اللوحة المكبرة كاملًا (لا قصّ
+   مركزي غير قابل للوصول)، وقرار الوسط لا يتجاوز عرض الجوال */
+.board-stage{width:max-content;min-width:100%;box-sizing:border-box}
+@media (max-width:980px){
+  .bc-decision{max-width:min(340px,calc(100vw - 48px))}
+  .bc-top,.bc-dice{max-width:calc(100vw - 32px)}
+}

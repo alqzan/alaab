@@ -327,8 +327,25 @@
   }
 
   function leaders() { var top = Math.max.apply(null, game.teams.map(function (t) { return t.score; })); return game.teams.map(function (t, i) { return t.score === top ? i : -1; }).filter(function (i) { return i >= 0; }); }
+  /* (2.09/01+09) صفر بلا إنجاز = بلا فائز، وكل متوجٍ يحتاج إنجازًا محتسبًا:
+     الإنجاز نقاط من جولة مكشوفة معتمدة في السجل فقط (اعتماد كما ظهر/تخطي/
+     إلغاء/إنهاء مبكر لا يصنع إنجازاً). تعديل ± يُكتب صراحة في السجل قيدَ
+     مضيفٍ معلنًا (adjust) ويغيّر المجموع، لكنه لا يصنع إنجازًا وحده: فريق
+     صفره المحتسب لا يدخل حسمًا ولا تتويجًا ولا مركزًا أول بالشرف ولو عادل
+     صاحب إنجاز أو تجاوزه بالتعديل، وصاحب الإنجاز لا يضيع تتويجه بسببه. */
+  function countedPts(i) { return (game.log || []).reduce(function (sum, e) { return e && !e.adjust && e.team === i && isFinite(+e.points) ? sum + (+e.points) : sum; }, 0); }
+  function adjustPts(i) { return (game.log || []).reduce(function (sum, e) { return e && e.adjust && e.team === i && isFinite(+e.points) ? sum + (+e.points) : sum; }, 0); }
+  function eligible(i) { return game.teams[i].score > 0 && countedPts(i) > 0; }
+  function champions() {
+    var elig = game.teams.map(function (t, i) { return i; }).filter(eligible);
+    if (!elig.length) return [];
+    var top = Math.max.apply(null, elig.map(function (i) { return game.teams[i].score; }));
+    return elig.filter(function (i) { return game.teams[i].score === top; });
+  }
+  function hasAchievement() { return champions().length > 0; }
   function checkEnd() {
-    var L = leaders();
+    if (!hasAchievement()) { finish(); return; } // لا جولة حسم على صفر للجميع
+    var L = champions(); // الحسم بين المؤهلين فقط، لا شبحي بتعديل
     if (L.length > 1 && game.tiebreaks < 2) {
       game.tiebreaks++;
       var qid = pickQuestion("decider", 3);
@@ -338,7 +355,7 @@
     finish();
   }
   function afterTiebreak() { checkEnd(); }
-  function finish() { stopAll(); game.phase = "over"; game.cur = null; SFX.fanfare(); commit(); }
+  function finish() { stopAll(); game.phase = "over"; game.cur = null; game.noCount = !hasAchievement(); if (!game.noCount) SFX.fanfare(); commit(); }
   function firstFreeTile() { for (var i = 0; i < game.tiles.length; i++) if (!game.tiles[i].opened) return i; return 0; }
 
   /* ---------- ticking ---------- */
@@ -512,11 +529,17 @@
   }
 
   function barsHTML() {
-    var sorted = game.teams.map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) { return b.t.score - a.t.score; });
-    var max = Math.max(1, sorted[0].t.score), last = null, rank = 0;
+    /* بالنهاية الترتيب ترتيب تتويج: غير المؤهل لا يأخذ مركزًا أول ولو عادل/
+       تجاوز بالمجموع المعدّل (مجموعه يبقى ظاهرًا)؛ أثناء اللعب بالمجموع */
+    var champ = game.phase === "over" ? champions() : [];
+    var top = champ.length ? game.teams[champ[0]].score : null;
+    function rankScore(x) { return top != null && !eligible(x.i) ? Math.min(x.t.score, top - 1) : x.t.score; }
+    var sorted = game.teams.map(function (t, i) { return { t: t, i: i }; })
+      .sort(function (a, b) { return rankScore(b) - rankScore(a) || b.t.score - a.t.score; });
+    var max = Math.max(1, Math.max.apply(null, sorted.map(function (x) { return x.t.score; }))), last = null, rank = 0;
     return '<div class="bars">' + sorted.map(function (x, k) {
-      if (x.t.score !== last) { rank = k + 1; last = x.t.score; }
-      return '<div class="bar' + (rank === 1 && x.t.score > 0 ? " lead" : "") + '" style="--c:' + x.t.color + '"><span class="r">' + rank + '</span><span class="n">' + esc(x.t.name) + '</span><span class="track"><span class="fill" style="display:block;--w:' + Math.max(3, Math.round(x.t.score / max * 100)) + '%;animation-delay:' + (k * .12) + 's"></span></span><span class="s">' + x.t.score + "</span></div>";
+      if (rankScore(x) !== last) { rank = k + 1; last = rankScore(x); }
+      return '<div class="bar' + (rank === 1 && x.t.score > 0 && (top == null || eligible(x.i)) ? " lead" : "") + '" style="--c:' + x.t.color + '"><span class="r">' + rank + '</span><span class="n">' + esc(x.t.name) + '</span><span class="track"><span class="fill" style="display:block;--w:' + Math.max(3, Math.round(x.t.score / max * 100)) + '%;animation-delay:' + (k * .12) + 's"></span></span><span class="s">' + x.t.score + "</span></div>";
     }).join("") + "</div>";
   }
 
@@ -526,13 +549,14 @@
     var nextTeam = !last && !c.tiebreak ? game.teams[teamOfTurn(game.turn + step)] : null;
     return '<section class="screen">' + topbar("<span>" + turnLabel() + "</span>") +
       '<div class="page-head" style="justify-content:center"><h2>لوحة النتائج 📊</h2></div>' + barsHTML() +
-      '<div class="actionbar"><button class="btn go huge" data-ui="next">' + (nextTeam ? "الدور التالي: " + esc(nextTeam.name) + " ▶" : "النتيجة النهائية 🏆") + (c.autoLeft ? ' <span class="muted" style="font-size:.5em">(<span id="auto-left">' + c.autoLeft + "</span>)</span>" : "") + "</button>" +
+      '<div class="actionbar"><button class="btn go huge" data-ui="next">' + (nextTeam ? "الدور التالي: " + esc(nextTeam.name) + " ▶" : (hasAchievement() ? "النتيجة النهائية 🏆" : "النتيجة 🏁")) + (c.autoLeft ? ' <span class="muted" style="font-size:.5em">(<span id="auto-left">' + c.autoLeft + "</span>)</span>" : "") + "</button>" +
       '<span class="muted">باقي ' + Math.max(0, game.total - game.turn - step) + " دور</span></div></section>";
   }
 
   function overAwards() {
+    if (!hasAchievement()) return [];
     var H = window.MAJLIS_HONOR; if (!H) return [];
-    var lg = (game.log || []).filter(function (e) { return !e.tiebreak; });
+    var lg = (game.log || []).filter(function (e) { return !e.tiebreak && !e.adjust; });
     var st = game.teams.map(function (t, i) {
       var run = 0, best = 0, fast = null;
       lg.filter(function (e) { return e.team === i; }).forEach(function (e) { if (e.errors === 0) { run++; if (run > best) best = run; if (e.el > 0 && (fast === null || e.el < fast)) fast = e.el; } else run = 0; });
@@ -541,13 +565,38 @@
     var a = H.top(st, function (x) { return x.name; }, function (x) { return x.perfect; }, 0), b = H.top(st, function (x) { return x.name; }, function (x) { return x.streak; }, 1), c = H.top(st, function (x) { return x.name; }, function (x) { return x.fast; }, null, true);
     return [a && { icon: "🎯", title: "الأدق", who: a.who, note: a.v + " ترتيب كامل" }, c && { icon: "⚡", title: "الأسرع", who: c.who, note: "ترتيب كامل في " + c.v + " ث" }, b && { icon: "🔥", title: "أطول سلسلة", who: b.who, note: b.v + " ورا بعض" }].filter(Boolean);
   }
+  /* إفصاح التعديل اليدوي بالنهاية: قيد مضيف معلن بالسجل، لا نقاط جولات */
+  function adjustNote(top) {
+    var parts = [];
+    game.teams.forEach(function (t, i) {
+      var adj = adjustPts(i); if (!adj) return;
+      parts.push("تعديل مضيف مسجل بالسجل: " + esc(t.name) + " " + (adj > 0 ? "+" : "") + adj +
+        " (نقاط جولاته المحتسبة " + countedPts(i) + ")" +
+        (top != null && !eligible(i) && t.score >= top
+          ? " — وصل مجموعه بالتعديل بلا نقاط جولات محتسبة فما دخل التتويج" : ""));
+    });
+    return parts.length ? '<p class="subtitle">' + parts.join(" · ") + "</p>" : "";
+  }
   function vOver() {
-    var aw = overAwards(); if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, team: game.settings.format !== "pvp", standings: game.teams.map(function (t) { return { name: t.name, score: t.score }; }), awards: aw });
-    var L = leaders(), top = game.teams[L[0]].score;
+    if (!hasAchievement()) {
+      return '<section class="final"><div class="muted" style="font-size:1.3em">لم تُحتسب أي لعبة</div>' +
+        '<div style="font-size:2em;font-weight:900">ما فيه فائز بعد</div>' +
+        '<p class="subtitle">ما فيه فريق عنده نقاط جولات محتسبة موجبة — اعتماد كما ظهر/تخطي/تعديل مضيف وحده لا يصنع إنجازًا، فلا تتويج ولا حسم ولا شرف ولا جوائز ولا مؤثرات على صفر محتسب.</p>' +
+        adjustNote(null) +
+        '<div class="pts">' + game.teams.map(function (t) { return '<span>' + esc(t.name) + ' · ' + t.score + ' ' + ptsWord(t.score) + '</span>'; }).join("") + '</div>' +
+        '<div class="row"><button class="btn go big" data-ui="continue-extra">▶ استكمال بجولة جديدة</button><button class="btn big" data-ui="rematch">🔁 إعادة المباراة</button><button class="btn big ghost" data-ui="home-clear">عودة</button></div></section>';
+    }
+    var L = champions(), top = game.teams[L[0]].score;
+    var aw = overAwards();
+    /* الشرف يرتّب بالنقاط: غير المؤهل (صفر محتسب) يُسقَّف تحت البطل حتى لا
+       يأخذ مركزًا أول بمجموع معدّل، مع بقاء مجموعه الحقيقي ظاهرًا بالشاشة */
+    if (window.MAJLIS_HONOR) MAJLIS_HONOR.record({ game: "rt", uid: "rt" + game.uid, team: game.settings.format !== "pvp",
+      winner: L.length === 1 ? game.teams[L[0]].name : undefined,
+      standings: game.teams.map(function (t, i) { return { name: t.name, score: eligible(i) ? t.score : Math.min(t.score, top - 1) }; }), awards: aw });
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final"><div class="trophy" aria-hidden="true">🏆</div>' +
       '<div class="muted" style="font-size:1.3em">' + (L.length > 1 ? "تعادل بعد الجولات الفاصلة — الفوز مشترك" : "الفريق الفائز") + "</div>" +
       '<div class="champ">' + L.map(function (i) { return esc(game.teams[i].name); }).join(" و ") + "</div>" +
-      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + barsHTML() + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
+      '<div class="pts"><span class="tot">' + top + " " + ptsWord(top) + "</span><span>🎯 " + Math.max.apply(null, L.map(function (i) { return game.teams[i].perfect; })) + " ترتيب كامل</span></div>" + adjustNote(top) + barsHTML() + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       '<div class="row"><button class="btn go big" data-ui="rematch">مباراة جديدة بنفس الفرق 🔁</button><button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
   }
 
@@ -625,7 +674,7 @@
     if (modal.type === "scores") {
       inner = "<h2>تعديل النقاط</h2>" + game.teams.map(function (t, i) {
         return '<div class="score-row" style="--c:' + t.color + '"><span class="n">' + esc(t.name) + '</span><button class="btn" data-sc="' + i + ':-1" aria-label="إنقاص">−</button><input id="sc-' + i + '" type="number" data-scv="' + i + '" value="' + modal.vals[i] + '" aria-label="نقاط ' + esc(t.name) + '"><button class="btn" data-sc="' + i + ':1" aria-label="زيادة">+</button></div>';
-      }).join("") + '<div class="actions"><button class="btn go big" data-ui="scores-save">حفظ</button><button class="btn big" data-ui="close">إلغاء</button></div>';
+      }).join("") + '<p class="hint">التعديل ينكتب صراحة في سجل المباراة قرارَ مضيف، ولا يصنع إنجازًا وحده: التتويج يحتاج نقاط جولات محتسبة.</p><div class="actions"><button class="btn go big" data-ui="scores-save">حفظ</button><button class="btn big" data-ui="close">إلغاء</button></div>';
     } else if (modal.type === "confirm") {
       var t = { end: ["إنهاء المباراة؟", "تظهر النتيجة النهائية الحين."], skip: ["تخطي السؤال؟", "ينتقل الدور بدون نقاط لهذا السؤال."] }[modal.what];
       inner = "<h2>" + t[0] + "</h2><p>" + t[1] + '</p><div class="actions"><button class="btn go big" data-ui="confirm-yes">إيه</button><button class="btn big" data-ui="close">لا</button></div>';
@@ -656,7 +705,7 @@
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     if (view === "game" && game) {
       if (game.phase === "pick") { var tl = document.getElementById("tile-" + focusTile); if (bar && !modal) { if (bu) { var bb = document.querySelector('.topbar [data-ui="' + bu + '"]'); if (bb) bb.focus({ preventScroll: true }); } } else if (tl && !modal) tl.focus({ preventScroll: true }); }
-      if (game.phase === "over" || confettiBurst) { confetti(game.phase === "over" ? 9000 : 2600); confettiBurst = false; }
+      if ((game.phase === "over" && hasAchievement()) || confettiBurst) { confetti(game.phase === "over" ? 9000 : 2600); confettiBurst = false; }
     }
   }
 
@@ -752,6 +801,11 @@
       case "homestart": if (window.MAJLIS_WHO && MAJLIS_WHO()) { startMatch(); break; } MAJLIS_TABS.set("rt", "teams"); go("setup"); break; // الأسماء من «ألعاب» → على طول
       case "quick": case "start": startMatch(); break;
       case "rematch": startMatch(game.teams); break;
+      case "continue-extra": // استكمال صريح بعد صفر للجميع: جولة جديدة للكل، ولا تتويج إلا بإنجاز موجب
+        if (!game || game.phase !== "over" || hasAchievement()) break;
+        game.noCount = false; game.tiebreaks = 0; ensureTicker();
+        startRound({ team: 0, tile: 0, special: "all", qid: pickQuestion("decider", 3), queue: game.teams.map(function (t, i) { return i; }), tiebreak: true });
+        break;
       case "resume": view = "game"; ensureTicker(); if (game.phase === "intro") { introLeft = 3; runIntro(); } if (game.phase === "reveal" && !game.cur.revealed && game.settings.host !== "host") doRevealSoon(); if (settings.music) setMusic(true); render(); break;
       case "per-": settings.perTeam = Math.max(1, settings.perTeam - 1); saveSettings(); render(); break;
       case "per+": settings.perTeam = Math.min(8, settings.perTeam + 1); saveSettings(); render(); break;
@@ -770,7 +824,11 @@
       case "close": modal = null; render(); break;
       case "backdrop": if (ev.target === el) { modal = null; render(); } break;
       case "scores": if (game) { modal = { type: "scores", vals: game.teams.map(function (t) { return t.score; }) }; render(); } break;
-      case "scores-save": readScoreInputs(); game.teams.forEach(function (t, i) { t.score = modal.vals[i]; }); modal = null; toast("تم تعديل النقاط"); commit(); break;
+      case "scores-save": readScoreInputs(); game.teams.forEach(function (t, i) {
+        var delta = modal.vals[i] - t.score; t.score = modal.vals[i];
+        /* التعديل قرار مضيف معلن: قيد صريح بالسجل، لا نقاط جولة محتسبة */
+        if (delta) game.log.push({ team: i, qid: null, points: delta, errors: null, turn: game.turn, tiebreak: false, adjust: true, el: 0 });
+      }); modal = null; toast("تم تعديل النقاط وانكتب بالسجل"); commit(); break;
       case "start-play": startPlay(); break;
       case "submit": submit(false); break;
       case "reset-order": if (game.phase === "play" && !game.cur.paused) { game.cur.order = game.cur.start.slice(); grabbed = false; focusCard = 0; SFX.drop(); commit(); } break;

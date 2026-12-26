@@ -297,7 +297,7 @@ main > h1 { margin-top: clamp(12px, 3vh, 36px); }
 /* (1.11) زر مذكر/مؤنث جنب كل اسم */
 .fam .f-tn { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
 .fam .f-tn input { flex: 1 1 auto; min-width: 0; }
-.fam .f-tn .f-gen { flex: none; font:900 1.1em/1 var(--body); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 0 .4em; cursor: pointer; min-width: 2.4em; }
+.fam .f-tn .f-gen { flex: none; font:900 1.1em/1 var(--body); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 0 .4em; cursor: pointer; min-width: 44px; min-height: 44px; }
 .fam .f-tn .f-gen[aria-pressed="true"] { background: #fce7f3; }
 #famdlg .f-pick { grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); }
 #famdlg .f-muted, #famdlg .f-lore span { font-size: .82em; }
@@ -835,6 +835,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.09:</b> دخول أسرع («ابدأ سهرة» بضغطة وشريط كمّلوا/مفضلة/آخر ألعاب)، «عقارات الرياض» بأربعة لاعبين وقرعة ترتيب وتوزيع أراضٍ وتبادل مركزي واقتصاد معاير بمحاكاة، لا تتويج لمن لم يلعب، وحفظ نقر Couples والحكم والمنظّم، وتصحيح محتوى وأسعار وحقوق مشاهد.</li>
     <li><b>نسخة 2.08:</b> واجهة شرح مصوّرة، «عقارات الرياض» أصلية، عدالة ومحتوى وتصميم وغرف وCouples ووسائط واختبارات شاملة.</li>
     <li><b>نسخة 2.07:</b> نظام صوتي موحّد لكل الألعاب بكتم ومستوى محفوظين، ولعبة «عقارات الرياض» جديدة: أحياء الرياض حتى ٨ لاعبين، مزاد ورهن ومتاجرة وبيوت وفنادق وقرض بنك ونهايتان، جهاز واحد أو شاشة وجوالات.</li>
     <li><b>نسخة 2.06:</b> واجهة رئيسية جديدة بشرح وخطوات عدد/جهاز/طريقة لعب ثم الألعاب، حماية نقر Couples بمعرّف مرحلة وسلسلة نقر لا مهلة فقط، غطاء خصوصية يعطّل التحكم خلفه، تأكيد حضور جديد من الشريك عند البدء، إحصائية حسم سين جيم، تصحيح محتوى وتوحيد سجلات الأسعار وصلاحيتها.</li>
@@ -854,22 +855,13 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     <p class="cat-sub">٢٩ لعبة جماعية — اختاروا وحدة وابدأوا</p>
     <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">📺 وضع التلفزيون</button>
   </header>
-  <section class="mono-banner" aria-label="جديد في ألعاب: عقارات الرياض">
-    <img class="mono-banner-cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" decoding="async">
-    <div class="mono-banner-txt">
-      <p class="mono-badge">✨ جديد في ألعاب</p>
-      <h2>عقارات الرياض</h2>
-      <p>٢٢ حيًا من الرين إلى القيروان: سوق وتطوير ومزاد وتفاوض — ٢–٨ لاعبين، جهاز واحد أو شاشة وجوالات (QR)</p>
-    </div>
-    <button type="button" class="mono-banner-cta" data-mono-open>العبوها الحين ▶</button>
-  </section>
   <section id="welcome" aria-label="وش هذا؟ وكيف نبدأ؟">
     <div class="w-panel w-home" data-step="0">
       <div class="w-hero">
         <div class="w-hero-txt">
           <p class="w-kicker">أهلًا فيكم في مجلسكم 🎲</p>
           <h2 class="w-title">ألعاب<span>!</span></h2>
-          <p class="w-lede"><b>وش هذا؟</b> ٢٩ لعبة جماعية للمجلس والجمعات: أسئلة وخداع وحروف ولوحية وضحك. تفتحونها من الشاشة أو الجوال وتلعبون على طول — النقاط والأدوار والوقت علينا.</p>
+          <p class="w-lede">٢٩ لعبة جماعية للمجلس: أسئلة وخداع وحروف ولوحية وضحك — افتحوا والعبوا على طول، والنقاط والأدوار علينا.</p>
           <ul class="w-points">
             <li>✅ بلا تحميل</li><li>✅ بلا تسجيل</li><li>🔓 كل الألعاب مفتوحة</li><li>📺📱 شاشة وجوالات أو جهاز واحد</li>
           </ul>
@@ -885,12 +877,17 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
           </span>
         </button>
         <div class="w-cta">
-          <button type="button" class="w-primary" id="wstart">ابدأوا — ثلاث أسئلة سريعة ونرشّح لكم</button>
-          <button type="button" class="w-all" data-w-all>نعرف ألعابكم — كل الألعاب (٢٩)</button>
-          <a class="w-scrollhint" href="#whow">أول مرة؟ شوفوا كيف نبدأ ↓</a>
+          <button type="button" class="w-primary js-start-soiree" id="wstart">🎲 ابدأ سهرة</button>
+          <p class="w-cta-hint">نرتّب لكم جلسة ألعاب جاهزة ونفتح أول لعبة فورًا — بلا أسئلة.</p>
+          <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+          <div class="w-sub-actions">
+            <button type="button" class="w-ghost" data-w-start>ثلاث أسئلة ونرشّح لكم</button>
+            <button type="button" class="w-ghost" id="wexplainbtn" aria-expanded="false" aria-controls="wexplain">كيف تشتغل؟ شرح سريع</button>
+          </div>
         </div>
       </div>
 
+      <div id="wexplain" hidden>
       <section class="w-sec" id="whow" aria-label="كيف نبدأ؟">
         <h3 class="w-sec-title">كيف نبدأ؟ أربع خطوات وبس</h3>
         <ol class="w-steps">
@@ -973,8 +970,9 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       </section>
 
       <div class="w-cta w-cta-end">
-        <button type="button" class="w-primary" data-w-start>يلا نبدأ — ثلاث أسئلة سريعة</button>
+        <button type="button" class="w-primary js-start-soiree">🎲 ابدأ سهرة</button>
         <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+      </div>
       </div>
     </div>
     <div class="w-panel" data-step="1" hidden>
@@ -1035,6 +1033,9 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <button type="button" class="cat-btn" id="showallgames">كل الألعاب (٢٩)</button>
     </div>
   </div>
+  <section id="returnstrip" hidden aria-label="كمّلوا من وين وقفتوا"></section>
+  <div class="session-bar" id="sessionbar" hidden aria-live="polite"></div>
+  <div class="queue-bar" id="queuebar" aria-live="polite"></div>
   <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وطرق اللعب">
     <div class="cat-row cat-search">
       <label class="sr-only" for="gamesearch">ابحثوا عن لعبة بالاسم</label>
@@ -1044,16 +1045,16 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     <div class="cat-row cat-filters">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
-      <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">🙋 شخص واحد</button>
-      <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">💞 شخصان</button>
-      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false">👥 أكثر / فرق</button>
+      <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">🙋 واحد</button>
+      <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">💞 اثنان</button>
+      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false">👥 فرق</button>
       <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false">❤️ المفضلة</button>
-      <button type="button" class="cat-btn" id="suggestbtn">🎲 اقترحوا لي</button>
+      <button type="button" class="cat-btn" id="suggestbtn">🎲 اقترحوا</button>
     </div>
     <div class="cat-row cat-actions">
-      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>🧭 رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
-      <button type="button" class="cat-btn mode" id="fambtn"><b>🏆 بطولة بنقاط</b><small>عدة ألعاب وبطل بالنهاية</small></button>
-      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>🎮 نختار ألعاب ورا بعض</b><small>تبنون قائمتكم ونمشي عليها</small></button>
+      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>🧭 جلسة مرتّبة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
+      <button type="button" class="cat-btn mode" id="fambtn"><b>🏆 بطولة</b><small>عدة ألعاب وبطل بالنهاية</small></button>
+      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>🎮 قائمة ألعاب</b><small>تبنون قائمتكم ونمشي عليها</small></button>
       <details class="more-menu" id="moremenu">
         <summary class="cat-btn mode">المزيد ▾</summary>
         <div class="more-panel">
@@ -1104,8 +1105,6 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     </div>
     <ol class="session-list" id="sessionlist"></ol>
   </section>
-  <div class="session-bar" id="sessionbar" hidden aria-live="polite"></div>
-  <div class="queue-bar" id="queuebar" aria-live="polite"></div>
   <div class="mode-dlg" id="modedlg" hidden role="dialog" aria-label="اختيار نمط اللعبة"></div>
   <nav class="games" aria-label="كتالوج الألعاب">
     <a class="game g5 mono-card" data-nav-first href="monopoly.html" data-g="mono" data-nofam data-norandom="1">
@@ -1379,7 +1378,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var empty = n.findIndex(function (v) { return !String(v || "").trim(); });
     if (empty >= 0) n[empty] = x; else if (n.length < WHO_MAX[k]) n.push(x); else n[n.length - 1] = x;
   }
-  function closeNames() { nmBox.hidden = true; syncInert(); paintWhoBtn(); var g = document.querySelector(".game"); if (g) g.focus(); }
+  function closeNames() { nmBox.hidden = true; syncInert(); paintWhoBtn(); var b = document.getElementById("whobtn"); var g = (b && b.offsetParent) ? b : document.querySelector(".card-wrap:not([hidden]) .game"); if (g) g.focus(); }
   /* تلميح على البطاقة لو أسماء «مين بيلعب؟» ما تنطبق عليها، وزر «العب آخر لعبة» */
   function paintFit() {
     var w = whoGet(), n = w ? w.names.length : 0;
@@ -1594,6 +1593,24 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     return S;
   }
   function famPosMap(st) { var m = {}; st.forEach(function (s) { m[s.i] = s.pos; }); return m; }
+  /* (2.09/01) لا تتويج لمن لم يلعب: الإنجاز يُشتق من نتائج معتمدة فقط —
+     خانة منتظمة (قبل الفاصلة) بترتيب كامل بلا تكرار ونقاط كاملة، وليست تخطياً/إلغاءً/تراجعاً.
+     مجموع teams.pts وحده لا يكفي (قديم/معدّل/متبقٍّ بعد تراجع)، والصفر بلا إنجاز موجب = بلا بطل. */
+  function famApproved(f) {
+    var T = f.teams.length, pts = [], count = 0;
+    for (var i = 0; i < T; i++) pts.push(0);
+    (f.results || []).slice(0, f.nReg).forEach(function (r) {
+      if (!r || r.skipped || r.early || r.cancelled || r.canceled || r.undone || r.po) return;
+      if (!Array.isArray(r.order) || !r.order.length || !Array.isArray(r.pts) || r.pts.length !== T || !r.pts.every(isFinite)) return;
+      var seen = {}, ok = true;
+      r.order.forEach(function (g) { if (!Array.isArray(g) || !g.length) ok = false; else g.forEach(function (x) { if (!(x >= 0 && x < T && x === Math.floor(x)) || seen[x]) ok = false; seen[x] = 1; }); });
+      if (!ok || Object.keys(seen).length !== T) return;
+      count++; r.pts.forEach(function (x, i) { pts[i] += x; });
+    });
+    return { count: count, pts: pts, top: Math.max.apply(null, pts.concat([0])) };
+  }
+  function famCanCrown(f) { var a = famApproved(f); return a.count > 0 && a.top > 0; }
+  function famSyncApproved(f) { var a = famApproved(f); if (a.count) f.teams.forEach(function (t, i) { t.pts = a.pts[i]; }); return a; }
   function famLastIdx(f) { for (var k = f.results.length - 1; k >= 0; k--) { var r = f.results[k]; if (r && r.pts) return k; } return -1; }
   /* ---- 🎴 بطاقة المفاجأة (نسخة 1.01): من اللعبة الثانية تنسحب بطاقة تغيّر نقاط هذي اللعبة بس ----
      المستهدف (المتصدر/الأخير) يتحدد من الترتيب قبل اللعبة، فالتراجع ما يغيّره ولا يعيد السحب */
@@ -1860,6 +1877,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   }
   function lgNext(kind) { var l = lgGet(kind), e = l[l.length - 1]; return !e ? { s: 1, q: 1 } : e.q >= SEASON_N ? { s: e.s + 1, q: 1 } : { s: e.s, q: e.q + 1 }; }
   function lgAdd(f) {
+    if (!famCanCrown(f)) return; famSyncApproved(f);
     var fid = f.started || 0, kind = famKind(f); lgSave(lgRaw().filter(function (e) { return !(e && e.fid === fid); }));
     var nx = lgNext(kind), st = famStanding(f), ad = famAwardData(f, st), l = lgRaw();
     l.push({ fid: fid, d: new Date().toISOString(), k: kind, s: nx.s, q: nx.q, st: st.map(function (s) { return { n: f.teams[s.i].name, pos: s.pos }; }), cb: ad.cb ? { n: f.teams[ad.cb.i].name, c: ad.cb.c } : undefined, jk: ad.jk ? f.teams[ad.jk.i].name : undefined });
@@ -1974,13 +1992,13 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     famBox.scrollTop = 0;
   }
   /* 🏁 (1.37) زر «إنهاء البطولة» بالهيدر: يبين لما البطولة شغّالة وما تتوّجت (مو بالتجهيز ولا التتويج) */
-  function famEndOk(view) { var f = famGet(); return !!f && f.idx < f.nReg && !/^(final|final-res|tie|endask|setup\d|league)$/.test(view || ""); }
+  function famEndOk(view) { var f = famGet(); return !!f && f.idx < f.nReg && !/^(final|final-res|tie|endask|noplay|setup\d|league)$/.test(view || ""); }
   function famEndAsk(f) {
-    var played = f.results.some(function (r) { return r && r.pts; }), lead = "";
+    var ap = famApproved(f), played = ap.count > 0 && ap.top > 0, lead = "";
     if (played) { var st = famStanding(f).filter(function (x) { return x.pos === 1; }); lead = st.map(function (x) { return fesc(f.teams[x.i].name); }).join(" و "); }
     famPaint({ view: "endask", prog: famProg(f), mcls: "f-center",
       main: '<h2 class="f-h">🏁 إنهاء البطولة؟</h2>' +
-        (played ? '<p>لعبتوا ' + f.results.filter(function (r) { return r && r.pts; }).length + " من " + f.nReg + " ألعاب. المتصدّر الحين: <b>" + lead + "</b></p>" +
+        (played ? '<p>لعبتوا ' + ap.count + " من " + f.nReg + " ألعاب. المتصدّر الحين: <b>" + lead + "</b></p>" +
           '<p class="f-muted">«نتوّج الحين» يحسب الترتيب الحالي والألعاب الباقية تنشال (تقدرون تتراجعون).</p>' : '<p>ما لعبتوا ولا لعبة للحين — ما فيه ترتيب نتوّج عليه.</p>'),
       side: famSide(f, "📊 الترتيب الحالي"),
       foot: '<div class="f-row">' + (played ? '<button type="button" class="f-go" data-f="endcrown">🏆 نتوّج الحين بالترتيب الحالي</button>' : "") +
@@ -2131,7 +2149,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     // والتغيير يبان بحركة الصفوف وعدّ النقاط بشاشة الترتيب، والفارق عن المتصدر بسطر العنوان فوق
     var st = famStanding(f), li = famLastIdx(f), top = st[0].pts, bd = lgBadges(famKind(f));
     return '<div class="f-board' + (anim ? " f-anim" : "") + '" style="--n:' + st.length + '">' + st.map(function (s, k) {
-      return '<div class="' + (s.pos === 1 && top > 0 ? "top" : "") + '" data-ti="' + s.i + '" style="--k:' + (st.length - 1 - k) + '"><span>' + (top > 0 || li >= 0 ? (MEDAL[s.pos - 1] || s.pos + ".") + " " : "") + fesc(f.teams[s.i].name) + bd(f.teams[s.i].name) + (famJkHas(f, f.teams[s.i]) ? ' <small title="الجوكر باقي معه">🃏</small>' : "") + '</span><b><span class="f-n">' + s.pts + "</span></b></div>";
+      return '<div class="' + (s.pos === 1 && top > 0 ? "top" : "") + '" data-ti="' + s.i + '" style="--k:' + (st.length - 1 - k) + '"><span>' + (top > 0 ? (MEDAL[s.pos - 1] || s.pos + ".") + " " : "") + fesc(f.teams[s.i].name) + bd(f.teams[s.i].name) + (famJkHas(f, f.teams[s.i]) ? ' <small title="الجوكر باقي معه">🃏</small>' : "") + '</span><b><span class="f-n">' + s.pts + "</span></b></div>";
     }).join("") + "</div>";
   }
   /* سطر التشويق: مين ضمن، ومين له أمل، وهل الأخيرة تحسم */
@@ -2167,7 +2185,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   function famLam(n) { n = String(n); return /^ال/.test(n) ? "لل" + n.slice(2) : "لـ" + n; } // «للبنات» بدل «لـالبنات»
   /* (1.10) انحسم اللقب قبل آخر لعبة؟ (نفس حساب «ضمن اللقب»: ما أحد يلحقه حتى بالجوكر والبطاقات) */
   function famClinched(f) {
-    if (!f || f.idx === 0 || f.idx >= f.nReg) return false;
+    if (!f || f.idx === 0 || f.idx >= f.nReg || !famCanCrown(f)) return false;
     var st = famStanding(f), L = st[0].pts;
     return !!st[1] && st.slice(1).every(function (s) { return L - s.pts > famTeamMax(f, s.i, f.idx); });
   }
@@ -2379,7 +2397,23 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
      🎬 (1.05) الإضاءة سينمائية: الأسماء على المنصة موجودة بس بالظلام؛ كشاف برونزي يدوّر ويلقى الثالث، بعده فضي للثاني،
      ينطفون الاثنين، وتطلع ثلاث كشافات ذهبية من فوق (وسط ويمين ويسار) وتمشي لين تتلاقى على الأول — وبعدها يرجع للثاني والثالث ضوء خفيف */
   var famFinV = "stage";
+  /* حالة صريحة بدل تتويج الصفر: لا تاج/ميداليات/حسم/شرف/دوري/جوائز/مؤثرات،
+     والخيارات استكمال الألعاب المتخطاة، أو إعادة البطولة، أو عودة بلا تتويج. */
+  function famNoPlay(f) {
+    famCeremony = ""; famFinV = "stage";
+    if (f.saved || f.shared) { honorDropFid(f.started || 0); lgDrop(f.started || 0); f.saved = false; f.shared = false; famSet(f); }
+    famPaint({ view: "noplay", prog: famProg(f), mcls: "f-center",
+      main: '<h2 class="f-h">لم تُحتسب أي لعبة</h2>' +
+        '<p class="f-big">ما فيه بطل بعد</p>' +
+        '<p>كل الألعاب تخطّيتوها أو ما اعتمدتوا نتيجة بإنجاز موجب، فما نتوّج أحد ولا نسجّل شرفاً أو دورياً أو جوائز على صفر.</p>' +
+        '<p class="f-muted">كمّلوا لعبة معتمدة واحدة على الأقل، أو أعيدوا البطولة، أو ارجعوا للألعاب بدون تتويج.</p>',
+      side: '<section class="f-sec"><h3 class="f-h">🎮 حالة كل لعبة</h3>' + famGamesDetail(f) + "</section>",
+      foot: '<div class="f-row"><button type="button" class="f-go" data-f="nocontinue">▶ استكمال البطولة</button><button type="button" data-f="norestart">🔁 إعادة البطولة</button><button type="button" data-f="noreturn">عودة للألعاب</button></div>' +
+        (f.results.length ? '<div class="f-row f-links"><button type="button" class="f-link" data-f="undo">↩ تراجع عن آخر تخطي</button></div>' : "") });
+  }
   function famFinal(f) {
+    if (!famCanCrown(f)) return famNoPlay(f);
+    famSyncApproved(f);
     var st = famStanding(f), champs = st.filter(function (s) { return s.pos === 1; }), tied = champs.length > 1 && !f.shared;
     var names = champs.map(function (s) { return f.teams[s.i].name; }), how = "";
     if (champs.length === 1 && st[1] && st[1].pts === st[0].pts) how = st[0].wins !== st[1].wins ? "تعادل بالنقاط وانحسم بعدد الانتصارات" : st[0].last !== st[1].last ? "تعادل بالنقاط والانتصارات وانحسم بالمركز في آخر لعبة" : "انحسم باللعبة الفاصلة ⚡";
@@ -2495,13 +2529,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   }
   var famCeremony = "";
   function famSave(f, names) {
+    if (!famCanCrown(f)) return false; famSyncApproved(f);
     honorAdd({ date: new Date().toISOString(), who: f.kind === "players" ? "players" : "teams", winner: names.join(" و "), teams: f.teams.map(function (t) { return t.name; }), games: f.games.slice(0, f.nReg).map(gameName), fid: f.started || 0 });
-    f.saved = true; famSet(f); lgAdd(f);
+    f.saved = true; famSet(f); lgAdd(f); return true;
   }
   function paintFamBar() {
     try { paintHonorBtn(); } catch (e) {}
     var f = famGet(), sb = document.getElementById("spfamsub");
-    if (sb) sb.textContent = !f ? "ألعاب ورا بعض · نقاط ودوري وألقاب" : f.idx >= f.games.length ? "🏁 البطولة خلصت — شوفوا التتويج" : "▶ كمّلوا: " + (f.idx >= f.nReg ? "⚡ لعبة فاصلة" : "اللعبة " + (f.idx + 1) + " من " + f.nReg);
+    if (sb) sb.textContent = !f ? "ألعاب ورا بعض · نقاط ودوري وألقاب" : f.idx >= f.games.length ? (famCanCrown(f) ? "🏁 البطولة خلصت — شوفوا التتويج" : "لم تُحتسب أي لعبة — كمّلوا أو أعيدوا") : "▶ كمّلوا: " + (f.idx >= f.nReg ? "⚡ لعبة فاصلة" : "اللعبة " + (f.idx + 1) + " من " + f.nReg);
     if (!f || f.idx >= f.games.length || !document.getElementById("play").hidden) { famBar.hidden = true; return; }
     famBar.hidden = false;
     famBar.textContent = "🏆 " + T_NAME + " · " + (f.idx >= f.nReg ? "⚡ لعبة فاصلة" : "اللعبة " + (f.idx + 1) + " من " + f.nReg) + " · " + (famHid(f) ? "🙈 الترتيب مخفي" : famStanding(f).map(function (s) { return f.teams[s.i].name + " " + s.pts; }).join(" · "));
@@ -2583,8 +2618,8 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         if (famView && famView.v === "round" && f.hide !== "all" && f.idx < f.nReg && f.results[famView.k]) { famView.v = "table"; famTable(f, famView.k); }
         else { famView = null; famStage(); }
         var nn = famBox.querySelector("[data-f=next], [data-f=results], .f-draw, [data-f=play], [data-f=again], [data-f=playoff]"); if (nn) nn.focus(); break;
-      case "light": famLight(+b.getAttribute("data-v")); break;
-      case "clap": FAM_SND.clap(3, 14, .5); famConfetti(60); b.classList.remove("f-boom"); void b.offsetWidth; b.classList.add("f-boom"); break;
+      case "light": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } famLight(+b.getAttribute("data-v")); break;
+      case "clap": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } FAM_SND.clap(3, 14, .5); famConfetti(60); b.classList.remove("f-boom"); void b.offsetWidth; b.classList.add("f-boom"); break;
       case "snd": try { localStorage.setItem("majlis_fam_snd", famSndOn() ? "0" : "1"); } catch (e3) {} b.textContent = famSndOn() ? "🔊" : "🔇"; b.setAttribute("aria-pressed", String(famSndOn())); if (famSndOn()) FAM_SND.ding(523); else famStopFx(); break;
       case "undo":
         if (!f) break; famClearPick(); famView = null; famCeremony = ""; // نتيجة جديدة بعد التراجع = تتويج جديد
@@ -2634,7 +2669,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       case "endask": if (!f) break; famClearPick(); famEndAsk(f); var eb = famBox.querySelector("[data-f=endcrown], [data-f=endback]"); if (eb) eb.focus(); break;
       case "endback": if (!f) break; famView = null; if (f.waiting && f.finished) famResult(); else if (f.waiting) famEarly(f); else famStage(); break;
       case "endcrown": // (1.37) إنهاء البطولة بالترتيب الحالي: الباقي «early» مثل «نتوّج الحين» (التراجع يرجّعها كلها)
-        if (!f || f.idx >= f.nReg || !f.results.some(function (r) { return r && r.pts; })) break;
+        if (!f || f.idx >= f.nReg || !famCanCrown(f)) break;
         for (var ec = f.idx; ec < f.nReg; ec++) { f.teams.forEach(function (t) { if (t.jk === ec) delete t.jk; }); f.results[ec] = { skipped: true, early: true }; }
         f.idx = f.nReg; f.waiting = false; famView = null; famSet(f); famStage(); var ecr = famBox.querySelector("[data-f=results], [data-f=playoff]"); if (ecr) ecr.focus(); break;
       case "goon": if (!f) break; f.goOn = f.idx; famSet(f); famStage(); var gp = famBox.querySelector(".f-draw, [data-f=play]"); if (gp) gp.focus(); break;
@@ -2644,16 +2679,29 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         if (famSkipGuard.key !== skKey && Date.now() - famSkipGuard.at < 700) break; // ضغطة ثانية فورية على الزر المعاد رسمه
         famSkipGuard = { key: skKey, at: Date.now() };
         if (famWatch) { famWatch.stop(); famWatch = null; } f.teams.forEach(function (t) { if (t.jk === f.idx) delete t.jk; }); f.results[f.idx] = { skipped: true }; f.idx++; f.waiting = false; f.finished = false; f.scores = null; famSet(f); famStage(); break;
+      case "nocontinue": // استكمال: نرجع لأول خانة غير معتمدة ونمسح التخطيات بعدها (لا نتيجة معتمدة تُفقد: الحالة لا تظهر إلا بلا إنجاز)
+        if (!f || famCanCrown(f)) break;
+        var nc = 0; // لا إنجاز معتمد أصلاً: الاستكمال يعيد الخانات من أولها بدل تتويج صفر
+        f.games = f.games.slice(0, f.nReg); f.results.length = nc; f.idx = nc; f.tb = null; f.waiting = false; f.finished = false; f.scores = null; f.shared = false; f.saved = false;
+        f.teams.forEach(function (t) { t.pts = 0; if (t.jk != null && t.jk >= nc) delete t.jk; });
+        famClearPick(); famView = null; famSet(f); famStage(); break;
+      case "norestart":
+        if (!f || famCanCrown(f)) break;
+        famClearPick(); famView = null;
+        famSet(famNew(f.kind, f.teams.map(function (t) { return t.name; }), f.games.slice(0, f.nReg), f.dbl, f.pick, f.joker, f.cards, f.hide)); famStage(); break;
+      case "noreturn": // عودة بلا تتويج وبلا سجل شرف/دوري
+        if (!f || famCanCrown(f)) break;
+        if (famWatch) { famWatch.stop(); famWatch = null; } famSet(null); closeDlg(famDlg); break;
       case "playoff":
-        if (!f) break; var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
+        if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } var stp = famStanding(f), tbi = stp.filter(function (s) { return s.pos === 1; }).map(function (s) { return s.i; }); if (tbi.length < 2) break;
         var all = famFits(tbi.length, f.kind).filter(function (h) { var ca = document.querySelector('a.game[href="' + h + '"]'); return !(ca && ca.hasAttribute("data-norandom")); }), fresh = all.filter(function (h) { return f.games.indexOf(h) < 0; }), pp = fresh.length ? fresh : all;
         f.games.push(pp[Math.floor(Math.random() * pp.length)]); f.tb = tbi; f.waiting = false; famSet(f); famStage(); break;
-      case "share": if (!f) break; f.shared = true; famSet(f); famFinal(f); break;
-      case "results": if (!f) break; famFinV = "res"; famFinal(f); var rb = famBox.querySelector("[data-f=again]"); if (rb) rb.focus(); break;
-      case "stage": if (!f) break; famFinV = "stage"; famFinal(f); var sb0 = famBox.querySelector("[data-f=results]"); if (sb0) sb0.focus(); break;
-      case "recrown": if (!f) break; famFinV = "stage"; famCeremony = ""; famFinal(f); var rp = famBox.querySelector("[data-f=results]"); if (rp) rp.focus(); break;
+      case "share": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } f.shared = true; famSet(f); famFinal(f); break;
+      case "results": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } famFinV = "res"; famFinal(f); var rb = famBox.querySelector("[data-f=again]"); if (rb) rb.focus(); break;
+      case "stage": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } famFinV = "stage"; famFinal(f); var sb0 = famBox.querySelector("[data-f=results]"); if (sb0) sb0.focus(); break;
+      case "recrown": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } famFinV = "stage"; famCeremony = ""; famFinal(f); var rp = famBox.querySelector("[data-f=results]"); if (rp) rp.focus(); break;
       case "quit": if (!f || b.getAttribute("data-arm")) { if (famWatch) { famWatch.stop(); famWatch = null; } famSet(null); closeDlg(famDlg); break; } b.setAttribute("data-arm", "1"); b.textContent = "متأكدين؟ اضغطوا مرة ثانية لإنهاء البطولة"; break;
-      case "again": // 🔁 الثأر: نفس الأسماء والقوانين، والأخير يختار أول لعبة (لو قانون الاختيار مفعّل)
+      case "again": if (!f || !famCanCrown(f)) { if (f) famFinal(f); break; } // 🔁 الثأر: نفس الأسماء والقوانين، والأخير يختار أول لعبة (لو قانون الاختيار مفعّل)
         if (!f) break; famClearPick();
         var sa = famStanding(f), lp = sa[sa.length - 1].pos, nf = famNew(f.kind, f.teams.map(function (t) { return t.name; }), (function (g) { var ok = g.filter(function (h) { return !famUnfit(h, f.teams.length, f.kind); }); return ok.length ? ok : g; })(f.games.slice(0, f.nReg)), f.dbl, f.pick, f.joker, f.cards, f.hide);
         nf.rev = { champ: sa.filter(function (x) { return x.pos === 1; }).map(function (x) { return f.teams[x.i].name; }), last: lp > 1 ? sa.filter(function (x) { return x.pos === lp; }).map(function (x) { return f.teams[x.i].name; }) : [] };
@@ -2665,7 +2713,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       case "league": if (famBox.hasAttribute("data-fstep")) famReadTeams(); famLgFrom = f && famBox.querySelector("[data-f=again], [data-f=done], [data-f=results]") ? "stage" : "setup"; famLgKind = f ? famKind(f) : famDraft && famDraft.kind === "players" ? "players" : "teams"; famLeague(); var lg0 = famBox.querySelector("[data-f=lgback]"); if (lg0) lg0.focus(); break;
       case "lgback": if (famLgFrom === "stage" && f) famStage(); else famSetup(); var lg1 = famBox.querySelector("[data-f=league]"); if (lg1) lg1.focus(); break;
       case "lgclear": if (!b.getAttribute("data-arm")) { b.setAttribute("data-arm", "1"); b.textContent = "متأكدين؟ اضغطوا مرة ثانية (يمسح المواسم والألقاب)"; break; } try { localStorage.removeItem(LEAGUE_KEY); } catch (e2) {} famLeague(); break;
-      case "done": if (f && !f.saved && f.idx >= f.games.length) { var cs = famStanding(f).filter(function (s) { return s.pos === 1; }); famSave(f, cs.map(function (s) { return f.teams[s.i].name; })); } famSet(null); closeDlg(famDlg); break;
+      case "done": if (f && f.idx >= f.games.length && !famCanCrown(f)) { famFinal(f); break; } if (f && !f.saved && f.idx >= f.games.length) { var cs = famStanding(f).filter(function (s) { return s.pos === 1; }); famSave(f, cs.map(function (s) { return f.teams[s.i].name; })); } famSet(null); closeDlg(famDlg); break;
     }
   });
   famBox.addEventListener("input", function (e) { if (e.target.matches && e.target.matches("[data-ft]")) { famGenSync(e.target.getAttribute("data-ft")); var er = famBox.querySelector(".f-err"); if (er) { er.remove(); famDraft.err = ""; } } });
@@ -2925,6 +2973,9 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var gd = document.querySelector('a.game[href="' + href + '"]');
     // (0.99) ألعاب المشتركين للضيف: تنفتح صفحة اللعبة نفسها وفوقها قفلها (⭐ اشترك · 👀 طريقة اللعب · → رجوع) — قبل كانت تفتح نافذة الاشتراك على طول فما يوصل «طريقة اللعب»
     try { localStorage.setItem("majlis_last", href); } catch (e) {} // «العب آخر لعبة»
+    try { var rec = JSON.parse(localStorage.getItem("alaab_recent") || "[]"); if (!Array.isArray(rec)) rec = [];
+      rec = [href].concat(rec.filter(function (h) { return h !== href; })).slice(0, 6);
+      localStorage.setItem("alaab_recent", JSON.stringify(rec)); } catch (e) {}
     // a new frame each time: its first load adds no browser-history entry of its own
     if (!frame || frame.getAttribute("src") !== href) {
       if (frame) frame.remove();
@@ -2940,6 +2991,17 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     play.hidden = false; paintFamBar();
     if (push) try { history.pushState({ play: href }, "", "#play=" + href); } catch (e) {}
     setTimeout(function () { try { frame.contentWindow.focus(); } catch (e) {} }, 300);
+    /* ريموت: Enter فتح اللعبة، فالتركيز يهبط على إجراء بدئها داخلها (لا BODY)
+       حتى Enter الثانية تبدأ؛ نتوقف لو المستخدم حرّك التركيز بنفسه */
+    [350, 900, 1800].forEach(function (ms) { setTimeout(function () {
+      try { if (!frame || frame.getAttribute("src") !== href || play.hidden) return;
+        var d = frame.contentDocument; if (!d || (d.activeElement && d.activeElement !== d.body)) return;
+        var cands = [].slice.call(d.querySelectorAll("[data-remote-first],button,a[href]")).filter(function (el) {
+          return el.offsetParent && !el.disabled && /ابدأ|العبوا|العب|يلا نلعب|ابدؤوا/.test((el.textContent || "").trim()) &&
+            !/رجوع|إغلاق|خروج|الرئيسية|ألعاب$/.test((el.textContent || "").trim()); });
+        if (cands[0]) cands[0].focus();
+      } catch (e) {}
+    }, ms); });
   }
   var howtoOpen = false;
   /* (1.38) البطولة تنفتح بعد اللعبة بس لو البطولة هي اللي فتحتها (famLaunch) وما ضغطوا «🏠 الرئيسية» —
@@ -2950,7 +3012,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     if (famWatch) { famWatch.check(); famWatch.stop(); famWatch = null; } /* نهاية ظهرت وخرجوا قبل نبضة المحوّل التالية */
     if (home) famLaunch = null;
     play.hidden = true; howtoOpen = false; if (frame) { frame.remove(); frame = null; } refresh();
-    var first = document.querySelector(".card-wrap:not([hidden]) .game") || document.querySelector(".game"); if (first) first.focus();
+    var back = src && document.querySelector('.card-wrap:not([hidden]) a.game[href="' + src + '"]');
+    if (!back && src) back = [].slice.call(document.querySelectorAll(".card-wrap:not([hidden]) a.game[data-modes]")).filter(function (a) {
+      return a.getAttribute("data-modes").split(";").some(function (m) { return m.slice(m.lastIndexOf("|") + 1) === src; }); })[0];
+    var first = back || document.querySelector(".card-wrap:not([hidden]) .game") || document.querySelector(".game"); if (first) first.focus();
     paintFamBar(); if (toFam) famAfterGame(); if (window.__paintFit) window.__paintFit();
   }
   document.querySelector(".games").addEventListener("click", function (e) {

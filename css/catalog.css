@@ -910,3 +910,132 @@ html[data-mode="dark"] #gamesearch::placeholder{color:#d8c39a!important}
 }
 /* قبول 23: أزرار الزاوية الثابتة كانت تلامس زر وضع التلفزيون في رأس الكتالوج */
 @media (min-width:641px){.home-head{padding-inline-end:210px}}
+
+/* ===== v209 بند٤: تبسيط الدخول =====
+   أول مرة: مقدمة قصيرة و«ابدأ سهرة»/«كل الألعاب» فورًا والشرح اختياري.
+   عودة: شريط كمّلوا (جلسة/مفضلة/آخر ألعاب) فوق فلاتر أقصر، وعقارات
+   بموضع واحد (بطاقتها الأولى العريضة — لا إعلان مكرر فوقها). */
+html[data-welcome="1"] #returnstrip{display:none!important}
+.w-cta-hint{margin:-4px 0 0;text-align:center;font-weight:700;color:#d9ecec;
+  font-size:clamp(13.5px,1.9vh,16px);line-height:1.55}
+.w-sub-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.w-ghost{min-height:48px;padding:.45em 1.2em;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--al-cream,#fff6e9);
+  border:2px solid rgba(255,246,233,.55);font:900 clamp(14.5px,2vh,17px)/1.3 var(--body)}
+.w-ghost:hover{border-color:var(--al-gold,#f2b33d)}
+.w-ghost:focus-visible,.rs-chip:focus-visible{outline:3px solid var(--al-gold,#f2b33d);outline-offset:3px}
+#wexplain[hidden]{display:none}
+/* شريط العودة: صف واحد يمر أفقيًا، أغلفة مصغرة تنوّع أول الشاشة */
+#returnstrip{display:grid;gap:6px;padding:10px 12px;border-radius:20px;
+  background:rgba(255,246,233,.08);border:2px solid rgba(242,179,61,.5)}
+#returnstrip[hidden]{display:none}
+.rs-title{font-weight:900;color:var(--al-gold,#f2b33d);font-size:clamp(14px,2vh,17px)}
+.rs-row{display:flex;gap:8px;align-items:stretch;overflow-x:auto;scrollbar-width:none;
+  padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.rs-row::-webkit-scrollbar{display:none}
+.rs-lab{flex:none;align-self:center;font-weight:900;color:#d9ecec;font-size:13.5px;
+  padding-inline-start:6px}
+.rs-lab:first-child{padding-inline-start:0}
+.rs-chip{flex:none;display:flex;align-items:center;gap:9px;min-height:52px;
+  padding:5px 14px 5px 6px;border-radius:999px;cursor:pointer;text-align:start;
+  background:var(--al-cream,#fff6e9);color:var(--al-ink,#17323a);
+  border:2px solid rgba(23,50,58,.25);font:900 15px/1.3 var(--body)}
+.rs-chip img{width:64px;height:40px;object-fit:cover;border-radius:999px;flex:none}
+.rs-chip:hover{border-color:var(--al-gold,#f2b33d)}
+.rs-chip:active{transform:scale(.98)}
+.rs-go{background:var(--al-gold,#f2b33d);color:#4a3203;border-color:var(--al-gold,#f2b33d);
+  padding-inline:18px}
+/* ملخص الاختيارات أدمج: سطر-سطرين لا بطاقة طويلة */
+#choicesummary{padding:9px 14px;gap:8px}
+#choicetext{font-size:clamp(13.5px,1.9vh,16.5px);line-height:1.55}
+.choice-btns .cat-btn{min-height:44px;font-size:14px;padding:.35em .9em}
+/* تنوع مرئي للبطاقات: شريط لوني علوي بهوية كل لعبة فوق الغلاف */
+.card-wrap .game{border-top:7px solid var(--acc,#177e89)}
+.game.g1{--acc:#d97706}.game.g2{--acc:#7c3aed}.game.g3{--acc:#059669}
+.game.g4{--acc:#2563eb}.game.g5{--acc:#db2777}.game.g6{--acc:#ea580c}
+.game.g7{--acc:#0284c7}.game.g8{--acc:#0d9488}.game.g9{--acc:#16a34a}
+.game.g10{--acc:#dc2626}.game.g11{--acc:#0891b2}.game.g12{--acc:#92400e}
+.game.g13{--acc:#b83a5c}
+.card-wrap[data-card="mono"] .game{border-top-color:var(--al-gold,#f2b33d)}
+/* جوال: هيرو بترتيب نص/إجراء/عقارات، وفلاتر أقصر بصفوف أنحف */
+@media (max-width:760px){
+  .w-hero{grid-template-areas:"txt" "cta" "mono"}
+  .w-points{grid-template-columns:repeat(2,1fr)}
+  .w-points li:nth-child(3),.w-points li:last-child{grid-column:auto;justify-self:stretch;padding-inline:.4em}
+  .mono-feat{grid-template-columns:104px minmax(0,1fr)}
+  .mono-feat-desc{-webkit-line-clamp:2}
+  .w-sub-actions .w-ghost{flex:1;min-width:min(150px,100%)}
+  .cat-bar{gap:6px;padding:8px}
+  #gamesearch{min-height:46px}
+  .cat-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+  .cat-filters::-webkit-scrollbar{display:none}
+  .cat-filters .cat-btn{flex:none}
+  .cat-actions .cat-btn{min-height:50px}
+  #returnstrip{padding:8px 10px}
+  .rs-chip{min-height:50px;font-size:14px}
+  .rs-chip img{width:56px;height:36px}
+}
+@media (max-width:400px){
+  .mono-feat{grid-template-columns:88px minmax(0,1fr)}
+  .w-ghost{font-size:13.5px;padding:.4em .7em}
+  .cat-actions .cat-btn b{font-size:12px}
+}
+/* أفقي جوال/لوحي قصير: هيرو عمودان مضغوط وبطاقات أعرض */
+@media (orientation:landscape) and (max-height:540px){
+  html[data-welcome="1"] main{padding-top:10px}
+  .w-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    grid-template-areas:"txt mono" "cta mono";gap:12px}
+  .w-title{font-size:40px}
+  .w-lede{font-size:15.5px;line-height:1.55}
+  .mono-feat{grid-template-columns:120px minmax(0,1fr)}
+  .games{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))!important}
+  .cat-bar{position:static}
+}
+/* تكبير نص (حجم الشاشة): الصفوف تلتف بدل ما تنعصر أو تفيض */
+html.majlis-zoomed .cat-filters,html.majlis-zoomed .cat-actions{flex-wrap:wrap;overflow:visible}
+html.majlis-zoomed .rs-row{flex-wrap:wrap;overflow:visible}
+html.majlis-zoomed .w-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "cta" "mono"}
+/* شاشات واسعة جدًا: المحتوى يتمدد بدل عمود ضيق وسط 3840 */
+@media (min-width:2560px){
+  main{max-width:min(2480px,94vw)}
+  .games{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))!important}
+  html[data-tv="1"] .games{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))!important}
+}
+/* تلفزيون: شريط عودة وشرح بأهداف ريموت كبيرة */
+html[data-tv="1"] .rs-chip{min-height:72px;font-size:24px;padding:8px 22px 8px 10px}
+html[data-tv="1"] .rs-chip img{width:104px;height:64px}
+html[data-tv="1"] .rs-title,html[data-tv="1"] .rs-lab{font-size:24px}
+html[data-tv="1"] .w-ghost{min-height:72px;font-size:26px}
+html[data-tv="1"] .w-cta-hint{font-size:23px}
+html[data-tv="1"] .rs-chip:focus-visible,html[data-tv="1"] .w-ghost:focus-visible{
+  outline:6px solid var(--al-gold,#f2b33d)!important;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.rs-chip{transition:none}}
+/* v209b: خصوصية الثيم (html body button) كانت تصغّر CTA الرئيسي لـ44px،
+   وملخص/شريط عودة الجوال يأكلان أول الشاشة قبل أول بطاقة */
+/* خصوصية أعلى من قاعدة الثيم html body :is(button,.btn,...) */
+html body #welcome .w-cta .w-primary{min-height:58px}
+html body #welcome .w-cta .w-all{min-height:52px}
+html body #welcome .w-sub-actions .w-ghost{min-height:48px}
+html body #returnstrip .rs-chip{min-height:54px}
+@media (max-width:760px){
+  main{padding-top:46px}
+  .home-head{margin-top:8px}
+  #choicesummary{display:grid;gap:7px;padding:9px 12px}
+  #choicetext{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+    overflow:hidden;font-size:13.5px}
+  .choice-btns{display:flex;gap:7px}
+  .choice-btns .cat-btn{flex:1}
+  .rs-title{display:none}
+  .session-bar,.queue-bar{padding:8px 10px;gap:7px;font-size:14px;line-height:1.5}
+  .session-bar .cat-btn,.queue-bar .cat-btn{min-height:44px;padding:.35em .85em;font-size:14px}
+}
+html[data-tv="1"] body #welcome .w-primary,html[data-tv="1"] body #welcome .w-all,
+html[data-tv="1"] body #welcome .w-ghost{min-height:72px}
+html[data-tv="1"] body .rs-chip{min-height:72px}
+/* v209 visual-fixes ١: رقاقة الجلسة في شريط العودة هي الاستئناف الوحيد
+   الظاهر؛ شريط الجلسة المكرر تحتها مخفي وأزراره مصدر الإجراء فقط */
+.session-bar.rs-dup{display:none!important}
+#returnstrip .rs-alt{background:transparent;color:#d9ecec;border-color:rgba(255,246,233,.45);
+  padding-inline:14px;font-size:14px}
+#returnstrip .rs-alt:hover{border-color:var(--al-gold,#f2b33d);color:var(--al-cream,#fff6e9)}
+html[data-tv="1"] #returnstrip .rs-alt{font-size:22px}

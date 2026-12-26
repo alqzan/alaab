@@ -769,12 +769,19 @@
           var pickI = +b.dataset.i, ok = pickI === secret; S.resolved = true; S.secret = false; privacyScreen = false;
           if (ok) { addHearts(1); S.streak++; } else S.streak = 0;
           renderScore();
+          /* كشف مفسَّر بلا تمييز مزدوج: شارة نصية على الصح/التخمين،
+             وإسقاط تركيز الزر المضغوط حتى لا يبقى إطار ذهبي ملتبس (09 ٦) */
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           app.querySelectorAll(".cp-opt").forEach(function (x) {
             var i = +x.dataset.i;
             x.disabled = true;
-            if (i === secret) x.classList.add("right");
-            else if (i === pickI) x.classList.add("wrong");
-            else x.classList.add("dim");
+            if (i === secret) {
+              x.classList.add("right");
+              x.insertAdjacentHTML("beforeend", '<span class="cp-mark">✓ إجابة ' + esc(S.names[me]) + "</span>");
+            } else if (i === pickI) {
+              x.classList.add("wrong");
+              x.insertAdjacentHTML("beforeend", '<span class="cp-mark">تخمينك</span>');
+            } else x.classList.add("dim");
           });
           app.querySelector(".cp-card").insertAdjacentHTML("beforeend",
             '<p class="cp-verdict">' + (ok ? "🎯 عرفته! قلب لكم 💗" + (S.streak >= 2 ? " 🔥 سلسلة " + S.streak : "")

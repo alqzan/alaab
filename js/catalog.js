@@ -234,11 +234,6 @@
       if (show && query) show = searchOk(a);
       a.parentNode.hidden = !show;
     });
-    /* بانر «جديد: مونوبولي الرياض» يتبع بطاقتها: يختفي إذا الفلتر/البحث
-       أخفاها (شخص واحد/بحث آخر) حتى لا يعد بلعبة غير ظاهرة بالكتالوج */
-    var banner = document.querySelector(".mono-banner");
-    var monoCard = cards.filter(function (a) { return a.getAttribute("data-g") === "mono"; })[0];
-    if (banner && monoCard) banner.hidden = !!monoCard.parentNode.hidden;
     empty.hidden = visibleCards().length > 0;
     empty.textContent = query ? "ما لقينا لعبة بهالاسم — جرّبوا كلمة ثانية، أو امسحوا البحث وشوفوا كل الألعاب."
       : "ما فيه ألعاب هنا بعد — اضغطوا القلب ❤️ على أي بطاقة وتطلع بالمفضلة.";
@@ -284,7 +279,7 @@
     if (fav) {
       var id = fav.getAttribute("data-fav"), i = favs.indexOf(id);
       if (i >= 0) favs.splice(i, 1); else favs.push(id);
-      save("alaab_favs", favs); paintFavs(); applyFilter(filter);
+      save("alaab_favs", favs); paintFavs(); applyFilter(filter); paintReturnStrip();
       if (i < 0) { fav.classList.remove("just-faved"); void fav.offsetWidth;
         fav.classList.add("just-faved");
         /* الإزالة عند animationend لا بعد 450ms ثابتة: تحت الحمل قد يتأخر
@@ -467,6 +462,7 @@
      لعبة غريبة أثناء قائمة محفوظة لا تمسّ موضعها (queuePlaying فقط). */
   var play = document.getElementById("play");
   if (play && window.MutationObserver) new MutationObserver(function () {
+    if (play.hidden) paintReturnStrip();
     if (!play.hidden || !queuePlaying) return;
     queuePlaying = false;
     if (queueWatch) { queueWatch.check(); stopWatch(); } /* فحص أخير قبل الحكم */
@@ -474,19 +470,12 @@
     else { queueEarly = true; saveQueue(); paintQueue(); }
   }).observe(play, { attributes: true, attributeFilter: ["hidden"] });
 
-  /* بانر «جديد» ينقر بطاقة مونوبولي نفسها: اختيار النمط والقائمة والإحصائية
-     كلها تمر بنفس مسار البطاقة، لا مسار جانبي يختلف عنها */
-  var monoBanner = document.querySelector(".mono-banner");
-  if (monoBanner) monoBanner.addEventListener("click", function () {
-    var a = cards.filter(function (x) { return x.getAttribute("data-g") === "mono"; })[0];
-    if (a) a.click();
-  });
-
-  var modeDlg = document.getElementById("modedlg");
+  var modeDlg = document.getElementById("modedlg"), modeOpener = null;
   grid.addEventListener("click", function (e) {
     if (queueMode || e.target.closest(".fav-btn")) return;
     var a = e.target.closest("a.game[data-modes]"); if (!a || !modeDlg) return;
     e.preventDefault(); e.stopPropagation();
+    modeOpener = a;
     var modes = a.getAttribute("data-modes").split(";").map(function (m) { var i = m.lastIndexOf("|"); return { label: m.slice(0, i), href: m.slice(i + 1) }; });
     modeDlg.innerHTML = "<h2>" + esc(a.querySelector("h2").textContent.trim()) + " — اختاروا النمط</h2>" +
       '<div class="cat-row">' + modes.map(function (m) {
@@ -511,7 +500,14 @@
       queueFin = false; queueOpen = ""; pendingQueueIdx = -1;
       saveQueue(); paintQueue("🎮 قائمة اللعب — اختاروا النمط متى ما جاهزين");
     }
+    if (!b.hasAttribute("data-mode-href") && modeOpener) modeOpener.focus();
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modeDlg && !modeDlg.hidden) {
+      e.preventDefault(); e.stopPropagation();
+      var cb = modeDlg.querySelector("[data-mode-close]"); if (cb) cb.click();
+    }
+  }, true);
   /* إعادة تحميل أثناء خانة قائمة: إن الرابط يعيد فتح لعبتها (#play=…) أعد
      تسليح المراقب فيُحكم على خروجها كأن الانقطاع ما صار؛ وإن وصل انتهاؤها
      قبل إعادة التحميل تقدّمنا؛ وإلا فهي خروج مبكر/انقطاع بخياراته الصريحة. */
@@ -528,6 +524,165 @@
       queueAt = queueCur; queueCur = -1; queueEarly = false; saveQueue();
     } else queueEarly = true;
   }
+  /* ===== v209 تبسيط الدخول =====
+     العودة: شريط واحد «كمّلوا من وين وقفتوا» — جلسة جارية، مفضلة، آخر
+     ألعاب (alaab_recent من index عند كل فتح) — ضغطة واحدة تفتح اللعبة.
+     أول مرة: «ابدأ سهرة» ضغطة واحدة ترتّب جلسة افتراضية وتفتح أول لعبة،
+     والشرح المطوّل اختياري خلف زر. */
+  var strip = document.getElementById("returnstrip");
+  function cardById(id) { return cards.filter(function (a) { return a.getAttribute("data-g") === id; })[0] || null; }
+  function cardByAnyHref(href) {
+    return cardOf(href) || cards.filter(function (a) {
+      return a.hasAttribute("data-modes") && a.getAttribute("data-modes").split(";")
+        .some(function (m) { return m.slice(m.lastIndexOf("|") + 1) === href; });
+    })[0] || null;
+  }
+  function chipHTML(kind, href, a) {
+    var id = a.getAttribute("data-g"), nm = a.querySelector("h2").textContent.trim();
+    return '<button type="button" class="rs-chip" data-rs="' + kind + '" data-rs-href="' + esc(href) +
+      '" aria-label="العبوا ' + esc(nm) + '"><img src="img/covers/' + esc(id) +
+      '.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><span>' + esc(nm) + "</span></button>";
+  }
+  function paintReturnStrip() {
+    if (!strip) return;
+    var groups = [];
+    var sess = load("alaab_session", null);
+    /* جلسة منتهية لم تتقدم بعد (تحديث قبل الخروج/رسم قبل سكربت الجلسة):
+       الموضع الفعلي هو التالية، وإن كانت الأخيرة فلا رقاقة — لا وعد ميت
+       ولا رقاقة تسمّي لعبة وتفتح غيرها (09) */
+    var sIdx = sess && Array.isArray(sess.plan) ? sess.idx + (sess.finished ? 1 : 0) : -1;
+    var sessChip = false;
+    if (sess && Array.isArray(sess.plan) && sess.plan.length && sIdx >= 0 && sIdx < sess.plan.length) {
+      var sc = cardByAnyHref(sess.plan[sIdx]);
+      if (sc) {
+        sessChip = true;
+        /* استئناف واحد ظاهر: الرقاقة هنا، وشريط الجلسة تحتها يختفي
+           (rs-dup) وبقيت أزراره مصدر الإجراء؛ التخطي/الإنهاء ينتقلان
+           للشريط حتى لا يضيع أي إجراء (09-visual-play ١) */
+        var early = !!document.querySelector("#sessionbar [data-sskip]");
+        groups.push('<span class="rs-lab">▶ جلستكم</span>' +
+          '<button type="button" class="rs-chip rs-go" data-rs="session" aria-label="كمّلوا الجلسة: ' +
+          esc(nameOf(sess.plan[sIdx])) + '"><span>كمّلوا: ' + esc(nameOf(sess.plan[sIdx])) +
+          " (" + arNum(sIdx + 1) + "/" + arNum(sess.plan.length) + ")</span></button>" +
+          (early ? '<button type="button" class="rs-chip rs-alt" data-rs="session-skip">⏭ تخطّوها</button>' : "") +
+          '<button type="button" class="rs-chip rs-alt" data-rs="session-end" aria-label="إنهاء الجلسة">✕ إنهاء الجلسة</button>');
+      }
+    }
+    var sBar = document.getElementById("sessionbar");
+    if (sBar) sBar.classList.toggle("rs-dup", sessChip);
+    if (!sessChip && queue.length) {
+      groups.push('<span class="rs-lab">🎮 قائمتكم</span>' +
+        '<button type="button" class="rs-chip rs-go" data-rs="queue"><span>قائمة اللعب (' +
+        arNum(queue.length) + ")</span></button>");
+    }
+    var favCards = favs.map(cardById).filter(Boolean).slice(0, 6);
+    if (favCards.length) groups.push('<span class="rs-lab">❤️ مفضلتكم</span>' +
+      favCards.map(function (a) { return chipHTML("fav", a.getAttribute("href"), a); }).join(""));
+    var recent = load("alaab_recent", []); if (!Array.isArray(recent)) recent = [];
+    if (!recent.length) { var last = null; try { last = localStorage.getItem("majlis_last"); } catch (e) {} if (last) recent = [last]; }
+    var seen = {}, recChips = [];
+    recent.forEach(function (href) {
+      if (typeof href !== "string" || seen[href] || recChips.length >= 6) return;
+      var a = cardByAnyHref(href); if (!a) return;
+      if (favs.indexOf(a.getAttribute("data-g")) >= 0) return; /* لا تكرار مع المفضلة */
+      seen[href] = 1; recChips.push(chipHTML("recent", href, a));
+    });
+    if (recChips.length) groups.push('<span class="rs-lab">🕘 آخر ألعاب</span>' + recChips.join(""));
+    strip.hidden = !groups.length;
+    strip.innerHTML = groups.length
+      ? '<span class="rs-title">كمّلوا من وين وقفتوا</span><div class="rs-row">' + groups.join("") + "</div>" : "";
+  }
+  if (strip) strip.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rs]"); if (!b) return;
+    var kind = b.getAttribute("data-rs"), href = b.getAttribute("data-rs-href");
+    if (kind === "session") {
+      var nx = document.querySelector("#sessionbar [data-snext]");
+      if (nx) { nx.click(); return; }
+      var bar = document.getElementById("sessionbar");
+      if (bar) { bar.scrollIntoView({ block: "center" }); var fb = bar.querySelector("button"); if (fb) fb.focus(); }
+      return;
+    }
+    if (kind === "session-end" || kind === "session-skip") {
+      var act = document.querySelector(kind === "session-end"
+        ? "#sessionbar [data-send]" : "#sessionbar [data-sskip]");
+      if (act) act.click();
+      setTimeout(paintReturnStrip, 0);
+      return;
+    }
+    if (kind === "queue") {
+      if (qBar) { qBar.scrollIntoView({ block: "center" });
+        var qb = qBar.querySelector("[data-qnext],[data-qresume],[data-qstart],button"); if (qb) qb.focus(); }
+      return;
+    }
+    var a = cardByAnyHref(href); if (!a) return;
+    if (href === a.getAttribute("href")) a.click(); /* نفس مسار البطاقة: نمط/قائمة/إحصائية */
+    else { /* آخر لعبة بنمطها المفتوح سابقًا: بلا إعادة اختيار */
+      if (window.ALAAB_STATS) ALAAB_STATS.event(a.getAttribute("data-g"), "open");
+      if (window.__alaabOpenGame) window.__alaabOpenGame(href, "free"); else location.href = href;
+    }
+  });
+  /* شريط الجلسة يعيد رسم نفسه بعد انتهاء/خروج مبكر/إنهاء: زامِن الرقاقة
+     وإخفاء المكرر معه فورًا بدل بقاء رقاقة ميتة أو ازدواج راجع */
+  var sessBarEl = document.getElementById("sessionbar");
+  if (sessBarEl && window.MutationObserver)
+    new MutationObserver(function () { paintReturnStrip(); })
+      .observe(sessBarEl, { childList: true });
+  /* «ابدأ سهرة»: قبل معالج الترحيب (capture) حتى لا تفتح الأسئلة */
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".js-start-soiree")) return;
+    e.preventDefault(); e.stopPropagation();
+    try { var w = load("alaab_welcome", {}) || {};
+      save("alaab_welcome", { done: true, skipped: !w.people, people: w.people || null,
+        device: w.device || null, mode: "session", at: Date.now() }); } catch (err) {}
+    document.documentElement.setAttribute("data-welcome", "0");
+    suit = { people: null, device: null }; applyFilter("all", true);
+    var sum = document.getElementById("choicesummary"); if (sum) sum.hidden = true;
+    paintReturnStrip();
+    var sess = load("alaab_session", null);
+    if (sess && Array.isArray(sess.plan) && sess.plan.length) {
+      /* جلسة جارية: لا نكتب فوقها — نكمّلها */
+      var nx2 = document.querySelector("#sessionbar [data-snext]");
+      if (nx2) { nx2.click(); return; }
+    }
+    var sBtn = document.getElementById("sessionbtn"), sBox = document.getElementById("sessionbox"),
+        sStart = document.getElementById("sessionstart");
+    if (sBox && sBox.hidden && sBtn) sBtn.click(); /* يقترح الترتيب الافتراضي */
+    if (sStart && !sStart.disabled) sStart.click(); /* ويفتح أول لعبة فورًا */
+    else if (sBtn) sBtn.focus();
+  }, true);
+  var explainBtn = document.getElementById("wexplainbtn"), explain = document.getElementById("wexplain");
+  if (explainBtn && explain) explainBtn.addEventListener("click", function () {
+    var open = explain.hidden;
+    explain.hidden = !open;
+    explainBtn.setAttribute("aria-expanded", String(open));
+    explainBtn.textContent = open ? "إخفاء الشرح" : "كيف تشتغل؟ شرح سريع";
+    if (open) explain.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  /* «المزيد»: إغلاق بنقر خارجها أو Escape مع رجوع التركيز لملخصها */
+  var more = document.getElementById("moremenu");
+  if (more) {
+    document.addEventListener("click", function (e) {
+      if (more.open && !e.target.closest("#moremenu")) more.open = false;
+    });
+    more.addEventListener("click", function (e) {
+      if (e.target.closest("#whobtn,#enclink")) more.open = false;
+    });
+    document.addEventListener("keydown", function (e) {
+      /* نافذة مفتوحة فوق القائمة (أسماء/إعدادات/نمط) تأخذ Escape أولًا */
+      var dlgOpen = ["spnames", "devbox", "famdlg", "honordlg", "modedlg"].some(function (id) {
+        var d = document.getElementById(id); return d && !d.hidden; });
+      if (e.key === "Escape" && more.open && !dlgOpen) {
+        e.preventDefault(); e.stopPropagation(); more.open = false;
+        var sm = more.querySelector("summary"); if (sm) sm.focus();
+      }
+    }, true);
+  }
+  paintReturnStrip();
+  /* سكربت الجلسة في index.html يقدّم جلسة منتهية بعد رسمنا الأول: أعد الرسم
+     بعده (مهلة صفر تكفي لتنفيذ السكربتات المتزامنة التالية) وعند اكتمال
+     التحميل، حتى يطابق الشريط الحالة الفعلية دائمًا (09) */
+  setTimeout(paintReturnStrip, 0);
+  window.addEventListener("load", paintReturnStrip);
   paintFavs(); applyFilter(["all", "1", "2", "many", "fav"].indexOf(filter) >= 0 ? filter : "all");
   if (!advancedOnLoad) paintQueue(queueDoneOnLoad ? "🏁 خلصت قائمة اللعب!" : undefined, queueDoneOnLoad);
   window.__alaabCatalog = { favs: function () { return favs.slice(); }, queue: function () { return queue.slice(); },
@@ -541,5 +696,6 @@
     searchQuery: function () { return query; },
     metaIds: Object.keys(META), queueAt: function () { return queueAt; },
     queueCur: function () { return queueCur; }, queueFinished: function () { return queueFin; },
-    queueEarly: function () { return queueEarly; } };
+    queueEarly: function () { return queueEarly; },
+    paintReturnStrip: paintReturnStrip };
 })();

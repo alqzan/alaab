@@ -134,27 +134,65 @@
     { id: "balanced", name: "المتوازن", desc: "يوازن بين النمو والسيولة" }
   ];
 
-  /* أنماط اللعب: سريع ١٥–٢٠د، متوسط ٣٠–٤٥د، طويل آخر باقٍ، جولات/وقت مخصص. */
+  /* أنماط اللعب الرئيسية: سريع/متوسط/طويل، وجولات/وقت مخصصان.
+   * الطويل ليس «آخر باقٍ» مطلقًا: سقف ٢٤ جولة ثم الثروة تحسم، والخروج
+   * النهائي قبلها عند التعثر الثاني أو الانسحاب أو بقاء لاعب واحد. */
   var MODES = {
     quick:  { name: "سريع", desc: "٨ جولات · ١٥–٢٠ دقيقة لأربعة (أطول مع العدد)", rounds: 8, cash: 1050, salary: 190 },
     medium: { name: "متوسط", desc: "١٤ جولة · ٣٠–٤٥ دقيقة لأربعة (أطول مع العدد)", rounds: 14, cash: 1250, salary: 200 },
-    long:   { name: "طويل", desc: "آخر باقٍ بلا إقصاء مبكر — تعثر وإعادة هيكلة", rounds: 0, cash: 1400, salary: 210 },
+    long:   { name: "طويل", desc: "حتى ٢٤ جولة ثم الثروة تحسم · خروج عند التعثر الثاني", rounds: 24, cash: 1400, salary: 210 },
     rounds: { name: "جولات", desc: "عدد جولات تختارونه", rounds: 10, cash: 1200, salary: 200 },
     time:   { name: "بالوقت", desc: "ينتهي بعد وقت تختارونه وإكمال الجولة", rounds: 0, cash: 1200, salary: 200 }
   };
 
-  /* تعويض مقعد معلن لمعادلة أفضلية الأول + تدوير بادئ الجولة في المحرك. */
-  function startingCash(mode, n, seat) {
+  /* نقد البداية (ألف ريال) = أساس النمط − تخفيض ازدحام + تعويض موضع القرعة.
+   * أساس النمط يكبر مع طوله لأن أفق الاستثمار/التطوير أطول (سريع ١٠٥٠،
+   * متوسط ١٢٥٠، طويل ١٤٠٠، مخصص ١٢٠٠). تخفيض الازدحام عند ٥–٦ (−٧٥)
+   * و٧–٨ (−١٥٠) يمنع تضخم سيولة المجلس كله أمام ٢٥ أصلًا قابلًا للملك
+   * فيشتري الأوائل كل شيء نقدًا. التعويض خطوة × موضع اللاعب في ترتيب
+   * القرعة (٠=الأول) معلن في كشف الحساب، وقيمه معايرة محاكاة v209
+   * (docs/v209/02-property-economy.md) لا امتياز خفي. */
+  var COMP_STEP = { 2: 10, 3: 25, 4: 15, 5: 15, 6: 10, 7: 10, 8: 10 };
+  /* الدرافت: الأوائل يلتقطون أغلى حوض الأراضي فخطوة تعويض الدرافت
+   * أكبر بـ٢٥/موضع (٢–٧ لاعبين، ٣ أراضٍ). عند ٨ (أرضان، ثعباني)
+   * المتأخر يأخذ اختيارين وسطيين متتاليين فالخطوة أصغر بـ٢٥.
+   * معايرة محاكاة v209 ببذور ضبط، معلنة في كشف الحساب. */
+  function draftCompOffset(n) { return n >= 8 ? -25 : 25; }
+  function compensationStep(n) { return COMP_STEP[n] || 0; }
+  function startingCash(mode, n, orderPos) {
     var base = (MODES[mode] || MODES.medium).cash;
     if (n >= 7) base -= 150; else if (n >= 5) base -= 75;
-    var step = n === 2 ? 0 : n === 3 ? -12 : n === 4 ? 5 : n === 5 ? 10 : n === 6 ? 18 : 20; /* معايرة محاكاة 25: ندرة الأصول عند ٧–٨ تقلب الأفضلية للأوائل */
-    return base + step * (seat || 0);
+    return base + compensationStep(n) * (orderPos || 0);
   }
+
+  /* دعم المتأخر: خيار عائلي معلن (افتراضي) أو تنافسي ثابت مكشوف بلا دعم.
+   * العائلي: من الجولة ٣، أفقر لاعب إن كانت ثروته < ٦٢٪ من المتصدر
+   * يقبض ٩٠ ألفًا وخصم تطوير ٢٠٪ صالحًا جولتين إن لم يُستخدم. مستلم
+   * واحد فقط حتى لا يتحول الدعم عند ٧–٨ إلى راتب عام للجميع. */
+  var SUPPORT = { amount: 90, threshold: 0.62, discount: 0.2, fromRound: 3, discountRounds: 2, maxRecipients: 1 };
+  var SUPPORT_MODES = {
+    family: { name: "عائلي", desc: "دعم سيولة وخصم تطوير للمتأخر (معلن)" },
+    competitive: { name: "تنافسي", desc: "قواعد ثابتة مكشوفة — لا دعم متأخر" }
+  };
+  /* توزيع الأراضي الابتدائي: عشوائي متساوٍ افتراضيًا أو درافت تناوب،
+   * و«بدون» للمعايرة/من يفضل الشراء من الصفر. الأراضي = الأحياء فقط،
+   * محطات المترو تبقى للشراء/المزاد. */
+  var LAND_DEALS = {
+    random: { name: "عشوائي متساوٍ", desc: "أراضٍ موزعة من البداية بقيم متقاربة" },
+    draft: { name: "اختيار بالتناوب", desc: "درافت: كل لاعب يختار أرضه بالتناوب" },
+    none: { name: "بدون توزيع", desc: "تبدأ بلا أراضٍ وتشتري من اللوحة" }
+  };
+  var DEAL_PER_PLAYER = 3;
+  /* الافتراضي المجلسي: ٤ لاعبين، قرعة ترتيب معلنة، توزيع عشوائي، عائلي. */
+  var DEFAULT_SETTINGS = { mode: "quick", players: 4, landDeal: "random",
+    supportMode: "family", turnOrder: "lottery" };
 
   var api = {
     ZONES: ZONES, LEVELS: LEVELS, TILES: TILES, MARKET: MARKET, MARKET_NEXT: MARKET_NEXT,
     EVENTS: EVENTS, TOKENS: TOKENS, AI_NAMES: AI_NAMES, AI_PROFILES: AI_PROFILES, MODES: MODES,
-    startingCash: startingCash,
+    startingCash: startingCash, compensationStep: compensationStep, draftCompOffset: draftCompOffset,
+    SUPPORT: SUPPORT, SUPPORT_MODES: SUPPORT_MODES, LAND_DEALS: LAND_DEALS,
+    DEAL_PER_PLAYER: DEAL_PER_PLAYER, DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     UPKEEP_RATE: UPKEEP_RATE, YIELD_RATE: YIELD_RATE, BASE_RENT_RATE: BASE_RENT_RATE,
     METRO_RENT: [0, 45, 110, 220], /* حسب عدد المحطات المملوكة */
     CURRENCY: "ألف ريال"

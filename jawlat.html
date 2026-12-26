@@ -27,25 +27,35 @@
 <div id="app"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="js/vendor/qrcode.js"></script>
-<script src="js/wsh-net.js"></script>
-<script src="js/khammen-photos.js"></script>
-<script src="js/rattebha-data.js"></script>
-<script src="js/jw-data.js"></script>
-<script src="js/jw-years.js"></script>
-<script src="js/jw-map.js"></script>
-<script src="js/fd-countries.js"></script>
-<script src="js/fd-dishes.js"></script>
-<script src="js/alaab-util.js"></script>
-<script src="js/jw-ui.js"></script>
-<script src="js/jw-food-ui.js"></script>
-<script src="js/jw-hl.js"></script><script src="js/jw-hl-ui.js"></script>
-<script src="js/wh-borders.js"></script>
-<script src="js/wh-clips.js"></script>
-<script src="js/jw-where-ui.js"></script>
-<script src="js/jw-host.js"></script>
-<script src="js/jw-demo.js"></script><script src="js/jw-tv.js"></script>
-<script src="js/jw-phone.js"></script>
-<script src="js/alaab-audio.js"></script>
+<!-- v209 أداء (بند ٩): جوال اللاعب (?room=/?join=) ما يحمّل بنوك المضيف
+     ولا شاشة التلفزيون (١١ ملفًا ~١٫٢MB خام) — يحتاج الشبكة والخرائط وواجهات
+     الجوال بس. الترتيب الأصلي محفوظ بـasync=false، والمضيف يحمّل الكل كما كان. -->
+<script type="text/plain" data-jw-src="js/vendor/qrcode.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/wsh-net.js"></script>
+<script type="text/plain" data-jw-src="js/khammen-photos.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/rattebha-data.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-data.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-years.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-map.js"></script>
+<script type="text/plain" data-jw-src="js/fd-countries.js"></script>
+<script type="text/plain" data-jw-src="js/fd-dishes.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/alaab-util.js"></script>
+<script type="text/plain" data-jw-src="js/jw-ui.js"></script>
+<script type="text/plain" data-jw-src="js/jw-food-ui.js"></script>
+<script type="text/plain" data-jw-src="js/jw-hl.js"></script>
+<script type="text/plain" data-jw-src="js/jw-hl-ui.js"></script>
+<script type="text/plain" data-jw-src="js/wh-borders.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/wh-clips.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-where-ui.js"></script>
+<script type="text/plain" data-jw-src="js/jw-host.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-demo.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-tv.js" data-jw-host="1"></script>
+<script type="text/plain" data-jw-src="js/jw-phone.js"></script>
+<script type="text/plain" data-jw-src="js/alaab-audio.js"></script>
+<script>(function(){var phone=/[?&](room|join)=/.test(location.search);
+document.querySelectorAll("script[data-jw-src]").forEach(function(t){
+if(phone&&t.getAttribute("data-jw-host"))return;
+var s=document.createElement("script");s.src=t.getAttribute("data-jw-src");s.async=false;
+document.body.appendChild(s);});})();</script>
 </body>
 </html>

@@ -36,15 +36,17 @@
   function log(S, type, actor, msg, data) {
     var e = { seq: ++S.seq, type: type, actor: actor || null, msg: msg, round: S.round };
     if (data) for (var k in data) e[k] = data[k];
-    S.log.push(e); if (S.log.length > 900) S.log.splice(0, S.log.length - 900);
+    S.log.push(e); if (S.log.length > 1800) S.log.splice(0, S.log.length - 900);
     return e;
   }
-  function ledger(S, p, type, amount, note) {
-    p.ledger.push({ round: S.round, type: type, amount: amount, balance: p.cash, note: note || "" });
-    if (p.ledger.length > 160) {
+  function ledger(S, p, type, amount, note, extra) {
+    var e = { round: S.round, type: type, amount: amount, balance: p.cash, note: note || "" };
+    if (extra) for (var k in extra) e[k] = extra[k];
+    p.ledger.push(e);
+    if (p.ledger.length > 320) {
       /* الاقتطاع لا يبتلع التاريخ: القيود المحذوفة تُضغط في قيد «مجموع مرحّل»
          واحد بمجموع مبالغها، فيبقى مجموع الكشف = النقد دائمًا */
-      var dropped = p.ledger.splice(0, p.ledger.length - 159);
+      var dropped = p.ledger.splice(0, p.ledger.length - 159); /* دفعات: نفس المجموع المرحّل */
       var carry = dropped.reduce(function (a, e) { return a + e.amount; }, 0);
       p.ledger.unshift({ round: dropped[0].round, type: "carry", amount: carry,
         balance: dropped[dropped.length - 1].balance, note: "مجموع مرحّل من قيود سابقة" });
@@ -59,21 +61,73 @@
   }
 
   /* ---------- إنشاء ---------- */
-  function createGame(opts) {
-    opts = opts || {};
-    var specs = opts.players || [];
-    if (specs.length < 2 || specs.length > 8) throw new Error("عدد اللاعبين بين ٢ و٨");
-    var st = opts.settings || {};
-    var mode = DATA.MODES[st.mode] ? st.mode : "medium";
-    var md = DATA.MODES[mode];
+  /* أسماء مميزة تلقائيًا: قصّ/دمج مسافات، فارغ ← «لاعب N»، مكرر ← لاحقة
+   * (٢)/(٣)… والمعرف pN ثابت بمقعد الإدخال طوال المباراة والحفظ. */
+  function normalizeNames(specs) {
+    var used = {};
+    return specs.map(function (sp, i) {
+      var base = String(sp && sp.name != null ? sp.name : "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+      if (!base) base = "لاعب " + (i + 1);
+      var name = base, k = 2;
+      while (Object.prototype.hasOwnProperty.call(used, name.toLowerCase())) {
+        var suffix = " (" + (k++) + ")";
+        name = base.slice(0, 30 - suffix.length).trim() + suffix;
+      }
+      Object.defineProperty(used, name.toLowerCase(), { value: 1, enumerable: true });
+      return name;
+    });
+  }
+  function numOr(v, d, lo, hi) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  /* إعدادات معلنة كلها في الحالة والعرض العام — لا قاعدة خفية. rules
+   * تجاوزات صريحة للمعايرة/خيارات المجلس، افتراضياتها هي الإنتاج. */
+  function normSettings(st) {
+    st = st || {};
+    var mode = DATA.MODES[st.mode] ? st.mode : DATA.DEFAULT_SETTINGS.mode;
+    var md = DATA.MODES[mode], r = st.rules || {};
     var settings = {
       mode: mode,
       rounds: mode === "rounds" ? Math.max(4, Math.min(40, st.rounds || 10))
-            : mode === "long" || mode === "time" ? 0 : md.rounds,
+            : mode === "time" ? 0 : md.rounds,
       timeLimitMs: mode === "time" ? Math.max(5, Math.min(180, st.timeLimitMin || 30)) * 60000 : 0,
-      salary: md.salary
+      salary: md.salary,
+      supportMode: DATA.SUPPORT_MODES[st.supportMode] ? st.supportMode : DATA.DEFAULT_SETTINGS.supportMode,
+      landDeal: DATA.LAND_DEALS[st.landDeal] ? st.landDeal : DATA.DEFAULT_SETTINGS.landDeal,
+      turnOrder: st.turnOrder === "seat" ? "seat" : "lottery",
+      rules: {
+        compensationStep: r.compensation === "equal" ? 0
+          : (r.compensationStep == null ? null : numOr(r.compensationStep, 0, -200, 200)),
+        rotateStarter: r.rotateStarter !== false,
+        auctions: r.auctions !== false,
+        declinerBids: r.declinerBids === true,
+        extraRoll: r.extraRoll !== false,
+        dealPerPlayer: r.dealPerPlayer == null ? DATA.DEAL_PER_PLAYER
+          : Math.floor(numOr(r.dealPerPlayer, DATA.DEAL_PER_PLAYER, 0, 99)),
+        dealPaid: r.dealPaid === true,
+        supportAmount: numOr(r.supportAmount, DATA.SUPPORT.amount, 0, 500),
+        supportThreshold: numOr(r.supportThreshold, DATA.SUPPORT.threshold, 0, 1),
+        supportDiscount: numOr(r.supportDiscount, DATA.SUPPORT.discount, 0, 0.9),
+        supportFromRound: Math.floor(numOr(r.supportFromRound, DATA.SUPPORT.fromRound, 1, 24)),
+        supportDiscountRounds: Math.floor(numOr(r.supportDiscountRounds, DATA.SUPPORT.discountRounds, 1, 99)),
+        supportMaxRecipients: Math.floor(numOr(r.supportMaxRecipients, DATA.SUPPORT.maxRecipients, 1, 8)),
+        finalRoundStarter: ["first", "last"].indexOf(r.finalRoundStarter) >= 0 ? r.finalRoundStarter : "rotate",
+        draftOrder: r.draftOrder === "straight" ? "straight" : "snake",
+        roundsOverride: r.roundsOverride == null ? null
+          : Math.floor(numOr(r.roundsOverride, md.rounds || 8, 1, 60))
+      }
     };
+    if (settings.rules.roundsOverride) settings.rounds = settings.rules.roundsOverride;
+    return settings;
+  }
+  function createGame(opts) {
+    opts = opts || {};
+    var specs = opts.players && opts.players.length ? opts.players
+      : Array.from({ length: DATA.DEFAULT_SETTINGS.players }, function (_, i) {
+          return { name: "لاعب " + (i + 1), kind: "human" }; });
+    if (specs.length < 2 || specs.length > 8) throw new Error("عدد اللاعبين بين ٢ و٨");
+    var settings = normSettings(opts.settings);
+    var mode = settings.mode, md = DATA.MODES[mode], n = specs.length;
     var seed = (opts.seed == null ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
+    var names = normalizeNames(specs);
     var aiCount = 0;
     var S = {
       v: 2, seed: seed, rngState: seed, settings: settings,
@@ -81,17 +135,18 @@
       players: specs.map(function (sp, i) {
         var kind = sp.kind === "ai" ? "ai" : "human";
         return {
-          id: "p" + (i + 1), name: String(sp.name || ("لاعب " + (i + 1))).slice(0, 30),
+          id: "p" + (i + 1), seat: i, orderPos: i, name: names[i],
           kind: kind, token: sp.token || DATA.TOKENS[i % 8].id,
           profile: kind === "ai" ? (sp.profile || DATA.AI_PROFILES[aiCount++ % DATA.AI_PROFILES.length].id) : null,
-          cash: DATA.startingCash(mode, specs.length, i),
-          pos: 0, alive: true, skipNext: false, discount: 0, freezeBuild: false,
-          restructures: 0, loan: null, lastTradeRound: -9, laps: 0, turnsTaken: 0,
+          cash: 0, pos: 0, alive: true, skipNext: false, discount: 0,
+          supportDiscount: 0, supportDiscountUntil: 0, freezeBuild: false,
+          restructures: 0, loan: null, lastTradeRound: -9, tradeTried: {}, laps: 0, turnsTaken: 0,
           stats: { rentPaid: 0, rentEarned: 0, bought: 0, auctionsWon: 0, builds: 0, trades: 0, events: 0 },
           ledger: []
         };
       }),
       props: TILES.map(function (t) { return OWNABLE[t.type] ? { owner: null, level: 0, mortgaged: false } : null; }),
+      order: specs.map(function (_, i) { return i; }),
       current: 0, starter: 0, round: 1, turnCount: 0,
       market: 1, marketNext: 1, doubles: 0, dice: null, lastRollBy: null,
       pending: null, afterPending: "awaitEnd", thenLand: null,
@@ -100,13 +155,103 @@
       winner: null, winners: [], tied: false, standings: null, endReason: null,
       seq: 0, actionSeq: 0, seenActions: {}, log: []
     };
-    S.players.forEach(function (p) { ledger(S, p, "start", p.cash, "نقد البداية + تعويض مقعد"); });
+    /* قرعة ترتيب معلنة ببذرة المباراة: ترتيب اللعب لا يتبع مقاعد الإدخال،
+     * والتعويض يرتبط بموضع القرعة لا بالمقعد — لا تلاعب نرد لأي لاعب. */
+    if (settings.turnOrder === "lottery") shuffle(S, S.order);
+    S.order.forEach(function (idx, pos) { S.players[idx].orderPos = pos; });
+    S.current = S.starter = S.order[0];
+    var step = settings.rules.compensationStep == null
+      ? DATA.compensationStep(n) + (settings.landDeal === "draft" ? DATA.draftCompOffset(n) : 0)
+      : settings.rules.compensationStep;
+    S.players.forEach(function (p) {
+      p.cash = DATA.startingCash(mode, n, 0) + step * p.orderPos;
+      ledger(S, p, "start", p.cash, "نقد بداية " + DATA.startingCash(mode, n, 0) +
+        (step ? " + تعويض موضع قرعة " + (step * p.orderPos) : " (نقد متساوٍ)"));
+    });
     S.deck = shuffle(S, DATA.EVENTS.map(function (c) { return c.id; }));
     S.marketNext = drawMarket(S, S.market);
     log(S, "start", null, "بدأت «عقارات الرياض» — " + md.name + " (" + md.desc + ")، السوق: " +
-      DATA.MARKET[S.market].name + "، والمؤشرات تشير إلى " + DATA.MARKET[S.marketNext].name,
-      { players: specs.length, mode: mode });
+      DATA.MARKET[S.market].name + "، والمؤشرات تشير إلى " + DATA.MARKET[S.marketNext].name +
+      "، الدعم: " + DATA.SUPPORT_MODES[settings.supportMode].name +
+      "، توزيع الأراضي: " + DATA.LAND_DEALS[settings.landDeal].name,
+      { players: n, mode: mode, supportMode: settings.supportMode, landDeal: settings.landDeal });
+    log(S, "lottery", null, (settings.turnOrder === "lottery" ? "قرعة ترتيب اللعب: " : "ترتيب اللعب بالمقاعد: ") +
+      S.order.map(function (idx, pos) { return (pos + 1) + ". " + S.players[idx].name; }).join("، "),
+      { order: S.order.map(function (idx) { return S.players[idx].id; }) });
+    dealLands(S);
     return S;
+  }
+  /* توزيع الأراضي الابتدائي (أحياء فقط). عشوائي متساوٍ: خلط ثم إسناد كل
+   * أرض لصاحب أقل قيمة حزمة ممن لم يكمل حصته — عدد متساوٍ وقيم متقاربة.
+   * درافت: اختيار بالتناوب الثعباني (أول→آخر ثم آخر→أول) بترتيب القرعة. */
+  function dealLands(S) {
+    var mode = S.settings.landDeal, K = S.settings.rules.dealPerPlayer;
+    if (mode === "none" || K <= 0) return;
+    var streets = TILES.filter(function (t) { return t.type === "street"; }).map(function (t) { return t.i; });
+    /* حصة متساوية العدد دائمًا: عند ٨ لاعبين أرضان لا ثلاث (٢٢ حيًا) */
+    if (K < 99) K = Math.min(K, Math.floor(streets.length / S.players.length));
+    var total = Math.min(streets.length, K >= 99 ? streets.length : K * S.players.length);
+    if (mode === "draft") {
+      S.phase = "draft"; S.stage = "draftPick";
+      /* حوض الدرافت أراضٍ مسحوبة عشوائيًا بعدد الاختيارات، لا كل اللوحة:
+         وإلا التقط الأوائل قمم الأسعار وحسموا قبل بدء اللعب */
+      var pool = K >= 99 ? streets.slice() : shuffle(S, streets.slice()).slice(0, total);
+      S.pending = { type: "draft", player: S.players[S.order[0]].id,
+        pickIndex: 0, totalPicks: total, pool: pool };
+      log(S, "draft", null, "درافت الأراضي: " + total + " اختيارًا بالتناوب الثعباني بترتيب القرعة", { totalPicks: total });
+      return;
+    }
+    /* اختيار الأراضي عشوائي، والإسناد تنازلي السعر لأقل حزمة قيمة
+       (LPT) حتى تتقارب قيم الحزم فعلًا لا بالاسم فقط */
+    var pool = shuffle(S, streets.slice()).slice(0, total)
+      .sort(function (a, b) { return TILES[b].price - TILES[a].price; });
+    var value = {}, count = {};
+    S.players.forEach(function (p) { value[p.id] = 0; count[p.id] = 0; });
+    pool.forEach(function (tile) {
+      var eligible = S.players.filter(function (p) { return K >= 99 || count[p.id] < K; });
+      var minV = Math.min.apply(null, eligible.map(function (p) { return value[p.id]; }));
+      var cands = eligible.filter(function (p) { return value[p.id] === minV; });
+      var pick = cands[Math.floor(rnd(S) * cands.length)];
+      S.props[tile].owner = pick.id; value[pick.id] += TILES[tile].price; count[pick.id]++;
+    });
+    /* تحسين محلي: مبادلات بين أعلى/أدنى حزمة ما دامت تقلّص الفارق */
+    for (var iter = 0; iter < 24; iter++) {
+      var ids = S.players.map(function (p) { return p.id; });
+      var hi = ids.reduce(function (a, id) { return value[id] > value[a] ? id : a; }, ids[0]);
+      var lo = ids.reduce(function (a, id) { return value[id] < value[a] ? id : a; }, ids[0]);
+      if (hi === lo || value[hi] - value[lo] <= 15) break;
+      var best = null;
+      ownedTiles(S, hi).forEach(function (a) { ownedTiles(S, lo).forEach(function (b) {
+        var nh = value[hi] - TILES[a].price + TILES[b].price;
+        var nl = value[lo] - TILES[b].price + TILES[a].price;
+        var spread = Math.max(nh, nl) - Math.min(nh, nl);
+        if (spread < value[hi] - value[lo] && (!best || spread < best.spread))
+          best = { a: a, b: b, nh: nh, nl: nl, spread: spread };
+      }); });
+      if (!best) break;
+      S.props[best.a].owner = lo; S.props[best.b].owner = hi;
+      value[hi] = best.nh; value[lo] = best.nl;
+    }
+    finishDeal(S, value);
+  }
+  function finishDeal(S, value) {
+    S.players.forEach(function (p) {
+      var tiles = ownedTiles(S, p.id);
+      var v = value && value[p.id] != null ? value[p.id]
+        : tiles.reduce(function (a, i) { return a + TILES[i].price; }, 0);
+      if (S.settings.rules.dealPaid && v > 0) {
+        var pay = Math.min(p.cash, v);
+        moveCash(S, p, null, pay, "deal", "ثمن أراضٍ موزعة ابتدائيًا");
+      }
+      log(S, "deal", p.id, p.name + " استلم أراضٍ: " +
+        (tiles.map(function (i) { return TILES[i].name; }).join("، ") || "لا شيء") +
+        " (قيمة " + v + " ألف)", { tiles: tiles, value: v });
+    });
+  }
+  function draftPicker(S, pickIndex) {
+    var n = S.players.length, round = Math.floor(pickIndex / n), k = pickIndex % n;
+    var snake = !S.settings.rules || S.settings.rules.draftOrder !== "straight";
+    return S.players[S.order[snake && round % 2 ? n - 1 - k : k]];
   }
   function drawMarket(S, from) {
     var row = DATA.MARKET_NEXT[from], x = rnd(S), acc = 0;
@@ -141,18 +286,28 @@
     ownedTiles(S, pid).forEach(function (i) {
       if (!S.props[i].mortgaged) base += TILES[i].price * 0.45 + buildingValue(i, S.props[i].level) * 0.25;
     });
-    return Math.floor(Math.min(650, base) / 10) * 10;
+    var lim = Math.floor(Math.min(650, base) / 10) * 10;
+    return lim >= 50 ? lim : 0; /* أقل من ٥٠ لا يُقترض فلا يُحسب سيولة */
   }
-  /* السيولة: نقد + ما يمكن جمعه فورًا (رهن + بيع مبانٍ + تمويل متاح) */
+  /* السيولة القابلة للتحصيل فعلًا في دور اللاعب/عند دينه، بترتيب:
+   * تمويل متاح أولًا، ثم بيع مستويات التطوير (٥٥٪ لكل مستوى)، ثم رهن
+   * الأراضي (٥٠٪). كل مكوّن بمبلغ الإجراء نفسه بلا تقريب مزدوج، ولا
+   * يُحسب تمويل قائم ولا أصل مرهون مرتين. خارج دورك هي إمكان لا نقد. */
   function liquidity(S, pid) {
     var p = byId(S, pid); if (!p) return 0;
     var v = p.cash + loanLimit(S, pid);
     ownedTiles(S, pid).forEach(function (i) {
       var pr = S.props[i];
-      if (pr.level) v += Math.round(buildingValue(i, pr.level) * 0.55);
+      for (var l = 1; l <= pr.level; l++)
+        v += Math.round(TILES[i].price * LEVELS[l].costRate * 0.55);
       if (!pr.mortgaged) v += mortgageValue(i);
     });
     return Math.round(v);
+  }
+  function effectiveDiscount(S, p) {
+    var sup = p.supportDiscount && S.round <= (p.supportDiscountUntil || 0) ? p.supportDiscount : 0;
+    if (!p.discount) return sup;
+    return p.discount < 0 ? p.discount + sup : Math.max(p.discount, sup);
   }
   function marketPrice(S, i) { return r5(TILES[i].price * DATA.MARKET[S.market].priceMult); }
   function rentFor(S, i) {
@@ -174,7 +329,7 @@
     if (!pr || pr.level >= 4) return 0;
     var c = TILES[i].price * LEVELS[pr.level + 1].costRate;
     if (zoneShare(S, pid, TILES[i].zone) >= 1) c *= 0.85;
-    if (p && p.discount) c *= (1 - p.discount);
+    if (p) c *= (1 - effectiveDiscount(S, p));
     return r5(c);
   }
   function portfolioYield(S, pid) {
@@ -193,9 +348,12 @@
   }
   function standings(S) {
     return S.players.map(function (p) {
+      var tiles = ownedTiles(S, p.id);
       return { id: p.id, name: p.name, alive: p.alive, cash: p.cash,
                netWorth: netWorth(S, p.id), liquidity: liquidity(S, p.id),
-               assets: ownedTiles(S, p.id).length, restructures: p.restructures };
+               debt: p.loan ? p.loan.balance : 0,
+               assetValue: tiles.reduce(function (a, i) { return a + assetValue(S, i); }, 0),
+               assets: tiles.length, restructures: p.restructures };
     }).sort(function (a, b) { return (b.alive - a.alive) || (b.netWorth - a.netWorth) || (b.cash - a.cash); });
   }
 
@@ -255,7 +413,9 @@
     if (p.cash > 0) moveCash(S, p,
       creditorId && byId(S, creditorId) && byId(S, creditorId).alive ? byId(S, creditorId) : null,
       p.cash, "restructure", "تصفية تعثر");
-    p.cash = 0; p.loan = null; p.discount = 0; p.restructures++;
+    if (p.loan) ledger(S, p, "debtClear", 0, "أُغلق تمويل " + p.loan.balance + " بالهيكلة",
+      { debtDelta: -p.loan.balance, loanBalance: 0 });
+    p.cash = 0; p.loan = null; p.discount = 0; p.supportDiscount = 0; p.restructures++;
     var eliminate = S.settings.mode === "long" && p.restructures >= 2;
     if (eliminate) {
       p.alive = false;
@@ -288,6 +448,7 @@
   function finish(S, reason) {
     if (S.phase === "gameover") return;
     S.phase = "gameover"; S.endReason = reason;
+    S.pending = null; S.thenLand = null; /* لا التزام معلق بعد الحسم */
     S.standings = standings(S);
     /* تعادل صدارة حقيقي (بقاء+ثروة+نقد متساوية): لا فائز وهمي بترتيب
        المقاعد — tied/winners صريحة وwinner=null (مصفوفة 29×15، mono تعادل) */
@@ -305,9 +466,16 @@
       " بثروة " + (top ? top.netWorth : 0) + " ألف",
       { standings: S.standings, tied: S.tied, winners: S.winners });
   }
+  function orderPosOf(S, idx) {
+    var pos = (S.order || []).indexOf(idx);
+    return pos >= 0 ? pos : idx;
+  }
   function nextAliveIdx(S, from) {
-    for (var k = 1; k <= S.players.length; k++) {
-      var i = (from + k) % S.players.length;
+    var order = S.order && S.order.length === S.players.length
+      ? S.order : S.players.map(function (_, i) { return i; });
+    var pos = order.indexOf(from);
+    for (var k = 1; k <= order.length; k++) {
+      var i = order[(pos + k) % order.length];
       if (S.players[i].alive) return i;
     }
     return from;
@@ -317,34 +485,56 @@
     /* النهاية تُحسم قبل فائدة/دعم الجولة الجديدة حتى لا يلوّثا الترتيب الأخير */
     if (S.settings.rounds && S.round > S.settings.rounds) { finish(S, "اكتملت الجولات — الثروة تحسم"); return true; }
     if (S.deadline && now && now >= S.deadline) { finish(S, "انتهى الوقت واكتملت الجولة — الثروة تحسم"); return true; }
-    if (S.settings.mode === "long" && S.round > 24) { finish(S, "اكتملت ٢٤ جولة في النمط الطويل — الثروة تحسم"); return true; }
+    if (S.settings.mode === "long" && S.round > 24) { finish(S, "اكتملت ٢٤ جولة في النمط الطويل — الثروة تحسم"); return true; } /* احتياط: rounds=24 أصلًا */
     if (S.round > 60) { finish(S, "سقف الجولات — الثروة تحسم"); return true; }
-    /* تدوير بادئ الجولة: عدالة الأول لا تتجمد عند مقعد واحد */
-    S.starter = nextAliveIdx(S, S.starter);
+    /* تدوير بادئ الجولة بترتيب القرعة: عدالة الأول لا تتجمد عند لاعب واحد */
+    S.starter = S.settings.rules.rotateStarter ? nextAliveIdx(S, S.starter)
+      : S.order.filter(function (i) { return S.players[i].alive; })[0];
+    if (S.settings.rounds && S.round === S.settings.rounds && S.round > 1 &&
+        S.settings.rules.finalRoundStarter !== "rotate") {
+      var aliveOrder = S.order.filter(function (i) { return S.players[i].alive; });
+      S.starter = S.settings.rules.finalRoundStarter === "first"
+        ? aliveOrder[0] : aliveOrder[aliveOrder.length - 1];
+    }
     S.current = S.starter;
     S.market = S.marketNext;
     S.marketNext = drawMarket(S, S.market);
     /* فائدة التمويل كل جولة */
     S.players.forEach(function (p) {
-      if (p.alive && p.loan && !p.loan.free) {
-        var interest = Math.round(p.loan.balance * 0.06);
-        p.loan.balance += interest;
-        ledger(S, p, "interest", 0, "فائدة تمويل +" + interest + " (الرصيد " + p.loan.balance + ")");
+      if (p.alive && p.loan) {
+        var freeAmt = Math.min(p.loan.balance, p.loan.freeAmount || (p.loan.free ? p.loan.balance : 0));
+        var interest = Math.round(Math.max(0, p.loan.balance - freeAmt) * 0.06);
+        if (interest) {
+          p.loan.balance += interest;
+          ledger(S, p, "interest", 0, "فائدة تمويل ٦٪ +" + interest + " (الرصيد " + p.loan.balance + ")",
+            { debtDelta: interest, loanBalance: p.loan.balance });
+        }
+        p.loan.free = false; p.loan.freeAmount = 0;
       }
-      if (p.loan && p.loan.free) p.loan.free = false;
     });
     log(S, "market", null, "جولة " + S.round + " — السوق الآن: " + DATA.MARKET[S.market].name +
       " (إيجار ×" + DATA.MARKET[S.market].rentMult + ")، والمؤشرات تشير إلى " + DATA.MARKET[S.marketNext].name +
       "، ويبدأ " + cur(S).name, { market: S.market, marketNext: S.marketNext });
-    /* دعم المتأخر: سيولة + خصم تطوير لمن ثروته أقل من ٦٢٪ من المتصدر */
-    if (S.round > 2) {
+    /* دعم المتأخر (عائلي فقط، معلن): سيولة + خصم تطوير مؤقت لمن ثروته
+     * دون العتبة من المتصدر. التنافسي: لا دعم إطلاقًا. */
+    var sr = S.settings.rules;
+    if (S.settings.supportMode === "family" && S.round >= sr.supportFromRound) {
       var ws = alive(S).map(function (p) { return netWorth(S, p.id); });
       var lead = Math.max.apply(null, ws);
-      alive(S).forEach(function (p) {
-        if (lead > 0 && netWorth(S, p.id) < lead * 0.62) {
-          moveCash(S, null, p, 90, "support", "دعم سيولة للمتأخر");
-          p.discount = Math.max(p.discount, 0.2);
-          log(S, "support", p.id, p.name + " حصل على دعم سيولة ٩٠ ألف وخصم تطوير ٢٠٪ (عودة متأخرة)", {});
+      var eligible = alive(S).filter(function (p) {
+          return lead > 0 && netWorth(S, p.id) < lead * sr.supportThreshold;
+        }).sort(function (a, b) { return netWorth(S, a.id) - netWorth(S, b.id); })
+        .slice(0, sr.supportMaxRecipients);
+      eligible.forEach(function (p) {
+        if (true) {
+          if (sr.supportAmount) moveCash(S, null, p, sr.supportAmount, "support", "دعم سيولة للمتأخر (عائلي)");
+          if (sr.supportDiscount) {
+            p.supportDiscount = sr.supportDiscount;
+            p.supportDiscountUntil = S.round + sr.supportDiscountRounds - 1;
+          }
+          log(S, "support", p.id, p.name + " حصل على دعم عائلي: " + sr.supportAmount +
+            " ألف وخصم تطوير " + Math.round(sr.supportDiscount * 100) + "٪ حتى نهاية الجولة " +
+            p.supportDiscountUntil + " (ثروته دون " + Math.round(sr.supportThreshold * 100) + "٪ من المتصدر)", {});
         }
       });
     }
@@ -361,10 +551,11 @@
       outgoing.freezeBuild = (typeof outgoing.freezeBuild === "number" && outgoing.freezeBuild > 1)
         ? outgoing.freezeBuild - 1 : false;
     var nxt = nextAliveIdx(S, S.current);
-    /* اكتملت الجولة عندما نعود إلى بادئها أو نتجاوزه في الترتيب الدائري */
-    var order = [], idx = S.starter;
-    for (var k = 0; k < S.players.length; k++) { order.push(idx); idx = (idx + 1) % S.players.length; }
-    if (order.indexOf(nxt) <= order.indexOf(S.current) && alive(S).length > 1) {
+    /* اكتملت الجولة عندما يعود الدور إلى بادئها أو يتجاوزه في ترتيب
+     * القرعة الدائري (موضع نسبي للبادئ) — كل حي لعب مرة منذ البادئ */
+    var nP = S.players.length, rel = function (idx) {
+      return (orderPosOf(S, idx) - orderPosOf(S, S.starter) + nP) % nP; };
+    if (rel(nxt) <= rel(S.current) && alive(S).length > 1) {
       if (newRound(S, now)) return;
     } else {
       S.current = nxt;
@@ -495,8 +686,8 @@
         resume(S); return;
       }
       case "freeLoan":
-        if (p.loan) p.loan.balance += fx.amount;
-        else p.loan = { balance: fx.amount, free: true };
+        if (p.loan) { p.loan.balance += fx.amount; p.loan.freeAmount = (p.loan.freeAmount || 0) + fx.amount; }
+        else p.loan = { balance: fx.amount, free: true, freeAmount: fx.amount };
         moveCash(S, null, p, fx.amount, "loan", "تمويل بلا فائدة هذه الجولة");
         log(S, "loan", p.id, p.name + " أخذ تمويلًا " + fx.amount + " ألف بلا فائدة هذه الجولة", { amount: fx.amount });
         resume(S); return;
@@ -512,6 +703,11 @@
     }
   }
   function startMarketAuction(S, p) {
+    if (!S.settings.rules.auctions) {
+      moveCash(S, null, p, 60, "auction", "المزادات معطلة بهذه القواعد");
+      log(S, "auction", p.id, "حراج المجلس معطل بهذه القواعد — قبض " + p.name + " ٦٠ ألف", {});
+      resume(S); return;
+    }
     var free = TILES.filter(function (t) { return OWNABLE[t.type] && !S.props[t.i].owner; });
     if (!free.length) {
       moveCash(S, null, p, 60, "auction", "لا أصول معروضة");
@@ -522,8 +718,10 @@
     startAuction(S, tile, null, null);
   }
   function startAuction(S, tile, excludeId, sellerId) {
-    var participants = alive(S).map(function (p) { return p.id; })
-      .filter(function (id) { return id !== excludeId; });
+    /* ترتيب المزايدة بترتيب القرعة لا مقاعد الإدخال — وإلا امتياز مقعد خفي */
+    var participants = S.order.map(function (i) { return S.players[i]; })
+      .filter(function (p) { return p.alive && p.id !== excludeId; })
+      .map(function (p) { return p.id; });
     if (!participants.length) { resume(S); return; }
     S.pending = { type: "auction", tile: tile, seller: sellerId || null,
       participants: participants, high: null, bid: Math.max(20, r5(marketPrice(S, tile) * 0.45)),
@@ -559,22 +757,24 @@
   function applyAction(S, pid, action) {
     var p = byId(S, pid);
     if (!p || !action || typeof action.type !== "string") return err("bad", "إجراء غير صالح");
-    if (action.id) {
-      /* hasOwnProperty لا بحث سلسلة البروتوتايب: id="__proto__"/"toString"
-         كان يُرفض كـ«مكرر» من أول مرة، وإسناده العادي لا يُخزَّن أصلًا */
-      if (S.seenActions && Object.prototype.hasOwnProperty.call(S.seenActions, action.id))
-        return err("dup", "إجراء مكرر");
-    }
-    if (S.phase !== "playing") return err("over", "المباراة انتهت");
+    /* معرف إجراء إلزامي: مفتاح عدم تكرار، فإعادة الإرسال/النقر المزدوج
+     * بنفس المعرف لا ينفذ مرتين أبدًا. hasOwnProperty لا سلسلة البروتوتايب. */
+    if (typeof action.id !== "string" || !action.id || action.id.length > 128)
+      return err("id", "معرف إجراء مطلوب لمنع التنفيذ مرتين");
+    if (S.seenActions && Object.prototype.hasOwnProperty.call(S.seenActions, action.id))
+      return err("dup", "إجراء مكرر — نُفذ سابقًا ولن يتكرر أثره");
+    if (S.phase === "gameover") return err("over", "المباراة انتهت");
+    if (S.phase === "draft" && action.type !== "draftPick")
+      return err("draft", "اكملوا درافت الأراضي أولًا");
     var before = S.seq;
     var res = dispatch(S, p, action);
     if (!res.ok) return res;
-    if (action.id) {
-      if (!S.seenActions || typeof S.seenActions !== "object") S.seenActions = {};
+    if (!S.seenActions || typeof S.seenActions !== "object") S.seenActions = {};
+    if (action.id === "__proto__")
       Object.defineProperty(S.seenActions, action.id,
         { value: 1, enumerable: true, writable: true, configurable: true });
-      S.actionSeq++;
-    }
+    else S.seenActions[action.id] = 1;
+    S.actionSeq++;
     /* هبوط مؤجل بعد دين صيانة اللفة (محفوظ في الحالة: ينجو من الحفظ/الاستئناف) */
     while (!S.pending && S.thenLand && S.phase === "playing") {
       var tl = S.thenLand; S.thenLand = null;
@@ -588,6 +788,26 @@
   function dispatch(S, p, a) {
     var pend = S.pending;
     switch (a.type) {
+      case "draftPick": {
+        if (S.phase !== "draft" || !pend || pend.type !== "draft" || pend.player !== p.id)
+          return err("draft", "ليس دورك في الدرافت");
+        var dt = Math.floor(a.tile);
+        if (pend.pool.indexOf(dt) < 0 || S.props[dt].owner) return err("draft", "أرض غير متاحة للاختيار");
+        S.props[dt].owner = p.id;
+        pend.pool = pend.pool.filter(function (i) { return i !== dt; });
+        log(S, "draftPick", p.id, p.name + " اختار " + TILES[dt].name + " (" + TILES[dt].price + " ألف)",
+          { tile: dt, pickIndex: pend.pickIndex });
+        pend.pickIndex++;
+        if (pend.pickIndex >= pend.totalPicks || !pend.pool.length) {
+          S.pending = null; S.phase = "playing"; S.stage = "awaitRoll";
+          S.current = S.starter = S.order[0];
+          finishDeal(S, null);
+          log(S, "draft", null, "اكتمل الدرافت — يبدأ " + cur(S).name + " بترتيب القرعة", {});
+        } else {
+          pend.player = draftPicker(S, pend.pickIndex).id;
+        }
+        return { ok: true };
+      }
       case "roll": {
         if (pend || S.stage !== "awaitRoll" || cur(S).id !== p.id || !p.alive)
           return err("turn", "ليس وقت الرمي");
@@ -600,7 +820,7 @@
         p.pos = (p.pos + sum) % N;
         log(S, "move", p.id, p.name + " يمشي " + sum + " خانات إلى " + TILES[p.pos].name,
           { from: from, to: p.pos, steps: sum });
-        S.afterPending = isDouble && S.doubles < 1 ? "awaitRoll" : "awaitEnd";
+        S.afterPending = isDouble && S.doubles < 1 && S.settings.rules.extraRoll ? "awaitRoll" : "awaitEnd";
         if (isDouble) S.doubles++; else S.doubles = 0;
         if (p.pos < from || p.pos === 0 && sum > 0 && from !== 0) {
           lapIncome(S, p);
@@ -622,9 +842,15 @@
       case "decline": {
         if (!pend || pend.type !== "buy" || pend.player !== p.id) return err("pending", "لا عرض شراء لك");
         var tile = pend.tile;
-        log(S, "decline", p.id, p.name + " رفض شراء " + TILES[tile].name + " — يروح للمزاد بدونه", { tile: tile });
         S.pending = null;
-        startAuction(S, tile, p.id, null);
+        if (!S.settings.rules.auctions) {
+          log(S, "decline", p.id, p.name + " رفض شراء " + TILES[tile].name + " — يبقى للسوق (المزادات معطلة)", { tile: tile });
+          resume(S);
+        } else {
+          log(S, "decline", p.id, p.name + " رفض شراء " + TILES[tile].name +
+            (S.settings.rules.declinerBids ? " — يروح للمزاد ويقدر يزايد" : " — يروح للمزاد بدونه"), { tile: tile });
+          startAuction(S, tile, S.settings.rules.declinerBids ? null : p.id, null);
+        }
         return { ok: true };
       }
       case "bid": {
@@ -661,7 +887,7 @@
         if (p.cash < cost) return err("cash", "نقدك لا يكفي للتطوير (" + cost + ")");
         moveCash(S, p, null, cost, "build", "تطوير " + TILES[a.tile].name + " إلى " + LEVELS[pr.level + 1].name);
         pr.level++; p.stats.builds++;
-        if (p.discount) p.discount = 0;
+        p.discount = 0; p.supportDiscount = 0; p.supportDiscountUntil = 0;
         log(S, "build", p.id, p.name + " طوّر " + TILES[a.tile].name + " إلى " + LEVELS[pr.level].name +
           " بـ" + cost + " ألف — إيجاره الآن " + rentFor(S, a.tile), { tile: a.tile, amount: cost, level: pr.level });
         return { ok: true };
@@ -707,8 +933,9 @@
         var amt = Math.floor(a.amount || lim);
         if (lim < 50) return err("loan", "لا حد تمويل متاح — تحتاج أصولًا غير مرهونة وبلا تمويل قائم");
         if (amt < 50 || amt > lim) return err("loan", "مبلغ التمويل بين ٥٠ و" + lim);
-        p.loan = { balance: amt, free: false };
+        p.loan = { balance: amt, free: false, freeAmount: 0 };
         moveCash(S, null, p, amt, "loan", "تمويل عقاري (فائدة ٦٪ كل جولة)");
+        ledger(S, p, "debtDelta", 0, "رصيد التمويل " + amt, { debtDelta: amt, loanBalance: amt });
         log(S, "loan", p.id, p.name + " أخذ تمويلًا " + amt + " ألف بفائدة ٦٪ كل جولة", { amount: amt });
         if (S.pending && S.pending.type === "debt") processPayments(S);
         return { ok: true };
@@ -720,6 +947,9 @@
         if (pay <= 0 || p.cash < pay) return err("cash", "نقدك لا يكفي للسداد");
         moveCash(S, p, null, pay, "repay", "سداد تمويل");
         p.loan.balance -= pay;
+        if (p.loan.freeAmount > p.loan.balance) p.loan.freeAmount = Math.max(0, p.loan.balance);
+        ledger(S, p, "debtDelta", 0, "رصيد التمويل بعد السداد " + Math.max(0, p.loan.balance),
+          { debtDelta: -pay, loanBalance: Math.max(0, p.loan.balance) });
         if (p.loan.balance <= 0) p.loan = null;
         log(S, "repay", p.id, p.name + " سدّد " + pay + " ألف من تمويله" + (p.loan ? " (بقي " + p.loan.balance + ")" : " وأغلقه"),
           { amount: pay });
@@ -806,7 +1036,7 @@
       }
       case "resign": {
         if (!p.alive) return err("alive", "أنت خارج اللعب");
-        if (pend && pend.type === "auction") return err("pending", "احسم المزاد أولًا");
+        if (pend && (pend.type === "auction" || pend.type === "draft")) return err("pending", "احسم المزاد/الدرافت أولًا");
         /* انسحاب = خروج نهائي بكل الأنماط وبلا حزمة إنقاذ (P1-6):
            كان يعيد الهيكلة بـ٢٠٠ سيولة ويبقى حيًا خارج الطويل، فهدية
            تبادل ثم انسحاب متكرر تطبع مالًا بلا حد */
@@ -837,7 +1067,9 @@
     });
     /* نقد المنسحب لدائنه أو للسوق بقيد كشف حساب — لا يتبخر صامتًا */
     if (p.cash > 0) moveCash(S, p, creditor, p.cash, "resign", "تسوية انسحاب");
-    p.cash = 0; p.loan = null; p.discount = 0; p.alive = false;
+    if (p.loan) ledger(S, p, "debtClear", 0, "أُغلق تمويل " + p.loan.balance + " بالانسحاب",
+      { debtDelta: -p.loan.balance, loanBalance: 0 });
+    p.cash = 0; p.loan = null; p.discount = 0; p.supportDiscount = 0; p.alive = false;
     log(S, "resign", p.id, p.name + " انسحب وخرج نهائيًا — أصوله " +
       (creditor ? "لدائنه " + creditor.name : "رجعت للسوق") + " وبلا سيولة إنقاذ", {});
     if (S.pending && S.pending.type === "debt")
@@ -865,17 +1097,61 @@
     return p.cash >= b.cash && b.tiles.every(function (i) { return S.props[i].owner === p.id; });
   }
   function bundleText(S, b) {
-    var parts = b.tiles.map(function (i) { return TILES[i].name + (S.props[i].level ? " (" + LEVELS[S.props[i].level].name + ")" : ""); });
+    var parts = b.tiles.map(function (i) {
+      return TILES[i].name + (S.props[i].level ? " (" + LEVELS[S.props[i].level].name + ")" : "") +
+        /* إفصاح رهن صريح قبل القبول: لا إيجار وفك رهن مدفوع (09) */
+        (S.props[i].mortgaged ? " (مرهونة — لا إيجار، فك رهنها " + unmortgageCost(i) + " ألفًا)" : "");
+    });
     if (b.cash) parts.push(b.cash + " ألف نقدًا");
     return parts.join(" + ") || "لا شيء";
   }
 
+  /* أثر الصفقة قبل التأكيد: حساب نقي بلا تعديل حالة، للطرفين — نقد،
+   * ثروة، سيولة قابلة للتحصيل، أصول، وحصص جهات تتغير. الواجهة تعرضه
+   * قبل القبول، والمحرك يعيد التحقق عند التنفيذ فلا يعتمد على العرض. */
+  function tradePreview(S, offer) {
+    if (!offer) return null;
+    var from = byId(S, offer.from), to = byId(S, offer.to);
+    var give = normBundle(offer.give), get = normBundle(offer.get);
+    if (!from || !to || !give || !get) return null;
+    function side(p, outB, inB) {
+      var before = { cash: p.cash, netWorth: netWorth(S, p.id),
+        liquidity: liquidity(S, p.id), assets: ownedTiles(S, p.id).length };
+      var zonesBefore = {};
+      outB.tiles.concat(inB.tiles).forEach(function (i) {
+        if (TILES[i].zone) zonesBefore[TILES[i].zone] = zoneShare(S, p.id, TILES[i].zone);
+      });
+      var saved = {};
+      outB.tiles.forEach(function (i) { saved[i] = S.props[i].owner; S.props[i].owner = null; });
+      inB.tiles.forEach(function (i) { if (!(i in saved)) saved[i] = S.props[i].owner; S.props[i].owner = p.id; });
+      var cash0 = p.cash; p.cash = p.cash - outB.cash + inB.cash;
+      var after = { cash: p.cash, netWorth: netWorth(S, p.id),
+        liquidity: liquidity(S, p.id), assets: ownedTiles(S, p.id).length };
+      var zonesAfter = {};
+      outB.tiles.concat(inB.tiles).forEach(function (i) {
+        if (TILES[i].zone) zonesAfter[TILES[i].zone] = zoneShare(S, p.id, TILES[i].zone);
+      });
+      p.cash = cash0;
+      Object.keys(saved).forEach(function (i) { S.props[i].owner = saved[i]; });
+      return { id: p.id, name: p.name, before: before, after: after,
+        delta: { cash: after.cash - before.cash, netWorth: after.netWorth - before.netWorth,
+                 liquidity: after.liquidity - before.liquidity, assets: after.assets - before.assets },
+        zoneShareBefore: zonesBefore, zoneShareAfter: zonesAfter };
+    }
+    var gv = tradeValue(S, give), tv = tradeValue(S, get);
+    return { from: side(from, give, get), to: side(to, get, give),
+      giveValue: gv, getValue: tv,
+      balanced: Math.max(gv, tv) <= Math.min(gv, tv) * 2 + 150,
+      valid: bundleValid(S, from, give) && bundleValid(S, to, get) };
+  }
   function legalActions(S, pid) {
     var p = byId(S, pid), out = [];
-    if (!p || !p.alive || S.phase !== "playing") return out;
+    if (!p || !p.alive || S.phase === "gameover") return out;
     var pend = S.pending;
     if (pend) {
-      if (pend.type === "buy" && pend.player === pid) {
+      if (pend.type === "draft" && pend.player === pid) {
+        pend.pool.forEach(function (i) { out.push({ type: "draftPick", tile: i, price: TILES[i].price }); });
+      } else if (pend.type === "buy" && pend.player === pid) {
         if (p.cash >= pend.price) out.push({ type: "buy", tile: pend.tile, price: pend.price });
         out.push({ type: "decline", tile: pend.tile });
       } else if (pend.type === "auction" && pend.participants.indexOf(pid) >= 0 && !pend.passed[pid]) {
@@ -960,10 +1236,16 @@
   }
   function aiDecide(S, pid) {
     var p = byId(S, pid);
-    if (!p || !p.alive || S.phase !== "playing") return null;
+    if (!p || !p.alive || S.phase === "gameover") return null;
     var prof = PROFILE[p.profile] || PROFILE.balanced;
     var pend = S.pending;
     if (pend) {
+      if (pend.type === "draft" && pend.player === pid) {
+        var bestTile = pend.pool.slice().sort(function (a, b) {
+          return propValue(S, pid, b) - propValue(S, pid, a);
+        })[0];
+        return { type: "draftPick", tile: bestTile };
+      }
       if (pend.type === "buy" && pend.player === pid) {
         var v = propValue(S, pid, pend.tile);
         var reserve = prof.reserve * (S.market === 0 ? 0.7 : 1);
@@ -1018,11 +1300,10 @@
     if (unmort != null && p.cash - unmortgageCost(unmort) > prof.reserve && remainingRounds(S) > 3)
       return { type: "unmortgage", tile: unmort };
     if (p.loan && p.cash - p.loan.balance > prof.reserve + 120) return { type: "repayLoan", amount: p.loan.balance };
-    if (S.stage === "awaitEnd") {
-      var trade = aiTradeOffer(S, p, prof);
-      if (trade) return trade;
-      return { type: "endTurn" };
-    }
+    /* التبادل مركزي: الذكاء يعرض قبل الرمي وبعده (مرة لكل هدف بالجولة) */
+    var trade = aiTradeOffer(S, p, prof);
+    if (trade) return trade;
+    if (S.stage === "awaitEnd") return { type: "endTurn" };
     if (S.stage === "awaitRoll") return { type: "roll" };
     return null;
   }
@@ -1042,7 +1323,7 @@
       return { tile: i, cost: cost, roi: expected / cost };
     }).filter(function (c) { return p.cash - c.cost >= prof.reserve * 1.25; })
       .sort(function (a, b) { return b.roi - a.roi; });
-    if (cands.length && cands[0].roi > 0.7 / prof.buildBias) /* الدخل المتوقع مقابل خسارة التصفية ١٥٪ */
+    if (cands.length && cands[0].roi > 0.42 / prof.buildBias) /* الدخل المتوقع مقابل خسارة تصفية المباني ١٠٪ */
       return { type: "build", tile: cands[0].tile };
     return null;
   }
@@ -1050,20 +1331,53 @@
     return b.cash + b.tiles.reduce(function (s, i) { return s + propValue(S, pid, i); }, 0);
   }
   function aiTradeOffer(S, p, prof) {
-    if (S.round - p.lastTradeRound < 1 || remainingRounds(S) <= 2) return null;
-    /* اطلب حيًا يكمل جهتك أو يمنع خصمًا، وادفع علاوة محسوبة */
+    if (remainingRounds(S) <= 1) return null;
+    if (!p.tradeTried || p.tradeTried.round !== S.round) p.tradeTried = { round: S.round, keys: {} };
+    /* أهداف: حي يكمل/يقرب جهتك، محطة مترو، أو حي يمنع خصمًا من الإكمال.
+       العرض نقد، أو أرض لا يحتاجها العارض + نقد، بقيمة يقبلها الطرفان
+       تقريبًا وضمن حارس التوازن. كل هدف يُجرَّب مرة بالجولة فلا حلقة. */
     var targets = TILES.filter(function (t) {
-      return t.type === "street" && S.props[t.i].owner && S.props[t.i].owner !== p.id &&
-        zoneCount(S, p.id, t.zone) >= Math.ceil(ZONE_TILES[t.zone].length / 2);
-    });
-    if (!targets.length) return null;
-    var t = targets[0], owner = byId(S, S.props[t.i].owner);
-    if (!owner || !owner.alive) return null;
-    var offer = Math.round(propValue(S, owner.id, t.i) * prof.tradePremium / 5) * 5;
-    /* لا يعرض الذكاء ما يرفضه حارس التوازن (P1-6): سقف ضعف قيمة الأصل + ١٥٠ */
-    offer = Math.min(offer, assetValue(S, t.i) * 2 + 150);
-    if (p.cash - offer < prof.reserve * 0.5) return null;
-    return { type: "tradeOffer", to: owner.id, give: { cash: offer, tiles: [] }, get: { cash: 0, tiles: [t.i] } };
+      if (!S.props[t.i] || !S.props[t.i].owner || S.props[t.i].owner === p.id) return false;
+      if (t.type === "metro") return true;
+      if (t.type !== "street") return false;
+      var mine = zoneCount(S, p.id, t.zone), size = ZONE_TILES[t.zone].length;
+      var ownerCount = zoneCount(S, S.props[t.i].owner, t.zone);
+      return mine >= Math.ceil(size / 2) || mine + 1 >= size || ownerCount >= size - 1;
+    }).sort(function (a, b) { return propValue(S, p.id, b.i) - propValue(S, p.id, a.i); });
+    for (var ti = 0; ti < targets.length; ti++) {
+      var t = targets[ti], owner = byId(S, S.props[t.i].owner);
+      if (!owner || !owner.alive) continue;
+      var key = t.i + ":" + owner.id;
+      if (p.tradeTried.keys[key]) continue;
+      var valueToOwner = propValue(S, owner.id, t.i);
+      var valueToMe = propValue(S, p.id, t.i);
+      if (valueToMe < valueToOwner * 0.92) continue;
+      /* أرض مبادلة: أرض عندي لا تقرب جهتي ويقربها مالك الهدف */
+      var swap = ownedTiles(S, p.id).filter(function (i) {
+        return TILES[i].type === "street" && !S.props[i].level && !S.props[i].mortgaged &&
+          zoneCount(S, p.id, TILES[i].zone) <= 1 &&
+          zoneCount(S, owner.id, TILES[i].zone) >= 1;
+      }).sort(function (a, b) { return propValue(S, owner.id, b) - propValue(S, owner.id, a); })[0];
+      var offer, give;
+      if (swap != null && propValue(S, owner.id, swap) >= valueToOwner * 0.55) {
+        var cashPart = Math.max(0, Math.round((valueToOwner * prof.tradePremium -
+          propValue(S, owner.id, swap)) / 5) * 5);
+        give = { cash: cashPart, tiles: [swap] };
+      } else {
+        offer = Math.round(valueToOwner * prof.tradePremium / 5) * 5;
+        offer = Math.min(offer, assetValue(S, t.i) * 2 + 150);
+        give = { cash: offer, tiles: [] };
+      }
+      var get = { cash: 0, tiles: [t.i] };
+      if (p.cash - give.cash < prof.reserve * 0.5) continue;
+      var gv = tradeValue(S, give), tv = tradeValue(S, get);
+      if (Math.max(gv, tv) > Math.min(gv, tv) * 2 + 150) continue;
+      if (!bundleValid(S, p, give)) continue;
+      p.tradeTried.keys[key] = 1;
+      p.lastTradeRound = S.round;
+      return { type: "tradeOffer", to: owner.id, give: give, get: get };
+    }
+    return null;
   }
   function aiChoice(S, p, pend) {
     var scores = pend.options.map(function (o) {
@@ -1090,7 +1404,7 @@
   function decisionMaker(S) {
     var pend = S.pending;
     if (!pend) return cur(S).id;
-    if (pend.type === "buy" || pend.type === "choice") return pend.player;
+    if (pend.type === "buy" || pend.type === "choice" || pend.type === "draft") return pend.player;
     if (pend.type === "trade") return pend.to;
     if (pend.type === "debt") return pend.queue[0] ? pend.queue[0].from : cur(S).id;
     if (pend.type === "auction") {
@@ -1113,7 +1427,7 @@
     opts = opts || {};
     var S = createGame(opts);
     var maxSteps = opts.maxSteps || 20000, steps = 0, stuck = null;
-    while (S.phase === "playing" && steps < maxSteps) {
+    while (S.phase !== "gameover" && steps < maxSteps) {
       var r = aiStep(S);
       steps++;
       if (!r.ok) { stuck = r; break; }
@@ -1129,11 +1443,16 @@
     delete v.rngState; delete v.seed; delete v.seenActions; delete v.thenLand;
     v.deckCount = S.deck.length; delete v.deck;
     v.currentId = cur(S).id;
+    v.orderIds = (S.order || []).map(function (i) { return S.players[i].id; });
+    v.starterId = S.players[S.starter] ? S.players[S.starter].id : null;
+    if (v.pending && v.pending.type === "trade") v.pending.preview = tradePreview(S, S.pending);
     v.marketInfo = DATA.MARKET[S.market]; v.marketNextInfo = DATA.MARKET[S.marketNext];
     v.players.forEach(function (p) {
       p.netWorth = netWorth(S, p.id); p.liquidity = liquidity(S, p.id);
       p.yieldPerLap = portfolioYield(S, p.id); p.upkeepPerLap = upkeep(S, p.id);
       p.loanLimit = loanLimit(S, p.id); p.rescueNext = rescueFor(p.restructures);
+      p.effectiveDiscount = effectiveDiscount(S, byId(S, p.id));
+      p.debt = p.loan ? p.loan.balance : 0;
     });
     v.rents = TILES.map(function (t, i) { return rentFor(S, i); });
     v.prices = TILES.map(function (t, i) { return OWNABLE[t.type] ? marketPrice(S, i) : 0; });
@@ -1142,6 +1461,21 @@
   function serialize(S) { return JSON.stringify(clone(S)); }
   function deserialize(json) {
     var S = typeof json === "string" ? JSON.parse(json) : clone(json);
+    /* حالات محفوظة قبل v209: أكمل الحقول الجديدة بافتراضيات معلنة */
+    if (S && Array.isArray(S.players)) {
+      if (!Array.isArray(S.order) || S.order.length !== S.players.length)
+        S.order = S.players.map(function (_, i) { return i; });
+      S.settings = normSettings(Object.assign({}, S.settings,
+        { rules: (S.settings && S.settings.rules) || {} }));
+      if (S.settings.mode === "long" && !S.settings.rounds) S.settings.rounds = 24;
+      S.players.forEach(function (p, i) {
+        if (p.seat == null) p.seat = i;
+        if (p.orderPos == null) p.orderPos = S.order.indexOf(i);
+        if (p.supportDiscount == null) p.supportDiscount = 0;
+        if (p.supportDiscountUntil == null) p.supportDiscountUntil = 0;
+        if (!p.tradeTried) p.tradeTried = {};
+      });
+    }
     var errs = validateState(S);
     if (errs.length) throw new Error("حالة غير صالحة: " + errs.join("؛ "));
     /* إصلاح حالة محفوظة عالقة من قبل إصلاح resume: دور عند لاعب خارج */
@@ -1167,9 +1501,20 @@
       if (p.loan && !(p.loan.balance > 0)) errs.push("رصيد تمويل غير صالح: " + p.id);
     });
     if (S.market < 0 || S.market > 3 || S.marketNext < 0 || S.marketNext > 3) errs.push("حالة سوق غير صالحة");
-    if (S.phase !== "playing" && S.phase !== "gameover") errs.push("طور مباراة مجهول: " + S.phase);
-    if (S.stage !== "awaitRoll" && S.stage !== "awaitEnd" && S.stage !== "pending")
+    if (["playing", "draft", "gameover"].indexOf(S.phase) < 0) errs.push("طور مباراة مجهول: " + S.phase);
+    if (["awaitRoll", "awaitEnd", "pending", "draftPick"].indexOf(S.stage) < 0)
       errs.push("مرحلة مجهولة: " + S.stage);
+    if (!Array.isArray(S.order) || S.order.length !== (S.players || []).length ||
+        new Set(S.order).size !== S.order.length ||
+        S.order.some(function (i) { return !(i >= 0 && i < S.players.length && i % 1 === 0); }))
+      errs.push("ترتيب قرعة غير صالح");
+    var seenNames = {};
+    (S.players || []).forEach(function (p) {
+      if (!p.name || !String(p.name).trim()) errs.push("اسم فارغ: " + p.id);
+      else if (Object.prototype.hasOwnProperty.call(seenNames, String(p.name).toLowerCase()))
+        errs.push("اسم مكرر بلا تمييز: " + p.name);
+      else Object.defineProperty(seenNames, String(p.name).toLowerCase(), { value: 1 });
+    });
     var seenIds = {};
     (S.players || []).forEach(function (p) {
       if (!p.id || Object.prototype.hasOwnProperty.call(seenIds, p.id))
@@ -1211,6 +1556,10 @@
         if (!Array.isArray(pend.participants) ||
             pend.participants.some(function (id) { return !byId(S, id); }))
           errs.push("مزاد بمشارك غير معروف");
+      } else if (pend.type === "draft") {
+        if (!byId(S, pend.player)) errs.push("درافت للاعب غير معروف");
+        if (!Array.isArray(pend.pool) || pend.pool.some(function (i) { return !ownableTile(i); }))
+          errs.push("حوض درافت غير صالح");
       } else if (pend.type === "trade") {
         if (!byId(S, pend.from) || !byId(S, pend.to)) errs.push("عرض تفاوض بطرف غير معروف");
       } else errs.push("التزام معلق مجهول النوع: " + pend.type);
@@ -1226,6 +1575,7 @@
     marketPrice: marketPrice, portfolioYield: portfolioYield, upkeep: upkeep,
     ownedTiles: ownedTiles, zoneShare: zoneShare, standings: standings,
     evaluate: evaluate, propValue: propValue, buildingValue: buildingValue, assetValue: assetValue,
+    tradePreview: tradePreview, effectiveDiscount: effectiveDiscount, normalizeNames: normalizeNames,
     pub: pub, serialize: serialize, deserialize: deserialize, validateState: validateState
   };
   if (typeof module === "object" && module.exports) module.exports = api;

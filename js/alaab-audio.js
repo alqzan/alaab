@@ -495,6 +495,11 @@
         "html[data-tv='1'] #alaab-audio-btn,html[data-tv='1'] #alaab-audio-quick-mute{width:60px;height:60px;font-size:26px}" +
         "html[data-tv='1'] #alaab-audio-panel{bottom:70px;width:min(340px,calc(100vw - 24px));font-size:19px}" +
         "html[data-tv='1'] #alaab-audio-panel button{min-height:56px;font-size:19px}" +
+        /* v209 visual-fixes ٣: تمرير التركيز/المرساة يقف فوق الزرين
+           العائمين لا تحتهما؛ وحجز نهاية الصفحة نفسه في حاويات الصفحات
+           (كتالوج main 96px، عقارات #app 96px، Couples 76px) حتى لا
+           تنتفخ شاشة واحدة مضغوطة بحشوة جسم عامة. */
+        "@media (max-width:760px){html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}}" +
         "@media print{#alaab-audio-ui{display:none}}";
       (document.head || document.documentElement).appendChild(st);
     }
