@@ -217,11 +217,13 @@
       if (on.length < 2) return;
       bakAt = now;
       var heir = on[0], heirPid = pidOf(heir.id);
-      var holders = on.slice(1), setKey = heirPid + "|" + holders.map(function (p) { return pidOf(p.id); }).join(",");
+      var holders = on.slice(1);
       /* تقسيم الوارث فيه أساسي (P1-1، انظر mafia-net splitHeir): A عند
          الوارث وB عند كل حامل؛ تواطؤ الحاملين كلهم بلا الوارث لا يفك.
-         التقسيم ثابت لكل bakK وkid يربط الحصص بنسختها (لا خلط تقسيمات). */
-      if (setKey !== bakSet) { bakK = N.rawKey(); bakHeir = heirPid; bakSet = setKey; bakSplit = N.splitHeir(bakK); bakKid = N.rid(12); }
+         bakK لا يدور إلا إذا تغيّر الوارث: تدويره عند تقلّص الحاملين
+         بانقطاعهم يترك bak بـkid جديد وحصة راجعٍ بـkid قديم فلا استلام
+         (نفس عيب المافيا المؤكد بمصفوفة v209). kid يربط الحصص بنسختها. */
+      if (heirPid !== bakHeir) { bakK = N.rawKey(); bakHeir = heirPid; bakSet = heirPid; bakSplit = N.splitHeir(bakK); bakKid = N.rid(12); }
       var snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, sq: R.sq, inv: R.inv, invAt: R.invAt, S: S };
       holders.forEach(function (p) { toPlayer(p, { t: "part", share: bakSplit.holder, kid: bakKid, pub: R.seats[heirPid].pub }); });
       N.importRaw(bakK).then(function (k) { return N.seal(k, snap, "bak"); })

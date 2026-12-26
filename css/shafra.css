@@ -100,6 +100,10 @@ html.shf body.s-phone #app { height: var(--s-vh, 100dvh); padding: 8px max(8px, 
 .s-act { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 84px; align-content: start; } .s-act > .btn { width: 100%; }
 .s-disp { background: #fff3cf; border: 2px solid #c98a12; border-radius: 14px; padding: 8px; display: grid; gap: 6px; text-align: center; } html.shf .s-disp h3 { font-family: var(--font); font-weight:900; font-size: 16px; } .s-disp p { margin: 0; }
 #s-cf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .s-cl { display: flex; gap: 6px; } #s-cw { flex: 1; min-width: 0; min-height: 48px; font-size: 18px; font-weight:900; text-align: center; border: 2px solid var(--si); border-radius: 12px; background: #fff; } .s-nums { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; } .s-nums button { border: 2px solid var(--si); background: var(--card); border-radius: 9px; min-height: 44px; padding: 0; font-weight:900; font-size: 17px; } .s-nums button[aria-pressed="true"] { background: var(--si); color: #fff; }
+/* بورتريه ضيق: ١١ زر رقم × min-width:44px العامة = 514px تفيض عن 360/390
+   فيخرج زر ∞ برا الشاشة (مؤكد v209). صفّان من ٦ يبقيان هدف لمس ≥44
+   واللوحة المرنة تمتص الفرق؛ ∞ ياخذ خانتين فيكمل الصف الثاني. */
+@media (max-width: 560px) { .s-nums { grid-template-columns: repeat(6, minmax(0, 1fr)); } .s-nums button { min-width: 0; } .s-nums button:last-child { grid-column: span 2; } }
 .s-warn { margin: 0; font-weight: 700; font-size: 14px; color: #8a4a00; text-align: center; } .s-warn[hidden] { display: none; }
 .s-pop { position: fixed; inset: 0; z-index: 60; background: rgba(42, 29, 20, .55); display: grid; align-items: end; } .s-pop > div { background: var(--card); border-radius: 20px 20px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); max-height: 86vh; overflow-y: auto; display: grid; gap: 10px; }
 /* الجوال بالعرض: اللوحة تاخذ الارتفاع كله، والباقي عمود جنبها */

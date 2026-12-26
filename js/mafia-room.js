@@ -7,8 +7,8 @@
  * النسخة من قناة الوارث يقدر يفكها ولو تواطأ كل الحاملين (P1-1)، وأي
  * حامل يرجع يكفي مع الوارث. وبعد ٣٠
  * ثانية من صمت المضيف كل جوال يتأكد بنفسه ثم يعطي حصته للوارث داخل ECDH
- * بينهما فيكمّل. تغيّر الوارث
- * أو مجموعة الحاملين = K وحصص جديدة. */
+ * بينهما فيكمّل. تغيّر الوارث وحده
+ * = K وحصص جديدة (تقلّص الحاملين لا يدوّرها، انظر backup). */
 (function () {
   "use strict";
   var E = window.MAFIA, N = window.MAFIA_NET, KEY = "maf_host_v1", ABC = "ACDEFHJKMNPQRTUVWXY3479", OFF_MS = 10000;
@@ -131,11 +131,15 @@
       var on = S.players.filter(function (p) { return p.on; }).map(function (p) { return seatOf(p.id); }).filter(function (p) { return p && p !== R.local; }), heir = on[0];
       if (on.length < 2) return;
       bakAt = Date.now(); dirty = 0;
-      var holders = on.slice(1), setKey = heir + "|" + holders.join(",");
-      /* التقسيم يُحسب مرة لكل K ويُعاد إرساله كما هو: إعادة توليده كل نسخة
-         كانت تخلط حصص تقسيمات مختلفة لو مات المضيف بين إرسال part وbak
-         فيستحيل الاستلام. kid يربط الحصص بنسختها فلا تُقبل حصة K سابق. */
-      if (setKey !== Kset) { K = N.rawKey(); Kheir = heir; Kset = setKey; Ksplit = N.splitHeir(K); Kkid = N.rid(12); }
+      var holders = on.slice(1);
+      /* التقسيم يُحسب مرة لكل K ويُعاد إرساله كما هو، وK لا يدور إلا إذا
+         تغيّر الوارث نفسه: تدويره عند تقلّص الحاملين (انقطاعهم واحدًا واحدًا)
+         كان يرسل bak بـkid جديد للوارث وpart بـkid جديد لحاملين مقطوعين لا
+         يصلهم، فإذا رجع حامل بقيت حصته القديمة لا تطابق bak أبدًا واستحال
+         الاستلام (مؤكد بمصفوفة v209). حصة B وحدها لا تفك شيئًا بلا A عند
+         الوارث، فثباتها مع ثبات الوارث لا يضعف النموذج، والنسخة نفسها
+         تتجدد كل مرة. kid يربط الحصص بنسختها فلا تُقبل حصة K سابق. */
+      if (heir !== Kheir) { K = N.rawKey(); Kheir = heir; Kset = heir; Ksplit = N.splitHeir(K); Kkid = N.rid(12); }
       var snap = { code: R.code, gen: R.gen, keys: R.keys, seats: R.seats, sq: R.sq, inv: R.inv, invAt: R.invAt, S: S };
       holders.forEach(function (p) { sendTo(p, { t: "part", share: Ksplit.holder, kid: Kkid, pub: R.seats[heir].pub }); });
       N.importRaw(K).then(function (k) { return N.seal(k, snap, "bak"); }).then(function (e) { sendTo(heir, { t: "bak", e: e, share: Ksplit.heir, kid: Kkid }); });
