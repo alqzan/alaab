@@ -242,7 +242,7 @@
     if (modal && a !== "quit" && a !== "close") return;
     if ((a === "show" && !(ph === "pass" && !game.shown)) || (a === "hide" && !(ph === "pass" && game.shown)) ||
       ((a === "asknext" || a === "askskip") && ph !== "ask") || ((a === "pause" || a === "tovote") && ph !== "talk") ||
-      (a === "vshow" && !(ph === "vote" && !game.vshow)) || (a === "vote" && !(ph === "vote" && game.vshow)) ||
+      (a === "vshow" && !(ph === "vote" && !game.vshow)) || ((a === "vote" || a === "vconf") && !(ph === "vote" && game.vshow)) ||
       ((a === "gopt" || a === "gok" || a === "gno") && ph !== "verdict") || (a === "next" && ph !== "scores") ||
       ((a === "again" || a.indexOf("tie-") === 0) && ph !== "over") ||
       ((a === "pickname" || a === "add" || a === "del" || a === "rounds" || a === "talk" || a === "ask") && view !== "setup") ||
@@ -287,6 +287,9 @@
       case "pause": game.paused = !game.paused; commit(); break;
       case "tovote": startVote(); commit(); break;
       case "vshow": game.vshow = true; commit(); armSecretHide("vshow", game.vi); break;
+      /* (2.10 متعة) «متأكد»: رهان ثقة اختياري قبل التصويت — صح نقطتان وغلط
+         ناقص نقطة. يفرّق الشك القوي عن التخمين ويعطي المتأخر طريق عودة. */
+      case "vconf": (function () { var v = game.vorder[game.vi]; game.vconf = game.vconf || {}; game.vconf[v] = !game.vconf[v]; commit(); })(); break;
       case "vote": (function () { if (game.phase !== "vote" || !game.vshow) return; var v = game.vorder[game.vi], t = +el.getAttribute("data-i"); if (t === v || t < 0 || t >= game.players.length) return; if (Array.isArray(game.voteCands) && game.voteCands.indexOf(t) < 0) return; disarmSecretHide(); game.votes[v] = t; game.vi++; game.vshow = false; if (game.vi >= game.vorder.length) tally(); SFX.reveal(); commit(); })(); break;
       case "gopt": game.pick = el.getAttribute("data-id"); finishRound(!game.escaped, game.pick === game.word); commit(); break;
       case "gok": finishRound(true, true); commit(); break;
@@ -310,7 +313,7 @@
   /* scoring: not caught → the odd one scores 3. Caught and then guesses the topic → 2 for them. Caught and fails → 1 for everyone else. */
   /* التصويت: كل واحد يصوّت لحاله وبالسر (تمرير الشاشة)، والأكثر أصوات ينكشف. تعادل الأصوات = ما انكشف */
   function startVote(cands) {
-    var n = game.players.length, st = game.starter || 0; game.phase = "vote"; game.votes = {}; game.vi = 0; game.vshow = false;
+    var n = game.players.length, st = game.starter || 0; game.phase = "vote"; game.votes = {}; game.vconf = {}; game.vi = 0; game.vshow = false;
     game.voteCands = Array.isArray(cands) && cands.length > 1 ? cands.slice() : null; // إعادة تصويت: مرشحون متعادلون فقط
     game.vorder = game.players.map(function (p, i) { return (st + i) % n; });
   }
@@ -328,11 +331,17 @@
     if (!game || game.phase !== "verdict") return; // ضغطة زايدة/مكررة ما تحتسب النقاط مرتين
     var gain = game.players.map(function () { return 0; }), V = game.votes || {};
     // نقطة لكل واحد صوّت على اللي برا السالفة (مهما كانت النتيجة)
-    game.players.forEach(function (p, i) { if (i !== game.out && V[i] === game.out) gain[i] = 1; });
+    // و«متأكد» (2.10): صح نقطتان، غلط ناقص نقطة (المجموع ما ينزل عن صفر)
+    var VC = game.vconf || {};
+    game.players.forEach(function (p, i) {
+      if (i === game.out || V[i] == null) return;
+      if (V[i] === game.out) gain[i] = VC[i] ? 2 : 1;
+      else if (VC[i]) gain[i] = -1;
+    });
     if (!caught) { gain[game.out] = guessed ? 3 : 1; SFX.wah(); }
     else { if (guessed) { gain[game.out] = 2; SFX.wah(); } else SFX.win(); } // انكشف: لو عرف الموضوع ياخذ نقطتين
     game.gain = gain; game.guess = caught ? (guessed ? "ok" : "no") : (guessed ? "free" : "free-miss");
-    game.players.forEach(function (p, i) { p.score += gain[i]; });
+    game.players.forEach(function (p, i) { p.score = Math.max(0, p.score + gain[i]); });
     game.history.push({ round: game.round, word: game.word, out: game.out, accused: game.accused, guess: game.guess, votes: game.votes || null });
     game.phase = "scores";
   }
@@ -377,7 +386,7 @@
         { t: "صوّتوا بالسر 🗳️", p: "تمرّرون الشاشة وكل واحد يضغط اللي <b>يشك فيه</b>. الأكثر أصوات ينكشف — ولو تعادلت الأصوات نعيد التصويت بين المتعادلين مرة وحدة.",
           art: h.r(h.v(h.e("📱", "xl bob", 0) + h.p("يمرّ على الكل", "", 0.4)) + h.x("←", "arrow", 1) + h.v(h.c("🤫 سعد · 3 أصوات", "rd pop", 1.6) + h.c("فهد · 1", "w", 1.9)), "nw") },
         { t: "النقاط 🏆", p: "<b>نقطة</b> لكل واحد صوّت صح. وبعدها اللي برا السالفة يخمّن الموضوع من 8 خيارات:",
-          tip: "دور «برا السالفة» يتوزع على الكل بالتساوي.",
+          tip: "واثق من شكك؟ فعّل «🔥 متأكد» قبل التصويت: صح نقطتين وغلط ناقص نقطة. ودور «برا السالفة» يتوزع على الكل بالتساوي.",
           art: h.pts([["1", "لكل واحد صوّت صح"], ["1", "برا السالفة وما انكشف"], ["3", "ما انكشف وعرف الموضوع"], ["2", "انكشف بس عرف الموضوع"]], 0) }
       ];
     }
@@ -445,7 +454,10 @@
       '<button class="btn go huge" data-a="vshow">🗳️ أصوّت</button><div class="order" aria-label="المصوّتين">' + done + "</div></div></section>";
     var btns = game.players.map(function (p, i) { return i === v || (Array.isArray(game.voteCands) && game.voteCands.indexOf(i) < 0) ? "" : '<button class="btn" data-a="vote" data-i="' + i + '">' + esc(p.name) + "</button>"; }).join("");
     var rev = Array.isArray(game.voteCands) ? '<p class="sub">🤷 تعادلت الأصوات! إعادة تصويت بين المتعادلين فقط — ولو تعادلت ثانية ما ينكشف أحد.</p>' : "";
-    return '<section class="screen">' + topbar() + '<h2 class="verdict">' + esc(vp.name) + ': مين برا السالفة؟ 🕵️</h2>' + rev + '<p class="sub">اضغط على اللي تشك فيه — صوتك سري. لو صوّتت صح تاخذ نقطة.</p><div class="vote">' + btns + "</div></section>";
+    var conf = game.vconf && game.vconf[v];
+    return '<section class="screen">' + topbar() + '<h2 class="verdict">' + esc(vp.name) + ': مين برا السالفة؟ 🕵️</h2>' + rev + '<p class="sub">اضغط على اللي تشك فيه — صوتك سري. لو صوّتت صح تاخذ نقطة.</p>' +
+      '<div class="row"><button class="btn' + (conf ? " go" : "") + '" data-a="vconf" aria-pressed="' + !!conf + '">🔥 متأكد؟ صح نقطتين · غلط ناقص نقطة</button></div>' +
+      '<div class="vote">' + btns + "</div></section>";
   }
 
   var revealKey = "";
@@ -472,7 +484,7 @@
     var two = order.length > 5;
     return '<div class="board' + (two ? " two" : "") + '"' + (two ? ' style="--rows:' + Math.ceil(order.length / 2) + '"' : "") + ">" + order.map(function (o) {
       var g = (game.gain && game.gain[o.i]) || 0;
-      return '<div class="line' + ((forced >= 0 ? o.i === forced : o.p.score === top && top > 0) ? " first" : "") + '"><b>' + esc(o.p.name) + (o.i === game.out && showGain ? " 🤫" : "") + '</b>' + (showGain && g ? '<span class="plus">+' + g + "</span>" : "") + '<span class="pts">' + o.p.score + "</span></div>";
+      return '<div class="line' + ((forced >= 0 ? o.i === forced : o.p.score === top && top > 0) ? " first" : "") + '"><b>' + esc(o.p.name) + (o.i === game.out && showGain ? " 🤫" : "") + '</b>' + (showGain && g ? '<span class="plus">' + (g > 0 ? "+" + g : g) + "</span>" : "") + '<span class="pts">' + o.p.score + "</span></div>";
     }).join("") + "</div>";
   }
 

@@ -12,7 +12,7 @@
         { t: "ادخلوا بجوالاتكم 📱", p: "من 5 إلى 16 لاعب. كل واحد يمسح الباركود ويكتب اسمه، واللعبة هي الراوي فالكل يلعب.", art: h.r(h.tv(h.e("🔳", "", 0) + "<b>K7WD</b>") + h.ph(h.e("🦊", "sm") + "<b>سارة</b>", "", 0.8) + h.ph(h.e("🐪", "sm") + "<b>فهد</b>", "", 1.2), "nw") },
         { t: "كل واحد له دور سري 🎴", p: "اضغط مطوّل على جوالك تشوف دورك، وأول ما ترفع إصبعك يختفي.", art: h.r(h.c("🎩 المافيا<small>يختارون ضحية</small>", "k", 0) + h.c("🩺 الدكتور<small>يحمي واحد</small>", "g", 0.4) + h.c("👴 الشايب<small>يسأل عن واحد</small>", "y", 0.8) + h.c("🏠 المواطن<small>يتكلم ويصوّت</small>", "w", 1.2)) },
         { t: "نامت الديرة 🌙", p: "الكل يختار اسم من جواله بنفس الوقت وبنفس الشاشة، فما أحد يعرف مين المافيا.", tip: "الليلة الأولى هادية: ما يطيح فيها أحد.", art: h.r(h.ph("<b>🌙</b><small>مين تشك فيه؟</small>", "", 0) + h.ph("<b>🌙</b><small>مين تحمي؟</small>", "", 0.5) + h.ph("<b>🌙</b><small>مين الضحية؟</small>", "", 1), "nw") },
-        { t: "تكلموا وصوّتوا 🗳️", p: "بطاقة نقاش تفتح الكلام، والأكثر أصوات يطلع. تعادلتوا؟ جولة إعادة بين المتعادلين، وأصوات الجولة الأولى تنكشف وقتها.", art: h.v(h.r(h.b("فهد ساكت من أول!", "r", 0) + h.b("وأنت ليش مستعجل؟", "l", 0.8)) + h.c("🚪 طلع فهد<small>كان المافيا!</small>", "g pop", 1.8)) },
+        { t: "تكلموا وصوّتوا 🗳️", p: "بطاقة نقاش تفتح الكلام، والأكثر أصوات يطلع — بشرط يصوّت نصف الأحياء على الأقل (و«ما أصوّت على أحد» تنحسب مشاركة) ويكون الأعلى أكثر من «ما أصوّت». تعادلتوا؟ جولة إعادة بين المتعادلين، وأصوات الجولة الأولى تنكشف وقتها.", art: h.v(h.r(h.b("فهد ساكت من أول!", "r", 0) + h.b("وأنت ليش مستعجل؟", "l", 0.8)) + h.c("🚪 طلع فهد<small>كان المافيا!</small>", "g pop", 1.8)) },
         { t: "مين يفوز؟ 🏆", p: "المواطنين يفوزون لو طلع كل المافيا. والمافيا تفوز لو صارت قد الباقين وما عاد فيه صوت مضاعف أو طلقة تقلبها. والمهبول (لو فعّلتوه) يفوز لحاله بس لو طلّعتوه بأغلبية أصوات الأحياء.", tip: "اللي يطلع يصير شبح 👻 يتوقع القاتل كل ليلة وياخذ نقاط.", art: h.r(h.c("🏮 المواطنين<small>طلّعوا كل المافيا</small>", "g", 0) + h.c("🎩 المافيا<small>قد الباقين، بلا قلبة</small>", "k", 0.6)) }
       ];
     }
@@ -21,10 +21,29 @@
   if (U.params.has("room")) return; // جوال
 
   function status() { return { online: "🟢 الغرفة جاهزة", connecting: "🟡 نجهّز الغرفة… (تأكدوا من الإنترنت)", offline: "🔴 ما فيه إنترنت — انقطع الاتصال، جاري المحاولة", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", local: "🟢 تجربة على هذا الجهاز" }[room ? room.status() : ""] || ""; }
+  /* نهاية المافيا: بث انتهاء للمنظّم + تسجيل شرف (الفريق الفائز نقطة،
+     المهبول وحده إن فاز) — كانت تُحتسب خروجًا مبكرًا وبلا نقاط (D1/D8) */
+  function honorOver() {
+    if (window.ALAAB_FINISH) ALAAB_FINISH("maf");
+    try {
+      var S = R.S;
+      if (!window.MAJLIS_HONOR || !S.win || !S.players.length) return;
+      MAJLIS_HONOR.record({ game: "maf", uid: "maf" + R.code + "-" + S.pn, team: false,
+        allowZero: true,
+        standings: S.players.map(function (pl) {
+          var won = S.win.team === "jester" ? pl.id === S.win.id : E.team(pl) === S.win.team;
+          return { name: pl.name, score: won ? 1 : 0 };
+        }) });
+    } catch (e) {}
+  }
   function open(rec) {
     R = rec; var last = R.S.phase;
-    room = RM.make(R, { onStatus: function () { var el = $("#net"); if (el) el.textContent = status(); }, onChange: function () { if (!R) return; var p = R.S.phase; if (atHome && playing() && !R.S.paused) atHome = false; if (p !== last) { U.sfx(p); last = p; armed = ""; if (p !== "LOBBY") sheet = ""; } render(); } });
-    window.MAFIA_TV.room = room; U.wake(); render();
+    room = RM.make(R, { onStatus: function () { var el = $("#net"); if (el) el.textContent = status(); }, onChange: function () { if (!R) return; var p = R.S.phase; if (atHome && playing() && !R.S.paused) atHome = false; if (p !== last) { U.sfx(p); last = p; armed = ""; if (p !== "LOBBY") sheet = ""; if (p === "GAME_OVER") honorOver(); } render(); } });
+    window.MAFIA_TV.room = room; U.wake();
+    if (window.ALAAB_HOST_OPS) ALAAB_HOST_OPS.mountRoom("mafia",
+      function () { return room; },
+      function () { leave(); render(); });
+    render();
   }
   function playing() { return !!R && R.S.phase !== "LOBBY" && R.S.phase !== "GAME_OVER"; }
   /* (1.72) «رجوع»: الصفحة الأولى، والغرفة تبقى شغالة (اللاعبين ما يطلعون). من نص اللعبة: توقف عند الكل لين «كمّل» */
@@ -74,7 +93,7 @@
     return '<section class="mf-over"><div class="mf-ot"><span>' + w.i + "</span><div><h2>" + w.h + "</h2><p>" + w.p + '</p></div></div><div class="mf-oc"><div class="mf-box"><h3>الأدوار</h3>' + U.roles(v) + '</div><div class="mf-box"><h3>وش صار؟</h3>' + U.story(v) + "</div></div>" + U.titles(v) + '<div class="row"><button class="btn" data-a="lobby">غرفة الانتظار</button><button class="btn go big" data-a="again" data-nav-first data-remote-safe>جولة ثانية 🔁</button></div></section>';
   }
   function screen(v) {
-    var t, vote = '<p class="mf-p">صوّت ' + v.voted + " من " + v.voters + "</p>";
+    var t, vote = '<p class="mf-p">صوّت ' + v.voted + " من " + v.voters + (v.need ? " · عتبة الإخراج: مشاركة " + v.need + " على الأقل" : "") + "</p>";
     switch (v.phase) {
       case "LOBBY": return vLobby(v);
       case "ROLE_REVEAL": return stage("🎴", "وصلت الأدوار على جوالاتكم", "غطّوا الشاشة، واضغطوا مطوّل تشوفون دوركم", ring(v));

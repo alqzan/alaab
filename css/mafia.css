@@ -85,7 +85,7 @@ body.mf-phone #app { gap: 8px; }
 body.mf-phone .ptimer span { background: #e2b04a !important; } /* رقم الوقت يبان فوقه */
 body.mf-phone.has-sec #app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .mf-me { border-inline-start-width: 3px; padding: 0 12px; height: 46px; line-height: 1; overflow: hidden; margin: 8px 0 0; } /* ارتفاع ثابت: التاج والرموز ما تحرّك اللي تحتها */
-.mf-nav { flex: none; min-height: 38px; } .mf-nav .home-pill { font-size: 14px !important; min-height: 38px !important; padding: .1em .9em !important; } /* جوال المضيف بس، وبالنهار بس: الليل نفسه على كل الجوالات */
+.mf-nav { flex: none; min-height: 38px; } .mf-nav .home-pill { font-size: 14px !important; min-height: 38px !important; padding: .1em .9em !important; } /* جوال المضيف نهارًا، وكل الجوالات ليلًا/كشفًا: الليل نفسه على كل الجوالات */
 .mf-code { font-weight:900; letter-spacing: .1em; font-size: 15px; }
 .mf-body { justify-content: flex-start; overflow-y: auto; }
 .mf-body > * { flex: none; }
@@ -211,8 +211,10 @@ body.g-maf .title em { display: inline; transform: none; border: none; box-shado
   background: linear-gradient(transparent 58%, var(--yellow, #f2b33d) 58%, var(--yellow, #f2b33d) 92%, transparent 92%);
   padding: 0 .06em; }
 body.g-maf .mf-lobby .join .title { flex-direction: row; justify-content: center; }
-/* زر الصوت العائم (أسفل اليسار) كان يغطي طرف زر السر */
-#mfsec { padding-left: 66px; }
+/* زرا الصوت العائمان (أسفل اليسار: 12 + 44 + 8 + 44 = 108) كانا يغطيان
+   طرف زر السر بـ66px القديمة (زر واحد): الضغط على الطرف يروح للصوت
+   ولا ينكشف الدور (11c). الحشوة تخلّي الزر كله قابلًا للضغط المطوّل. */
+#mfsec { padding-left: 116px; }
 /* تلفزيون: أهداف ثانوية ونموذج دخول على مقاس الريموت (DESIGN: 60-64) لا 44 */
 @media (min-width: 1600px) {
   html:root body.g-maf .mf-home .btn, html:root body.g-maf .mf-home .mj-sec { min-height: 60px; font-size: 22px; }

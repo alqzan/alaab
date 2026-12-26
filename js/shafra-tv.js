@@ -11,7 +11,11 @@
   function live(v) { return v && ["DEAL", "CLUE", "GUESS", "PEN", "LAST"].indexOf(v.phase) >= 0; }
   function btn(a, t, cls, dis) { return '<button type="button" class="btn ' + (cls || "") + '" data-a="' + a + '"' + (dis ? " disabled" : "") + ">" + t + "</button>"; }
   function open(rec) {
-    R = rec; room = RM.make(R, { onChange: render, onErr: function (m) { U.toast(m); }, onStatus: function () {}, onWake: function (gap) { if (gap > 20000) check(); } }); window.SHAFRA_TV.room = room; atHome = false; render();
+    R = rec; room = RM.make(R, { onChange: render, onErr: function (m) { U.toast(m); }, onStatus: function () {}, onWake: function (gap) { if (gap > 20000) check(); } }); window.SHAFRA_TV.room = room; atHome = false;
+    if (window.ALAAB_HOST_OPS) ALAAB_HOST_OPS.mountRoom("shafra",
+      function () { return room; },
+      function () { if (room) room.close(true); room = null; R = null; atHome = true; render(); });
+    render();
   }
   function check() { // الشاشة كانت طافية: يمكن جوال استلم الغرفة، فترجع شاشة عرض بس
     var me = { pid: N.rid(16) }, r = R; room.setHold(true); N.newKeys().then(function (k) { me.pub = k.pub; me.priv = k.priv; return RM.superseded(r.code, me, r.gen, r.keys.pub); }).then(function (g) { if (!room) return; if (!g) { room.setHold(false); return; } room.close(); RM.drop(); location.replace(location.pathname + "?room=" + r.code + "&tv=1" + U.keep()); });

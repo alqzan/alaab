@@ -61,7 +61,17 @@
     for (var i = 0; i < tries.length && !pool.length; i++) pool = all.filter(tries[i]);
     if (!pool.length) { var lastId = used[used.length - 1]; S.used[type] = used = []; pool = all.length > 1 ? all.filter(function (x) { return x.id !== lastId; }) : all.slice(); } // نفاد البنك: ما نعيد آخر عنصر لُعب فورًا
     if (!pool.length) return null;
-    var it = pickOne(pool); used.push(it.id); return JSON.parse(JSON.stringify(it));
+    /* عبر الجلسات (ALAAB_SEEN): نفضّل عنصرًا ما ظهر بجلسة سابقة، والأقدم عند الاستنفاد.
+       «ترتيب» من بنك رتّبها (id بصيغة o<id>) فيتقاطع مع لعبتها بنفس المعرّف الأصلي. */
+    var seenKeys = function (x) {
+      var ks = [window.ALAAB_SEEN.idKey("jw:" + type, x.id)];
+      if (type === "order" && /^o/.test(x.id)) ks.push(window.ALAAB_SEEN.idKey("rt", x.id.slice(1)));
+      return ks;
+    };
+    if (window.ALAAB_SEEN) pool = ALAAB_SEEN.preferKeys(pool, seenKeys, 3);
+    var it = pickOne(pool); used.push(it.id);
+    if (window.ALAAB_SEEN) seenKeys(it).forEach(function (k) { ALAAB_SEEN.markKey(k); });
+    return JSON.parse(JSON.stringify(it));
   }
 
   /* ================= الحالة ================= */
@@ -293,8 +303,16 @@
 
   /* ================= مجرى الجلسة ================= */
   function planAll() { return S.settings.games.filter(function (k) { return !S.settings.off[k] && !(k === "draw" && solo()) && !(k === "hl" && !(window.JW_BANK || {}).hl); }); } // (1.27) بدون فرق (كل واحد لحاله) ما فيه لعبة رسم
-  /* طول الجلسة: سريعة ~٥ مصغرات افتراضياً (أول خمس مفعّلة بترتيب الردهة) أو كاملة باختيار صريح */
-  function plan() { var all = planAll(); return S.settings.len === "full" ? all : all.slice(0, 5); }
+  /* طول الجلسة: سريعة ٥ مصغرات أو كاملة باختيار صريح. القصيرة نافذة متناوبة
+     بترتيب الردهة نفسه (S.planOff محفوظة): كانت أول خمس دائماً فما تنلعب
+     باقي المصغرات بالجلسات القصيرة أبداً وتتكرر الخمس كل ليلة. */
+  function plan() {
+    var all = planAll();
+    if (S.settings.len === "full" || all.length <= 5) return all;
+    var off = ((S.planOff || 0) % all.length + all.length) % all.length, out = [];
+    for (var i = 0; i < 5; i++) out.push(all[(off + i) % all.length]);
+    return out;
+  }
   function roundsOf(k) {
     if (k === "year") return (S.yr && S.yr.n) || S.settings.yrN;
     if (S.revRound) return 1;
@@ -336,7 +354,8 @@
     if (!grp && liveTeams().length < 2) { toast(solo() ? "يلزم لاعبين على الأقل — امسحوا الرمز بالجوال" : "يلزم فريقين فيهم لاعبين على الأقل — امسحوا الرمز بالجوال"); return; }
     if (!pl.length) { toast("ما فيه جوالات متصلة — شغّلوا «وش سنة الصورة؟» أو امسحوا الرمز بالجوال"); return; }
     S.grp = grp ? { score: 0 } : null; S.yr = null; S.whSess = [];
-    S.plan = pl; S.gi = 0; S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} }; S.hlRes = {}; S.hlU = null;
+    S.plan = pl; S.gi = 0;
+    if (!grp && S.settings.len !== "full" && planAll().length > 5) S.planOff = ((S.planOff || 0) + pl.length) % planAll().length; // الجلسة القصيرة الجاية تكمل من حيث وقفت هذي S.ri = 0; S.hist = []; S.log = []; S.tie = null; S.result = null; S.gameUid = Date.now(); S.aw = {}; S.lastDrawer = {}; S.recorded = 0; S.planN = 0; S.tbN = 0; S.rwin = {}; S.tbRound = false; S.revRound = false; S.rev = null; S.drawCnt = {}; S.fdRes = {}; S.fdCnt = { c: {}, k: {} }; S.hlRes = {}; S.hlU = null;
     S.teams.forEach(function (t) { t.score = 0; });
     intro();
   }
@@ -583,7 +602,9 @@
     if (!fresh.length) { if (kind === "country") { kind = "world"; ex = false; } fresh = pool.slice(); }
     var cnt = S.whCnt || (S.whCnt = { c: {}, k: {} }), want = kind === "final" ? 4 : st.whLvl || (S.ri < 2 ? 2 : 3);
     var sc = function (a) { return (cnt.k[a.cont] || 0) * 2 + (cnt.c[a.country] || 0) * 4 + Math.abs(a.lvl - want) + Math.random() * 2.5; };
+    if (window.ALAAB_SEEN) fresh = ALAAB_SEEN.preferId(fresh, "jw:wh", function (x) { return x.id; }, 3); // عبر الجلسات: الأقدم عند الاستنفاد
     var c = fresh.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
+    if (window.ALAAB_SEEN) ALAAB_SEEN.markId("jw:wh", c.id);
     used.push(c.id); ss.push(c.id); cnt.k[c.cont] = (cnt.k[c.cont] || 0) + 1; cnt.c[c.country] = (cnt.c[c.country] || 0) + 1;
     return { id: c.id, kind: kind, nomove: st.whMode === "nomove" ? 1 : 0, lim: st.whMode === "limit" && !c.photo ? st.whClip : 0, R: st.whRad, vid: c.photo ? "" : "vid/wh/" + c.id + ".mp4", img: "img/wh/" + c.id + ".jpg", photo: c.photo ? 1 : 0, dur: c.dur, lat: c.lat, lon: c.lon, country: c.country, name: c.name, city: c.city, region: c.region, type: c.type, themes: c.themes || [], lvl: c.lvl, prec: c.prec || "exact", src: c.src, lic: c.lic, by: c.by, page: c.page, note: c.note, desc: c.desc || "", shotCountry: c.shotCountry || null, shotPlace: c.shotPlace || null, landmark: c.landmark || null, landmarkCountry: c.landmarkCountry || null, acceptCountries: (c.acceptCountries || []).slice(), img2: c.img2 || "", desc2: c.desc2 || "", lic2: c.lic2, by2: c.by2, page2: c.page2, h2: 0, near: (c.near || []).slice(), opts: kind === "country" ? whOpts(c) : [] };
   }
@@ -669,7 +690,9 @@
     var pool = [0, 1, 2, 3].reduce(function (acc, w) { return acc.length ? acc : fresh.filter(function (x) { return Math.abs(x.d - L) <= w; }); }, []);
     if (!pool.length) { var lastFd = used[used.length - 1]; S.used.fd = used = []; pool = all.filter(function (x) { return x.id !== lastFd && !(avoid && avoid.indexOf(x.id) >= 0) && Math.abs(x.d - L) <= 1; }); if (!pool.length) pool = all.filter(function (x) { return x.id !== lastFd; }); if (!pool.length) pool = all.length ? all : fdAll().filter(function (x) { return !(avoid && avoid.indexOf(x.id) >= 0); }); } // نفاد: لا إعادة فورية لآخر طبق
     var M = window.FD_COUNTRIES || {}, sc = function (x) { var ct = M[x.c] ? M[x.c].cont : ""; return (cnt.k[ct] || 0) * 2 + (cnt.c[x.c] || 0) * 5 + Math.abs(x.d - L) * 1.5 + Math.random() * 3; };
+    if (window.ALAAB_SEEN) pool = ALAAB_SEEN.preferId(pool, "jw:fd", function (x) { return x.id; }, 3); // عبر الجلسات: الأقدم عند الاستنفاد
     var best = pool.slice().sort(function (a, b) { return sc(a) - sc(b); })[0];
+    if (window.ALAAB_SEEN) ALAAB_SEEN.markId("jw:fd", best.id);
     used.push(best.id); var ct0 = M[best.c] ? M[best.c].cont : ""; cnt.k[ct0] = (cnt.k[ct0] || 0) + 1; cnt.c[best.c] = (cnt.c[best.c] || 0) + 1;
     return best;
   }
@@ -1122,9 +1145,12 @@
   function yrSwap() { if (!S.yr || cur() !== "year") return; var nx = S.yr.spare.shift(); if (!nx) return; if (S.tbRound) S.yr.tbId = nx; else S.yr.order[S.ri] = nx; }
 
   /* ================= الحساب ================= */
+  /* (2.10 عدالة) مقام المتوسط مثبت بلقطة بدء الجولة S.part: المنقطع بعد البدء
+     يبقى بالمقام صفرًا معلنًا — كان خروجه من المقام يرفع متوسط فريقه (انقطاع = ميزة).
+     من جاوب وهو مو باللقطة (دخل متأخر) ينحسب بمقامه ونقاطه. */
   function teamAvg(i, ptsOf) {
     var ms = members(i), sum = 0, n = 0;
-    ms.forEach(function (p) { var v = ptsOf(p); if (v != null) { sum += v; n++; } else if (S.part && S.part[p.id] && p.online) n++; });
+    ms.forEach(function (p) { var v = ptsOf(p); if (v != null) { sum += v; n++; } else if (S.part && S.part[p.id]) n++; });
     return n ? Math.round(sum / n) : 0;
   }
   function closeness(g, a, t, r) {

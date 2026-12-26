@@ -196,7 +196,8 @@
             (win ? ' <span class="aq-plus">+' + NG.arNum(g.members.length * 2 > game.players.length ? 2 : 1) + ' لكل واحد</span>' : "") +
             (lone ? ' <span class="aq-lone">🌀 الغريب</span>' : "") + "</span>" +
             '<span class="g-who">' + g.members.map(function (m) { return NG.esc(game.players[m].name); }).join("، ") +
-            "</span></div>";
+            '</span><span class="aq-dist" aria-hidden="true"><i style="width:' +
+            Math.round(g.members.length / game.players.length * 100) + '%"></i></span></div>';
         }).join("") + "</div>" +
         (game.roundNote ? '<p class="ng-sub" role="status">' + NG.esc(game.roundNote) + "</p>" : "") +
         '<button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +

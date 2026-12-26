@@ -234,7 +234,7 @@
         (n ? "" : '<p class="empty">امسحوا الرمز بالجوال وادخلوا بأسمائكم 📱</p>') +
         (n < 7 ? '<ul class="jw-lobby-games" aria-label="ألعاب هالجلسة">' + on.map(function (k, i) { var g = GM[k]; return '<li style="--g:' + g.color + '"><i>' + (i + 1) + "</i>" + g.icon + " " + esc(g.name) + "</li>"; }).join("") + "</ul>" : "") + "</div>" +
       '<div class="jw-plan"><div class="lfoot"><div class="chips" role="group" aria-label="طول الجلسة">' +
-          chip("len", "quick", st.len !== "full", "⚡ سريعة · " + Math.min(5, C.planAll().length) + " مصغرات", C.canStart() ? "" : " data-nav-first") +
+          chip("len", "quick", st.len !== "full", "⚡ سريعة · " + Math.min(5, C.planAll().length) + " مصغرات تتناوب كل جلسة", C.canStart() ? "" : " data-nav-first") +
           chip("len", "full", st.len === "full", "🎪 كاملة · " + C.planAll().length + " مصغرة") + "</div>" +
           (so ? "" : '<div class="row mj-lrow"><button class="btn mj-sec" data-a="settings">⚙️ الإعدادات</button>' + MAJLIS_HOWTO.button("jw", "sm") + "</div>") +
           '<button class="btn go big mj-cta" data-a="start"' + (!C.canStart() ? " disabled" : " data-nav-first") + ">ابدأ اللمّة 🎮</button></div></div>" +
@@ -722,7 +722,7 @@
       case "teamsN": st.teamsN = +v; C.ensureTeams(); s.players.forEach(function (p, i) { p.team = i % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
       case "newcode": s.code = C.newRoomCode(); s.players = []; C.ensureRoomKey(true); s.teams.forEach(function (t) { t.lead = ""; }); C.save(); C.startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
       case "shuffle": var ps = s.players.slice(); for (var i = ps.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = ps[i]; ps[i] = ps[j]; ps[j] = tmp; } ps.forEach(function (p, i2) { p.team = i2 % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
-      case "kick": var kp = C.player(id); if (kp && s.phase !== "lobby" && ((!C.solo() && C.members(kp.team).length < 2) || (C.solo() && s.players.length < 3))) { toast(C.solo() ? "لازم يبقى لاعبين اثنين على الأقل" : "آخر لاعب بالفريق — ضيفوا البديل أول ثم أخرجوا الثاني"); break; } if (kp) { s.players = s.players.filter(function (x) { return x.id !== id; }); s.kicked.push(id); C.ensureTeams(); var n = C.net(); if (n) n.send(id, { t: "kicked" }); C.save(); render(); C.broadcast(); C.rotateRoomKey(); } break;
+      case "kick": kickPlayer(id); break;
       case "team": var tp = C.player(id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; C.ensureTeams(); if (!s.teams[tp.team].lead) s.teams[tp.team].lead = tp.id; C.save(); render(); C.broadcast(); } break;
       case "lead": var lp = C.player(id); if (lp) { s.teams[lp.team].lead = lp.id; C.save(); render(); C.broadcast(); toast("👑 " + lp.name + " قائد " + C.tInfo(lp.team).name); } break;
       case "pause": if (!s.timer && !s.paused) return; C.hold(!s.paused); break;
@@ -906,6 +906,50 @@
     }
   });
 
+  /* إخراج: مقعد الخادم يُلغى أولاً (host:kick) ما لم ترسله لوحة
+     إدارة الغرفة، ثم طرد اللعبة وتدوير مفتاحها. حارس آخر لاعب باقٍ. */
+  function kickPlayer(id, skipHostOp) {
+    var s = S(), kp = C.player(id); if (!kp) return false;
+    if (s.phase !== "lobby" && ((!C.solo() && C.members(kp.team).length < 2) ||
+        (C.solo() && s.players.length < 3))) {
+      toast(C.solo() ? "لازم يبقى لاعبين اثنين على الأقل"
+        : "آخر لاعب بالفريق — ضيفوا البديل أول ثم أخرجوا الثاني");
+      return false;
+    }
+    var n = C.net();
+    if (!skipHostOp && n && n.hostOp) n.hostOp("host:kick", id);
+    s.players = s.players.filter(function (x) { return x.id !== id; });
+    s.kicked.push(id); C.ensureTeams();
+    if (n) n.send(id, { t: "kicked" });
+    C.save(); render(); C.broadcast(); C.rotateRoomKey();
+    return true;
+  }
+  function mountHostOps() {
+    if (!window.ALAAB_HOST_OPS) return;
+    ALAAB_HOST_OPS.mount({ id: "jw", getNet: function () { return C.net(); },
+      players: function () { var s = S(); return s.players.filter(function (p) { return !p.tv; })
+        .map(function (p) {
+          /* حارس آخر لاعب: الزر معطّل قبل أي host:kick لا بعده */
+          var blocked = s.phase !== "lobby" && ((!C.solo() && C.members(p.team).length < 2) ||
+            (C.solo() && s.players.length < 3));
+          return { pid: p.id, name: p.name, kick: !blocked,
+            note: blocked ? "آخر لاعب لازم يبقى — ضيفوا بديل أول"
+              : p.online ? "متصل" : "غير متصل" }; }); },
+      kick: function (pid) { return kickPlayer(pid, true); },
+      rotate: function () { C.rotateRoomKey(); render(); },
+      beforeClose: function () {
+        var n = C.net();
+        S().players.forEach(function (p) { if (!p.tv && n) { try { n.send(p.id, { t: "closed" }); } catch (e) {} } });
+        return new Promise(function (r) { setTimeout(r, 400); });
+      },
+      close: function () {
+        var s = S(); s.code = C.newRoomCode(); s.players = []; s.phase = "lobby";
+        C.ensureRoomKey(true); s.teams.forEach(function (t) { t.lead = ""; });
+        C.save(); C.startNet(); modal = null; render();
+        toast("غرفة جديدة — امسحوا الرمز من جديد");
+      } });
+  }
+  mountHostOps();
   window.JW_VIEW = { render: render, status: status, toast: toast, confetti: confetti, sfx: sfx, snapSound: snapSound };
   window.JW_HOST = { state: function () { return S(); }, act: act, render: render, advance: C.advance, core: C, modal: function () { return modal; } };
 })();

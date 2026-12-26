@@ -235,8 +235,18 @@
     };
   }
 
+  /* بث انتهاء فعلي مستقل عن تسجيل الشرف: نهاية صفر/تعادل الكل لعبة
+     منتهية للمنظّم ولو لم تُسجَّل في شيخ الجلسة (مراجعة 2.10 D1). */
+  function finish(game) {
+    try {
+      if (window.ALAAB_FINISH) window.ALAAB_FINISH(game);
+      else if (window.parent !== window)
+        window.parent.postMessage({ majlis: { alaabFinish: { v: 1, game: String(game || ""), at: Date.now() } } }, "*");
+    } catch (e) {}
+  }
   function record(game, uidv, standings, opts) {
     opts = opts || {};
+    finish(game);
     /* صفر الكل أو تعادل الكل: لا فائز ولا لقب ولا تسجيل في شيخ الجلسة
        (الكل مركز أول يلوّث الإحصاء ويُحسب فوزًا للجميع) — مهما طلبت
        اللعبة allowZero. الصدارة المشتركة الجزئية تُسجَّل فوزًا مشتركًا. */
@@ -349,7 +359,7 @@
   window.NG = {
     esc: esc, Store: Store, shuf: shuf, uid: uid, arNum: arNum, norm: norm, nearWord: nearWord,
     deck: deck, savedNames: savedNames, saveNames: saveNames, SFX: SFX, timer: timer,
-    record: record, passHTML: passHTML, namesHTML: namesHTML, readNames: readNames,
+    record: record, finish: finish, passHTML: passHTML, namesHTML: namesHTML, readNames: readNames,
     namesAction: namesAction, validateNames: validateNames, chipsHTML: chipsHTML,
     standingsHTML: standingsHTML, rankRows: rankRows, tieInfo: tieInfo,
     topAward: topAward, decideTie: decideTie, tiePanelHTML: tiePanelHTML,
@@ -361,8 +371,10 @@
          غير صالح يرمي بكل رندر، وحذف إحداهما يركّز على أول زر عادي بدل الأساسي */
       var el = root.querySelector("[data-remote-first]") || root.querySelector("[data-nav-first]") ||
         root.querySelector("input:not([type=hidden])") || root.querySelector("button:not([disabled])");
-      if (el && window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) el.focus();
-      else if (el && el.tagName === "BUTTON") el.focus();
+      /* 2.10: بلا تمرير — تركيز الدخول كان يمرّر الإعداد لزر البدء أسفل
+         الشاشة فيغطي الشريط الثابت/الصوت الأسماء والخيارات */
+      if (el && window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) el.focus({ preventScroll: true });
+      else if (el && el.tagName === "BUTTON") el.focus({ preventScroll: true });
     }
   };
 })();

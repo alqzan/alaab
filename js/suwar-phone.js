@@ -18,7 +18,7 @@
   var pid = me.pids[code + (hostKey ? "h" : "")] || (me.pids[code + (hostKey ? "h" : "")] = window.WshNet.newPid(hostKey ? "h" : "p"));
   function saveMe() { Store.set(meKey, me); }
   saveMe();
-  var V = null, net = null, joined = !!me.joined && me.joinedCode === code, kicked = false, full = false, tstat = "connecting", startedAt = Date.now(), endsAt = 0, sentBuzz = false;
+  var V = null, net = null, joined = !!me.joined && me.joinedCode === code, kicked = false, full = false, closedRoom = false, tstat = "connecting", startedAt = Date.now(), endsAt = 0, sentBuzz = false;
 
   function hello() {
     if (!net) return; // ?join بلا رمز: نموذج الرمز أولاً، لا انهيار على net=null
@@ -28,6 +28,7 @@
   function onMsg(m) {
     if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; if (m.host) hostKey = m.host; try { sessionStorage.setItem("sw_roomkey_" + code, m.key); if (m.host) sessionStorage.setItem("sw_hostkey_" + code, m.host); } catch (e) {} if (net) net.close(); joinNet(); return; }
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); render(); return; }
+    if (m.t === "closed") { closedRoom = true; joined = false; me.joined = false; saveMe(); render(); return; }
     if (m.t === "full") { full = true; joined = false; me.joined = false; saveMe(); render(); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state" && m.t !== "hstate") return;
@@ -132,6 +133,7 @@
   function render() {
     var app = $("#app"), f = document.activeElement, id = f && f.id, h;
     if (!code) h = '<section class="pjoin"><h1 class="title sm">تحدي <em>الصور</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
+    else if (closedRoom) h = '<section class="pjoin"><div class="msg big">🚪 انقفلت الغرفة<br><small>المضيف أنهى الجلسة للكل — امسح QR الغرفة الجديدة من الشاشة</small></div></section>';
     else if (hostKey) h = vHost(); else h = (joined && !kicked) ? vPlayer() : vJoin();
     app.innerHTML = h;
     if (id) { var el = document.getElementById(id); if (el) el.focus(); }

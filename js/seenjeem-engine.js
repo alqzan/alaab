@@ -27,8 +27,14 @@
         if (difficulty === "easy" || difficulty === "hard") {
           // «أسهل/أصعب» بالصعوبة الفرعية d داخل الدرجة (الجديد أولًا ثم المعاد)، لا بموضع المصدر
           pick = fresh.slice().sort(byDiff(difficulty, pool)).concat(old.slice().sort(byDiff(difficulty, pool))).slice(0, 2);
+        } else if (fresh.length >= 2) {
+          pick = shuffle(fresh, rnd).slice(0, 2);
         } else {
-          pick = fresh.length >= 2 ? shuffle(fresh, rnd).slice(0, 2) : fresh.concat(shuffle(old, rnd)).slice(0, 2);
+          /* استنفاد: الأقدم مشاهدةً أولًا (نافذة الثلث الأقدم) لا أيّ معادٍ عشوائيًا */
+          var at = function (q) { return SEEN ? Math.max(SEEN.atKey(SEEN.norm(q.a)), SEEN.atKey("q:" + SEEN.norm(q.q))) : 0; };
+          var win = old.slice().sort(function (a, b) { return at(a) - at(b); })
+            .slice(0, Math.max(2 - fresh.length, Math.ceil(old.length / 3)));
+          pick = fresh.concat(shuffle(win, rnd)).slice(0, 2);
         }
         pick = shuffle(pick, rnd);
         pick.forEach(function (q) { cells.push({ id: q.id, c: cid, p: p, q: q.q, a: q.a, st: 0, by: -1 }); });
@@ -145,8 +151,10 @@
       },
       end: function () { finish(); },
       // -1 = تعادل على المركز الأول
-      winner: function () { var sc = S.teams.map(function (t) { return t.score; }), top = Math.max.apply(null, sc); return sc.filter(function (x) { return x === top; }).length > 1 ? -1 : sc.indexOf(top); },
-      leaders: function () { var sc = S.teams.map(function (t) { return t.score; }), top = Math.max.apply(null, sc); return sc.map(function (x, i) { return x === top ? i : -1; }).filter(function (i) { return i >= 0; }); },
+      winner: function () { var L = api.leaders(); return L.length === 1 && S.teams[L[0]].score > 0 ? L[0] : -1; },
+      /* (2.10 عدالة) مثل الجديدة: قمة موجبة بلا أي إجابة صحيحة (تعديل يدوي وحده) ما تتوج أحدًا،
+         والمتعادل اليدوي ما يدخل الحسم مع مجاوب. صفر الكل يبقى قادةً لحسم اللوحة الكاملة. */
+      leaders: function () { var sc = S.teams.map(function (t) { return t.score; }), top = Math.max.apply(null, sc), L = sc.map(function (x, i) { return x === top ? i : -1; }).filter(function (i) { return i >= 0; }); if (!(top > 0)) return L; return L.filter(function (i) { return S.teams[i].correct > 0; }); },
       stats: function () {
         var T = S.teams, unanswered = S.cells.filter(function (c) { return !c.st || c.by < 0; }).length, idx = T.map(function (x, i) { return i; });
         var z = function (v) { return T.map(function () { return v; }); };

@@ -600,11 +600,14 @@
     var attemptNo = ATTEMPTS - c.attempts + 1;
     var base = attemptNo === 1 ? 15 : 10, hints = c.hintFor === c.itemId ? (c.hintN || 1) : 0;
     var bonus = c.itemElapsed <= QUICK_BONUS_SEC && !hints ? 5 : 0, cost = 0; // التلميح يدفع من الوقت، والنقاط كاملة (بس بدون مكافأة السرعة)
+    /* (2.10 متعة) مكافأة صعوبة: الشيء الصعب كان يساوي السهل نقاطًا فتصير
+       قرعة العنصر حظًا صافيًا. صعب +5 وتحدي العائلة +10، والسهل/المتوسط كما هما. */
+    var it0 = item(c.itemId), diff = it0 && it0.lvl >= 4 ? 10 : it0 && it0.lvl === 3 ? 5 : 0;
     var mult = c.double ? 1.5 : 1; // أخيرة ×١٫٥ لا ×٢ (تجربة 24)
-    var total = Math.round((base + bonus) * mult);
+    var total = Math.round((base + bonus + diff) * mult);
     p.score += total; p.wins++;
     game.log.push({ player: c.player, item: c.itemId, points: total, round: game.round, secs: c.itemElapsed, a: attemptNo });
-    var breakdown = { base: base, bonus: bonus, mult: mult, total: total, attemptNo: attemptNo, secs: c.itemElapsed, hint: cost };
+    var breakdown = { base: base, bonus: bonus, diff: diff, mult: mult, total: total, attemptNo: attemptNo, secs: c.itemElapsed, hint: cost };
     SFX.correct();
     if (game.settings.mode === "duel") { c.duelCount++; c.duelPts += total; duelNext("correct", breakdown); return; }
     endTurn("correct", breakdown);
@@ -761,6 +764,7 @@
       if (b) {
         chips = '<div class="pts"><span>' + (b.attemptNo === 1 ? "من أول محاولة 15" : "تخمين صحيح 10") + "</span>" +
           (b.bonus ? "<span>⚡ أسرع من " + QUICK_BONUS_SEC + " ثانية +" + b.bonus + "</span>" : "") +
+          (b.diff ? "<span>🧗 صعوبة الشيء +" + b.diff + "</span>" : "") +
           (b.hint ? "<span>💡 تلميح −" + b.hint + "</span>" : "") +
           (b.mult > 1 ? "<span>🔥 دبل ×2</span>" : "") + '<span class="total">+' + b.total + " " + ptsWord(b.total) + "</span></div>";
       } else if (s.mode === "duel") chips = '<div class="pts"><span>✅ ' + c.duelCount + ' أشياء</span><span class="total">+' + c.duelPts + " " + ptsWord(c.duelPts) + "</span></div>";
@@ -812,8 +816,10 @@
         '<div class="pts"><span class="total">' + top + " " + ptsWord(top) + "</span><span>✓ " + champs[0].p.wins + " " + (champs[0].p.wins >= 3 && champs[0].p.wins <= 10 ? "تخمينات" : "تخمين") + " صح</span></div>";
     }
     var pend = tied && !TR; if (pend) { head = ""; star = ""; }
+    var noWin = !wName && !(game.settings.mode === "teams" ? rankedTeams()[0].score > 0 : top > 0); // (2.10 عدالة) صفر للكل: لا «أبطال» ولا كأس ولا نجم
+    if (noWin) { head = '<div class="muted" style="font-size:1.2em">لا فائز — ما أحد سجّل نقاطًا</div>'; star = ""; }
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="final">' +
-      '<div class="trophy" aria-hidden="true">' + (tied && !TR ? "⚔️" : "🏆") + "</div>" + head + star +
+      '<div class="trophy" aria-hidden="true">' + (noWin ? "🏁" : tied && !TR ? "⚔️" : "🏆") + "</div>" + head + star +
       (!tied ? "" : TR ? MAJLIS_TIE.note(TR.note) : MAJLIS_TIE.panel({ names: TL.map(function (x) { return x.name; }), attr: "data-ui", round: (game.tbr || 0) < 3, roundLabel: "دور حسم لكل واحد", stat: "أكثر تخمينات صح", cls: { go: "btn go big", ghost: "btn big" } })) +
       '<div class="board panel">' + boardHTML(false) + "</div>" + (window.MAJLIS_HONOR && !pend ? MAJLIS_HONOR.awardsHTML(aw) : "") +
       '<div class="row"><button class="btn go big" data-ui="replay">نلعب مرة ثانية 🔁</button><button class="btn big" data-ui="setup">تعديل الإعدادات</button><button class="btn big ghost" data-ui="home-clear">الصفحة الأولى</button></div></section>';
@@ -900,7 +906,7 @@
           art: h.r(h.c(h.e("🗣️", "sm") + "كلمة وحدة<small>«سفينة الصحراء»</small>", "", 0) + h.x("أو", "big", 1) + h.c(h.e("🎯", "sm") + HINT_OPTS + " خيارات<small>فرصة وحدة</small>", "y", 2)) },
         { t: "النقاط 🏆", p: "اللي يخمّن صح ياخذ النقاط، وكل ما كان أسرع وأقل محاولات كسب أكثر.",
           tip: "اختلفتوا على جواب؟ «اعتراض» ويصوّت الكل غير المخمّن، والتعادل لصالحه.",
-          art: h.pts([["10", "تخمين صحيح"], ["15", "صح من أول محاولة"], ["+5", "عرفها بأول " + QUICK_BONUS_SEC + " ثانية"], ["×2", "بالجولة الأخيرة الدبل 🔥"], ["0", "خلص الوقت أو المحاولات"]], 0) }
+          art: h.pts([["10", "تخمين صحيح"], ["15", "صح من أول محاولة"], ["+5", "عرفها بأول " + QUICK_BONUS_SEC + " ثانية"], ["+5/+10", "الشيء صعب / تحدي العائلة 🧗"], ["0", "خلص الوقت أو المحاولات"]], 0) }
       ];
     }
   });
@@ -989,7 +995,7 @@
     else if (view === "bank") html = vBank();
     else html = vHome();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
-    if (view === "game" && game && game.phase === "over") confetti();
+    if (view === "game" && game && game.phase === "over" && ((game.tie && game.tie.win) || Math.max.apply(null, game.players.map(function (p) { return p.score; })) > 0)) confetti(); // لا كونفيتي عند صفر الكل
   }
 
   function toast(t) { U.toast(t, { ms: 2200 }); }

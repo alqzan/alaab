@@ -24,7 +24,7 @@
   var pid = me.pids[code] || (me.pids[code] = window.WshNet.newPid("p"));
   saveMe();
 
-  var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false, full = false;
+  var V = null, status = "connecting", joined = !!me.joined && me.joinedCode === code, net = null, kicked = false, full = false, closedRoom = false;
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment QR
   try { var rk0 = sessionStorage.getItem("jw_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {} // مفتاح مدوَّر بعد طرد: ينجو من تحديث الصفحة
   var endsAt = 0, t0 = 0, lastKey = "", lastSig = "";
@@ -46,6 +46,7 @@
   function onMsg(m) {
     if (m.t === "rekey" && window.WshNet.validKey(m.key)) { roomKey = m.key; try { sessionStorage.setItem("jw_roomkey_" + code, m.key); } catch (e) {} if (net && net.close) net.close(); joinNet(); return; }
     if (m.t === "kicked") { kicked = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
+    if (m.t === "closed") { closedRoom = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "full") { full = true; joined = false; me.joined = false; saveMe(); paint(true); return; }
     if (m.t === "who") { hello(); return; }
     if (m.t !== "state") return;
@@ -270,10 +271,11 @@
     return stageBar(p, false) + top + input + '<button class="btn big" data-p="sug"' + (dis ? " disabled" : "") + ">💡 اقترح على " + esc(leadName()) + "</button>" +
       (p.my != null ? '<p class="hint2">اقتراحك وصل: <b>' + esc(fmtVal(p.my)) + "</b> — تقدر تعدّله قبل الاعتماد</p>" : '<p class="hint2">👑 ' + esc(leadName()) + " يعتمد جواب الفريق بعد الاقتراحات</p>") + sugList(p, false);
   }
-  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, V && V.end, V && V.counted, status, kicked, joined, verBad]); }
+  function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, V && V.end, V && V.counted, status, kicked, closedRoom, joined, verBad]); }
   function paint(force) {
     var app = $("#app"); if (!app) return;
     if (!code) { app.innerHTML = '<section class="pjoin"><h1 class="title sm"><em>لمّة</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
+    if (closedRoom) { app.innerHTML = '<div class="msg big">🚪 انقفلت الغرفة<br><small>المضيف أنهى الجلسة للكل — امسح QR الغرفة الجديدة من الشاشة</small></div>'; return; }
     if (kicked) { app.innerHTML = '<div class="msg big">انشلت من الغرفة 👋<br><small>اسأل المقدّم يرجعك</small></div>'; return; }
     if (full) { app.innerHTML = '<div class="msg big">الغرفة ممتلئة 🙏<br><small>اكتمل عدد اللاعبين — جرّب بعد ما يطلع أحد</small></div>'; return; }
     if (!joined) { if (!force && app.querySelector("#jf")) return; app.innerHTML = vJoin(); return; }

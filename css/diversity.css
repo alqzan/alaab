@@ -1,0 +1,61 @@
+/* «ألعاب» 2.10 — ألعاب التنوع الأربع (غرفة الأسرار، تعليمات متضاربة،
+   ذاكرة المجلس، المخرج). تُحمَّل بعد newgames.css وقبل thmanyah/alaab-theme
+   بنفس ترتيب صفحات الألعاب الجديدة. كل الأصناف dv- حتى لا تمس غيرها. */
+.dv-symbols{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.dv-sym{min-width:76px;min-height:76px;border-radius:18px;border:3px solid #9db8ba;background:#fff;
+  color:#17323a;cursor:pointer;display:grid;place-items:center;gap:2px;padding:8px 6px;
+  font-weight:900;font-size:15px}
+.dv-sym .ic{font-size:36px;line-height:1.1}
+.dv-sym[aria-pressed="true"]{background:#f2b33d;border-color:#92400e}
+.dv-sym.used{opacity:.35}
+.dv-sym:disabled{cursor:not-allowed}
+.dv-slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dv-slot{width:76px;min-height:88px;border-radius:18px;border:3px dashed #9db8ba;background:rgba(255,246,233,.65);
+  display:grid;place-items:center;gap:2px;color:#5b7a80;font-weight:900;padding:6px 4px}
+.dv-slot.filled{border-style:solid;border-color:#0b6e63;background:#fff;color:#17323a}
+.dv-slot .ic{font-size:34px;line-height:1.1}
+.dv-slot .pos{font-size:13px;color:#92400e}
+.dv-clue{background:#17323a;color:#fff6e9;border:3px solid #f2b33d;border-radius:20px;
+  padding:clamp(16px,3vh,28px);width:min(620px,100%);display:grid;gap:10px;justify-items:center}
+.dv-clue .big{font-size:clamp(22px,3.4vh,32px);font-weight:900;line-height:1.6;margin:0}
+.dv-clue .who{color:#f2b33d;font-weight:900;margin:0}
+.dv-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:min(760px,100%)}
+.dv-item{min-height:64px;border-radius:16px;border:3px solid #9db8ba;background:#fff;color:#17323a;
+  cursor:pointer;font-weight:900;font-size:clamp(16px,2.4vh,21px);padding:.5em .7em;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.dv-item .ic{font-size:26px}
+.dv-item[aria-pressed="true"]{background:#0b6e63;border-color:#0b6e63;color:#fff}
+.dv-item:disabled{opacity:.5;cursor:not-allowed}
+.dv-grid{display:grid;grid-template-columns:repeat(3,minmax(84px,128px));gap:10px;justify-content:center}
+.dv-cell{min-height:96px;border-radius:18px;border:3px solid #9db8ba;background:#fff;color:#17323a;
+  cursor:pointer;display:grid;place-items:center;gap:2px;padding:6px;font-weight:900;font-size:14px}
+.dv-cell .ic{font-size:40px;line-height:1.1}
+.dv-cell.empty{color:#9db8ba;border-style:dashed}
+.dv-cell.sel{border-color:#f2b33d;background:#fff3d6;box-shadow:0 0 0 3px rgba(242,179,61,.55)}
+.dv-cell.hit{border-color:#0b6e63;background:#dff3ee}
+.dv-cell.miss{border-color:#b4232c;background:#fde8e8}
+.dv-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.dv-piece{min-width:72px;min-height:72px;border-radius:16px;border:3px solid #9db8ba;background:#fff;
+  color:#17323a;cursor:pointer;display:grid;place-items:center;gap:2px;padding:6px;font-weight:900;font-size:14px}
+.dv-piece .ic{font-size:32px;line-height:1.1}
+.dv-piece[aria-pressed="true"]{background:#f2b33d;border-color:#92400e}
+.dv-piece.placed{opacity:.35}
+.dv-seq{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:96px;align-items:center}
+.dv-seq .dv-slot{width:84px}
+.dv-flash{font-size:clamp(64px,14vh,120px);line-height:1.15}
+.dv-flash-name{font-size:clamp(26px,4vh,40px);font-weight:900;color:#f2b33d;margin:0}
+.dv-progress{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dv-progress i{width:16px;height:16px;border-radius:50%;background:rgba(255,246,233,.3);border:2px solid rgba(255,246,233,.5)}
+.dv-progress i.on{background:#f2b33d;border-color:#f2b33d}
+.dv-progress i.done{background:#0b6e63;border-color:#0b6e63}
+.dv-lockrow{display:flex;gap:10px;justify-content:center;font-size:clamp(30px,5vh,44px)}
+.dv-result-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(640px,100%);text-align:start}
+.dv-result-list li{background:#fff;border:2px solid #dceeed;border-radius:14px;padding:.55em .9em;
+  font-weight:800;color:#17323a;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dv-result-list .ok{color:#0b6e63}.dv-result-list .no{color:#b4232c}
+@media (max-width:480px){
+  .dv-grid{grid-template-columns:repeat(3,minmax(76px,1fr));width:100%}
+  .dv-cell{min-height:84px}.dv-sym{min-width:64px;min-height:68px}
+  .dv-slot{width:64px;min-height:80px}
+}
+@media (prefers-reduced-motion:reduce){.dv-flash{transition:none}}

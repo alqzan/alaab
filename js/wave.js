@@ -458,7 +458,7 @@
       var tie = sorted[0].score === sorted[1].score;
       h += '<section class="ng-screen wv-over-screen"><div class="wv-verdict-disc wv-trophy-disc" aria-hidden="true">' + IC.trophy + "</div>" +
         '<p class="ng-verdict wv-verdict">' + (tie ? "تعادل على نفس الموجة!" : NG.esc(sorted[0].name) + " على نفس الموجة وفاز!") + "</p>" +
-        NG.standingsHTML(game.teams.map(function (t) { return { name: t.name, score: t.score }; }), "نقطة") +
+        NG.standingsHTML(game.teams.map(function (t) { return { name: t.name, score: t.score, badge: t.bullseyes ? "🎯 قلب هدف ×" + NG.arNum(t.bullseyes) : "" }; }), "نقطة") +
         '<div id="honor">' + (game.honorHTML || "") + "</div>" +
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="again" data-remote-first data-remote-safe data-nav-first>مباراة ثانية</button>' +
         '<button type="button" class="ng-btn ghost" data-a="home">الإعدادات</button></div></section>';

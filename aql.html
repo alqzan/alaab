@@ -30,6 +30,22 @@ body[data-game="aq"] .ng-wrap{min-height:100dvh;box-sizing:border-box;align-cont
   body[data-game="aq"] .ng-verdict{font-size:24px}
   body[data-game="aq"] .ng-stand li{padding:.28em .7em}
 }
+/* 2.10 عقلية: فقاعة سؤال المجلس + شريط توزيع الأغلبية + إصلاح شريط البدء */
+body[data-game="aq"] .ng-question{background:#fff6e9;color:#17323a;border-radius:22px;padding:.55em .95em;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.3);max-width:min(26em,100%)}
+body[data-game="aq"] .ng-question::after{content:"";position:absolute;bottom:-9px;inset-inline-start:44px;border:10px solid transparent;border-top-color:#fff6e9;border-bottom:0}
+body[data-game="aq"] .aq-dist{display:block;height:9px;border-radius:999px;background:#dceeed;overflow:hidden;margin-top:8px}
+body[data-game="aq"] .aq-dist i{display:block;height:100%;border-radius:999px;background:#177e89;transition:width .5s ease}
+body[data-game="aq"] .ng-group.aq-win .aq-dist i{background:#f2b33d}
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  body[data-game="aq"] .aq-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  body[data-game="aq"] .aq-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  body[data-game="aq"] .aq-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+@media (prefers-reduced-motion:reduce){body[data-game="aq"] .aq-dist i{transition:none}}
 </style>
 </head>
 <body class="g-ng" data-game="aq" data-home-label="ألعاب" data-back="ui:home">

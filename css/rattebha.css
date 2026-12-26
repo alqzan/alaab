@@ -436,3 +436,12 @@ body.g-rt .screen,body.g-rt .home{animation:rt-screen-in .26s ease-out backwards
   body.g-rt .screen:has(#cards) .card .mv button { min-height: 40px !important; }
   body.g-rt .screen:has(#cards) .actionbar .btn { min-height: 48px !important; }
 }
+
+/* 2.10 رتّبها: شريط مثال ترتيب بالرئيسية + بلاطات أرقام مائلة بالتناوب */
+body.g-rt .rt-example{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0;font-weight:900}
+body.g-rt .rt-example span{background:#fff6e9;color:#17323a;border:2px solid #0b6e63;border-radius:999px;padding:.16em .85em;box-shadow:0 4px 0 rgba(11,42,50,.35)}
+body.g-rt .rt-example span:first-child,body.g-rt .rt-example span:last-child{background:#f2b33d;border-color:#92400e;color:#17323a}
+body.g-rt .rt-example i{font-style:normal;color:#0b6e63}
+body.g-rt .logo span:nth-child(odd){transform:rotate(-3deg)}
+body.g-rt .logo span:nth-child(even){transform:rotate(3deg)}
+@media (prefers-reduced-motion:reduce){body.g-rt .logo span{animation:none}}

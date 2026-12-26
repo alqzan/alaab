@@ -234,3 +234,33 @@ html[data-mode="dark"] #famdlg .f-gd b { color: #86efac !important; }
 /* (1.11) زر مذكر/مؤنث جنب الأسماء بتجهيز البطولة */
 html[data-mode="dark"] #fambox .f-tn .f-gen { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: #8f7a5c !important; }
 html[data-mode="dark"] #fambox .f-tn .f-gen[aria-pressed="true"] { background-color: #5a2a45 !important; color: #fbe7f1 !important; }
+
+/* 2.10 (بند ١٠): موسوعة الأسئلة داكنًا — بطاقاتها (.how/.search/.filters/
+   .qc/.rbox/.empty) لم تكن بقائمة البطاقات الداكنة فبقيت كريمية ونصها
+   رملي فاتح (تباين 1.07–1.37)، وأزرار الحروف/الوسوم/الكشف مثلها.
+   كلها الآن بطاقة داكنة + نص رملي (≥7:1)، والمميّز يبقى ذهبيًا بحبر. */
+html[data-mode="dark"] body.enc :is(.how, .search, .filters, .qc, .rbox, .empty) {
+  background-color: var(--dk-card) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
+}
+html[data-mode="dark"] body.enc :is(.lt, .show) {
+  background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
+}
+html[data-mode="dark"] body.enc .lt[aria-pressed="true"] { background-color: #d6a944 !important; color: #2b231b !important; }
+html[data-mode="dark"] body.enc .lt small { color: #cdb894 !important; }
+html[data-mode="dark"] body.enc .lt[aria-pressed="true"] small { color: #2b231b !important; }
+html[data-mode="dark"] body.enc .tag {
+  background-color: #4a3d30 !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
+}
+html[data-mode="dark"] body.enc .tag.l2 { background-color: #5c2a24 !important; }
+html[data-mode="dark"] body.enc .tag.num { color: #cdb894 !important; }
+html[data-mode="dark"] body.enc .chip small { color: #cdb894 !important; }
+html[data-mode="dark"] body.enc .chip[aria-pressed="true"] small { color: inherit !important; }
+html[data-mode="dark"] body.enc .search button { background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; }
+html[data-mode="dark"] body.enc .qc .lc { background-color: #d6a944 !important; color: #2b231b !important; }
+
+/* 2.10 (بند ١٠): خمّن داكنًا — رقائق اللاعبين بالإعداد بقيت كريمية ونصها
+   رملي (1.37). بطاقة داكنة أفتح من اللوحة + نص رملي. */
+html[data-mode="dark"] body.g-kh .pchip {
+  background-color: var(--dk-card-2) !important; color: #e2d4b8 !important; border-color: var(--dk-line) !important;
+}
+html[data-mode="dark"] body.g-kh .pchip .x { background-color: rgba(226, 212, 184, .16) !important; color: #e2d4b8 !important; }

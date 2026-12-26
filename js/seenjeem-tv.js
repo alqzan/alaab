@@ -31,15 +31,15 @@
     });
   }
   function resMedal(rank, val) { return val > 0 && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : ""; }
-  function resKind(topVal, leaders, counted) { if (!counted || !(topVal > 0)) return "none"; return leaders > 1 ? "tie" : "win"; }
+  function resKind(topVal, leaders, counted) { if (!counted || !(topVal > 0) || !leaders) return "none"; return leaders > 1 ? "tie" : "win"; } // لا قادة مؤهلين (يدوي وحده) = لا فائز
   /*RESULTS-2.05-END*/
   /* توافق 2.06 مع سين جيم الجديدة: لوحة كاملة محد جاوبها (صفر للكل) يحسمها سؤال الحسم،
      وإجابته الصحيحة تنحسب «صح» وبدون نقاط؛ إنهاء مبكر بلا جولة محسوبة = «لم تُلعب جولة». */
   function sjKind(top, leaders, counted, complete) { if (counted && complete && leaders > 1) return "tie"; return resKind(top, leaders, counted); }
   function endKind() { // none|tie|win بحالة المباراة الحالية
     if (!G) return "none";
-    var L = G.leaders(), top = L.length ? G.state.teams[L[0]].score : 0, log = (G.state.log || []).length;
-    return sjKind(top, L.length, log > 0, log >= G.state.cells.length);
+    var L = G.leaders(), top = Math.max.apply(null, G.state.teams.map(function (t) { return t.score; })), log = (G.state.log || []).length;
+    return sjKind(L.length ? top : 0, L.length, log > 0, log >= G.state.cells.length);
   }
 
   var TCOL = ["#3B82F6", "#F97316", "#16A34A", "#A855F7"];
@@ -297,8 +297,8 @@
     var hl = best.concat(ids.map(function (t) { return st.streak[t] > 1 ? tn(t) + ": أطول سلسلة إجابات صحيحة متتالية " + st.streak[t] : null; }).filter(Boolean),
       ids.map(function (t) { return st.dblWins[t] ? tn(t) + ": كسب الدبل " + st.dblWins[t] + " مرة" : null; }).filter(Boolean),
       st.lifeUsed.some(function (x) { return x > 0; }) ? [ids.map(function (t) { return tn(t) + " استخدم " + st.lifeUsed[t] + " من وسيلتين"; }).join("، ")] : []);
-    var counted = (S.log || []).length > 0, L = G.leaders(), top = L.length ? st.scores[L[0]] : 0;
-    var kind = sjKind(top, L.length, counted, (S.log || []).length >= S.cells.length), tied = kind === "tie", TR = S.tieRes;
+    var counted = (S.log || []).length > 0, L = G.leaders(), top = Math.max.apply(null, st.scores);
+    var kind = sjKind(L.length ? top : 0, L.length, counted, (S.log || []).length >= S.cells.length), tied = kind === "tie", TR = S.tieRes;
     var w = tied && TR && TR.win >= 0 ? TR.win : kind === "win" ? L[0] : -1;
     var H = window.MAJLIS_HONOR, aw = [];
     if (H && counted) {
@@ -307,7 +307,7 @@
       aw = [a1 && { icon: "⭐", title: "أكثر إجابات", who: a1.who, note: a1.v + " صح" }, a2 && { icon: "🔥", title: "أطول سلسلة", who: a2.who, note: a2.v + " ورا بعض" }, a3 && { icon: "💰", title: "أعلى سؤال", who: a3.who, note: a3.v + " نقطة" }, a4 && { icon: "🎰", title: "ملك الدبل", who: a4.who, note: a4.v + (a4.v === 1 ? " مرة" : " مرات") }].filter(Boolean);
       if (kind !== "none") H.record({ game: "sj", uid: S.startedAt ? "sj" + S.startedAt : undefined, winner: w >= 0 && tied ? S.teams[w].name : null, standings: ids.map(function (t) { return { name: S.teams[t].name, score: st.scores[t] }; }), awards: aw });
     }
-    var title = kind === "none" ? (counted ? "لا فائز — صفر للكل" : "لم تُلعب جولة")
+    var title = kind === "none" ? (!counted ? "لم تُلعب جولة" : top > 0 ? "لا فائز — النقاط اليدوية وحدها ما تصنع فائزًا" : "لا فائز — صفر للكل")
       : w >= 0 ? "الفائز: " + tn(w) + " 🏆"
       : tied && !TR ? "⚔️ تعادل بين " + L.map(tn).join(" و ") + "!"
       : "🤝 فوز مشترك: " + L.map(tn).join(" و ");

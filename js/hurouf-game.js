@@ -5,6 +5,13 @@
   var E = root.HU_ENGINE || (typeof require !== "undefined" ? require("./hurouf-engine.js") : null);
 
   var READY_MS = 1400, OPEN_MS = 20000, RESULT_MS = 3400, RESULT_OK_MS = 2400, LOCK_EARLY_MS = 1500, MIN_GAP_MS = 700;
+  /* (2.10 عدالة) نافذة جرس معلنة: تأخر جهاز/شبكة ٨٠ms كان يقلب الفوز من ٥١٪ إلى
+     ٢٩٪ (docs/v210/07). أول ضغطة تنتظر ١٢٠ms: ضغطة منافس داخلها = تعادل جرس
+     تحسمه قرعة عادلة على نفس السؤال. إعادة السؤال وإعادة السباق (07b) ثبت
+     بالمحاكاة أنها تضخّم أفضلية الأسرع جهازًا (قاعدة «الفوز بفارق») وتُسوّئ
+     المتأخر أكثر من بلا نافذة — docs/v210/07c. بعد النافذة تثبت الأولوية ووقت
+     الإجابة كامل من لحظة التثبيت. */
+  var BUZZ_WINDOW_MS = 120;
 
   function Match(settings, data, hooks, saved) {
     hooks = hooks || {};
@@ -62,18 +69,39 @@
     }
 
     /* ---------- الجرس ---------- */
-    // يرجع: "ok" (فاز بالأولوية) | "early" (مبكّر) | "late" (متأخر/مقفل) | "spam" (تكرار)
+    // يرجع: "pending" (وصلت، داخل نافذة العدالة) | "tie" (تعادل جرس، قرعة على نفس السؤال) |
+    //        "early" (مبكّر) | "late" (متأخر/مقفل/موقوف) | "spam" (تكرار)
     function buzz(team, pid, name) {
       pid = pid || "team" + team; var t = now();
       if (last[pid] && t - last[pid] < MIN_GAP_MS) return "spam";
       last[pid] = t;
       if (st.phase === "ready") { locks[pid] = t + LOCK_EARLY_MS; return "early"; }
-      if (st.phase !== "open") return "late";
+      if (st.phase !== "open" || st.paused) return "late";
       if (locks[pid] && locks[pid] > t) return "early";
       if (st.cur.tried.indexOf(team) >= 0) return "late";
-      st.cur.buzz = { team: team, pid: pid, name: name || "", t: t, rival: false, ms: st.cur.openAt ? t - st.cur.openAt : 0 };
+      var pend = st.cur.pending;
+      if (pend) {
+        if (pend.team === team) return "late"; // زميل الأول: الأولوية محجوزة لفريقه
+        if (t - pend.t < BUZZ_WINDOW_MS) { // تعادل جرس: الوصولان بنفس اللحظة عمليًا، والقرعة تحسم مين يجاوب على نفس السؤال
+          var win = Math.random() < .5 ? pend
+            : { team: team, pid: pid, name: name || "", t: t, ms: st.cur.openAt ? t - st.cur.openAt : 0 };
+          st.cur.pending = null;
+          st.cur.buzz = { team: win.team, pid: win.pid, name: win.name, t: win.t, rival: false, ms: win.ms, tie: true };
+          st.cur.note = "تعادل الجرس! ضغطتوا بنفس اللحظة — القرعة اختارت مين يجاوب";
+          st.phase = "answering"; st.timeLeft = answerSecs() * 1000; st.paused = false;
+          say("bell"); changed(); return "tie";
+        }
+        confirmBuzz(); return "late"; // النافذة خلصت قبل وصوله: الأولوية ثبتت للأول
+      }
+      st.cur.pending = { team: team, pid: pid, name: name || "", t: t, ms: st.cur.openAt ? t - st.cur.openAt : 0 };
+      changed(); return "pending";
+    }
+    function confirmBuzz() {
+      var pend = st.cur && st.cur.pending; if (!pend || st.phase !== "open") return false;
+      st.cur.pending = null;
+      st.cur.buzz = { team: pend.team, pid: pend.pid, name: pend.name, t: pend.t, rival: false, ms: pend.ms };
       st.phase = "answering"; st.timeLeft = answerSecs() * 1000; st.paused = false;
-      say("bell"); changed(); return "ok";
+      say("bell"); changed(); return true;
     }
 
     /* ---------- الإجابة والتحكيم ---------- */
@@ -169,7 +197,11 @@
     function next() {
       if (st.phase === "result") { st.resultLeft = 0; afterResult(); return; }
       if (st.phase === "roundwin") {
-        var firstTurn = st.first != null ? 1 - st.first : ((st.round % 2) === 0 ? 0 : 1);
+        /* (2.10 متعة) بادئ الجولة له أفضلية مقاسة (~56٪ بمحاكاة 5×5) فلا
+           يتناوب أعمى: المتأخر بجولات المباراة يبدأ الجولة التالية، والتناوب
+           عند التعادل بس. عودة حقيقية بدل كرة ثلج للمتقدم. */
+        var firstTurn = st.wins[0] !== st.wins[1] ? (st.wins[0] < st.wins[1] ? 0 : 1)
+          : st.first != null ? 1 - st.first : ((st.round % 2) === 0 ? 0 : 1);
         st = fresh(st.round + 1, st.wins, st.points, firstTurn, st.mlog, st.mid); say("start"); changed(); return;
       }
     }
@@ -181,7 +213,12 @@
     function tick(dt) {
       if (st.paused) return;
       if (st.phase === "ready") { st.readyLeft -= dt; if (st.readyLeft <= 0 && S.qmode === "turns" && st.cur && !st.cur.tiebreak) { st.cur.openAt = now(); st.cur.buzz = { team: st.turn, pid: null, name: "", t: now(), rival: true, assigned: true }; st.cur.note = "سؤال هذا الفريق"; st.phase = "answering"; st.timeLeft = answerSecs() * 1000; say("open"); changed(); } else if (st.readyLeft <= 0) { st.phase = "open"; st.openLeft = OPEN_MS; if (st.cur) st.cur.openAt = now(); say("open"); changed(); } }
-      else if (st.phase === "open") { st.openLeft -= dt; if (st.openLeft <= 0) giveUp("nobody"); else hooks.emitTime && hooks.emitTime(); }
+      else if (st.phase === "open") {
+        if (st.cur && st.cur.pending && now() - st.cur.pending.t >= BUZZ_WINDOW_MS) { confirmBuzz(); return; }
+        st.openLeft -= dt;
+        if (st.openLeft <= 0) { if (st.cur && st.cur.pending) confirmBuzz(); else giveUp("nobody"); }
+        else hooks.emitTime && hooks.emitTime();
+      }
       else if (st.phase === "answering") {
         st.timeLeft -= dt;
         if (st.timeLeft <= 0) { st.timeLeft = 0; fail(st.cur.buzz.team, "timeout"); }
@@ -194,7 +231,7 @@
       get used() { return used; },
       choose: choose, buzz: buzz, reveal: reveal, judge: judge, skip: skip, pause: pause, next: next, rematch: rematch, tick: tick,
       availableIdx: availableIdx, rem: rem, isDecider: isDecider,
-      constants: { READY_MS: READY_MS, OPEN_MS: OPEN_MS }
+      constants: { READY_MS: READY_MS, OPEN_MS: OPEN_MS, BUZZ_WINDOW_MS: BUZZ_WINDOW_MS }
     };
   }
 

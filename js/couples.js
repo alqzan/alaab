@@ -17,7 +17,11 @@
     more: { ic: "👉", name: "مين أكثر؟", desc: "عبارة وحدة، وكل واحد يشير سرًّا لمين تنطبق عليه أكثر. إذا اتفقتوا على نفس الشخص: قلبان (+٢)." },
     talk: { ic: "💬", name: "ذكريات وحوار", desc: "أسئلة قرب وذكريات وامتنان. اكتبوا سرًّا أو قولها بصوت، ثم اكشفوا وقارنوا." },
     challenge: { ic: "🎭", name: "تحديات الثنائي", desc: "تحديات مرحة بمؤقت: تقليد، تمثيل، ضحك، وذكريات سريعة." },
-    mix: { ic: "🌙", name: "ليلة كاملة", desc: "مزيج من كل الألعاب الخمس بالتناوب — سهرة ثنائية متكاملة من أولها لآخرها." }
+    scenario: { ic: "🎬", name: "مواقف", desc: "موقف مفاجئ وأربعة ردود: كل واحد يختار سرًّا، والتطابق قلبان." },
+    draw: { ic: "🎨", name: "ارسم وخمّن", desc: "واحد يرسم كلمة سرية على الجهاز، والثاني يخمّنها من أربع كلمات. الرسمة ما تغادر الجهاز." },
+    coop: { ic: "🤝", name: "تعاون بلا قلوب", desc: "مهمة تسوونها معًا ضد الوقت — بلا نقاط ولا فائز، بس إنجاز مشترك." },
+    fast: { ic: "⚡", name: "اختيار سريع", desc: "سبع ثوانٍ لكل واحد يختار سرًّا. انتهى الوقت؟ اختيار محايد، بلا إحراج ولا عقوبة." },
+    mix: { ic: "🌙", name: "ليلة كاملة", desc: "مزيج من كل الألعاب التسع بالتناوب — سهرة ثنائية متكاملة من أولها لآخرها." }
   };
   var LEVELS = { light: "🌤️ خفيف", romantic: "🌹 رومانسي", bold: "🔥 جريء" };
   var S = null; // حالة الجلسة
@@ -75,10 +79,10 @@
   }
   function actionOf(el) {
     if (el.closest && el.closest("#cpCover")) return { kind: "transition", name: "uncover" };
-    if (el.id === "cpPlus" || el.id === "cpPause" || el.id === "cpStart" ||
+    if (el.id === "cpPlus" || el.id === "cpPause" || el.id === "cpStart" || el.id === "cpDrawClear" ||
         el.id === "cpSwap" || el.id === "cpCopy") return { kind: "repeat", name: el.id };
-    if (el.hasAttribute("data-level") || el.hasAttribute("data-len"))
-      return { kind: "select", name: "select:" + (el.dataset.level || el.dataset.len) };
+    if (el.hasAttribute("data-level") || el.hasAttribute("data-len") || el.id === "cpHeartsOn" || el.id === "cpHeartsOff")
+      return { kind: "select", name: "select:" + (el.dataset.level || el.dataset.len || el.id) };
     if (el.tagName === "A") return { kind: "transition", name: "link" };
     return { kind: "transition", name: el.id || el.className || "button" };
   }
@@ -178,7 +182,7 @@
     if (!S || S.idx >= S.rounds.length) return;
     try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({
       mode: S.mode, level: S.level, names: S.names, rounds: S.rounds,
-      idx: S.idx, hearts: S.hearts, streak: S.streak, maxHearts: S.maxHearts,
+      idx: S.idx, hearts: S.hearts, streak: S.streak, maxHearts: S.maxHearts, noHearts: !!S.noHearts,
       stats: S.stats, kindCount: S.kindCount })); } catch (e) {}
   }
   function loadResume() {
@@ -294,6 +298,7 @@
       for (var j = 0; j < sessionStorage.length; j++) {
         var sk = sessionStorage.key(j);
         if (sk && (sk === "cp_host_resume_v1" || sk === RESUME_KEY || sk.indexOf("cp_seat_") === 0 ||
+                   sk.indexOf("alaab_srv_seat_") === 0 || sk.indexOf("alaab_srv_inv_") === 0 ||
                    sk.indexOf("wsh_seat_majlis-couples/v1/") === 0)) sdead.push(sk);
       }
       sdead.forEach(function (k) { sessionStorage.removeItem(k); });
@@ -325,11 +330,11 @@
     if (!S) { scoreEl.hidden = true; scoreEl.innerHTML = ""; if (backEl) backEl.hidden = true; return; }
     if (backEl) backEl.hidden = false;
     scoreEl.hidden = false;
-    scoreEl.innerHTML =
+    scoreEl.innerHTML = S.noHearts ? "<span>🤝 بلا قلوب — بس سوالف وقرب</span>" :
       "<span>💗 قلوبكم: " + S.hearts + "</span>" +
       (S.streak >= 2 ? "<span>🔥 سلسلة " + S.streak + "</span>" : "");
   }
-  function roundWeight(r) { return (r.kind === "either" || r.kind === "talk" || r.kind === "more") ? 2 : 1; }
+  function roundWeight(r) { return r.kind === "coop" ? 0 : (r.kind === "either" || r.kind === "talk" || r.kind === "more" || r.kind === "scenario" || r.kind === "fast") ? 2 : 1; }
   function progress() {
     return '<div class="cp-row cp-tools"><button type="button" class="cp-btn ghost sm" id="cpSkipRound">تخطي هالجولة ⏭️</button>' +
       '<button type="button" class="cp-btn ghost sm" id="cpEndSession">إنهاء الجلسة ✕</button></div>' + progressBar();
@@ -507,6 +512,9 @@
         return '<button type="button" data-level="' + k + '" aria-pressed="' + (k === level0) + '">' + LEVELS[k] + "</button>";
       }).join("") + "</div>" +
       '<p class="cp-sub" id="cpLevelNote"></p>' +
+      '<div class="cp-len" role="group" aria-label="القلوب"><span>القلوب:</span>' +
+      '<button type="button" id="cpHeartsOn" aria-pressed="' + !noHearts + '">💗 بقلوب</button>' +
+      '<button type="button" id="cpHeartsOff" aria-pressed="' + noHearts + '">🤝 بلا قلوب</button></div>' +
       '<div class="cp-modes">' + modes + "</div>" +
       '<div class="cp-row"><a class="cp-btn gold" style="text-decoration:none" href="couples-online.html">📱 كل واحد من جهازه — غرفة برمز</a></div>' +
       (seen ? '<p class="cp-sub">🃏 ذاكرة البطاقات: ' + seen + ' بطاقة شفتوها قبل — ما تتكرر لين يخلص البنك. ' +
@@ -518,7 +526,7 @@
       '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="cpClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
       '<p class="cp-sub">المسح يشيل الأسماء والتفضيلات وبصمات البطاقات، واستكمال/مقعد غرفة الأونلاين بهذا التبويب. ' +
       'ما يمسح جهاز الشريك ولا سجل المتصفح ولا لقطات الشاشة، ولا يبطل دعوة سبق شاركتوها — الإبطال من «إنهاء للجميع» داخل الغرفة.</p></div>';
-    var len = len0, level = level0;
+    var len = len0, level = level0, noHearts = !!prefs.noHearts;
     function levelNote() {
       document.getElementById("cpLevelNote").textContent =
         (level === "bold" ? "🔥 المستوى الجريء: أسئلة وتحديات قرب للبالغين بتلميح ذكي وذوق راقٍ. قبل البدء بنطلب موافقة كل طرف لوحده (شاشة لكل واحد مع تمرير الجهاز)، وما ينحفظ الجريء كمستوى افتراضي للجلسة الجاية. تقدرون تتخطون أي بطاقة، وحدودكم دايمًا محترمة." :
@@ -527,6 +535,13 @@
         " بنك هالمستوى: " + bankTotal(level) + " بطاقة.";
     }
     levelNote();
+    [["cpHeartsOn", false], ["cpHeartsOff", true]].forEach(function (pair) {
+      document.getElementById(pair[0]).onclick = function () {
+        noHearts = pair[1];
+        document.getElementById("cpHeartsOn").setAttribute("aria-pressed", !noHearts);
+        document.getElementById("cpHeartsOff").setAttribute("aria-pressed", noHearts);
+      };
+    });
     var rbtn = document.getElementById("cpResume");
     if (rbtn) rbtn.onclick = function () {
       if (!claim(tok)) return;
@@ -534,7 +549,7 @@
       function go() {
         sessionSeq++;
         S = { mode: r.mode, level: r.level, names: r.names, rounds: r.rounds,
-              idx: r.idx, hearts: r.hearts || 0, pts: [0, 0], timer: null,
+              idx: r.idx, hearts: r.hearts || 0, pts: [0, 0], timer: null, noHearts: !!r.noHearts,
               kindCount: r.kindCount || {}, stats: r.stats || {},
               streak: r.streak || 0, secret: false, maxHearts: r.maxHearts || 0 };
         renderScore(); next();
@@ -581,9 +596,9 @@
         if (a === c) c = c + " ٢";
         store("couples_names", [a, c]);
         /* يُحفظ طول الجلسة فقط مع مستوى غير جريء — الجريء اختيار كل جلسة. */
-        store("couples_prefs", { len: len, level: level === "bold" ? "romantic" : level });
-        if (level === "bold") boldConsent(b.dataset.mode, len, [a, c], function () { start(b.dataset.mode, len, [a, c], "bold"); });
-        else start(b.dataset.mode, len, [a, c], level);
+        store("couples_prefs", { len: len, level: level === "bold" ? "romantic" : level, noHearts: noHearts });
+        if (level === "bold") boldConsent(b.dataset.mode, len, [a, c], function () { start(b.dataset.mode, len, [a, c], "bold", noHearts); });
+        else start(b.dataset.mode, len, [a, c], level, noHearts);
       };
     });
     announce("ألعاب Couples: اختاروا الأسماء والمستوى واللعبة");
@@ -636,18 +651,14 @@
 
   /* تركيبة المستويات موحّدة مع couples-online.js حرفياً (نفس البنوك لكل نوع):
      خفيف = الأساسي فقط، رومانسي = الأساسي + الرومانسي، جريء = الجريء + الرومانسي بلا أساسي. */
+  var BANK_KINDS = ["guess", "either", "talk", "challenge", "scenario", "draw", "coop", "fast"];
   function banks(level) {
-    var L = window.COUPLES_LEVELS || {};
-    var b = { guess: D.guess.slice(), either: D.either.slice(), talk: D.talk.slice(), challenge: D.challenge.slice() };
-    if ((level === "romantic" || level === "bold") && L.romantic) {
-      if (level === "romantic") {
-        b.guess = b.guess.concat(L.romantic.guess); b.either = b.either.concat(L.romantic.either);
-        b.talk = b.talk.concat(L.romantic.talk); b.challenge = b.challenge.concat(L.romantic.challenge);
-      } else if (L.bold) {
-        b.guess = L.bold.guess.concat(L.romantic.guess); b.either = L.bold.either.concat(L.romantic.either);
-        b.talk = L.bold.talk.concat(L.romantic.talk); b.challenge = L.bold.challenge.concat(L.romantic.challenge);
-      }
-    }
+    var L = window.COUPLES_LEVELS || {}, b = {};
+    BANK_KINDS.forEach(function (k) {
+      b[k] = (D[k] || []).slice();
+      if (level === "romantic" && L.romantic) b[k] = b[k].concat(L.romantic[k] || []);
+      else if (level === "bold" && L.bold && L.romantic) b[k] = (L.bold[k] || []).concat(L.romantic[k] || []);
+    });
     return b;
   }
   /* «مين أكثر؟» جهاز واحد فقط — نفس تركيبة المستويات، خارج banks() الموحّدة مع الأونلاين */
@@ -661,7 +672,10 @@
     if (kind === "guess") return { kind: kind, q: x[0], opts: shuffle(x[1]) };
     if (kind === "either") return { kind: kind, opts: shuffle(x) };
     if (kind === "talk") return { kind: kind, tag: x[0], q: x[1] };
-    if (kind === "challenge") return { kind: kind, q: x[0], secs: x[1] };
+    if (kind === "challenge" || kind === "coop") return { kind: kind, q: x[0], secs: x[1] };
+    if (kind === "scenario") return { kind: kind, q: x[0], opts: shuffle(x[1]) };
+    if (kind === "draw") return { kind: kind, word: x[0], opts: shuffle([x[0]].concat(x[1])) };
+    if (kind === "fast") return { kind: kind, opts: shuffle(x) };
     return { kind: kind, q: x };
   }
   function buildRounds(mode, len, level) {
@@ -670,7 +684,7 @@
     if (mode !== "mix") {
       out = pick(mode, b[mode], len, seen).map(function (x) { return toRound(mode, x); });
     } else {
-      var order = ["guess", "either", "more", "talk", "challenge"], counts = {};
+      var order = ["guess", "either", "scenario", "talk", "draw", "more", "fast", "challenge", "coop"], counts = {};
       for (i = 0; i < len; i++) counts[order[i % order.length]] = (counts[order[i % order.length]] || 0) + 1;
       var pools = {};
       order.forEach(function (k) { pools[k] = pick(k, b[k], counts[k] || 0, seen).map(function (x) { return toRound(k, x); }); });
@@ -684,10 +698,10 @@
     return out;
   }
 
-  function start(mode, len, names, level) {
+  function start(mode, len, names, level, noHearts) {
     sessionSeq++;
     S = { mode: mode, level: level || "light", names: names, rounds: buildRounds(mode, len, level), idx: 0,
-          hearts: 0, pts: [0, 0], timer: null, kindCount: {}, stats: {}, streak: 0, secret: false, maxHearts: 0 };
+          hearts: 0, pts: [0, 0], timer: null, kindCount: {}, stats: {}, streak: 0, secret: false, maxHearts: 0, noHearts: !!noHearts };
     S.maxHearts = S.rounds.reduce(function (a, r) { return a + roundWeight(r); }, 0);
     S.rounds.forEach(function (r) {
       S.stats[r.kind] = S.stats[r.kind] || { hearts: 0, max: 0 };
@@ -696,14 +710,14 @@
     renderScore(); saveResume(); next();
   }
   function stopTimer() { if (S && S.timer) { clearInterval(S.timer); S.timer = null; } }
-  function addHearts(n) { var add = Math.max(0, Math.min(n, S.maxHearts - S.hearts)); S.hearts += add; var k = S.rounds[S.idx].kind; if (S.stats[k]) S.stats[k].hearts += add; } // قلوب إكمال بسقف الجلسة
+  function addHearts(n) { if (S.noHearts) return; var add = Math.max(0, Math.min(n, S.maxHearts - S.hearts)); S.hearts += add; var k = S.rounds[S.idx].kind; if (S.stats[k]) S.stats[k].hearts += add; } // قلوب إكمال بسقف الجلسة
   function next() {
     stopTimer();
     if (S.idx >= S.rounds.length) return end();
     var r = S.rounds[S.idx]; S.resolved = false; S.secret = false; privacyScreen = false;
     S.kindCount[r.kind] = (S.kindCount[r.kind] || 0); S.subject = S.kindCount[r.kind] % 2; S.kindCount[r.kind]++; // تناوب عادل داخل كل نوع لعبة حتى في «ليلة كاملة»
     announce("الجولة " + (S.idx + 1) + " من " + S.rounds.length + ": " + MODES[r.kind].name);
-    ({ guess: guessSecret, either: eitherSecret, more: moreSecret, talk: talkWrite, challenge: challengeCard })[r.kind](r);
+    ({ guess: guessSecret, either: eitherSecret, more: moreSecret, talk: talkWrite, challenge: challengeCard, scenario: scenarioSecret, draw: drawSecret, coop: challengeCard, fast: fastSecret })[r.kind](r);
   }
   function advance() { S.idx++; renderScore(); saveResume(); next(); }
 
@@ -817,16 +831,17 @@
   }
   function duoReveal(r, picks, labels, matchTxt, diffTxt, hintMatch, hintDiff) {
     S.resolved = true; S.secret = false; privacyScreen = false;
-    var match = picks[0] === picks[1];
-    if (match) { addHearts(2); S.streak++; } else S.streak = 0;
+    var neutral = picks[0] < 0 || picks[1] < 0; // انتهاء وقت «سريع»: لا تطابق ولا كسر سلسلة
+    var match = !neutral && picks[0] === picks[1];
+    if (match) { addHearts(2); S.streak++; } else if (!neutral) S.streak = 0;
     renderScore();
     app.innerHTML = progress() + '<div class="cp-card">' +
       '<h2 class="cp-verdict" data-focus>' + (match ? matchTxt : diffTxt) + "</h2>" +
       '<div class="cp-reveal">' +
-      "<div><b>" + esc(S.names[0]) + "</b><p>" + esc(labels[picks[0]]) + "</p></div>" +
-      "<div><b>" + esc(S.names[1]) + "</b><p>" + esc(labels[picks[1]]) + "</p></div></div>" +
-      '<p class="cp-sub" style="text-align:center;margin-top:12px">' + (match ? hintMatch : hintDiff) + "</p>" +
-      '<p class="cp-sub" style="text-align:center">' + (match ? "التطابق = قلبان (+٢)." : "الاختلاف = بلا قلوب هالجولة، وبلا عقوبة.") + "</p>" + nextRow() + "</div>";
+      "<div><b>" + esc(S.names[0]) + "</b><p>" + esc(picks[0] < 0 ? "ما اختار بالوقت — ولا يهم" : labels[picks[0]]) + "</p></div>" +
+      "<div><b>" + esc(S.names[1]) + "</b><p>" + esc(picks[1] < 0 ? "ما اختار بالوقت — ولا يهم" : labels[picks[1]]) + "</p></div></div>" +
+      '<p class="cp-sub" style="text-align:center;margin-top:12px">' + (neutral ? "الوقت خلص قبل اختيار واحد منكم — الجولة الجاية على مهلكم." : match ? hintMatch : hintDiff) + "</p>" +
+      (S.noHearts ? "" : '<p class="cp-sub" style="text-align:center">' + (match ? "التطابق = قلبان (+٢)." : "الاختلاف = بلا قلوب هالجولة، وبلا عقوبة.") + "</p>") + nextRow() + "</div>";
     wireNext();
   }
   function eitherSecret(r) {
@@ -839,6 +854,97 @@
     duoSecret(r, "👉", r.q, S.names, function (picks) {
       duoReveal(r, picks, S.names, "👉 اتفقتوا على نفس الشخص! قلبان", "🤔 كل واحد شايفها غير…",
         "تعرفون بعض زين، حتى بنقاط الضعف اللطيفة.", "دافعوا عن اختياركم بضحكة — مين حجته أقوى؟");
+    });
+  }
+
+  function scenarioSecret(r) {
+    duoSecret(r, "🎬", r.q, r.opts, function (picks) {
+      duoReveal(r, picks, r.opts, "🎬 نفس الرد! قلبان", "🎬 ردود مختلفة… سالفة حلوة",
+        "تواجهون المواقف بنفس الروح.", "كل واحد يشرح ليه اختار رده — يمكن تقنعون بعض.");
+    });
+  }
+  /* سريع: ٧ ثوانٍ لكل طرف؛ انتهاء الوقت اختيار محايد (-1) لا يكسر سلسلة
+     ولا يُحرج أحدًا. المؤقت يُلغى عند الاختيار/التخطي/الإنهاء. */
+  function fastSecret(r) {
+    var first = S.subject, second = 1 - first, picks = [null, null];
+    function ask(who) {
+      passScreen(who, "سبع ثوانٍ بس تختار سرًّا — أول ما يخطر ببالك.", function () {
+        secretCard("⚡ سريع — " + S.names[who] + " بس",
+          '<h2 class="cp-q" data-focus style="text-align:center">أول اختيار يخطر ببالك؟</h2>' +
+          '<div class="cp-timer" id="cpFastTimer" role="timer" aria-label="الثواني المتبقية">7</div><div class="cp-big">' +
+          r.opts.map(function (o, i) {
+            return '<button type="button" class="cp-opt" data-i="' + i + '"><span class="cp-key" aria-hidden="true">' + (i + 1) + "</span>" + esc(o) + "</button>";
+          }).join("") + "</div>");
+        var tok = screenSeq, deadline = Date.now() + 7000, el = document.getElementById("cpFastTimer");
+        function finish(v) {
+          stopTimer();
+          if (tok !== screenSeq || !S || S.rounds[S.idx] !== r) return;
+          picks[who] = v;
+          if (who === first) ask(second);
+          else duoReveal(r, picks, r.opts, "⚡ نفس الاختيار بسرعة! قلبان", "⚡ اخترتوا غير… بسرعة بعد",
+            "نفس الغريزة، نفس الموجة.", "الاختلاف السريع يكشف الذوق الحقيقي — اسألوا بعض ليه.");
+        }
+        stopTimer();
+        S.timer = setInterval(function () {
+          var left = Math.ceil((deadline - Date.now()) / 1000);
+          if (el) el.textContent = Math.max(0, left);
+          if (left <= 0) finish(-1);
+        }, 200);
+        app.querySelectorAll(".cp-opt").forEach(function (b) {
+          b.onclick = function () { if (claim(tok)) finish(+b.dataset.i); };
+        });
+      });
+    }
+    ask(first);
+  }
+  /* رسم: الكلمة سرية عند الراسم، والرسمة تعيش بذاكرة الشاشة فقط
+     (dataURL بمتغير محلي) — لا تُحفظ ولا تُرسل لأي وسيط/خادم. */
+  function drawSecret(r) {
+    var drawer = S.subject, guesser = 1 - drawer;
+    passScreen(drawer, "بترسم كلمة سرية، و" + S.names[guesser] + " بيخمّنها من رسمتك.", function () {
+      secretCard("🎨 كلمتك السرية — " + S.names[drawer] + " بس",
+        '<h2 class="cp-q" data-focus style="text-align:center">ارسم: ' + esc(r.word) + "</h2>" +
+        '<canvas id="cpDraw" width="640" height="420" style="width:100%;max-width:640px;height:auto;background:#fff;border-radius:14px;touch-action:none;display:block;margin:0 auto" aria-label="لوحة رسم"></canvas>' +
+        '<div class="cp-row" style="justify-content:center"><button type="button" class="cp-btn ghost" id="cpDrawClear">مسح الرسمة</button>' +
+        '<button type="button" class="cp-btn" id="cpDrawDone">خلصت، مرّر الجهاز</button></div>');
+      var tok = screenSeq, cv = document.getElementById("cpDraw"), ctx = cv.getContext("2d");
+      ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1f2430";
+      var drawing = false, last = null;
+      function pos(e) {
+        var rect = cv.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) * cv.width / rect.width, y: (e.clientY - rect.top) * cv.height / rect.height };
+      }
+      cv.addEventListener("pointerdown", function (e) { drawing = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+      cv.addEventListener("pointermove", function (e) {
+        if (!drawing) return;
+        var p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+      });
+      ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function () { drawing = false; }); });
+      document.getElementById("cpDrawClear").onclick = function () { ctx.clearRect(0, 0, cv.width, cv.height); };
+      document.getElementById("cpDrawDone").onclick = function () {
+        if (!claim(tok)) return;
+        var img = cv.toDataURL("image/png"); // ذاكرة فقط، تموت مع الجولة
+        passScreen(guesser, "شوف رسمة " + S.names[drawer] + " وخمّن الكلمة.", function () {
+          secretCard("🎨 وش رسم " + S.names[drawer] + "؟",
+            '<img alt="رسمة شريكك" src="' + img + '" style="width:100%;max-width:640px;height:auto;background:#fff;border-radius:14px;display:block;margin:0 auto">' +
+            '<h2 class="cp-q" data-focus style="text-align:center">وش الكلمة؟</h2>' + optButtons(r.opts));
+          var gtok = screenSeq;
+          app.querySelectorAll(".cp-opt").forEach(function (b) {
+            b.onclick = function () {
+              if (!claim(gtok)) return;
+              var ok = r.opts[+b.dataset.i] === r.word;
+              S.resolved = true; S.secret = false; privacyScreen = false;
+              if (ok) { addHearts(1); S.streak++; } else S.streak = 0;
+              renderScore();
+              app.innerHTML = progress() + '<div class="cp-card">' +
+                '<h2 class="cp-verdict" data-focus>' + (ok ? "🎨 عرفها من الرسمة! قلب لكم 💗" : "🙈 الكلمة كانت: " + esc(r.word)) + "</h2>" +
+                '<img alt="الرسمة" src="' + img + '" style="width:100%;max-width:640px;height:auto;background:#fff;border-radius:14px;display:block;margin:0 auto">' +
+                '<p class="cp-sub" style="text-align:center">' + (ok ? "رسمة واضحة وتخمين أذكى." : "الرسمة بريئة… غالبًا.") + "</p>" + nextRow() + "</div>";
+              wireNext();
+            };
+          });
+        });
+      };
     });
   }
 
@@ -897,13 +1003,13 @@
   function challengeCard(r) {
     S.secret = false; privacyScreen = false;
     var tok = newScreen();
-    app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">🎭 تحدي الثنائي</span>' +
+    app.innerHTML = progress() + '<div class="cp-card"><span class="cp-tag">' + (r.kind === "coop" ? "🤝 تعاون — بلا قلوب" : "🎭 تحدي الثنائي") + '</span>' +
       '<h2 class="cp-q" data-focus>' + esc(r.q) + '</h2><div class="cp-timer" id="cpTimer" role="timer" aria-label="الوقت المتبقي بالثواني">' + r.secs + "</div>" +
       '<div class="cp-row" style="justify-content:center">' +
       '<button type="button" class="cp-btn" id="cpStart">▶ ابدأ المؤقت</button>' +
       '<button type="button" class="cp-btn ghost" id="cpPause" disabled>⏸️ إيقاف</button>' +
       '<button type="button" class="cp-btn ghost" id="cpPlus">+١٥ ث</button>' +
-      '<button type="button" class="cp-btn gold" id="cpDid">✅ سويناها!</button>' +
+      '<button type="button" class="cp-btn gold" id="cpDid">' + (r.kind === "coop" ? "✅ خلصنا معًا" : "✅ سويناها!") + '</button>' +
       '<button type="button" class="cp-btn ghost" id="cpSkip">تخطي</button></div></div>';
     focusHead();
     /* مؤقت بموعد نهائي لا بعدّ تنازلي: إخفاء التبويب يخنق setInterval
@@ -957,7 +1063,7 @@
     var tok = newScreen();
     var maxHearts = S.maxHearts; // سقف قلوب الإكمال لهذه الجلسة
     var played = maxHearts > 0;
-    var title = !played ? "🌙 سهرة خفيفة" : S.hearts >= maxHearts * 0.8 ? "💞 ثنائي على نفس الموجة" :
+    var title = S.noHearts ? "🤝 سهرة بلا قلوب — بس قرب" : !played ? "🌙 سهرة خفيفة" : S.hearts >= maxHearts * 0.8 ? "💞 ثنائي على نفس الموجة" :
                 S.hearts >= maxHearts * 0.55 ? "💗 قربكم يبان" :
                 S.hearts >= maxHearts * 0.3 ? "🌤️ بداية حلوة لمعرفة أعمق" : "🌱 كل اختلاف سالفة تنتظركم";
     var heartsRow = !played ? "🌙" : "💗".repeat(Math.max(1, Math.min(10, S.hearts)));
@@ -967,10 +1073,12 @@
     app.innerHTML =
       '<div class="cp-hero"><p class="cp-kicker">خلصت السهرة</p><h1 data-focus>' + esc(title) + "</h1></div>" +
       '<div class="cp-card cp-end"><div class="hearts" aria-hidden="true">' + heartsRow + "</div>" +
-      (!played
+      (S.noHearts
+        ? '<p class="cp-q">لعبتم بلا قلوب مثل ما اخترتم — النتيجة هي السوالف.</p>'
+        : !played
         ? '<p class="cp-q">ما انلعبت جولة محسوبة الليلة — تخطيتوا الكل، فما فيه قلوب.</p>'
         : '<p class="cp-q">قلوبكم الليلة: ' + S.hearts + " قلب</p>") +
-      (breakdown ? '<div class="cp-stats cp-breakdown">' + breakdown + "</div>" : "") +
+      (!S.noHearts && breakdown ? '<div class="cp-stats cp-breakdown">' + breakdown + "</div>" : "") +
       '<p class="cp-sub">القلوب للذكرى، وأهم نتيجة: السوالف اللي فتحتها اللعبة.</p>' +
       '<div class="cp-row" style="justify-content:center">' +
       '<button type="button" class="cp-btn" id="cpAgain">🔁 العبوا مرة ثانية</button>' +
@@ -979,14 +1087,14 @@
       '<a class="cp-btn ghost" data-home style="text-decoration:none" href="index.html">🎮 كل الألعاب</a></div>' +
       '<p class="cp-sub" id="cpCopied" aria-live="polite"></p></div>';
     focusHead(); announce("خلصت السهرة: " + title);
-    var mode = S.mode, len = S.rounds.length, names = S.names, level = S.level;
+    var mode = S.mode, len = S.rounds.length, names = S.names, level = S.level, noHearts = !!S.noHearts;
     var summary = "💞 ألعاب Couples — " + names[0] + " و" + names[1] + "\n" +
       MODES[mode].ic + " " + MODES[mode].name + " · " + LEVELS[level] + " · " + len + " جولة\n" +
-      title + " — قلوبنا " + S.hearts + " قلب";
+      title + (noHearts ? "" : " — قلوبنا " + S.hearts + " قلب");
     document.getElementById("cpAgain").onclick = function () {
       if (!claim(tok)) return;
-      if (level === "bold") boldConsent(mode, len, names, function () { start(mode, len, names, "bold"); });
-      else start(mode, len, names, level);
+      if (level === "bold") boldConsent(mode, len, names, function () { start(mode, len, names, "bold", noHearts); });
+      else start(mode, len, names, level, noHearts);
     };
     document.getElementById("cpHome").onclick = function () { if (claim(tok)) home(); };
     document.getElementById("cpCopy").onclick = function () {

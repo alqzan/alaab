@@ -183,6 +183,8 @@
     // شاشات الإعداد: تمرير عادي بدل التصغير، عشان أزرار الاختيار ما تصير أصغر من إصبع على الجوال
     // (لوحات التبويبات mj-pane مستثناة: صغيرة أصلاً، ولو زادت شوي تتصغّر بدل ما تنزل)
     if (el.matches && el.matches(".setup-col:not(.mj-pane), .setup-body, .setup") && innerHeight < 700) return false;
+    // ألعاب ng (2.10/10d): .ng-wrap منفذ تمرير حر محجوز فوق CTA/الصوت الثابتين — تمرير عادي بكل المقاسات، لا تصغير يصغّر أهداف اللمس
+    if (el.classList && el.classList.contains("ng-wrap")) return false;
     var cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") return false;
     if (!/(auto|scroll)/.test(cs.overflowY) && !el.hasAttribute("data-majlis-paged")) return false;
@@ -569,7 +571,7 @@
       return JSON.parse(localStorage.getItem("majlis_fam") || "{}").kind !== "players";
     } catch (e) { return null; }
   }
-  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "فك الحروف", rt: "رتّبها", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "الشفرة", jw: "لمّة", wv: "على نفس الموجة", aq: "عقلية المجلس", hn: "تلميح ما يتكرر", dc: "رسمة تتناقل", mz: "المزاد", bm: "السوق الأسود", nh: "النصف الآخر" };
+  var NAMES = { mak: "من أنا؟", kh: "خمّن وش هو؟", hf: "فك الحروف", rt: "رتّبها", wsh: "وش الصح؟", br: "برا السالفة", hu: "حروف وألوف", sj: "سين جيم", sw: "تحدي الصور", cn: "الشفرة", jw: "لمّة", wv: "على نفس الموجة", aq: "عقلية المجلس", hn: "تلميح ما يتكرر", dc: "رسمة تتناقل", mz: "المزاد", bm: "السوق الأسود", nh: "النصف الآخر", gs: "غرفة الأسرار", ct: "تعليمات متضاربة", mm: "ذاكرة المجلس", dr: "المخرج", maf: "المافيا", mono: "عقارات الرياض", cp: "Couples" };
   function load() { try { var h = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function ranked(rows) {
     var s = rows.slice().sort(function (a, b) { return b.s - a.s; }), out = [], r = 0, prev = null;

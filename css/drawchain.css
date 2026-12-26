@@ -121,3 +121,17 @@ body[data-game="dc"] .ng-screen{animation:dc-screen-in .26s ease-out backwards}
 body[data-game="dc"] .ng-btn{transition:transform .12s ease,background .16s ease}
 body[data-game="dc"] .ng-btn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){body[data-game="dc"] .ng-screen{animation:none}body[data-game="dc"] .ng-btn{transition:none}}
+
+/* 2.10 رسمة: شريط بدء ثابت بالجوال + إطار ورق منقّط للوحة الرسم */
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  body[data-game="dc"] .dc-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  body[data-game="dc"] .dc-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  body[data-game="dc"] .dc-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+@media (max-width:760px){body[data-game="dc"] .ng-card{padding-bottom:96px}}
+body[data-game="dc"] .ng-canvas-box{background:#fffdf6;border:3px dashed rgba(242,179,61,.75);border-radius:20px;padding:8px;box-shadow:0 16px 38px rgba(0,0,0,.32)}
+body[data-game="dc"] .ng-chain-img{border:3px dashed rgba(242,179,61,.6);border-radius:16px}

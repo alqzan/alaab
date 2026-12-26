@@ -31,7 +31,7 @@
       if (seat && m.i && seat.inv !== m.i) { seat.inv = m.i; saveMe(); } // السر يُحفظ بعد ما يثبت المضيف صحته، لا عند كتابته
       if (!room && m.i && invIn && m.i !== invIn) { invIn = m.i; if (seat) { seat.inv = invIn; saveMe(); } if (cl) { cl.close(); cl = null; setTimeout(startClient, 1600); } } // سرّ الدعوة دار (طرد): نلحق القناة الجديدة
       var moved = !V || V.pn !== m.pn; V = m; mode = "in"; busy = false; err = ""; endsAt = Date.now() + (m.left || 0); silentAt = 0;
-      if (moved) { armed = ""; if (m.phase !== "LOBBY") sheet = ""; if (m.phase === "GAME_OVER") over = "roles"; hideSecret(); }
+      if (moved) { armed = ""; if (m.phase !== "LOBBY") sheet = ""; if (m.phase === "GAME_OVER") { over = "roles"; if (window.ALAAB_FINISH) ALAAB_FINISH("maf"); } hideSecret(); }
       if (room && m.phase !== lastPhase && lastPhase) U.sfx(m.phase); // جوال المضيف هو السماعة لما ما فيه شاشة
       if (home && playing() && !m.paused) home = false;
       lastPhase = m.phase; render(); paintSecret();
@@ -69,7 +69,11 @@
         if (gap < 20000) return; room.setHold(true); // كان نايم: يمكن غيره استلم الغرفة
         RM.superseded(code, seat, R.gen, R.keys.pub).then(function (gone) { if (gone) lost(); else room.setHold(false); });
       } });
-      window.MAFIA_PHONE.room = room; send({ t: "hello" });
+      window.MAFIA_PHONE.room = room;
+      if (window.ALAAB_HOST_OPS) ALAAB_HOST_OPS.mountRoom("mafia",
+        function () { return room; },
+        function () { if (room) room.close(true); room = null; mode = "closed"; V = null; render(); });
+      send({ t: "hello" });
     };
     if (fresh || !R.seats[R.local]) { run(); return; }
     mode = "check"; render(); RM.superseded(code, seat, R.gen, R.keys.pub).then(function (gone) { if (gone) lost(); else run(); });
@@ -161,7 +165,7 @@
     if (p === "VOTING" || p === "RUNOFF") {
       var ask = p === "RUNOFF" ? "تعادلوا! صوّتوا بينهم بس" : "مين تشكّون فيه؟";
       if (!m.alive) return head("👻", "توقّع مين بيطلع", "سرّي، وينكشف بنهاية اللعبة") + timer() + '<p class="hint2">صوّت ' + V.voted + " من " + V.voters + "</p>" + grid(p === "RUNOFF" ? V.cands : null, m.ghostDay, "ghostday");
-      return '<div class="mf-nh"><h2>🗳️ ' + ask + "</h2>" + timer() + '</div><p class="mf-q">صوّت ' + V.voted + " من " + V.voters + " · تقدر تغيّر صوتك</p>" + grid(p === "RUNOFF" ? V.cands : null, m.vote, "vote", m.id) + '<button type="button" class="mf-pick mf-none" data-vote="none" aria-pressed="' + (m.vote === "none") + '"><b>ما أصوّت على أحد</b></button>';
+      return '<div class="mf-nh"><h2>🗳️ ' + ask + "</h2>" + timer() + '</div><p class="mf-q">صوّت ' + V.voted + " من " + V.voters + " · تقدر تغيّر صوتك</p><p class=\"hint2\">ما يطلع أحد إلا إذا صوّت " + (V.need || Math.ceil(V.voters / 2)) + " على الأقل (نصف الأحياء) وكان الأعلى أكثر من «ما أصوّت»</p>" + grid(p === "RUNOFF" ? V.cands : null, m.vote, "vote", m.id) + '<button type="button" class="mf-pick mf-none" data-vote="none" aria-pressed="' + (m.vote === "none") + '"><b>ما أصوّت على أحد</b></button>';
     }
     if (p === "VOTE_RESULT") { t = U.voteHead(V); return head(t.i, t.h, t.p) + timer() + U.ballot(V, V.ballot); }
     return "";
@@ -181,7 +185,9 @@
     else if (!V) h = msg("📡", "ندخلك الغرفة…", Date.now() - booted > 9000 ? "ما وصل رد. تأكد إن الغرفة " + esc(code) + " مفتوحة وسرّ الدخول صحيح" : "", Date.now() - booted > 9000 ? '<button class="btn big" data-a="needfp">اكتب سرّ الدخول من جديد</button>' : "");
     else if (home) h = vHome();
     else h = top() + '<main class="pbody mf-body" data-mj-nozoom>' + (V.waiting ? '<p class="mf-waitbanner" role="status">⏸ ننتظر رجوع اللاعبين — الوقت واقف لين يرجع واحد على الأقل من الأحياء</p>' : "") + body() + "</main>" + hostTools();
-    if (hosting && ph !== "NIGHT" && ph !== "ROLE_REVEAL") h = '<nav class="mf-nav"></nav>' + h;
+    /* 2.10: خروج منتصف اللعب للمضيف حتى بالليل/الكشف — الشريط لكل الجوالات
+       في هاتين المرحلتين فتبقى الشاشات متماثلة ولا ينكشف المضيف */
+    if (hosting || ph === "NIGHT" || ph === "ROLE_REVEAL") h = '<nav class="mf-nav"></nav>' + h;
     window.MAJLIS_PAINT($("#app"), h + '<p class="pnet" id="mfnet" hidden></p>', mode + ":" + ph + ":" + sheet);
     if (typed != null && $("#jn")) { $("#jn").value = typed; if (foc) $("#jn").focus(); }
     var sec = $("#mfsec"); sec.hidden = !(V && mode === "in" && !V.me.wait && ph && ph !== "LOBBY" && ph !== "GAME_OVER" && !home);

@@ -453,12 +453,20 @@
     return null;
   }
   function srvSave(key, c) {
+    /* transferred: نقلنا مضيف الخادم لغيرنا — hostToken المحفوظ ميت،
+       والعلم يمنع واجهة عمليات المضيف من ادعاء صلاحية بعد التحديث. */
     try { localStorage.setItem(srvSlot(key), JSON.stringify({ k: key, roomId: c.roomId,
-      joinSecret: c.joinSecret, hostToken: c.hostToken, exp: c.exp })); } catch (e) {}
+      joinSecret: c.joinSecret, hostToken: c.hostToken, exp: c.exp,
+      transferred: !!c.transferred })); } catch (e) {}
   }
   function srvForget(key) {
+    var cur = srvRegistry[key] || srvLoad(key);
     delete srvRegistry[key];
     try { localStorage.removeItem(srvSlot(key)); } catch (e) {}
+    try { sessionStorage.removeItem(srvStashSlot(key)); } catch (e) {}
+    if (cur && cur.roomId) {
+      try { sessionStorage.removeItem("alaab_srv_seat_" + cur.roomId); } catch (e) {}
+    }
   }
   function srvFromHash(hash) {
     var h = hash == null ? (location.hash || "") : String(hash);
@@ -474,14 +482,21 @@
     if (typeof id !== "string" || id.length < 8 || !srv ||
         !/^[A-Za-z0-9_-]{8,64}$/.test(srv.roomId || "") ||
         !/^[A-Za-z0-9_-]{16,64}$/.test(srv.joinSecret || "")) return;
+    /* hostToken وصلنا بنقل مضيف: إعادة حفظ دعوة بلا رمز لنفس الغرفة
+       لا تمسحه (نفس ثقة seatToken بذاكرة التبويب، وينتهي معها). */
+    var keep = srv.hostToken || null;
+    if (!keep) { var old = srvStashed(id);
+      if (old && old.roomId === srv.roomId) keep = old.hostToken; }
     try { sessionStorage.setItem(srvStashSlot(id),
-      JSON.stringify({ roomId: srv.roomId, joinSecret: srv.joinSecret, exp: Date.now() + KEY_TTL_MS })); } catch (e) {}
+      JSON.stringify({ roomId: srv.roomId, joinSecret: srv.joinSecret,
+        hostToken: keep, exp: Date.now() + KEY_TTL_MS })); } catch (e) {}
   }
   function srvStashed(id) {
     if (typeof id !== "string" || id.length < 8) return null;
     try {
       var o = JSON.parse(sessionStorage.getItem(srvStashSlot(id)) || "null");
-      if (o && o.roomId && o.joinSecret && o.exp > Date.now()) return { roomId: o.roomId, joinSecret: o.joinSecret };
+      if (o && o.roomId && o.joinSecret && o.exp > Date.now())
+        return { roomId: o.roomId, joinSecret: o.joinSecret, hostToken: o.hostToken || null };
     } catch (e) {}
     return null;
   }
@@ -532,9 +547,20 @@
   function serverLink(creds, isHost, hooks) {
     var ws = null, up = false, closed = false, welcomed = false, attempts = 0;
     var lastSeq = 0, seatId = null, pending = {}, reconnectT = null, lastRx = Date.now();
+    /* استعادة مقعد الخادم بعد تحديث/انقطاع: seatId+seatToken بذاكرة
+       التبويب فقط (sessionStorage) مربوطة بغرفة الخادم، فلا مقعد شبح
+       مكرر ولا امتلاء غرفة من تحديثات الصفحة. */
+    var seatSlot = "alaab_srv_seat_" + creds.roomId;
+    var mySeat = null;
+    try { mySeat = JSON.parse(sessionStorage.getItem(seatSlot) || "null"); } catch (e) {}
     function url() {
       var q = new URLSearchParams({ secret: creds.joinSecret, name: isHost ? "المضيف" : "لاعب" });
-      if (isHost && creds.hostToken) q.set("hostToken", creds.hostToken);
+      /* بعد نقل المضيف رمزنا ميت: لا نرسله (كان يصنع مقعد ضيف جديداً كل
+         إعادة اتصال) — نستعيد مقعدنا القديم برمز المقعد كأي لاعب. */
+      if (isHost && creds.hostToken && !creds.transferred) q.set("hostToken", creds.hostToken);
+      else if (mySeat && mySeat.seatId && mySeat.seatToken) {
+        q.set("seat", mySeat.seatId); q.set("seatToken", mySeat.seatToken);
+      }
       if (lastSeq) q.set("since", String(lastSeq));
       return SERVER_BASE.replace(/^http/, "ws") + "/rooms/" + creds.roomId + "/ws?" + q;
     }
@@ -564,6 +590,10 @@
         var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.type === "welcome") {
           up = true; welcomed = true; attempts = 0; seatId = m.seatId;
+          if (m.seatToken) {
+            mySeat = { seatId: m.seatId, seatToken: m.seatToken };
+            try { sessionStorage.setItem(seatSlot, JSON.stringify(mySeat)); } catch (e) {}
+          }
           if (typeof m.seq === "number" && m.seq > lastSeq) lastSeq = m.seq;
           (m.events || []).forEach(function (e) {
             if (e && e.seq > lastSeq) lastSeq = e.seq;
@@ -579,11 +609,32 @@
         } else if (m.type === "ack") {
           var p = pending[m.actionId];
           if (p) { clearTimeout(p.timer); delete pending[m.actionId]; }
+          /* تأكيد عملية مضيف (طرد/نقل): ack بلا مغلف معلّق */
+          if (m.transferred) { isHost = false; creds.transferred = true; }
+          if ((m.kicked || m.transferred) && hooks.onHostOp)
+            hooks.onHostOp({ type: m.kicked ? "host:kick" : "host:transfer",
+              ok: true, seat: m.kicked || m.transferred });
         } else if (m.type === "error" && m.actionId) {
           failPending(m.actionId); // معدل/حجم/صلاحية: الوسيط يحمل هذا المغلف
-        } else if (m.type === "room_expired") {
+        } else if (m.type === "error") {
+          /* خطأ عملية مضيف (host_only/مقعد وهمي): لا actionId له */
+          if (hooks.onHostOp) hooks.onHostOp({ type: "host:op", ok: false,
+            error: String(m.error || "error") });
+        } else if (m.type === "room_expired" || m.type === "room_closed" || m.type === "kicked") {
+          // نهائي: لا إعادة اتصال لغرفة أُغلقت/طُردنا منها/انتهت
           closed = true; up = false;
-          if (hooks.onGiveUp) hooks.onGiveUp("expired");
+          try { sessionStorage.removeItem(seatSlot); } catch (e) {}
+          if (m.type === "room_closed" && hooks.onHostOp)
+            hooks.onHostOp({ type: "host:close", ok: true });
+          if (hooks.onGiveUp) hooks.onGiveUp(m.type === "kicked" ? "kicked"
+            : m.type === "room_closed" ? "closed" : "expired");
+        } else if (m.type === "secret_rotated" && m.joinSecret) {
+          creds.joinSecret = m.joinSecret;
+          if (hooks.onSecretRotated) hooks.onSecretRotated(creds);
+          if (hooks.onHostOp) hooks.onHostOp({ type: "host:rotate-secret", ok: true });
+        } else if (m.type === "host_token" && m.hostToken) {
+          creds.hostToken = m.hostToken; isHost = true;
+          if (hooks.onHostToken) hooks.onHostToken(creds);
         }
       };
       s.onclose = function () {
@@ -620,6 +671,17 @@
           timer: setTimeout(function () { failPending(env.mid); }, 2500) };
         return true;
       },
+      /* عمليات مضيف على خادم الغرف (إغلاق/طرد مقعد/إبطال دعوة/نقل
+         مضيف): تُرسل فقط إن كنا مضيف الخادم والمقعد معروفًا. */
+      hostOp: function (type, seat) {
+        if (closed || !up || !ws || ws.readyState !== 1 || !isHost) return false;
+        if (["host:close", "host:kick", "host:rotate-secret", "host:transfer"]
+            .indexOf(type) < 0) return false;
+        if ((type === "host:kick" || type === "host:transfer") && !seat) return false;
+        try { ws.send(JSON.stringify({ type: type, seatId: seat || null })); return true; }
+        catch (e) { return false; }
+      },
+      isHost: function () { return isHost; },
       kick: function () {
         if (closed) return;
         attempts = 0;
@@ -1125,6 +1187,7 @@
     var tag = null, mq_ = [], outbox = [], allowJoin = joinLimiter(), allowDetect = joinLimiter(), freshDetect = deduper(), detectSeen = {};
     var joinSeen = {}, sendQueue = [], pendingSeals = [], tornDown = false, destroyWanted = false;
     var srv = null, srvSeatByPid = {}, srvSeatUp = {}, srvRetryT = null, srvTriedReuse = false, srvContested = {};
+    var srvClosedIntent = false, srvTransferred = false, srvCreds = null;
     var srvId = chanOf(h) ? (h.server === true ? "c|" + TOPIC + code + "|" + chanOf(h) : null)
       : (validKey(h && h.key) ? h.key : null);
     function remoteUp(pid) {
@@ -1158,6 +1221,8 @@
         if (closed || srv) return;
         if (!creds) { clearTimeout(srvRetryT); srvRetryT = setTimeout(startServer, 20000); return; }
         var reused = !!creds.reused;
+        srvCreds = creds;
+        if (creds.transferred) srvTransferred = true;
         srv = serverLink(creds, true, {
           onEvent: function (ev) {
             if (ev && ev.payload && ev.payload.pid) deliver(ev.payload.pid, ev.payload.mid, ev.payload, "srv", null, ev.seatId);
@@ -1167,8 +1232,34 @@
           },
           onUp: function () { status(); flushSendQueue(); },
           onDown: function () { status(); },
-          onGiveUp: function () {
+          /* تدوير سر الدعوة: السر الجديد يُحفظ فوراً (QR التالي يحمله،
+             والتحديث لا يرجع لسر ميت) وتُعاد رسم الدعوة عند اللعبة. */
+          onSecretRotated: function (c) {
+            if (srvId) srvSave(srvId, c);
+            try { document.dispatchEvent(new CustomEvent("alaab:server-room")); } catch (e) {}
+          },
+          onHostOp: function (r) {
+            if (r.ok && r.type === "host:transfer") {
+              srvTransferred = true;
+              if (srvCreds) { srvCreds.transferred = true; if (srvId) srvSave(srvId, srvCreds); }
+            }
+            if (r.ok && r.type === "host:kick" && r.seat) {
+              Object.keys(srvSeatByPid).forEach(function (p) {
+                if (srvSeatByPid[p] === r.seat) delete srvSeatByPid[p]; });
+              delete srvSeatUp[r.seat];
+            }
+            try { document.dispatchEvent(new CustomEvent("alaab:host-op", { detail: r })); } catch (e) {}
+            if (h.onHostOp) { try { h.onHostOp(r); } catch (e) {} }
+          },
+          onGiveUp: function (reason) {
             srv = null;
+            /* إغلاق مقصود (host:close): لا إحياء لغرفة أغلقها المضيف —
+               الاعتماد يُنسى والدعوة التالية بلا r/j حتى غرفة جديدة. */
+            if (srvClosedIntent || reason === "closed") {
+              srvClosedIntent = false; srvCreds = null;
+              if (srvId) srvForget(srvId);
+              status(); return;
+            }
             if (reused && !srvTriedReuse) { srvTriedReuse = true; srvForget(srvId); startServer(); }
             else { clearTimeout(srvRetryT); srvRetryT = setTimeout(startServer, 30000); }
             status();
@@ -1450,6 +1541,29 @@
          لا true للأبد بعد أول رسالة. */
       online: function (pid) { var c = conns[pid]; return !closed && !!c && Date.now() - (c.at || 0) < 25000; },
       serverUp: function () { return !!(srv && srv.up()); },
+      /* مقعد خادم هذا اللاعب إن وصل عبر الخادم وعُرف ربطه بعد مصادقة
+         مغلفه؛ لاعب الوسيط وحده بلا مقعد معروف فطرده/نقله خادمياً متعذر
+         (طرد اللعبة وتدوير مفتاحها يبقيان الحماية الفعلية). */
+      serverSeat: function (pid) { return srvSeatByPid[pid] || null; },
+      hostOpReady: function () {
+        return !closed && !srvTransferred && !srvClosedIntent && !!(srv && srv.up());
+      },
+      /* عملية مضيف غرفة الخادم: true = أُرسلت (التأكيد/الخطأ يصلان حدث
+         alaab:host-op وh.onHostOp)، false = تعذّر الإرسال أصلاً (لا خادم/
+         نقلنا الصلاحية/مقعد اللاعب غير معروف) فعلى اللعبة إخبار المضيف
+         بصدق ولا ادعاء تنفيذ. pid للطرد/النقل، وبلا pid للإغلاق/الإبطال. */
+      hostOp: function (type, pid) {
+        if (closed || srvTransferred || !srv || !srv.up()) return false;
+        var seat = null;
+        if (type === "host:kick" || type === "host:transfer") {
+          seat = srvSeatByPid[pid] || null;
+          if (!seat || seat === "host") return false;
+        }
+        if (type === "host:close") srvClosedIntent = true;
+        var sent = srv.hostOp(type, seat);
+        if (!sent && type === "host:close") srvClosedIntent = false;
+        return sent;
+      },
       close: function () { closeAll(false); },
       destroy: function () { closeAll(true); }
     };
@@ -1513,13 +1627,22 @@
       if (!creds || srvDead[creds.roomId]) return;
       srvStash(srvId, creds); // إعادة رسم QR من هذا الجوال تحمل r/j
       var roomId = creds.roomId;
-      srv = serverLink(creds, false, {
+      /* hostToken محفوظ بذاكرة التبويب = نُقلت لنا صلاحية مضيف الخادم
+         قبل تحديث: ندخل بها لمقعدنا نفسه بدور المضيف. */
+      srv = serverLink(creds, !!creds.hostToken, {
         onEvent: function (ev) {
           if (ev && ev.seatId === "host" && ev.payload) got(ev.payload.mid, ev.payload);
         },
         onUp: function () { status(); ecProbe(); flushSendQueue(); if (!closed) h.onOpen && h.onOpen(); },
         onDown: function () { status(); },
-        onGiveUp: function () { srv = null; srvDead[roomId] = 1; status(); } // اعتماد ميت: الوسيط يحمل، ولا إعادة محاولته من state قديمة
+        onHostToken: function (c) {
+          srvStash(srvId, c);
+          try { document.dispatchEvent(new CustomEvent("alaab:host-op",
+            { detail: { type: "host:transfer", ok: true, mine: true } })); } catch (e) {}
+          if (h.onHostToken) { try { h.onHostToken(); } catch (e) {} }
+        },
+        onGiveUp: function (reason) { srv = null; srvDead[roomId] = 1; status();
+          if (h.onServerGone) { try { h.onServerGone(reason); } catch (e) {} } } // اعتماد ميت/طرد/إغلاق: الوسيط يحمل، ولا إعادة محاولته من state قديمة
       });
     }
     /* اعتماد وصل داخل قناة مشفّرة (state مافيا/شفرة): بدّل لغرفة الخادم
@@ -1718,6 +1841,13 @@
       clearSeat: function () { ep.clearSeat(pid); },
       lastHostMsg: function () { return lastHostMsg; },
       serverUp: function () { return !!(srv && srv.up()); },
+      /* نُقلت لنا صلاحية مضيف خادم الغرف: إغلاق/إبطال دعوة من هذا
+         الجهاز (طرد/نقل لاعب يحتاج خريطة مقاعد عند شاشة المضيف). */
+      serverHost: function () { return !!(srv && srv.isHost()); },
+      hostOp: function (type) {
+        if (type !== "host:close" && type !== "host:rotate-secret") return false;
+        return !!(srv && srv.hostOp(type, null));
+      },
       setServer: setServer,
       kick: function () { if (closed) return; if (srv) srv.kick(); var c = conn; if (!usePeer) return; conn = null; try { c && c.close(); } catch (e) {} retry(100); }, // المضيف انطفى فجأة: القناة المباشرة/مقعد الخادم قد يبقيان «مفتوحين» وهما ميتان، نتصل من جديد
       close: function () { closeAll(false); },
@@ -1766,7 +1896,7 @@
     if (id && srv) srvStash(id, { roomId: srv.roomId || srv.r, joinSecret: srv.joinSecret || srv.j });
   }
   return {
-    host: host, join: join, clearStoredSeats: clearStoredSeats,
+    host: host, join: join, clearStoredSeats: clearStoredSeats, forgetServerRoom: srvForget,
     prepareChanServer: prepareChanServer, chanServerCreds: chanServerCreds,
     chanServerPart: chanServerPart, stashChanServer: stashChanServer,
     newKey: newKey, keyFromHash: keyFromHash, fpFromHash: fpFromHash,

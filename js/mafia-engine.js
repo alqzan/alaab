@@ -214,7 +214,7 @@
     var d = shuffle(deck(S, S.players.length));
     S.set.extras = extras(S, S.players.length);
     S.players.forEach(function (p, i) { p.role = d[i]; p.alive = true; p.shown = false; p.knew = false; p.res = []; p.sus = 0; p.susN = 0; p.gp = 0; p.gpN = 0; p.gd = 0; p.gdN = 0; p.against = 0; p.shots = d[i] === "sniper" ? 1 : 0; p.openMayor = false; p.cause = ""; p.miss = 0; p.seen = p.on; });
-    S.night = 0; S.lastProtect = null; S.win = null; S.nights = []; S.ballots = []; S.dawn = null; S.lastVote = null; S.picks = {}; S.votes = {}; S.ghostDay = {}; S.ghostDayScored = null; S.cands = null; S.card = null; S.usedCards = []; S.usedDawn = []; S.game++;
+    S.night = 0; S.lastProtect = null; S.win = null; S.nights = []; S.ballots = []; S.dawn = null; S.lastVote = null; S.picks = {}; S.votes = {}; S.ghostDay = {}; S.ghostDayScored = null; S.cands = null; S.card = null; S.speaker = null; S.game++; // usedCards/usedDawn تبقى عبر الإعادة بنفس الليلة: بطاقة/سطر فجر ما يتكرران لين ينفد المناسب
     go(S, "ROLE_REVEAL", T.reveal, now);
   }
   function quiet(S) { return S.set.quiet && S.night === 1; }
@@ -327,16 +327,20 @@
     };
     alive(S).forEach(function (p) { var v = S.votes[p.id]; if (!v) return; votes[p.id] = v; if (v === "none") none += weight(p); else { tally[v] = (tally[v] || 0) + weight(p); by(S, v).against += weight(p); } });
     Object.keys(tally).forEach(function (k) { if (tally[k] > top) { top = tally[k]; lead = [k]; } else if (tally[k] === top) lead.push(k); });
-    var rec = { n: S.night, runoff: runoff, votes: votes, tally: tally, none: none, out: null, tie: false };
+    /* (2.10 عدالة) عتبة مشاركة معلنة: ما يطلع أحد إلا إذا صوّت نصف الأحياء على
+       الأقل (و«ما أصوّت على أحد» مشاركة تنحسب) وكان الأعلى أكثر من «ما أصوّت».
+       قبلها صوت واحد يخرج لاعبًا إذا امتنع/انقطع الباقون عن التصويت أصلًا. */
+    var part = Object.keys(votes).length, need = Math.ceil(alive(S).length / 2), quorum = part >= need;
+    var rec = { n: S.night, runoff: runoff, votes: votes, tally: tally, none: none, out: null, tie: false, part: part, need: need, quorum: quorum, alive: alive(S).length };
     S.votes = {}; S.ballots.push(rec); S.lastVote = rec;
-    if (top && top > none && lead.length === 1) {
+    if (quorum && top && top > none && lead.length === 1) {
       var p = by(S, lead[0]), aliveN = alive(S).length; rec.out = p.id; rec.alive = aliveN; out(p, "vote", false);
       /* المهبول ما يفوز بمجرد الأعلى أصواتاً (كان يفوز ٢٨–٣٠٪ بالمحاكاة): لازم أغلبية الأحياء */
       scoreGhosts(p.id);
       S.win = p.role === "jester" ? (top * 2 > aliveN ? { team: "jester", id: p.id } : winner(S)) : winner(S);
       S.cands = null; go(S, "VOTE_RESULT", T.word, now, "word"); return;
     }
-    rec.tie = !!(top && top > none && lead.length > 1);
+    rec.tie = !!(quorum && top && top > none && lead.length > 1); // بلا عتبة مشاركة ما فيه إعادة أصلًا: النتيجة «ما طلع أحد»
     if (rec.tie && !runoff) { S.cands = S.players.filter(function (x) { return lead.indexOf(x.id) >= 0; }).map(function (x) { return x.id; }); go(S, "RUNOFF", T.runoff, now); return; }
     scoreGhosts(null);
     S.cands = null; go(S, "VOTE_RESULT", T.none, now, "none");
@@ -346,7 +350,11 @@
     switch (S.phase) {
       case "ROLE_REVEAL": startNight(S, now); break;
       case "NIGHT": endNight(S, now); break;
-      case "DAWN": if (S.win) over(S, now); else { talkCard(S); S.ghostDay = {}; go(S, "DISCUSSION", S.set.talk, now); } break;
+      case "DAWN": if (S.win) over(S, now); else { talkCard(S); S.ghostDay = {};
+        /* متحدث أول متناوب بترتيب الجلوس بين الأحياء: النقاش ما يفتتحه نفس الصوت العالي كل يوم، ولا معلومة دور فيه */
+        var idx = S.players.map(function (x) { return x.id; }).indexOf(S.speaker), sp = null;
+        for (var k = 1; k <= S.players.length; k++) { var cand = S.players[(idx + k) % S.players.length]; if (cand.alive) { sp = cand.id; break; } }
+        S.speaker = sp; go(S, "DISCUSSION", S.set.talk, now); } break;
       case "DISCUSSION": S.votes = {}; go(S, "VOTING", S.set.vote, now); break;
       case "VOTING": case "RUNOFF": endVote(S, now); break;
       case "VOTE_RESULT":
@@ -529,7 +537,8 @@
     if (S.ends && S.phase !== "LOBBY" && !done && alive(S).length && !alive(S).some(function (p) { return p.on; })) v.waiting = 1;
     if (S.phase === "DAWN" && S.dawn) { v.out = S.dawn.out; v.dawnLine = DAWN_LINES[S.dawn.kind][S.dawn.line]; }
     if (S.phase === "DISCUSSION" && S.card != null && TALK_CARDS[S.card]) v.card = { c: TALK_CARDS[S.card][0], t: TALK_CARDS[S.card][1] };
-    if (S.phase === "VOTING" || S.phase === "RUNOFF") { v.voted = alive(S).filter(function (p) { return S.votes[p.id]; }).length; v.voters = alive(S).length; }
+    if (S.phase === "DISCUSSION" && S.speaker) v.speaker = S.speaker;
+    if (S.phase === "VOTING" || S.phase === "RUNOFF") { v.voted = alive(S).filter(function (p) { return S.votes[p.id]; }).length; v.voters = alive(S).length; v.need = Math.ceil(v.voters / 2); } // عتبة المشاركة المعلنة
     if (S.phase === "RUNOFF") v.cands = S.cands;
     if (S.phase === "RUNOFF" || S.phase === "VOTE_RESULT") v.ballot = S.lastVote;
     if (done) { v.win = S.win; v.nights = S.nights; v.ballots = S.ballots; v.titles = titles(S); v.ghosts = S.players.filter(function (p) { return p.gpN || p.gdN; }).map(function (p) { return { id: p.id, n: p.gp, of: p.gpN, dn: p.gd || 0, dof: p.gdN || 0 }; }); }

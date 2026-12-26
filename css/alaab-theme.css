@@ -9,6 +9,16 @@
   --al-coral:#ff6b4a; --al-coral-d:#c22e1c; --al-orange-d:#c2410c;
   --al-gold:#f2b33d; --al-gold-d:#92400e; --al-cream:#fff6e9; --al-ink:#17323a;
   --al-muted:#4c6268; --al-rose-d:#b83a5c; --al-blue-d:#1d4ed8;
+  /* هوية سعودية معاصرة (v210): نخلي/رملي/طيني فوق ليل المجلس،
+     سدو هندسي كزخرفة حدود لا كخلفية صاخبة. تباينات DESIGN.md. */
+  --al-palm:#006c35; --al-palm-d:#004d26; --al-sand:#e8cf9f; --al-clay-d:#9a3f1c;
+  --al-soft:#dceeed; --al-soft2:#c8e2e0; --al-mint:#a7e8d8;
+  /* مقياس موحّد: مسافة/حواف/ظل/لمس — كل واجهة مشتركة تستعمله */
+  --al-sp-1:6px; --al-sp-2:10px; --al-sp-3:14px; --al-sp-4:20px; --al-sp-5:28px;
+  --al-r-card:20px; --al-r-btn:16px; --al-r-pill:999px;
+  --al-shadow:0 14px 34px rgba(0,0,0,.35); --al-shadow-lg:0 22px 50px rgba(0,0,0,.45);
+  --al-touch:48px; --al-touch-tv:68px;
+  --al-sadu:repeating-linear-gradient(45deg,var(--al-palm-d) 0 10px,var(--al-gold) 10px 12px,var(--al-cream) 12px 14px,var(--al-clay-d) 14px 16px);
 }
 
 /* خريطة متغيرات الألعاب القديمة إلى هوية «ألعاب» بدل البنفسجي/السدو الافتراضي.
@@ -363,11 +373,12 @@ html body button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 /* ===== صوت/انتقالات/ريموت/TV — طبقة مشتركة لكل الصفحات (هذا الملف وحده
    يُحمَّل في الصفحات الـ٢٨ كلها، وjs/majlis-nav.js + js/alaab-remote.js
    يفعّلان data-tv من ?tv=1 أو alaab_tv المحفوظة في ٢٧ منها) ===== */
-/* انتقال بين الصفحات (رئيسية ↔ لعبة، وداخل إطار اللعبة): View Transitions
-   أصلية بلا مكتبة؛ المتصفحات بلا دعم (Firefox/WebKit قديم) تتجاهلها وتبقى
-   حركة دخول body تحت هي الانتقال. قصيرة (≤٢٢٠ms) فلا تؤخر إدخالًا ولا
-   تبتلع نقرة، وtransform/opacity فقط. */
-@view-transition{navigation:auto}
+/* انتقال بين الصفحات: View Transitions معطّلة عالميًا (2.10 بند ١٠):
+   navigation:auto كانت ترمي «Transition was aborted because of invalid
+   state» عند مقاطعة التنقل (خروج سريع/تنقّل ذاتي بـ?room/?mode) في
+   14/29 لعبة، وcn/maf عطّلتاها محليًا لنفس السبب. حركة دخول body تحت
+   هي الانتقال البديل: قصيرة، opacity فقط، بلا وعد مرفوض. */
+@view-transition{navigation:none}
 ::view-transition-old(root){animation:al-vt-out .16s ease both}
 ::view-transition-new(root){animation:al-vt-in .22s var(--al-ease,cubic-bezier(.22,1,.36,1)) both}
 @keyframes al-vt-out{to{opacity:0}}
@@ -508,4 +519,168 @@ html[data-tv="1"] body :is(.cn-trophy,.win .trophy,.ng-hero-ic){font-size:clamp(
    أغلب تلفزيونات 4K تعلن 1920 CSS أصلًا فلا يمسها. */
 @media (min-width:2560px){
   html[data-tv="1"]{zoom:1.6}
+}
+
+/* ===== 2.10 (بند ١٠): أزرار ثابتة فوق CTA — حجز رصيف أسفل-يسار =====
+   الرصيف الثابت: صوت 🔊/⚙️ (44+8+44 عند inset-inline-end:12، أي حتى
+   x=108) وفوقه «🛡️ إدارة الغرفة» للمضيف (حتى x=138، bottom:76).
+   CTA الردهات/النماذج لا يدخل هذا الرصيف: حشوة inline-end (يسار RTL)
+   بدل ما يغطيه الرصيف. شريط بدء ng الثابت محجوز أصلًا بـpadding-left:104
+   في صفحاته، وهنا نضمن أن آخر خيارات الإعداد تتمرّر فوقه كاملة. */
+html body .lfoot{padding-inline-end:148px}
+@media (max-width:640px){
+  html body .lfoot{padding-inline-end:124px}
+  html body .lfoot .btn.mj-cta{white-space:normal;line-height:1.25}
+  /* مافيا دخول: زر «دخول» أسفل النموذج كان تحت 🔊 عند 320×568،
+     وأزرار الدخول 33px دون هدف اللمس */
+  html body.g-maf .mf-cf{padding-inline-end:120px}
+  html body.g-maf :is(.btn.sm,.btn.mj-sec,.btn.mj-howbtn){min-height:44px}
+}
+/* بطاقة إعداد فيها شريط بدء ثابت: حشوة سفلية على قدر الشريط+الرصيف
+   حتى آخر شريحة/اسم يتمرّر ظاهرًا كاملًا فوقهما */
+html body.g-ng .ng-card:has(> .ng-row[class*="-cta"]){padding-bottom:132px}
+html body.g-ng .ng-wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* إعداد ng على شاشة قصيرة: مضغوط حتى لا تقع آخر الأسماء/الخيارات تحت
+   الرصيف الثابت عند الدخول (hn ✕×⚙️ وaq/wv شرائح×CTA عند 320–390) */
+@media (max-height:860px){
+  html body.g-ng .ng-wrap{padding-top:64px;gap:8px}
+  html body.g-ng .ng-screen{gap:8px}
+  html body.g-ng .ng-hero-ic{font-size:40px}
+  html body.g-ng .ng-title{font-size:clamp(30px,6vh,46px)}
+  html body.g-ng .ng-sub{font-size:15px;line-height:1.45}
+  html body.g-ng .ng-card{gap:8px;padding:14px}
+  html body.g-ng .ng-input{min-height:46px}
+  html body.g-ng .ng-avatar{width:40px;height:40px;font-size:19px}
+  html body.g-ng .ng-names{gap:7px}
+}
+@media (max-height:640px){
+  html body.g-ng .ng-hero-ic{font-size:30px}
+  html body.g-ng .ng-title{font-size:28px}
+  html body.g-ng .ng-sub{display:none}
+  html body.g-ng .ng-card{padding:10px;gap:6px}
+  html body.g-ng .ng-input{min-height:44px}
+  html body.g-ng .ng-avatar{width:36px;height:36px}
+}
+/* أسماء بعمودين من 700px: نصف ارتفاع قائمة الأسماء فلا تنزل الخيارات
+   تحت شريط البدء الثابت عند التابلت (aq 1024×768) */
+@media (min-width:700px){
+  html body.g-ng .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(680px,100%)}
+}
+/* Couples: آخر بطاقات الأنماط تتمرّر فوق رصيف الصوت */
+html body .cp-wrap{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+/* الرئيسية قصيرة الارتفاع: صف التصنيفات لا يدخل رصيف الصوت */
+@media (max-height:520px){
+  html body .cat-row{padding-inline-end:124px}
+}
+
+/* 2.10 جولة ٢: CTA داخل التدفق (ألعاب dv: gs/ct/mm/dr) لا يدخل الرصيف */
+html body.g-ng .ng-row:has(> [data-a="start"]){padding-inline-end:124px}
+@media (max-width:900px){
+  /* شريط البدء الثابت: حجز الرصيف كاملًا (104 كانت تترك زر «كيف» عند x=85) */
+  html body.g-ng .ng-row[class*="-cta"]{padding-inline-end:116px}
+}
+/* Couples: شبكة الأنماط (هي CTA الدخول) تحجز الرصيف على الجوال */
+@media (max-width:900px){
+  html body .cp-modes{padding-inline-end:124px}
+}
+/* مافيا دخول قصير: أبواب مضغوطة حتى لا يصغّر fit-zoom الأزرار دون 40px،
+   والأبواب تحجز رصيف الصوت بالعرض القصير */
+@media (max-height:700px){
+  html body.g-maf .mf-home{gap:6px;padding:8px 12px}
+  html body.g-maf .mf-lamps{display:none}
+  html body.g-maf .mf-door{padding:8px 12px}
+  html body.g-maf .mf-door i{font-size:26px}
+  html body.g-maf .mf-cf{gap:6px}
+}
+@media (max-height:520px){
+  html body.g-maf .mf-doors{padding-inline-end:124px}
+  html body.g-maf .mf-home{padding-inline-end:12px}
+}
+/* ردهتا لمّة/وش الصح على جوال صغير: QR أصغر حتى لا يفيض join فوق lfoot
+   (غرفة جديدة×ابدأ عند 320×568) */
+@media (max-width:640px){
+  html body.g-jw .jw-lobby .qr, html body.g-wsh .lobby .qr{width:min(30vw,110px)}
+  html body.g-jw .jw-join, html body.g-wsh .join{gap:4px}
+  html body.g-jw .jw-lobby{gap:8px}
+}
+@media (max-width:640px){
+  /* ردهة wsh عند 320 كانت 399px (min-content) فخرج CTA عن الرصيف المحجوز */
+  html body.g-wsh .lobby{max-width:100%}
+  html body.g-wsh .lobby > *, html body.g-jw .jw-lobby > *{min-width:0;max-width:100%}
+  html body.g-wsh .join > *, html body.g-jw .jw-join > *{max-width:100%}
+  html body.g-jw .jw-join :is(.sub,.howjoin,.url){display:none}
+  html body.g-jw .jw-lobby .qr{width:min(26vw,84px)}
+}
+/* 2.10 جولة ٣ */
+html body .lfoot .row{width:100%}
+html body .lfoot .row > *{min-width:0}
+@media (max-width:640px){
+  html body.g-jw .jw-join .net{font-size:12px;line-height:1.5;max-height:4.5em;overflow:hidden}
+  html body .cp-len{padding-inline-end:124px}
+  html body .mk-home-grid{padding-inline-end:124px}
+}
+html body.g-jw .jw-tvadd .row{padding-inline-end:148px}
+@media (max-width:400px){
+  /* شريط السوق عند 320: الزرّان أعرض من المساحة بعد حجز الرصيف فيفيضان
+     فوق الصوت — يتكدّسان بجهة اليمين */
+  html body.g-bm .bm-cta{flex-direction:column;align-items:flex-end;gap:6px;border-radius:24px}
+}
+
+/* ===== 2.10 (10d): صفر تداخل حرفي — منفذ تمرير ng فوق الشريط الثابت =====
+   خيارات الإعداد القابلة للتمرير كانت تمرّ خلف شريط CTA الثابت/رصيف
+   الصوت عند موضع الدخول (10c: عشر ألعاب ng). الحشوة السفلية وحدها لا
+   تمنع ذلك: المحتوى عند scroll=0 يقع أصلًا في الشريط السفلي. الحل
+   الهيكلي: .ng-wrap منفذ تمرير داخلي تنتهي حافته السفلية فوق أعلى
+   عنصر ثابت أسفل الشاشة، فلا يمرّ أي خيار خلف CTA/صوت في أي موضع
+   تمرير، وتبقى CTA والصوت ظاهرين دائمًا. مقاسات الشريط مقاسة فعليًا
+   (10d): صوت من الأسفل 56، CTA جوال 68، سوق مكدّس ≤400 ‏118،
+   عقلية 68 جوالًا و96–106 شاشات أكبر؛ الحجز = الأعلى + 8 فراغ.
+   majlis.js يستثني .ng-wrap من fit-zoom (تمرير حر، لا تصغير). */
+html body.g-ng .ng-wrap{
+  height:calc(100dvh - 64px - env(safe-area-inset-bottom,0px));
+  min-height:0;box-sizing:border-box;overflow-y:auto;
+  overscroll-behavior:contain;scroll-padding-top:84px;
+  padding-bottom:28px}
+@media (max-width:760px){
+  /* شريط CTA ثابت بالجوال (wv/hn/dc/bm/nh/aq): أعلى الشريط 68 من الأسفل */
+  html body.g-ng:has(.ng-row[class*="-cta"]) .ng-wrap{
+    height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:400px){
+  /* السوق مكدّس عموديًا: أعلى الشريط 118 من الأسفل */
+  html body.g-ng.g-bm:has(.bm-cta) .ng-wrap{
+    height:calc(100dvh - 126px - env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:761px){
+  /* عقلية: CTA ثابت بكل المقاسات، وأعلى شريطه 96–106 بالشاشات الكبيرة */
+  html body.g-ng[data-game="aq"]:has(.aq-cta) .ng-wrap{
+    height:calc(100dvh - 114px - env(safe-area-inset-bottom,0px))}
+}
+html[data-tv="1"] body.g-ng .ng-wrap{
+  height:calc(100dvh - 80px - env(safe-area-inset-bottom,0px))}
+html[data-tv="1"] body.g-ng[data-game="aq"]:has(.aq-cta) .ng-wrap{
+  height:calc(100dvh - 130px - env(safe-area-inset-bottom,0px))}
+/* التوسيط العمودي الآمن حيث كان موجودًا (wv/hn/aq/dc): لا يُقصّ أعلى
+   المحتوى الفائض داخل منفذ التمرير (dc عند 568×320 كان يقصّ أول اسمين) */
+html body.g-ng[data-game="wv"] .ng-wrap,
+html body.g-ng[data-game="hn"] .ng-wrap,
+html body.g-ng[data-game="dc"] .ng-wrap,
+html body.g-ng[data-game="aq"] .ng-wrap{align-content:safe center}
+/* حشوات «التمرير فوق الشريط» القديمة (96–170) لم تعد لازمة داخل
+   المنفذ المحجوز؛ تبقى حشوة بطاقة عادية حتى لا فراغ كريمي طويل */
+html body.g-ng .ng-card:has(> .ng-row[class*="-cta"]){padding-bottom:20px}
+
+/* ===== 2.10 (10d): مافيا — أهداف لمس ≥40 حرفيًا عند 320×568 =====
+   كانت 39.59: أزرار 44px صغّرها fit-zoom الشاشة كلها (zoom ‏0.9)
+   لأن الرئيسية أطول/أعرض من 320×568. البابان جنبًا لجنب بالجوال
+   (بدل عمودين مكدّسين) يختصران الارتفاع فلا حاجة للتصغير، والأزرار
+   الصغيرة 48px فتبقى ≥44 حتى لو بقي تصغير طفيف بمقاس آخر. */
+@media (max-width:640px){
+  html body.g-maf .mf-doors{flex-flow:row nowrap;width:100%}
+  html body.g-maf .mf-door{flex:1 1 0;min-width:0;width:auto;padding:8px}
+  html body.g-maf .mf-door i{font-size:24px}
+  html body.g-maf .mf-door b{font-size:19px;line-height:1.3}
+  html body.g-maf .mf-door small{font-size:12.5px;line-height:1.5}
+  /* .mf-home لرفع الخصوصية فوق قاعدة اللمس العامة body[class]:not([data-hub]) */
+  html:root body.g-maf[class] .mf-home :is(.btn.sm,.btn.mj-sec,.btn.mj-howbtn){min-height:48px}
 }

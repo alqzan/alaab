@@ -142,6 +142,7 @@ a.btn { text-decoration: none; }
 
 .scoreboard { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
 .team-card {
+  container-type: inline-size; /* (2.10) البطاقة تقيس عرضها بنفسها: انظر @container أسفل */
   position: relative; border-radius: 14px; padding: .35em .7em .45em;
   background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--team);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name name" "score btns"; align-items: center; gap: 2px 8px;
@@ -150,9 +151,11 @@ a.btn { text-decoration: none; }
 .team-card .name { grid-area: name; font-weight: 700; font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team-card .score { grid-area: score; font-family: var(--font-display); font-size: clamp(22px, min(2.6vw, 4.4vh), 52px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold-bright); }
 .team-card .btns { grid-area: btns; display: flex; gap: 6px; }
+/* (2.10) «✗ غلط» نص لا أيقونة: كبسولة بعرض النص — المربع القديم (aspect-ratio:1)
+   كان يفيض بالنص خارجه على TV/اللوحي ويُقصّ عند حافة البطاقة (03b-buttons-visual) */
 .mark {
-  width: clamp(36px, min(3.4vw, 5.6vh), 54px); aspect-ratio: 1; border-radius: 12px; font-size: 1.1em; font-weight:900;
-  display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface-2); padding: 0;
+  width: auto; min-width: 44px; height: clamp(44px, min(3.4vw, 5.6vh), 54px); border-radius: 12px; font-size: .95em; font-weight:900;
+  display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface-2); padding: 0 .65em; white-space: nowrap;
 }
 .mark.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 60%, transparent); }
 .mark.no { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
@@ -314,16 +317,28 @@ textarea.json { width: 100%; min-height: 200px; font-family: ui-monospace, Conso
   .top-actions .lbl { display: none; }
 }
 @media (max-width: 600px) {
-  .hostbar .btn.big { flex: 1 1 0; padding-inline: .6em; font-size: 1em; min-width: 0; white-space: normal; line-height: 1.2; }
+  /* (2.10) زر المقدم «👁 اضغط مطولاً» ثالث أزرار الشريط: تساوي الارتفاع بدل كبسولة طويلة وحيدة */
+  .hostbar { align-items: stretch; }
+  .hostbar .btn.big { flex: 1 1 0; padding-inline: .45em; font-size: .95em; min-width: 0; white-space: normal; line-height: 1.2; }
 }
 @media (max-height: 700px) {
   .team-card .score { font-size: 20px; }
-  .mark { width: 30px; }
   .btn.big { min-height: 46px; }
 }
 @media (max-width: 480px) {
-  .mark { width: 30px; border-radius: 9px; font-size: .95em; }
+  .mark { border-radius: 9px; }
   .scoreboard { gap: 5px; }
+}
+/* (2.10) ازدحام بطاقة الفريق: النقاط + «+/−» (44px لمس لكلٍّ) + «✗ غلط» لا تسع بطاقة
+   ضيقة — كانت «+/−» تخرج عن حافة البطاقة وتتراكب مع «غلط» عند 390 بأربعة فرق فأكثر.
+   عند ضيق البطاقة يختفي «+/−» السريع وحده (تعديل النقاط باقٍ من «± النقاط» بالأعلى،
+   والسدو يخفيه أصلاً على الأفقي الصغير) ويبقى «غلط» هدفًا واضحًا لا يزاحمه شيء. */
+@container (max-width: 300px) {
+  body.g-mak .team-card .adj { display: none; }
+}
+@container (max-width: 170px) {
+  .mark { padding: 0 .45em; font-size: .85em; }
+  .team-card .score { font-size: 20px; }
 }
 @media (max-height: 520px) {
   .clue .num small { display: none; }

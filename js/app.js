@@ -235,7 +235,7 @@
     var p = game.plan[game.idx];
     markUsed(p.qid);
     game.round = {
-      revealed: 1, phase: "main", locked: [], winner: null, points: 0, done: false, startedAt: Date.now(),
+      revealed: 1, phase: "main", locked: [], carry: [], winner: null, points: 0, done: false, startedAt: Date.now(),
       active: ((game.startAt || 0) + game.idx) % game.teams.length, timeLeft: null, timedOut: false, msg: "", msgType: ""
     };
     // the first clue opens by itself
@@ -301,7 +301,16 @@
     var r = game.round;
     if (!r || r.done || r.revealed >= 4) return;
     r.revealed++; freshClue = r.revealed - 1;
-    r.locked = (r.pre || []).slice(); r.phase = "main"; // السؤال الفاصل: الفرق غير المتعادلة مقفولة
+    /* (2.10 متعة) «قفل المعلومة التالية»: الغلط ما عاد مجانيًا — المخطئ يقعد
+       برا المعلومة اللي بعدها بعد، فالمجازفة المبكرة لها ثمن حقيقي بدل
+       الصياح عند كل معلومة. ولو صاحب الدور مقفول ينتقل الدور لأقرب فريق مفتوح
+       حتى ما تموت معلومة كاملة بلا مجيب. */
+    r.locked = (r.pre || []).slice();
+    (r.carry || []).forEach(function (t) { if (r.locked.indexOf(t) < 0) r.locked.push(t); });
+    r.carry = []; r.phase = "main"; // السؤال الفاصل: الفرق غير المتعادلة مقفولة
+    if (game.settings.answerMode !== "open" && r.locked.indexOf(r.active) >= 0 && r.locked.length < game.teams.length) {
+      for (var k = 1; k <= game.teams.length; k++) { var nx = (r.active + k) % game.teams.length; if (r.locked.indexOf(nx) < 0) { r.active = nx; break; } }
+    }
     var pts = pointsAt(r.revealed);
     setMsg(game.settings.answerMode === "open"
       ? "المعلومة " + r.revealed + " — الإجابة الآن بـ " + pts + " " + pointsWord(pts) + " لأي فريق"
@@ -329,12 +338,13 @@
     var r = game.round;
     SFX.wrong();
     shakeTeam = t;
+    r.carry = r.carry || []; if (r.carry.indexOf(t) < 0) r.carry.push(t); // يقعد برا المعلومة التالية بعد (2.10)
     var others = game.teams.length - 1;
     if (game.settings.answerMode === "open") {
       r.locked.push(t);
       if (r.locked.length >= game.teams.length) {
         setMsg(r.revealed < 4 ? "أخطأت جميع الفرق — اكشف المعلومة التالية." : "انتهت المحاولات — اكشف الحل.", "bad");
-      } else setMsg("إجابة خاطئة من " + game.teams[t].name + ". الفرق الأخرى يمكنها الإجابة.", "bad");
+      } else setMsg("إجابة خاطئة من " + game.teams[t].name + " — يقعد برا المعلومة التالية بعد 🔒 الفرق الأخرى يمكنها الإجابة.", "bad");
     } else if (r.phase === "main") {
       r.locked.push(t);
       if (game.settings.modes.steal && others > 0) {
@@ -433,9 +443,11 @@
         (i === bumpTeam ? " bump" : "") + (i === shakeTeam ? " shake" : "");
       var btns = "";
       if (withMarks) {
+        /* (2.10 متعة) زر «قال غلط» بس — الصح يبقى بعد كشف الحل كما تقرر في 1.10،
+           لكن الغلط صار له ثمن: سرقة للباقين وقفل عن المعلومة التالية. بدونه
+           كان الصياح المبكر مجانيًا والسرقة كودًا ميتًا لا يصله أحد. */
         var ok = canAnswer(i);
-        btns = '<span class="btns"><button class="mark ok" data-correct="' + i + '"' + (ok ? "" : " disabled") + ' title="إجابة صحيحة" aria-label="إجابة صحيحة من ' + esc(t.name) + '">✓</button>' +
-          '<button class="mark no" data-wrong="' + i + '"' + (ok ? "" : " disabled") + ' title="إجابة خاطئة" aria-label="إجابة خاطئة من ' + esc(t.name) + '">✗</button></span>';
+        btns = '<span class="btns"><button class="mark no" data-wrong="' + i + '"' + (ok ? "" : " disabled") + ' title="قال إجابة غلط: سرقة للباقين ويقعد برا المعلومة التالية" aria-label="إجابة خاطئة من ' + esc(t.name) + '">✗ غلط</button></span>';
       }
       var adj = '<span class="adj"><button data-act="adj" data-t="' + i + '" data-d="1" title="زيادة نقطة" aria-label="زيادة نقطة لـ ' + esc(t.name) + '">+</button><button data-act="adj" data-t="' + i + '" data-d="-1" title="إنقاص نقطة" aria-label="إنقاص نقطة من ' + esc(t.name) + '">−</button></span>';
       return '<div class="' + cls + '" style="--team:' + t.color + '"><span class="name" title="' + esc(t.name) + '">' + esc(t.name) + '</span><span class="scorewrap"><span class="score">' + t.score + "</span>" + adj + "</span>" + btns + "</div>";
@@ -603,6 +615,7 @@
       }
       inner = '<ol class="clues">' + clues + "</ol>";
       bar = '<button class="btn primary big" data-act="reveal"' + (r.revealed >= 4 ? " disabled" : "") + ">" + (r.revealed === 0 ? "اكشف المعلومة الأولى" : "اكشف المعلومة التالية") + "</button>" +
+        '<button class="btn big" data-peek="1" title="للمقدم بس: اضغط مطولاً عشان تحكم على إجابة">👁 للمقدم: اضغط مطولاً</button>' +
         '<button class="btn big" data-act="answer"' + (r.revealed === 0 ? " disabled" : "") + ">اكشف الحل</button>";
     }
     var timer = (!r.done && r.timeLeft != null) ? '<span id="timer" class="timer' + (r.timeLeft <= 5 ? " warn" : "") + '">' + r.timeLeft + "</span>" : "";
@@ -611,7 +624,7 @@
       if (r.msg) { statusText = r.msg; statusCls = r.msgType; }
       else if (r.revealed === 0) statusText = game.settings.answerMode === "turn" ? "دور " + game.teams[r.active].name + " — اكشف المعلومة الأولى" : "جاهزون؟ اكشف المعلومة الأولى";
     }
-    var marks = false; // (1.10) ما فيه ✓ ✗ وقت اللعب: الحكم بعد «اكشف الحل»
+    var marks = !r.done; // (2.10) ✗ الغلط وقت اللعب، والصح بعد «اكشف الحل» (1.10)
     return '<section class="screen game">' + topbarHTML(badges) +
       scoreboardHTML(game.settings.answerMode === "turn" && !r.done ? r.active : -1, r.done ? [] : r.locked, marks) +
       '<article class="qcard' + (p.type === "golden" ? " golden" : "") + (r.done && r.winner != null && freshDone ? " flash-good" : "") + '">' +
@@ -670,13 +683,14 @@
     var list = ranked(game.teams), top = list[0].t.score;
     var winners = list.filter(function (r) { return r.t.score === top; });
     var correct = game.log.filter(function (l) { return l.team != null; }).length;
+    var noWin = !(top > 0); // (2.10 عدالة) قمة صفر/سالبة: لا كأس ولا «فائز» — تخطي كل الجولات ما يتوج أحد
     return '<canvas id="confetti" aria-hidden="true"></canvas><section class="winner">' +
-      '<div class="crown" aria-hidden="true">🏆</div><div class="muted" style="font-size:1.2em">' + (winners.length > 1 ? "تعادل!" : "الفائز") + "</div>" +
-      '<div class="winner-name">' + winners.map(function (w) { return esc(w.t.name); }).join(" و ") + "</div>" +
+      '<div class="crown" aria-hidden="true">' + (noWin ? "🏁" : "🏆") + '</div><div class="muted" style="font-size:1.2em">' + (noWin ? "لا فائز — ما أحد سجّل نقاطًا" : winners.length > 1 ? "تعادل!" : "الفائز") + "</div>" +
+      (noWin ? "" : '<div class="winner-name">' + winners.map(function (w) { return esc(w.t.name); }).join(" و ") + "</div>") +
       '<div class="gold" style="font-size:1.3em;font-family:var(--font-display)">' + top + " " + pointsWord(top) + "</div>" +
       standingsHTML(game.teams) + (window.MAJLIS_HONOR ? MAJLIS_HONOR.awardsHTML(aw) : "") +
-      '<p class="muted">عدد الجولات: ' + game.plan.length + " — عُرفت الإجابة في " + correct + " منها. أحسنتم!</p>" +
-      (winners.length > 1 && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +
+      '<p class="muted">عدد الجولات: ' + game.plan.length + " — عُرفت الإجابة في " + correct + " منها." + (noWin ? "" : " أحسنتم!") + "</p>" +
+      (!noWin && winners.length > 1 && (game.tb || 0) < 3 ? '<div class="home-actions"><button class="btn primary big" data-act="tiebreak">⚡ سؤال فاصل (الأسرع يجاوب)</button></div>' : "") +
       '<div class="home-actions"><button class="btn primary big" data-act="replay">العب مرة أخرى بأسئلة جديدة</button>' +
       '<button class="btn big" data-act="setup">تعديل الإعدادات</button><button class="btn big ghost" data-act="home-clear">الصفحة الأولى</button></div>' +
       "</section>";
@@ -778,7 +792,7 @@
     else html = vHome();
     (window.MAJLIS_PAINT || function (r, h) { r.innerHTML = h; })(app, html + vModal(), view === "setup" ? "setup" : ""); // الإعدادات: تحديث جزئي (أخف على التلفزيون والتحديد يبقى)
     bumpTeam = null; shakeTeam = null; freshClue = -1; freshDone = false;
-    if (view === "game" && game && game.status === "over") startConfetti();
+    if (view === "game" && game && game.status === "over" && Math.max.apply(null, game.teams.map(function (t) { return t.score; })) > 0) startConfetti(); // لا كونفيتي عند قمة صفر
   }
 
   function toast(msg) { U.toast(msg, { ms: 2200 }); }
@@ -969,6 +983,16 @@
     }
   }
 
+  /* نظرة المقدم: الحل يظهر داخل الزر طول الضغط بس (مثل فك الحروف) */
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest && e.target.closest("[data-peek]"); if (!b || !game || !game.round || game.round.done) return;
+    var q = findQ(game.plan[game.idx].qid); if (q) b.textContent = "👁 " + q.answer;
+  });
+  ["pointerup", "pointercancel", "contextmenu"].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      document.querySelectorAll("[data-peek]").forEach(function (b) { b.textContent = "👁 للمقدم: اضغط مطولاً"; });
+    }, true);
+  });
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-act],[data-sc-step],[data-tab],[data-preset],[data-format],[data-level],[data-cat],[data-answer-mode],[data-correct],[data-wrong],[data-award],[data-edit],[data-del],[data-del-yes],[data-del-no],[data-wager-set],[data-mark]");
     if (!el) return;

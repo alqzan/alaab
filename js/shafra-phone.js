@@ -62,7 +62,11 @@
     var run = function () {
       room = RM.make(RM.resume(R), { onLocal: onMsg, onStatus: function (s) { tstat = s; net(); }, onChange: function () { if (!V) send({ t: "hello" }); else if (mode === "in" && V.k !== room.print()) send({ t: "hello" }); }, onWake: function (gap) {
         if (gap < 20000) return; room.setHold(true); RM.superseded(code, seat, R.gen, R.keys.pub).then(function (gone) { if (gone) lost(); else room.setHold(false); }); } });
-      window.SHAFRA_PHONE.room = room; send({ t: "hello" });
+      window.SHAFRA_PHONE.room = room;
+      if (window.ALAAB_HOST_OPS) ALAAB_HOST_OPS.mountRoom("shafra",
+        function () { return room; },
+        function () { if (room) room.close(true); room = null; mode = "closed"; V = null; render(); });
+      send({ t: "hello" });
     };
     if (fresh || !R.seats[R.local]) { run(); return; }
     mode = "check"; render(); RM.superseded(code, seat, R.gen, R.keys.pub).then(function (gone) { if (gone) lost(); else run(); });
@@ -141,7 +145,9 @@
   function vGame() {
     var m = V.me, mine = m.team === V.turn, kh = m.cap || duo() && !!m.team, k = kh && !cover ? ring.key() : "";
     var liveB = !V.paused && !V.disp && !V.stall && (kh && giver() ? true : guesser());
-    return '<section class="s-game' + (m.cap ? " cap" : "") + (duo() && guesser() ? " theirs" : "") + (k ? " keyed" : "") + '">' + head() + '<div class="s-bw">' + U.board(V, { key: k, marks: kh && !cover ? marks.m : [], live: liveB, size: me.size, me: m.id }) + '</div><div class="s-act">' + foot() + "</div></section>";
+    /* 2.10: مضيف الجوال له خروج ظاهر منتصف اللعب (كان داخل قائمة ⋯ فقط)؛
+       mf-nav يستضيف شريط «🎮 ألعاب/رجوع» المشترك مثل الردهة والنهاية */
+    return '<section class="s-game' + (m.cap ? " cap" : "") + (duo() && guesser() ? " theirs" : "") + (k ? " keyed" : "") + '">' + (m.host ? '<div class="mf-nav"></div>' : "") + head() + '<div class="s-bw">' + U.board(V, { key: k, marks: kh && !cover ? marks.m : [], live: liveB, size: me.size, me: m.id }) + '</div><div class="s-act">' + foot() + "</div></section>";
   }
   function vOver() {
     var w = U.winText(V), h = V.me.host;

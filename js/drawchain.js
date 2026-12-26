@@ -149,7 +149,7 @@
       NG.chipsHTML("وقت التخمين", "guessTimer", [[0, "بدون وقت"], [30, "٣٠ ث"], [60, "٦٠ ث"]], settings.guessTimer) +
       NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound) +
       '<p class="ng-err" id="err" role="alert"></p>' +
-      '<div class="ng-row"><button type="button" class="ng-btn big" data-a="start" data-remote-first data-nav-first>▶ ابدأوا</button>' +
+      '<div class="ng-row dc-cta"><button type="button" class="ng-btn big" data-a="start" data-remote-first data-nav-first>▶ ابدأوا</button>' +
       '<button type="button" class="ng-btn ghost" data-a="how">❓ كيف نلعب؟</button></div></div>' +
       '<p class="ng-hint">جهاز واحد يتنقّل للرسم · بنك ' + NG.arNum(BANK.length) + " عبارة</p></section></div>";
     if (top) scrollTopSoon();
@@ -235,6 +235,8 @@
     } else if (game.phase === "reveal") {
       var chain = game.chains[game.revealChain], starter = game.players[game.revealChain].name;
       h += '<section class="ng-screen"><p class="ng-verdict">سلسلة ' + NG.esc(starter) + " 🎬</p>" +
+        '<p class="ng-kicker">سلسلة ' + NG.arNum(game.revealChain + 1) + " من " + NG.arNum(game.chains.length) +
+        " · خطوة " + NG.arNum(game.revealStep + 1) + " من " + NG.arNum(chain.length) + "</p>" +
         '<div class="ng-row" role="group" aria-label="اختيار السلسلة">' + game.chains.map(function (_, i) {
           return '<button type="button" class="ng-chip" data-a="chain" data-v="' + i + '" aria-pressed="' + String(i === game.revealChain) + '">' +
             NG.esc(game.players[i].name) + "</button>";
@@ -282,7 +284,8 @@
       }
       h += '<section class="ng-screen"><p class="ng-verdict">' +
         (game.voteKind === "funny" ? "😂 أطرف تحوّل؟" : "🎯 أدق رسم؟") + "</p>" +
-        '<p class="ng-kicker">صوت ' + NG.esc(game.players[game.at].name) + " سرّي</p>" +
+        '<p class="ng-kicker">صوت ' + NG.esc(game.players[game.at].name) + " سرّي — مصوّت " +
+        NG.arNum(game.at + 1) + " من " + NG.arNum(game.players.length) + "</p>" +
         '<div class="ng-vote-grid' + (game.voteKind === "accurate" ? " dc-vote-imgs" : "") + '">' + opts.filter(function (o) { return !o.mine; }).map(function (o) {
           return '<button type="button" class="ng-vote" data-a="vote" data-v="' + o.v + '">' +
             (o.img ? '<img src="' + NG.esc(o.img) + '" alt="">' : "") + NG.esc(o.label) + "</button>";

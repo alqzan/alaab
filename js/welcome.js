@@ -149,12 +149,10 @@
 
     if (mode === "session") {
       /* تعبئة منظّم الجلسة بنقر أزراره نفسها حتى تتحدث حالته الداخلية، ثم اقتراح فوري */
-      var peopleBtn = document.querySelector(
-        '#sessionbox fieldset[data-opt="people"] button[data-v="' + state.people + '"]');
-      var deviceBtn = document.querySelector(
-        '#sessionbox fieldset[data-opt="devices"] button[data-v="' + state.device + '"]');
-      if (peopleBtn) peopleBtn.click();
-      if (deviceBtn) deviceBtn.click();
+      /* العدد الفعلي من مدى الترحيب: نأخذ وسطه للمنظّم (عدّاده يعدّله) */
+      if (window.__alaabSession) __alaabSession.setSel({
+        people: { "1": 1, "2": 2, "4": 4, "6": 6, "10": 10 }[state.people] || 4,
+        device: state.device });
       var box = document.getElementById("sessionbox");
       var openBtn = document.getElementById("sessionbtn");
       if (box && box.hidden && openBtn) openBtn.click();
@@ -203,10 +201,10 @@
     if (changing) { toGames(true); }
   }
 
-  /* وصول سريع لمونوبولي الرياض من أي شاشة ترحيب: ضغطة واحدة تفتح اللعبة
-     مباشرة (اختيار جهاز/QR داخلها)، ونعتبر الترحيب منتهيًا حتى يرجع
-     للكتالوج بعدها لا للشرح. */
-  function openMono() {
+  /* إجراءات الرئيسية الخمسة (v210): رتّبوا جلسة / استكمال من شاشة الترحيب.
+     «العبوا الآن» بيد catalog.js (جلسة فورية)، «اختاروا» data-w-all،
+     و«انضمّوا برمز» لوحتها بيد catalog.js قرب الكتالوج. */
+  function leaveWelcome() {
     if (!saved.done || changing) {
       saved = { done: true, skipped: !(state.people && state.device && state.mode),
         people: state.people, device: state.device, mode: state.mode, at: Date.now() };
@@ -217,15 +215,30 @@
       window.__alaabCatalog.setFilter("all");
     }
     toGames(false);
-    if (window.ALAAB_STATS) ALAAB_STATS.event("mono", "open");
-    if (window.__alaabOpenGame) window.__alaabOpenGame("monopoly.html");
-    else location.href = "monopoly.html";
   }
-
-  /* على مستوى المستند لا #welcome: بانر «العبوها الحين» خارج الترحيب،
-     وزرّه كان ميتًا (نقر وEnter) لما كان المعالج محبوسًا داخل الترحيب. */
   document.addEventListener("click", function (e) {
-    if (e.target.closest("[data-mono-open]")) openMono();
+    var act = e.target.closest("[data-home]");
+    if (!act) return;
+    var kind = act.getAttribute("data-home");
+    if (kind === "session") {
+      leaveWelcome();
+      var box = document.getElementById("sessionbox"), btn = document.getElementById("sessionbtn");
+      if (box && box.hidden && btn) btn.click();
+      if (box) { box.scrollIntoView({ block: "start" });
+        var f = box.querySelector("button:not([disabled])"); if (f) f.focus({ preventScroll: true }); }
+    } else if (kind === "resume") {
+      var strip = document.getElementById("returnstrip");
+      var note = document.getElementById("resumenote");
+      if (strip && !strip.hidden && strip.querySelector("button")) {
+        if (note) note.hidden = true;
+        leaveWelcome();
+        strip.scrollIntoView({ block: "center" });
+        strip.querySelector("button").focus({ preventScroll: true });
+      } else if (note) {
+        note.hidden = false;
+        note.textContent = "ما فيه جلسة أو لعبة محفوظة بعد على هالجهاز — «العبوا الآن» يبدأ جلسة، وبعدها يظهر الاستكمال هنا.";
+      }
+    }
   });
 
   welcome.addEventListener("click", function (e) {

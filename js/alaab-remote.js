@@ -85,12 +85,19 @@
     return [].slice.call(scope().querySelectorAll(SEL)).filter(visible);
   }
   function center(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r }; }
-  function focusEl(el) {
+  function focusEl(el, keepScroll) {
     if (!el) return false;
     if (!/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName) && !el.hasAttribute("tabindex"))
       el.setAttribute("tabindex", "-1");
-    el.focus();
-    try { el.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+    el.focus({ preventScroll: true });
+    /* 2.10: لا تمرير إن كان العنصر ظاهرًا كاملًا أو ثابتًا — تمرير الدخول
+       التلقائي كان يدفع شاشة الإعداد تحت الشريط/الصوت الثابتين */
+    try {
+      var r = el.getBoundingClientRect(), fixed = false, n = el;
+      while (n && n !== document.body) { if (getComputedStyle(n).position === "fixed") { fixed = true; break; } n = n.parentElement; }
+      if (!keepScroll && !fixed && (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth))
+        el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } catch (e) {}
     return document.activeElement === el;
   }
   /* أزرار لا يقع عليها التركيز التلقائي أبدًا (ابتدائي/استعادة/Enter على
@@ -143,7 +150,7 @@
     var h = scope().querySelector("h1, h2");
     return h && visible(h) ? h : null;
   }
-  function focusFirst() { return focusEl(primary() || heading()); }
+  function focusFirst(keepScroll) { return focusEl(primary() || heading(), keepScroll); }
 
   /* منطقة حالة صغيرة لقارئ الشاشة بدل aria-live على main كله */
   function statusEl() {
@@ -328,13 +335,38 @@
       var d = Math.abs(p.x - c.x) + dy + (dy < c.r.height / 2 ? 0 : 1e4);
       if (d < bestScore) { bestScore = d; best = el; }
     });
+    /* 2.10: التفاف عند الحافة (نفس عقد majlis-nav): ▼ من آخر زر يلتف
+       لأبعد عنصر بالاتجاه المعاكس بدل تعليق الريموت */
+    /* الالتفاف فقط عند حافة التمرير فعلًا: إن الصفحة تقدر تتمّرر بالاتجاه
+       نترك التمرير الافتراضي يكشف الهدف (rattebha: ▼ من آخر بطاقة يمرّر
+       ثم يوصل «اعتماد» — الالتفاف المبكر كان ينط للشريط العلوي) */
+    var atEdge = dir[1] > 0 ? scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      : dir[1] < 0 ? scrollY <= 2
+      : dir[0] > 0 ? scrollX + innerWidth >= document.documentElement.scrollWidth - 2 : scrollX <= 2;
+    /* لا التفاف من CTA الأساسي نفسه (اعتماد/ابدأ): ▼ عنده تبقى/تمرّر كما
+       وثّق remote-traps؛ الالتفاف لزر ثانوي بآخر الشاشة (كيف نلعب؟) */
+    var isCta = cur.matches && cur.matches('.go,.mj-cta,.huge,#submit-btn,[data-a="start"]');
+    if (!best && !leave && atEdge && !isCta) {
+      var wrapScore = Infinity;
+      list.forEach(function (el) {
+        if (el === cur) return;
+        var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
+        var main = dir[0] ? dx * dir[0] : dy * dir[1], side = dir[0] ? Math.abs(dy) : Math.abs(dx);
+        if (main >= -4) return;
+        var score = -main + side * 2.2;
+        if (score < wrapScore) { wrapScore = score; best = el; }
+      });
+    }
     if (best) { e.preventDefault(); focusEl(best); }
   });
 
   window.ALAAB_REMOTE = { focusFirst: focusFirst, announce: announce };
 
   /* تركيز أولي واضح (حلقة الثيم) + إعلان المرحلة */
-  function init() { statusEl(); hadFocus = true; focusFirst(); announce(); }
+  function init() { statusEl(); hadFocus = true;
+    /* 2.10: تركيز الدخول بلا تمرير (إلا TV: الحلقة لازم تنشاف) — التمرير
+       كان يدفع الإعداد تحت الشريط الثابت/الصوت في mm/dr/gs/ct/cp/mk */
+    focusFirst(document.documentElement.getAttribute("data-tv") !== "1"); announce(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

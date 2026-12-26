@@ -177,7 +177,7 @@
       NG.chipsHTML("وقت التلميح لكل لاعب", "timer", [[30, "٣٠ ث"], [45, "٤٥ ث"], [0, "بدون وقت"]], settings.timer) +
       NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound)) +
       '<p class="ng-err" id="err" role="alert"></p>' +
-      '<div class="ng-row"><button type="button" class="ng-btn big" data-a="start" data-remote-first data-nav-first>▶ ابدأوا</button>' +
+      '<div class="ng-row hn-cta"><button type="button" class="ng-btn big" data-a="start" data-remote-first data-nav-first>▶ ابدأوا</button>' +
       '<button type="button" class="ng-btn ghost" data-a="how">❓ كيف نلعب؟</button></div></div>' +
       '<p class="ng-hint">تعاونية · جهاز واحد يتنقّل · بنك ' + NG.arNum(BANK.length) + " كلمة</p></section></div>";
     if (toTop) window.scrollTo(0, 0);
@@ -221,7 +221,8 @@
       h += NG.passHTML("🤫", who, "بتشوف الكلمة السرية وتكتب تلميحك — المخمّن " + game.players[game.guesser].name + " لا يطالع", "أنا " + who + " — ورّني الكلمة");
     } else if (game.phase === "clue") {
       h += '<section class="ng-screen">' + scorebar(currentCluer()) +
-        '<p class="ng-kicker">الكلمة السرية يا ' + NG.esc(game.players[currentCluer()].name) + ":</p>" +
+        '<p class="ng-kicker">الكلمة السرية يا ' + NG.esc(game.players[currentCluer()].name) +
+        " — ملمّح " + NG.arNum(game.at + 1) + " من " + NG.arNum(game.clueOrder.length) + ":</p>" +
         '<div class="ng-card"><p class="ng-big-word">' + NG.esc(game.word.w) + "</p>" +
         '<p class="ng-hint">الفئة: ' + NG.esc(game.word.cat) + " · تلميحك كلمة واحدة ما تتكرر مع غيرك</p></div>" +
         (matchTimer() ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(Math.max(0, Math.ceil(((game.deadlineAt || Date.now()) - Date.now()) / 1000))) + "</span>" : "") +

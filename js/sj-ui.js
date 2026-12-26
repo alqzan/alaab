@@ -93,9 +93,30 @@
   }
 
   /* ---------- اللوحة ---------- */
+  /* (2.10 متعة) حسم حسابي: لو المتصدر ما عاد يُلحق حتى لو أخذ غيره كل
+     الباقي (مع دبله على أعلى خلية)، الأسئلة الباقية ميتة — نعلنها ونعرض
+     الإنهاء فورًا بدل إكمال لوحة محسومة. الاختيار للمجلس: يكمل أو ينهي. */
+  function clinched() {
+    var S = G.S; if (!S.log.length) return -1;
+    var rem = S.cells.filter(function (x) { return !x.st; });
+    if (!rem.length) return -1;
+    var sum = rem.reduce(function (a, x) { return a + x.p; }, 0);
+    var mx = Math.max.apply(null, rem.map(function (x) { return x.p; }));
+    var top = Math.max.apply(null, S.teams.map(function (t) { return t.score; }));
+    var leaders = S.teams.map(function (t, i) { return t.score === top ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (leaders.length !== 1 || top <= 0) return -1;
+    var canCatch = S.teams.some(function (t, i) {
+      if (i === leaders[0]) return false;
+      var extra = S.helps.indexOf("dbl") >= 0 && !t.life.dbl ? mx : 0;
+      return t.score + sum + extra >= top;
+    });
+    return canCatch ? -1 : leaders[0];
+  }
   function line() {
-    var S = G.S, tm = team(S.turn);
-    return '<div class="s2-line' + (Date.now() < undoAt ? " un" : "") + '"><p style="' + col(S.turn) + '">الدور على <b>' + esc(tm.name) + "</b><span>… اختاروا سؤال</span></p>" + (Date.now() < undoAt ? '<button type="button" class="s2-undo" data-a="undo"><i style="animation-duration:' + (undoAt - Date.now()) + 'ms"></i><span>↩ تراجع</span></button>' : "") + (note ? '<em role="status">' + esc(note) + "</em>" : "") + "</div>";
+    var S = G.S, tm = team(S.turn), cl = clinched();
+    return '<div class="s2-line' + (Date.now() < undoAt ? " un" : "") + '"><p style="' + col(S.turn) + '">الدور على <b>' + esc(tm.name) + "</b><span>… اختاروا سؤال</span></p>" +
+      (cl >= 0 ? '<em role="status">🏁 محسومة حسابيًا لـ' + esc(team(cl).name) + ' — الباقي ما يغيّر الفائز</em><button type="button" class="s2-undo" data-a="askstop"><span>إعلان الفائز الحين</span></button>' : "") +
+      (Date.now() < undoAt ? '<button type="button" class="s2-undo" data-a="undo"><i style="animation-duration:' + (undoAt - Date.now()) + 'ms"></i><span>↩ تراجع</span></button>' : "") + (note ? '<em role="status">' + esc(note) + "</em>" : "") + "</div>";
   }
   function paintBoard() {
     var S = G.S;

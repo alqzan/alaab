@@ -91,7 +91,9 @@
   /* ---------- لعبة جديدة ---------- */
   function newGame(o, bank, used, rnd) {
     rnd = rnd || Math.random;
-    var len = LENS.indexOf(o.len) >= 0 ? o.len : 18, per = len / 18, ban = { ids: {}, txt: {} }, cells = [], old = [];
+    /* (2.10 عدالة) ٤ فرق = ٣٦ دائمًا بالمحرّك نفسه، مو بالواجهة بس: ١٨ تعطي حصص
+       أدوار 5/5/4/4 وأفضلية بادئ مقاسة ٣٠٪ (docs/v210/07) — ٣٦ تساويها ٩ لكل فريق */
+    var len = o.teams && o.teams.length === 4 ? 36 : LENS.indexOf(o.len) >= 0 ? o.len : 18, per = len / 18, ban = { ids: {}, txt: {} }, cells = [], old = [];
     var cats = (o.cats || []).filter(function (c, i, a) { return a.indexOf(c) === i; });
     if (cats.length !== CATS || !o.teams || o.teams.length < 2 || o.teams.length > 4) return null;
     var bad = cats.some(function (c) {
@@ -121,7 +123,7 @@
     function used() { return env && env.used ? env.used() || {} : {}; }
     function cell() { return S.cur ? S.cells[S.cur.i] : null; }
     function left() { return S.cells.filter(function (c) { return !c.st; }).length; }
-    function leaders() { var top = Math.max.apply(null, S.teams.map(function (t) { return t.score; })); return S.teams.map(function (t, i) { return t.score === top ? i : -1; }).filter(function (i) { return i >= 0; }); }
+    function leaders() { if (S.phase === "tie" && S.tieTeams && S.tieTeams.length) return S.tieTeams.slice(); var top = Math.max.apply(null, S.teams.map(function (t) { return t.score; })); return S.teams.map(function (t, i) { return t.score === top ? i : -1; }).filter(function (i) { return i >= 0; }); }
     function ban() { var b = { ids: {}, txt: {} }; S.cells.forEach(function (c) { b.ids[c.id] = 1; b.txt[norm(c.q)] = 1; }); S.out.forEach(function (id) { b.ids[id] = 1; }); return b; }
     function tieQ() { // صعب، ما انسأل بهاللعبة، ومن أصعب الصعب المتاح بكل الفئات
       /* المسح كامل: الوقوف عند أول فئة فيها جديد كان يجيب d=1 رغم وجود d=3
@@ -143,11 +145,19 @@
        إنهاء مبكر بعد جولات محسوبة وصفر للكل = لا فائز ولا حسم. أما لوحة كاملة (18/36) محد جاوبها فهي لعبة محسوبة
        ويحسمها سؤال الحسم؛ وإجابته الصحيحة تنحسب «صح» بالإحصاء وبدون أي نقاط (النقاط ما تتغير بالحسم). */
     function counted() { return S.log.length > 0; }
+    /* (2.10 عدالة) بوابة إنجاز: التتويج/الحسم لمن جاوب صح مرة على الأقل.
+       تعديل المضيف اليدوي يصحّح بين فرق مجاوبة، لكنه وحده ما يصنع فائزًا:
+       كان تخطّي سؤال واحد (جولة محسوبة) + تعديل +١٠ + إنهاء = فائز بلا إجابة.
+       استثناء وحيد: لوحة كاملة متعادلة بلا أي إجابة يحسمها سؤال الحسم نفسه
+       (إنجازه هو الإجابة)، مثل صفر الكل تمامًا. */
     function finish(early) {
-      var L = leaders(); S.cur = null;
+      var L = leaders(), top = S.teams[L[0]].score, E = L.filter(function (t) { return S.teams[t].correct > 0; }); S.cur = null; delete S.tieTeams;
       if (early && !counted()) { S.phase = "end"; S.win = -1; S.noRound = true; S.note = "لم تُلعب جولة"; return; }
-      if (L.length === 1) { S.phase = "end"; S.win = L[0]; return; }
-      if ((early && !S.teams[L[0]].score) || !tieQ()) { S.phase = "end"; S.win = -1; S.note = early && !S.teams[L[0]].score ? "صفر للكل — لا فائز" : "خلصت أسئلة الحسم — تعادل"; return; }
+      if (early && !top) { S.phase = "end"; S.win = -1; S.note = "صفر للكل — لا فائز"; return; }
+      if (E.length === 1 && (L.length === 1 || top > 0)) { S.phase = "end"; S.win = E[0]; if (L.length > 1) S.note = "تعادلت النقاط، والفائز هو من جاوب صح — النقاط اليدوية وحدها ما تصنع فائزًا"; return; }
+      if (!E.length && (early || L.length === 1)) { S.phase = "end"; S.win = -1; S.note = top > 0 ? "لا فائز — النقاط اليدوية وحدها ما تصنع فائزًا بلا إجابة صحيحة" : "صفر للكل — لا فائز"; return; }
+      S.tieTeams = E.length > 1 ? E : L;
+      if (!tieQ()) { S.phase = "end"; S.win = -1; delete S.tieTeams; S.note = "خلصت أسئلة الحسم — تعادل"; return; }
       S.phase = "tie";
     }
     var api = {
@@ -213,13 +223,13 @@
         var e = S.log.pop(), c = S.cells[e.i]; c.st = 0; c.by = -1;
         if (e.t >= 0) { S.teams[e.t].score = Math.max(0, S.teams[e.t].score - e.pts); S.teams[e.t].correct--; }
         if (S.tie && S.tie.won != null && S.teams[S.tie.won]) S.teams[S.tie.won].correct = Math.max(0, S.teams[S.tie.won].correct - 1); // «صح» الحسم تتراجع معه
-        S.turn = e.turn; S.cur = e.cur; S.phase = e.skip ? "q" : "a"; S.tie = null; S.win = null; delete S.note; delete S.noRound; return { ok: true }; // تراجع التخطي يرجع للسؤال بلا كشف جوابه
+        S.turn = e.turn; S.cur = e.cur; S.phase = e.skip ? "q" : "a"; S.tie = null; S.win = null; delete S.tieTeams; delete S.note; delete S.noRound; return { ok: true }; // تراجع التخطي يرجع للسؤال بلا كشف جوابه
       },
       /* لا تعديل بعد إعلان النتيجة أو أثناء الحسم: كان يغيّر النقاط بعد
          النهاية ويبقى الفائز المعلن على حاله (نقاط بلا فائز مطابق)،
          وتصحيح آخر سؤال طريقه التراجع لا التعديل */
       adjust: function (t, d) { if (!S.teams[t] || !isFinite(d) || S.phase === "end" || S.phase === "tie") return { ok: false }; S.teams[t].score = Math.max(0, S.teams[t].score + Math.round(d)); return { ok: true }; },
-      tieSet: function (win, note) { if (S.phase !== "tie") return { ok: false }; S.phase = "end"; S.win = win; S.note = note || ""; return { ok: true }; }, // «نخليها تعادل» أو بالإحصاء
+      tieSet: function (win, note) { if (S.phase !== "tie" || (win >= 0 && leaders().indexOf(win) < 0)) return { ok: false }; S.phase = "end"; S.win = win; S.note = note || ""; return { ok: true }; }, // «نخليها تعادل» أو بالإحصاء
       stop: function () { if (S.phase === "end") return { ok: false }; finish(true); return { ok: true }; },
       stats: function () {
         var z = function (v) { return S.teams.map(function () { return v; }); }, streak = z(0), run = z(0), best = z(null), x2 = z(0);

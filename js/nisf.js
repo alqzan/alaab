@@ -223,7 +223,7 @@
       NG.chipsHTML(settings.mode === "pairs" ? "وقت الكتابة" : "وقت المحاولة", "timer", [[20, "٢٠ ث"], [30, "٣٠ ث"], [0, "بدون وقت"]], settings.timer) +
       NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound) +
       '<p class="ng-err" id="err" role="alert"></p>' +
-      '<div class="ng-row">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا اللعبة المنقطعة</button>' : "") +
+      '<div class="ng-row nh-cta">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا اللعبة المنقطعة</button>' : "") +
       '<button type="button" class="ng-btn big" data-a="start"' + (resume ? "" : " data-remote-first data-nav-first") + '>▶ ابدأوا</button>' +
       '<button type="button" class="ng-btn ghost" data-a="how">❓ كيف نلعب؟</button></div></div>' +
       '<p class="ng-hint">جهاز واحد يتنقّل بشاشات سرية · الأزواج أمتع بـ٤–٦ لاعبين · بنك ' + NG.arNum(bank().length) + " زوجًا</p></section></div>";
@@ -490,7 +490,8 @@
         '<p class="ng-kicker">' +
         (game.attempt === 1
           ? "المحاولة الأولى — تطابق = ٤ نقاط لكل واحد"
-          : "المحاولة الثانية: الكلمتان مكشوفتان — تطابق = نقطتان") + "</p>";
+          : "المحاولة الثانية: الكلمتان مكشوفتان — تطابق = نقطتان") +
+        " · زوج " + NG.arNum(game.pairAt + 1) + " من " + NG.arNum(game.pairs.length) + "</p>";
       if (!game.shown) {
         h += markHTML(true) +
           '<p class="ng-kicker">مرّروا الجهاز إلى</p>' +

@@ -28,7 +28,7 @@
     if (m.t === "who") { hello(); return; }
     if (m.t === "nohost") { joined = false; me.role = "player"; me.joinedCode = ""; saveMe(); ack = { off: "المباراة بدون مقدم — انضم لفريق", taken: "فيه مقدم ثاني — انضم لفريق", kicked: "التلفزيون غيّر المقدم", secret: "دور المقدم يحتاج رمزه الخاص من الشاشة — انضم لفريق أو امسح رمز المقدم" }[m.why] || "ما تقدر تكون مقدم"; render(); return; }
     if (m.t === "full") { joined = false; me.joinedCode = ""; saveMe(); ack = "الفريق ممتلئ"; render(); return; }
-    if (m.t === "ack") { ack = m.res === "ok" ? "🔔 أنت الأول!" : m.res === "early" ? "🚫 مبكّر! انتظر" : m.res === "spam" ? "" : "⏱ متأخر"; if (m.res === "ok" && navigator.vibrate) navigator.vibrate(120); render(); setTimeout(function () { ack = ""; render(); }, 1600); return; }
+    if (m.t === "ack") { ack = m.res === "pending" ? "🔔 وصلت ضغطتك!" : m.res === "tie" ? "🤝 تعادل جرس — القرعة تحسم مين يجاوب" : m.res === "early" ? "🚫 مبكّر! انتظر" : m.res === "spam" ? "" : "⏱ متأخر"; if ((m.res === "pending" || m.res === "tie") && navigator.vibrate) navigator.vibrate(120); render(); setTimeout(function () { ack = ""; render(); }, 1600); return; }
     if (m.t !== "state") return;
     var changed = !V || V.phase !== m.phase;
     V = m; if (m.colors) colors = m.colors; if (m.names) names = m.names;

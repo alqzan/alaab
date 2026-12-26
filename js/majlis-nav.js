@@ -163,6 +163,30 @@
     // طالع من خانة كتابة وما فيه زر بهالاتجاه (خانة التلميح بالكلمات المشفّرة بآخر سطر والأرقام جنبها): أقرب زر لها
     // نفضّل اللي بنفس السطر (الخطوة التالية بالنموذج: الأرقام ثم «أعطِ التلميح») قبل الأزرار اللي فوق
     if (!best && leave) list.forEach(function (el) { if (el === cur) return; var p = center(el), dy = Math.abs(p.y - c.y), d = Math.abs(p.x - c.x) + dy + (dy < c.r.height / 2 ? 0 : 1e4); if (d < bestScore) { bestScore = d; best = el; } });
+    /* 2.10: التفاف عند الحافة — ▼ من آخر زر (CTA أسفل شاشة الإعداد في
+       hn/الألعاب الأربع الجديدة) كان لا ينقل التركيز أبدًا فيعلق الريموت؛
+       يلتف لأبعد عنصر بالاتجاه المعاكس بنفس العمود تقريبًا. داخل نافذة
+       يبقى الالتفاف داخلها لأن list مقيدة بـscope أصلًا. */
+    /* الالتفاف فقط عند حافة التمرير فعلًا: إن الصفحة تقدر تتمّرر بالاتجاه
+       نترك التمرير الافتراضي يكشف الهدف (rattebha: ▼ من آخر بطاقة يمرّر
+       ثم يوصل «اعتماد» — الالتفاف المبكر كان ينط للشريط العلوي) */
+    var atEdge = dir[1] > 0 ? scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      : dir[1] < 0 ? scrollY <= 2
+      : dir[0] > 0 ? scrollX + innerWidth >= document.documentElement.scrollWidth - 2 : scrollX <= 2;
+    /* لا التفاف من CTA الأساسي نفسه (اعتماد/ابدأ): ▼ عنده تبقى/تمرّر كما
+       وثّق remote-traps؛ الالتفاف لزر ثانوي بآخر الشاشة (كيف نلعب؟) */
+    var isCta = cur.matches && cur.matches('.go,.mj-cta,.huge,#submit-btn,[data-a="start"]');
+    if (!best && !leave && atEdge && !isCta) {
+      var wrapScore = Infinity;
+      list.forEach(function (el) {
+        if (el === cur) return;
+        var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
+        var main = dir[0] ? dx * dir[0] : dy * dir[1], side = dir[0] ? Math.abs(dy) : Math.abs(dx);
+        if (main >= -4) return;
+        var score = -main + side * 2.2;
+        if (score < wrapScore) { wrapScore = score; best = el; }
+      });
+    }
     // داخل لشريط تبويبات من برا (▲ من الإعدادات): نوقف على التبويب المفتوح، مو أقرب زر له — السهم يفتح التبويب اللي يوقف عليه
     if (best && best.getAttribute("role") === "tab") { var tl = best.closest('[role="tablist"]'), on = tl && !tl.contains(cur) && tl.querySelector('[role="tab"][aria-selected="true"]'); if (on && visible(on)) best = on; }
     if (best) { e.preventDefault(); best.focus(); best.scrollIntoView({ block: "nearest", inline: "nearest" }); }
@@ -433,4 +457,36 @@
   window.addEventListener("online", function () { show(true); });
   /* لا شريط عند الفتح بلا نت: اللعب المحلي مقصود بلا اتصال والغرف تعرض
      حالتها بنفسها؛ الشريط لانقطاع يحدث أثناء الجلسة فقط. */
+})();
+
+/* 2.10 (بند ١٠): منطقة حالة aria-live لشاشات دخول ١٢ لعبة كانت بلا أي
+   منطقة حية (mak/kh/hf/hu/sw/sj/cn/wsh/br/jw/maf/rt) — قارئ الشاشة لا
+   يسمع تغيّر المرحلة. نفس عقد alaab-remote: منطقة صغيرة مخفية بصريًا
+   تعلن عنوان الشاشة عند تغيّره فقط (لا نصوص سرية: العنوان ظاهر أصلًا،
+   وبطاقة سر المافيا aria-live=off تبقى كما هي). صفحات alaab-remote
+   (Couples/مكرك/ng) عندها منطقتها وإعلانها فلا ازدواج، والرئيسية
+   عندها مناطقها. */
+(function () {
+  "use strict";
+  function init() {
+    if (window.ALAAB_REMOTE || !document.body || document.body.hasAttribute("data-hub")) return;
+    if (document.querySelector("[data-alaab-status]")) return;
+    var el = document.createElement("div");
+    el.className = "alaab-sr-status"; el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite"); el.setAttribute("data-alaab-status", "");
+    document.body.appendChild(el);
+    var last = "", timer = null;
+    function announce() {
+      var h = document.querySelector("h1, h2");
+      var text = h && h.getClientRects().length ? h.textContent.trim().replace(/\s+/g, " ").slice(0, 160) : "";
+      if (text && text !== last) { last = text; el.textContent = text; }
+    }
+    announce();
+    if (window.MutationObserver)
+      new MutationObserver(function () {
+        clearTimeout(timer); timer = setTimeout(announce, 120);
+      }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

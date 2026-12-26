@@ -31,7 +31,7 @@
   /* mode: "tv" أو "phone" — cb: onChange(event) · onLocal(msg) · onStatus(s) · onReplaced() */
   function make(R, cb) {
     ensureInv(R);
-    var S = R.S, net = null, closed = false, sess = {}, seen = {}, seq = Date.now(), invT = null, probeNet = null, probeAt = {}, lastTick = Date.now(), lastSend = 0, dirty = 0, status = "connecting", K = null, Kheir = null, Kset = "", Ksplit = null, Kkid = "", bakAt = 0, print = "", hold = false, holdAt = 0, dead = false;
+    var S = R.S, net = null, closed = false, hostOpSkip = null, sess = {}, seen = {}, seq = Date.now(), invT = null, probeNet = null, probeAt = {}, lastTick = Date.now(), lastSend = 0, dirty = 0, status = "connecting", K = null, Kheir = null, Kset = "", Ksplit = null, Kkid = "", bakAt = 0, print = "", hold = false, holdAt = 0, dead = false;
     function seatOf(id) { for (var p in R.seats) if (R.seats[p].id === id) return p; return null; }
     function save() { R.at = Date.now(); put(R); }
     function keyFor(pid, pub) { return sess[pid] && sess[pid].pub === pub ? sess[pid].key : (sess[pid] = { pub: pub, key: N.shared(R.keys, pub), track: N.tracker(), at: Date.now() }).key; }
@@ -109,7 +109,7 @@
       if (start) { if (pid) sendTo(pid, { t: "err", m: "تحتاجون " + E.MIN + " لاعبين على الأقل" }); return false; }
       var actor = E.by(S, who), wasMayor = !!(actor && actor.openMayor);
       if (!E.act(S, who, m, Date.now())) { if (pid) push(pid); return false; }
-      if (victim && !E.anyBy(S, m.id)) { sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; delete sess[victim]; rotateInv(); }
+      if (victim && !E.anyBy(S, m.id)) { if (hostOpSkip !== victim && net && net.hostOp) net.hostOp("host:kick", victim); hostOpSkip = null; sendTo(victim, { t: "kicked" }); delete R.seats[victim]; delete seen[victim]; delete sess[victim]; rotateInv(); }
       if (m.a === "set" || m.a === "preset") keepSet(S);
       /* أفعال سرية: التأكيد لصاحبها بس — واختيار قتل ناجح لشركاء المافيا
          الأحياء بعد (يشوفون اختيار بعض بالتصميم)، إلا بالليلة الهادية
@@ -202,6 +202,38 @@
         } else if (!seat) cb.onLocal({ t: "nojoin" }); else if (o.t === "act") act(seat.id, o.m, R.local); else push(R.local);
       },
       setHold: function (v) { if (v === hold) return; hold = v; var n = Date.now(); if (v) holdAt = n; else { E.shift(S, n - holdAt); lastTick = n; for (var p in seen) seen[p] = n; } },
+      /* عمليات مضيف خادم الغرف للوحة إدارة الغرفة: net الحالي دائماً
+         (يتبدل عند تدوير الدعوة) فلا مقعد/وصلة قديمة تُستعمل. */
+      hostOp: function (type, pid) { return !!(net && net.hostOp && net.hostOp(type, pid)); },
+      hostOpReady: function () { return !!(net && net.hostOpReady && net.hostOpReady()); },
+      serverSeat: function (pid) { return net && net.serverSeat ? net.serverSeat(pid) : null; },
+      seatsList: function () {
+        return Object.keys(R.seats).map(function (pid) {
+          var id = R.seats[pid].id;
+          var pl = S.players.filter(function (x) { return x.id === id; })[0] ||
+            (S.wait || []).filter(function (x) { return x.id === id; })[0];
+          /* مافيا: الإخراج من غرفة الانتظار/قائمة المنتظرين بس — لاعب
+             بنص اللعبة ما ينطرد، فالزر معطّل قبل أي host:kick. */
+          var inWait = (S.wait || []).some(function (x) { return x.id === id; });
+          var canKick = pid !== R.local && (!S.wait || S.phase === "LOBBY" || inWait);
+          return { pid: pid, id: id, name: pl ? pl.name : "لاعب",
+            note: pid === R.local ? "أنت المضيف" : !canKick ? "بنص اللعبة — الإخراج بين الجولات"
+              : pl && pl.on ? "متصل" : "غير متصل",
+            kick: canKick, transfer: pid !== R.local };
+        });
+      },
+      kickPlayer: function (pid) {
+        var seat = R.seats[pid]; if (!seat || pid === R.local) return false;
+        hostOpSkip = pid; /* اللوحة أرسلت host:kick قبل فعل اللعبة */
+        var ok = act("@tv", { a: "kick", id: seat.id });
+        hostOpSkip = null;
+        return ok;
+      },
+      rotateInvite: function () { rotateInv(); broadcast(); cb.onChange && cb.onChange(S.phase); },
+      notifyClosed: function () {
+        Object.keys(R.seats).forEach(function (pid) { if (pid !== R.local) sendTo(pid, { t: "closed" }); });
+        return new Promise(function (r) { setTimeout(r, 400); });
+      },
       close: function (forget) {
         closed = true; clearInterval(iv);
         if (forget) { Object.keys(R.seats).forEach(function (p) { if (p !== R.local) sendTo(p, { t: "closed" }); }); drop(); }

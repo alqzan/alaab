@@ -231,7 +231,7 @@
   function loadPuzzle() {
     var id = S.queue[S.idx], pz = byId(id);
     if (!pz) { next(); return; }
-    S.pz = id; S.st = "think"; S.hints = 0; S.buzz = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
+    S.pz = id; S.st = "think"; S.hints = 0; S.buzz = null; S.conf = -1; S.confPen = null; S.locked = []; S.stealTeam = -1; S.result = null; S.paused = false; S.openAt = Date.now();
     S.picsShown = mode() === "progressive" ? 1 : pz.pics.length;
     if (S.used.indexOf(id) < 0) S.used.push(id);
     setTimer(secFor()); S.nextAt = 0; S.hold = false; S.cdLeft = 0; var cdMs = CD_MS > 0 && S.idx === 0 && (S.round || 1) <= 1 ? 3000 : CD_MS; S.cdEnd = cdMs > 0 ? Date.now() + cdMs : 0;
@@ -261,17 +261,23 @@
     if (S.phase !== "play" || (S.st === "reveal" && S.result && S.result.ok)) return; // بعد الكشف: يُسمح بالمنح اليدوي إذا ما أحد أخذ النقاط
     if (team == null) team = S.buzz ? S.buzz.team : -1; if (team < 0) { toast("اختاروا الفريق اللي يستحق النقطة"); return; }
     var how = (S.buzz ? S.buzzFrom : S.st) === "steal" || (S.stealTeam >= 0 && S.stealTeam === team && S.st === "steal") ? "steal" : "first";
-    var pts = ptsNow(how); S.scores[team] += pts; S.stats.correct[team]++;
+    /* (2.10 متعة) «حجز واثق»: الفريق الحاجز يعلن ثقته قبل الجواب — صح ×١٫٥
+       وغلط −٢٥. قرار مخاطرة حقيقي بدل حجز آمن دائمًا، وفرصة عودة للمتأخر. */
+    var conf = S.conf === team && how === "first";
+    var pts = ptsNow(how); if (conf) pts = Math.max(5, Math.round(pts * 1.5 / 5) * 5);
+    S.scores[team] += pts; S.stats.correct[team]++;
     if (how === "steal") S.stats.steals[team]++; else if (!S.hints) S.stats.clean[team]++;
     S.stats.hints[team] += S.hints || 0;
     if (S.buzz && S.buzz.pid) { var p = player(S.buzz.pid); if (p) { p.right = (p.right || 0) + 1; S.stats.right[p.name] = (S.stats.right[p.name] || 0) + 1; } }
-    S.result = { ok: true, team: team, pts: pts, how: how }; S.log.push({ id: S.pz, team: team, pts: pts, how: how, hints: S.hints || 0 });
+    S.result = { ok: true, team: team, pts: pts, how: how, conf: conf }; S.conf = -1; S.log.push({ id: S.pz, team: team, pts: pts, how: how, hints: S.hints || 0 });
     S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); sfx.truth(); confetti(false); save(); render(); broadcast();
   }
   function reject() {
     if (S.st === "steal" && S.phase === "play") { var stl = S.stealTeam; if (stl >= 0) { S.stats.wrong[stl]++; if (S.locked.indexOf(stl) < 0) S.locked.push(stl); } sfx.wrong(); revealNow(); return; }
     if (S.st !== "buzzed" || !S.buzz) return;
     var t = S.buzz.team, from = S.buzzFrom; S.stats.wrong[t]++; S.locked.push(t); S.buzz = null; sfx.wrong();
+    if (S.conf === t && from !== "steal") { S.scores[t] = Math.max(0, S.scores[t] - 25); S.confPen = { team: t, pts: 25 }; toast("حجز واثق وغلط — −25 من فريق " + S.teams[t].name + " 🔥"); }
+    S.conf = -1;
     if (from === "steal" || S.locked.length >= 2) { revealNow(); return; }
     giveSteal(1 - t, true);
   }
@@ -281,13 +287,14 @@
   }
   function reopen() {
     if (S.st !== "buzzed") return;
-    S.st = S.buzzFrom || "think"; S.buzz = null; S.timer = { endsAt: Date.now() + (S.thinkLeft || 10000), total: S.timer ? Math.max(S.timer.total, S.thinkLeft || 10000) : (S.thinkLeft || 10000), left: S.thinkLeft || 10000 };
+    S.st = S.buzzFrom || "think"; S.buzz = null; S.conf = -1; S.timer = { endsAt: Date.now() + (S.thinkLeft || 10000), total: S.timer ? Math.max(S.timer.total, S.thinkLeft || 10000) : (S.thinkLeft || 10000), left: S.thinkLeft || 10000 };
     sfx.pop(); save(); render(); broadcast();
   }
   function armNext() { S.cdEnd = 0; S.hold = false; S.nextAt = NEXT_MS > 0 && S.idx + 1 < S.queue.length ? Date.now() + NEXT_MS : 0; }
   function revealNow() { if (S.st === "reveal") return; S.result = S.result && S.result.ok ? S.result : { ok: false }; S.st = "reveal"; S.timer = null; S.buzz = null; armNext(); save(); render(); broadcast(); }
   function skip() { S.stats.skipped++; next(); }
   function redo() {
+    if (S.confPen) { S.scores[S.confPen.team] += S.confPen.pts; S.confPen = null; }
     var r = S.result; if (r && r.ok) { S.scores[r.team] = Math.max(0, S.scores[r.team] - r.pts); S.stats.correct[r.team] = Math.max(0, S.stats.correct[r.team] - 1); if (r.how === "steal") S.stats.steals[r.team] = Math.max(0, S.stats.steals[r.team] - 1); S.log.pop(); }
     loadPuzzle(); toast("أُعيد اللغز من البداية");
   }
@@ -305,7 +312,7 @@
     var w = a === b ? -1 : a > b ? 0 : 1; if (w >= 0) S.rwins[w]++;
     if (S.rwins[0] >= needWins() || S.rwins[1] >= needWins() || S.round >= S.rtotal) { finish(); return; }
     S.phase = "roundend"; S.st = "roundend"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null; S.result = null;
-    sfx.win(); save(); render(); broadcast();
+    if (w >= 0) sfx.win(); save(); render(); broadcast(); // جولة صفرية/متعادلة بلا فائز: لا صوت فوز
   }
   function nextRound() {
     if (S.phase !== "roundend") return;
@@ -346,7 +353,7 @@
   function finish() {
     if (S.ftb) { S.scores = S.ftb; S.ftb = null; } // «إنهاء» وسط لغز الحسم: ترجع النتيجة كما كانت
     S.phase = "final"; S.st = "end"; S.timer = null; S.paused = false; S.pz = null; S.buzz = null;
-    recordHonor(); save(); render(); broadcast(); if (!(leaders().length > 1)) { sfx.win(); confetti(true); }
+    recordHonor(); save(); render(); broadcast(); if (leaders().length === 1) { sfx.win(); confetti(true); } // (2.10 عدالة) صفر قادة (صفر الكل) ما يحتفل: كان الشرط يشمله
   }
   function recordHonor() {
     var H = window.MAJLIS_HONOR; if (!H) return;
@@ -382,9 +389,10 @@
       case "hold": if (S.phase === "play" && S.st === "reveal") { S.hold = !S.hold; S.nextAt = S.hold || NEXT_MS <= 0 || S.idx + 1 >= S.queue.length ? 0 : Date.now() + NEXT_MS; save(); render(); broadcast(); } break;
       case "hint": hint(); break;
       case "pic": nextPic(); break;
+      case "conf": if (S.phase === "play" && S.st === "buzzed" && S.buzz) { S.conf = S.conf === S.buzz.team ? -1 : S.buzz.team; sfx.pop(); save(); render(); broadcast(); } break;
       case "accept": accept(v == null || v === "" ? null : +v); break;
       case "reject": reject(); break;
-      case "steal": if (S.st === "buzzed") { var t = S.buzz.team; S.locked.push(t); S.buzz = null; giveSteal(1 - t); } else if (S.st === "think") giveSteal(+v >= 0 ? +v : 0); break;
+      case "steal": if (S.st === "buzzed") { var t = S.buzz.team; if (S.conf === t) { S.scores[t] = Math.max(0, S.scores[t] - 25); S.confPen = { team: t, pts: 25 }; } S.conf = -1; S.locked.push(t); S.buzz = null; giveSteal(1 - t); } else if (S.st === "think") giveSteal(+v >= 0 ? +v : 0); break;
       case "reopen": reopen(); break;
       case "reveal": if (S.phase === "play") revealNow(); break;
       case "skip": if (S.phase === "play") skip(); break;
@@ -488,7 +496,7 @@
     var info = "";
     if (S.cdEnd && !rev) { var cn = Math.max(1, Math.ceil(cdLeft() / 1000)); puz = '<div class="sw-cd" role="timer" aria-live="assertive"><span class="cd-n" key="' + cn + '">' + cn + "</span></div>"; }
     if (rev) {
-      var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.how === "steal" ? " (بونص)" : "") : "ما أحد جاوب 🤷";
+      var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.conf ? " (حجز واثق ×١٫٥ 🔥)" : r.how === "steal" ? " (بونص)" : "") : "ما أحد جاوب 🤷";
       info = '<div class="sw-reveal"><div class="sw-answer">' + esc(pz.a) + '</div><p class="sw-x">' + esc(pz.x || "") + '</p><div class="sw-res ' + (r && r.ok ? "ok" : "no") + '">' + who + '</div>' + (S.nextAt && !S.hold ? '<p class="sw-nx" id="nx">اللغز التالي بعد <b>' + Math.max(1, Math.ceil((S.paused ? S.nxLeft || 0 : S.nextAt - Date.now()) / 1000)) + '</b> ث</p>' : S.hold ? '<p class="sw-nx">⏸ مثبّت — اضغطوا «اللغز التالي» وقت ما تبون</p>' : '') + '</div>';
     } else {
       var hs = (pz.h || []).slice(0, S.hints || 0);
@@ -582,7 +590,9 @@
       hintBtn(true); if (mode() === "progressive") M("pic", "🖼 الصورة التالية"); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
       O("skip", "⏭ تجاوز اللغز");
     } else if (st === "buzzed") {
-      M("accept", "✔ صحيحة", "go"); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek);
+      M("accept", "✔ صحيحة", "go"); M("reject", "✘ خاطئة", "bad");
+      M("conf", S.conf >= 0 ? "🔥 واثق! ×١٫٥ · −٢٥" : "🔥 حجز واثق؟", S.conf >= 0 ? "go" : ""); // (2.10) أقصر: الطويل كان يلفّ شريط المضيف 3 صفوف عند 390 ويزاحم أيقونات الزاوية
+      hintBtn(false); main.push(peek);
       O("steal", "🎯 دور الفريق الثاني"); O("reopen", "🔓 إعادة فتح الحجز");
     } else if (st === "steal") {
       M("accept", "✔ صحيحة (" + esc(S.teams[S.stealTeam].name) + ")", "go", ' data-v="' + S.stealTeam + '"'); M("reject", "✘ خاطئة", "bad"); hintBtn(false); main.push(peek); M("reveal", "🏳️ اكشف الإجابة");
@@ -748,7 +758,7 @@
       case "final": st.finalRound = v === "1"; save(); render(); return;
       case "fs": try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (err) {} return;
       case "swap": var p = player(b.dataset.id); if (p) { p.team = 1 - p.team; save(); render(); broadcast(); } return;
-      case "kick": var id = b.dataset.id; S.players = S.players.filter(function (x) { return x.id !== id; }); S.kicked = (S.kicked || []).concat(id); if (net) net.send(id, { t: "kicked" }); save(); render(); rotateRoomKey(); return;
+      case "kick": kickPlayer(b.dataset.id); return;
       case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; ui = null; save(); render(); broadcast(); return;
       case "ui-home": goHome(); return;
       case "resume": resumeGame(); return;
@@ -820,10 +830,40 @@
     (function f(now) { var k = (now - t0) / dur; cx.clearRect(0, 0, cv.width, cv.height); if (k >= 1) return; P.forEach(function (p) { p.vy += .4; p.x += p.vx; p.y += p.vy; p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = 1 - k; cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); cx.restore(); }); requestAnimationFrame(f); })(t0);
   }
 
+  /* إخراج: مقعد الخادم يُلغى أولاً (host:kick) ما لم ترسله لوحة
+     إدارة الغرفة، ثم طرد اللعبة وتدوير مفتاحها وسر مقدمها. */
+  function kickPlayer(id, skipHostOp) {
+    if (!player(id)) return false;
+    if (!skipHostOp && net && net.hostOp) net.hostOp("host:kick", id);
+    S.players = S.players.filter(function (x) { return x.id !== id; });
+    S.kicked = (S.kicked || []).concat(id);
+    if (net) net.send(id, { t: "kicked" });
+    save(); render(); rotateRoomKey();
+    return true;
+  }
+  function mountHostOps() {
+    if (!window.ALAAB_HOST_OPS) return;
+    ALAAB_HOST_OPS.mount({ id: "suwar", getNet: function () { return net; },
+      players: function () { return S.players.map(function (p) {
+        return { pid: p.id, name: p.name, note: p.online ? "متصل" : "غير متصل" }; }); },
+      kick: function (pid) { return kickPlayer(pid, true); },
+      rotate: function () { rotateRoomKey(); render(); },
+      beforeClose: function () {
+        S.players.forEach(function (p) { try { net.send(p.id, { t: "closed" }); } catch (e) {} });
+        Object.keys(hosts).forEach(function (pid) { try { net.send(pid, { t: "closed" }); } catch (e) {} });
+        return new Promise(function (r) { setTimeout(r, 400); });
+      },
+      close: function () {
+        S.code = newCode(); S.players = []; S.phase = "lobby"; S.timer = null; S.pz = null;
+        S.hostKey = newKey(); S.hostKeyAt = Date.now(); hosts = {};
+        ensureRoomKey(true); save(); startNet(); modal = null; ui = null; render();
+        toast("غرفة جديدة — امسحوا الرمز من جديد");
+      } });
+  }
   /* ---------------- start ---------------- */
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && S.phase === "play" && (S.st === "think" || S.st === "steal" || S.st === "buzzed")) S.timer.endsAt = Date.now() + 10000;
   S.players.forEach(function (p) { p.online = false; });
-  startNet(); render();
+  startNet(); render(); mountHostOps();
   if (S.phase === "play" && !S.paused) { S.homePause = true; togglePause(); }   // فتح اللعبة: الرئيسية أولاً مع «كمّل المباراة» واللغز موقوف
   setInterval(tick, 250);
   window.SW_HOST = { state: function () { return S; }, exec: exec, render: render, bank: bank };

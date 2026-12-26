@@ -208,6 +208,9 @@
       for (var i = 0; i < tries.length; i++) {
         var pool = src.filter(tries[i]);
         if (onlyFresh) pool = pool.filter(function (x) { return hist.indexOf(x.id) < 0; });
+        /* ذاكرة «شوهد» المشتركة: ما لُعب «ترتيب» بجولات (نفس البنك) أو قبل تصفير
+           الدورة هنا يتراجع، والأقدم مشاهدةً يتقدّم عند الاستنفاد — لا إفراغ أبدًا */
+        if (pool.length && window.ALAAB_SEEN) pool = ALAAB_SEEN.preferId(pool, "rt", function (x) { return x.id; }, 3);
         if (pool.length) return pick(pool);
       }
       return null;
@@ -215,6 +218,7 @@
     var c = choose(true);
     if (!c) { hist = []; c = choose(false); }
     if (!c) return null;
+    if (window.ALAAB_SEEN) ALAAB_SEEN.markId("rt", c.id);
     game.used.push(c.id); hist.push(c.id); Store.set(K.used, hist);
     return c.id;
   }
@@ -611,6 +615,7 @@
     return '<section class="home mj-home" data-mjhome="rt"><div class="logo mj-emb" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>' +
       '<h1 class="title mj-title">رتّب <em>وفوز</em></h1>' +
       '<p class="subtitle mj-sub">بطاقات مبعثرة… وعليكم ترتيبها: من الأقدم للأحدث، من الأصغر للأكبر، من البداية للنهاية.</p>' +
+      '<p class="rt-example" aria-hidden="true"><span>⬆ الأقدم</span><i>←</i><span>راديو</span><i>←</i><span>تلفزيون</span><i>←</i><span>جوال</span><i>←</i><span>الأحدث ⬇</span></p>' +
       MAJLIS_HOME.acts({ key: "rt", wrap: "home-stack", resume: resumable ? { a: 'data-ui="resume"', t: "كمّل المباراة" } : null,
         start: { a: 'data-ui="homestart"', cls: "start" }, more: [{ a: 'data-ui="setup"', t: "⚙️ الإعدادات" }] }) +
       "</section>";

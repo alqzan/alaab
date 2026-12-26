@@ -256,7 +256,7 @@
       NG.chipsHTML("وقت التفاوض", "market", [[90, "٩٠ ث"], [120, "دقيقتان"], [0, "بدون وقت"]], settings.market) +
       NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound)) +
       '<p class="ng-err" id="err" role="alert"></p>' +
-      '<div class="ng-row">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا السوق المنقطع</button>' +
+      '<div class="ng-row bm-cta">' + (resume ? '<button type="button" class="ng-btn big" data-a="resume" data-remote-first data-nav-first>▶ كمّلوا السوق المنقطع</button>' +
         '<button type="button" class="ng-btn ghost" data-a="discard">لعبة جديدة</button>' : "") +
       '<button type="button" class="ng-btn big" data-a="start"' + (resume ? "" : " data-remote-first data-nav-first") + '>▶ افتحوا السوق</button>' +
       '<button type="button" class="ng-btn ghost" data-a="how">❓ كيف نلعب؟</button></div></div>' +
@@ -415,7 +415,9 @@
     } else if (game.phase === "over") {
       var finalRows = game.players.map(function (x) { return { name: x.name, score: x.cash }; });
       h += '<section class="ng-screen">' + HERO_SVG +
-        '<p class="ng-verdict">' + (game.tie ? "أُغلق السوق — تعادل التجار!" : "أُغلق السوق الأسود!") + "</p>" +
+        '<p class="ng-verdict">' + (game.tie ? "أُغلق السوق — تعادل التجار!"
+          : "🏆 " + NG.esc(finalRows.slice().sort(function (a, b) { return b.score - a.score; })[0].name) +
+            " أدهى تاجر — أُغلق السوق الأسود!") + "</p>" +
         NG.standingsHTML(finalRows, "🪙") +
         '<p class="ng-hint">عملات افتراضية — الربح الحقيقي هو الضحك والتفاوض</p>' +
         '<div id="honor">' + (game.honorHTML || "") + "</div>" +

@@ -110,3 +110,17 @@ body.g-bm .ng-btn:active{transform:scale(.97)}
   body.g-bm .ng-home .ng-hint:last-child{grid-area:hint}
 }
 @media (prefers-reduced-motion:reduce){body.g-bm .ng-screen{animation:none}body.g-bm .ng-btn{transition:none}}
+
+/* 2.10 سوق أسود: شريط بدء ثابت بالجوال + بطاقة بضاعة بملصق سعر مثقوب */
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  body.g-bm .bm-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  body.g-bm .bm-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  body.g-bm .bm-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+@media (max-width:760px){body.g-bm .ng-home .ng-card{padding-bottom:96px}}
+body.g-bm .ng-good{border-top:6px solid #f2b33d;position:relative}
+body.g-bm .ng-good::before{content:"";position:absolute;top:-11px;inset-inline-start:16px;width:16px;height:16px;border-radius:50%;background:#0b2a32;border:3px solid #f2b33d}

@@ -203,6 +203,46 @@
       onConflict: function () { if (S.players.length) return; S.code = newRoomCode(); ensureRoomKey(true); save(); startNet(); render(); } });
   }
 
+  /* إخراج لاعب: مقعد الخادم يُلغى أولاً (host:kick) ما لم تكن لوحة
+     إدارة الغرفة أرسلته، ثم طرد اللعبة وتدوير مفتاحها. */
+  function kickPlayer(id, skipHostOp) {
+    if (!skipHostOp && net && net.hostOp) net.hostOp("host:kick", id);
+    var p = player(id); if (!p) return false;
+    S.players = S.players.filter(function (x) { return x.id !== id; });
+    S.kicked = (S.kicked || []).concat(id);
+    if (S.lies) delete S.lies[id]; if (S.votes) delete S.votes[id];
+    /* طرد قائد/مقترح/كاتب: لا قيادة عالقة عند مطرود، ولا اقتراحه
+       يُعتمد باسمه، ولا خيار كذبة بكاتب غائب يظهر بالكشف بلا اسم. */
+    Object.keys(S.sug || {}).forEach(function (k) { delete S.sug[k][id]; });
+    Object.keys(S.lies || {}).forEach(function (k) { var L = S.lies[k];
+      if (L.bys) L.bys = L.bys.filter(function (a) { return a !== id; });
+      if (L.by === id) { L.by = (L.bys && L.bys[0]) ||
+          (L.approvedBy && L.approvedBy !== id ? L.approvedBy : null);
+        if (!L.by && S.phase === "write") delete S.lies[k]; }
+      if (L.by && (!L.bys || !L.bys.length)) L.bys = [L.by]; });
+    (S.options || []).forEach(function (o) {
+      o.authors = (o.authors || []).filter(function (a) { return a !== id; });
+      if (o.teams) o.teams = o.authors.map(function (a) { var ap = player(a); return ap ? ap.team : null; });
+      if (o.kind === "lie" && !o.authors.length) o.kind = "house"; });
+    net.send(id, { t: "kicked" }); save(); render(); afterDrop(); broadcast(); rotateRoomKey(); return true;
+  }
+  function mountHostOps() {
+    if (!window.ALAAB_HOST_OPS) return;
+    ALAAB_HOST_OPS.mount({ id: "wsh", getNet: function () { return net; },
+      players: function () { return S.players.map(function (p) {
+        return { pid: p.id, name: p.name, note: p.online ? "متصل" : "غير متصل" }; }); },
+      kick: function (pid) { return kickPlayer(pid, true); },
+      rotate: function () { rotateRoomKey(); render(); },
+      beforeClose: function () {
+        S.players.forEach(function (p) { try { net.send(p.id, { t: "closed" }); } catch (e) {} });
+        return new Promise(function (r) { setTimeout(r, 400); });
+      },
+      close: function () {
+        S.code = newRoomCode(); S.players = []; S.phase = "lobby"; S.timer = null;
+        ensureRoomKey(true); rejectNote = ""; save(); startNet(); modal = null; render();
+        toast("غرفة جديدة — امسحوا الرمز من جديد");
+      } });
+  }
   function player(id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function teamMode() { return S.settings.mode === "teams"; }
   function curQ() { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === S.qid) return BANK[i]; return null; }
@@ -230,7 +270,13 @@
           var AVS = ["@dabb", "@jerboa", "@dove", "@dukhal", "🦊", "🐪", "🦅", "🐱", "🐼", "🦁", "🐸", "🐙", "🦄", "🐧", "🐢", "🐝", "🦉", "🐬", "🐯", "🐨", "🐵", "🦒", "🐳", "🦜"];
           for (var ai = 0; ai < AVS.length; ai++) if (!S.players.some(function (x) { return x.av === AVS[ai]; })) { av = AVS[ai]; break; }
         }
-        p = { id: pid, name: name, av: av, color: COLORS[S.players.length % COLORS.length], score: 0, fooled: 0, truths: 0, online: true, team: 0 };
+        /* (2.10 متعة) داخل بنص اللعبة (فردي): يبدأ بنقاط الأخير لا بصفر،
+           فعودته ممكنة ولا يُعاقب على وصوله المتأخر. بالفرق يبقى صفرًا:
+           مقام المتوسط ثابت من البدء فإضافته تضخّم فريقه. */
+        var lateScore = !teamMode() && (S.history || []).length && S.players.length
+          ? Math.min.apply(null, S.players.map(function (x) { return x.score || 0; })) : 0;
+        p = { id: pid, name: name, av: av, color: COLORS[S.players.length % COLORS.length], score: lateScore, fooled: 0, truths: 0, online: true, team: 0 };
+        if (lateScore > 0) setTimeout(function () { toast(name + " دخل بنقاط الأخير (" + lateScore + ") عشان يقدر ينافس 👋"); }, 0);
         if (teamMode()) p.team = smallestTeam();
         S.players.push(p); sfx.join(); save(); render(); broadcast();
       } else { var was = p.online; p.online = true; p.av = av || p.av;
@@ -298,10 +344,21 @@
     if (!pool.length) pool = BANK.slice(); // cats فارغة أصلاً (إعداد تالف) — آخر ملاذ حتى ما تنهار اللعبة
     // vary categories: avoid the previous round's category when possible (not when a player chose it)
     if (!onlyCat) { var prev = S.lastCat, alt = pool.filter(function (q) { return q.cat !== prev; }); if (alt.length) pool = alt; }
-    /* ذاكرة «شوهد» عبر البنوك: نفضّل إجابة لم تظهر في سين جيم/حروف (تفضيل لا منع) */
-    if (window.ALAAB_SEEN) { pool = ALAAB_SEEN.preferQ(pool, function (x) { return x.text; }, 3); pool = ALAAB_SEEN.prefer(pool, function (x) { return x.answer; }, 3); }
+    /* مجموعة الحقيقة (grp) داخل الجلسة: أخو سؤال لُعب يُسرّب إجابته، فيُستبعد
+       ما دام في بديل — حتى لو غابت ذاكرة «شوهد» (فشل تحميلها لا يكسر المنع) */
+    var usedGrp = {};
+    BANK.forEach(function (x) { if (x.grp && S.used.indexOf(x.id) >= 0) usedGrp[x.grp] = 1; });
+    var noGrp = pool.filter(function (x) { return !x.grp || !usedGrp[x.grp]; });
+    if (noGrp.length) pool = noGrp;
+    /* ذاكرة «شوهد» عبر البنوك والجلسات: نص/إجابة/مجموعة لم تظهر قريبًا
+       (تفضيل بالأقدم عند الاستنفاد، لا منع يُفرغ القائمة) */
+    if (window.ALAAB_SEEN) {
+      pool = ALAAB_SEEN.preferQ(pool, function (x) { return x.text; }, 3);
+      pool = ALAAB_SEEN.prefer(pool, function (x) { return x.answer; }, 3);
+      pool = ALAAB_SEEN.preferGrp(pool, function (x) { return x.grp; }, 3);
+    }
     var q = pool[Math.floor(Math.random() * pool.length)];
-    if (window.ALAAB_SEEN) { ALAAB_SEEN.mark(q.answer); ALAAB_SEEN.markQ(q.text); }
+    if (window.ALAAB_SEEN) { ALAAB_SEEN.mark(q.answer); ALAAB_SEEN.markQ(q.text); ALAAB_SEEN.markGrp(q.grp); }
     S.used.push(q.id); S.lastCat = q.cat; return q;
   }
 
@@ -1085,24 +1142,8 @@
       case "rounds": case "writeSec": case "voteSec": st[a] = +v; save(); render(); break;
       case "teamsN": st.teamsN = +v; S.players.forEach(function (p, idx) { p.team = idx % st.teamsN; }); save(); render(); break;
       case "newcode": S.code = newRoomCode(); S.players = []; ensureRoomKey(true); rejectNote = ""; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
-      case "kick": var id = b.dataset.id, p = player(id); if (p) {
-        S.players = S.players.filter(function (x) { return x.id !== id; });
-        S.kicked = (S.kicked || []).concat(id);
-        if (S.lies) delete S.lies[id]; if (S.votes) delete S.votes[id];
-        /* طرد قائد/مقترح/كاتب: لا قيادة عالقة عند مطرود، ولا اقتراحه
-           يُعتمد باسمه، ولا خيار كذبة بكاتب غائب يظهر بالكشف بلا اسم. */
-        Object.keys(S.sug || {}).forEach(function (k) { delete S.sug[k][id]; });
-        Object.keys(S.lies || {}).forEach(function (k) { var L = S.lies[k];
-          if (L.bys) L.bys = L.bys.filter(function (a) { return a !== id; });
-          if (L.by === id) { L.by = (L.bys && L.bys[0]) ||
-              (L.approvedBy && L.approvedBy !== id ? L.approvedBy : null);
-            if (!L.by && S.phase === "write") delete S.lies[k]; }
-          if (L.by && (!L.bys || !L.bys.length)) L.bys = [L.by]; });
-        (S.options || []).forEach(function (o) {
-          o.authors = (o.authors || []).filter(function (a) { return a !== id; });
-          if (o.teams) o.teams = o.authors.map(function (a) { var ap = player(a); return ap ? ap.team : null; });
-          if (o.kind === "lie" && !o.authors.length) o.kind = "house"; });
-        net.send(id, { t: "kicked" }); save(); render(); afterDrop(); broadcast(); rotateRoomKey(); } break;
+      case "kick": kickPlayer(b.dataset.id); break;
+
       case "team": var tp = player(b.dataset.id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; save(); render(); sendTo(tp); } break;
       case "pause": togglePause(); break;
       case "skip": advance(); break;
@@ -1182,7 +1223,7 @@
   // resuming after a reload: give a running timer its remaining time back
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && ["write", "vote", "catpick"].indexOf(S.phase) >= 0) S.timer.endsAt = Date.now() + (S.phase === "catpick" ? 20000 : 10000);
   S.players.forEach(function (p) { p.online = false; });
-  startNet(); render();
+  startNet(); render(); mountHostOps();
   tickT = setInterval(tick, 250);
   window.WSH_HOST = { state: function () { return S; }, advance: advance, render: render };
 })();

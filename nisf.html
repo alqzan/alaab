@@ -97,6 +97,17 @@ body.g-ng .nh-home .ng-names{grid-template-columns:minmax(0,1fr) minmax(0,1fr);w
   .nh-home .ng-card{width:100%}
   .ng-pair .word{font-size:clamp(42px,3.6vw,60px)}
 }
+/* 2.10 النصف الآخر: شريط بدء ثابت بالجوال (كان تحت الطية) */
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  .nh-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  .nh-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  .nh-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+@media (max-width:760px){.nh-home .ng-card{padding-bottom:96px}}
 </style>
 </head>
 <body class="g-ng" data-home-label="ألعاب" data-back="ui:home">

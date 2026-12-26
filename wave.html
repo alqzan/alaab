@@ -19,6 +19,34 @@
 <script src="js/majlis-pass.js"></script>
 <link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/alaab-theme.css">
+<style>
+/* 2.10 موجة: إصلاح شريط البدء + حلقات بث حول البطل ضمن هوية الليل/الذهبي */
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  body[data-game="wv"] .wv-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  body[data-game="wv"] .wv-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  body[data-game="wv"] .wv-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+/* 11c: عند 320 كان زر البدء يفيض يمين الشاشة ([213,323] في 11b):
+   حجز رصيف الصوت العام في alaab-theme (padding-inline-end:116، خصوصية
+   أعلى) غلب 104 هنا، فصار محتوى الشريط 181px والزران 216px مع
+   flex:none/nowrap. عند ≤360: إعادة الحجز 104 (المحتوى يبدأ x=112،
+   بعد أيقونتي الصوت المنتهيتين عند 108) وتصغير الزرين/الفجوة حتى
+   يتسعا داخل الشريط بلا التفاف ولا قصّ. */
+@media (max-width:360px){
+  html body.g-ng[data-game="wv"] .ng-row.wv-cta{padding-inline-end:104px;gap:6px}
+  html body.g-ng[data-game="wv"] .wv-cta .ng-btn.big{font-size:15px;padding-inline:.45em}
+  html body.g-ng[data-game="wv"] .wv-cta .ng-btn{font-size:14px;padding-inline:.45em}
+}
+body[data-game="wv"] .wv-hero{position:relative}
+body[data-game="wv"] .wv-hero::before,body[data-game="wv"] .wv-hero::after{content:"";position:absolute;inset:-14px -26px;border:2px solid rgba(242,179,61,.35);border-radius:50%;pointer-events:none}
+body[data-game="wv"] .wv-hero::after{inset:-26px -44px;border-color:rgba(167,232,216,.22)}
+@media (prefers-reduced-motion:no-preference){body[data-game="wv"] .wv-hero::before{animation:wv-ring 2.6s ease-out infinite}}
+@keyframes wv-ring{0%{opacity:.9;transform:scale(.96)}70%{opacity:.15}100%{opacity:0;transform:scale(1.05)}}
+</style>
 </head>
 <body class="g-ng" data-game="wv" data-home-label="ألعاب" data-back="ui:home">
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>

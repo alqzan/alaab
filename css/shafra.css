@@ -60,7 +60,7 @@ html.shf .s-w.nom { border-color: #a86e08; box-shadow: 0 0 0 2px #c98a12; } html
 .s-clue { display: inline-flex; align-items: center; gap: .4em; font-weight:900; } .s-clue i { font-style: normal; background: var(--si); color: #fff; border-radius: .4em; padding: 0 .5em; } .s-clue small { font-weight: 700; font-size: .5em; }
 .s-time { font-variant-numeric: tabular-nums; } .s-time.hot { color: #a11d12; }
 .s-msg { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; } .s-msg div { font-size: 60px; }
-#s-toast { position: fixed; inset-inline: 0; bottom: 14vh; margin: auto; width: max-content; max-width: 90vw; z-index: 90; background: var(--si, #2a1d14); color: #fff; font-weight:900; border-radius: 14px; padding: 10px 18px; } #s-toast[hidden] { display: none; }
+#s-toast { pointer-events: none; position: fixed; inset-inline: 0; bottom: 14vh; margin: auto; width: max-content; max-width: 90vw; z-index: 90; background: var(--si, #2a1d14); color: #fff; font-weight:900; border-radius: 14px; padding: 10px 18px; } #s-toast[hidden] { display: none; }
 #s-net { background: #fff3cf; border-radius: 10px; padding: 4px 10px; font-weight:900; font-size: 14px; text-align: center; } #s-net[hidden] { display: none; }
 
 /* ---- الصفحة الأولى ---- */

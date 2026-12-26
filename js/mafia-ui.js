@@ -37,7 +37,9 @@
   /* بطاقة نقاش عامة: نفسها على الشاشة وكل الجوالات */
   function talkCard(v) {
     if (!v.card) return "";
-    return '<div class="mf-talk"><small>🗨️ بطاقة النقاش · ' + esc(v.card.c) + "</small><b>" + esc(v.card.t) + "</b></div>";
+    var sp = v.speaker && v.players.filter(function (x) { return x.id === v.speaker; })[0];
+    return '<div class="mf-talk"><small>🗨️ بطاقة النقاش · ' + esc(v.card.c) + "</small><b>" + esc(v.card.t) + "</b>" +
+      (sp ? "<small>🎤 يفتتح الكلام اليوم: " + esc(sp.name) + " (يتبدّل كل يوم — اسمعوا الكل قبل التصويت)</small>" : "") + "</div>";
   }
   function roleOf(v, id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.role ? " " + roleTag(p.role) : ""; }
   function winText(v) {
@@ -57,7 +59,7 @@
     var b = v.ballot; if (!b) return { i: "🗳️", h: "", p: "" };
     if (b.out) { var orole = (v.players.filter(function (x) { return x.id === b.out; })[0] || {}).role;
       return { i: "🚪", h: "طلع " + esc(name(v, b.out)), p: v.stage === "role" ? "كان " + roleTag(orole) + (orole === "jester" ? " — بس ما وصل أغلبية الأحياء، فما فاز" : "") : "كلمة أخيرة قبل ما تروح…" }; }
-    return { i: "🤝", h: "ما طلع أحد", p: b.tie ? "تعادلت الأصوات مرتين" : "الأصوات ما اتفقت على واحد" };
+    return { i: "🤝", h: "ما طلع أحد", p: b.quorum === false ? "المشاركة ما وصلت العتبة: صوّت " + b.part + " من " + b.alive + "… لازم نصف الأحياء على الأقل (" + b.need + ") عشان يطلع أحد" : b.tie ? "تعادلت الأصوات مرتين" : "الأصوات ما اتفقت على واحد" };
   }
   /* شريط الأحداث بالنهاية */
   function story(v) {

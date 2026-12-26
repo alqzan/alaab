@@ -81,7 +81,7 @@
   /* ---------------- الحالة ---------------- */
   function create(now) {
     return { v: 1, phase: "LOBBY", pn: 0, round: 0, set: clone(DEF), custom: [], used: [], players: [], nid: 1, host: null, score: { r: 0, b: 0, w: 0, l: 0 }, words: [], open: [], com: null,
-      start: "", turn: "", clue: null, made: 0, left: 0, noms: {}, pend: null, log: [], rem: { r: 0, b: 0 }, disp: null, asks: {}, turns: 0, found: 0, dn: { r: [], b: [] }, fin: { r: false, b: false }, win: null, full: null, ends: 0, total: 0, paused: false, at: now || 0, last: -1 };
+      start: "", turn: "", clue: null, made: 0, left: 0, noms: {}, pend: null, log: [], rem: { r: 0, b: 0 }, disp: null, asks: {}, turns: 0, found: 0, dn: { r: [], b: [] }, fin: { r: false, b: false }, boost: { r: false, b: false }, win: null, full: null, ends: 0, total: 0, paused: false, at: now || 0, last: -1 };
   }
   function by(S, id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function side(S, t) { return S.players.filter(function (p) { return p.team === t; }); }
@@ -130,7 +130,7 @@
     if (!w) return "الكلمات ما تكفي. تحتاجون 25 على الأقل";
     S.round++; S.words = w; S.open = w.map(function () { return ""; }); S.start = S.start ? other(S.start) : api.rand(2) ? "r" : "b"; S.turn = S.start;
     S.com = null; S.full = null; S.win = null; S.log = []; S.clue = null; S.made = 0; S.last = -1; S.asks = {}; S.paused = false;
-    S.rem = { r: S.start === "r" ? 9 : 8, b: S.start === "b" ? 9 : 8 }; S.found = 0; S.turns = S.set.turns; S.dn = { r: [], b: [] }; S.fin = { r: false, b: false };
+    S.rem = { r: S.start === "r" ? 9 : 8, b: S.start === "b" ? 9 : 8 }; S.found = 0; S.turns = S.set.turns; S.dn = { r: [], b: [] }; S.fin = { r: false, b: false }; S.boost = { r: false, b: false };
     S.players.forEach(function (p) { p.key = false; p.seen = 0; p.seenT = ""; }); go(S, "DEAL", now); return "";
   }
   /* الموزّع خلّص: com = بصمة لكل كلمة ({k:[25]} للجماعي، {r:[25],b:[25]} للثنائي) */
@@ -220,7 +220,10 @@
         if (!host || S.phase !== "OVER") return NO;
         ["r", "b"].forEach(function (tt) { var a = side(S, tt), on = a.filter(function (q) { return q.on; }), k = a.indexOf(cap(S, tt)); a.forEach(function (q) { q.cap = false; }); if (duo || !on.length) return; for (var z = 1; z <= a.length; z++) { var c = a[(k + z) % a.length]; if (c.on) { c.cap = true; break; } } });
         S.phase = "LOBBY"; S.pn++; S.sug = !duo; S.asks = {}; return "";
-      case "abort": if (!host || !live(S)) return NO; S.phase = "LOBBY"; S.pn++; S.pend = null; S.disp = null; S.paused = false; S.ends = 0; S.start = S.round > 1 ? other(S.start) : ""; S.round--; return "";
+      /* إلغاء الجولة يعيدها بنفس البادئ: start() تقلب S.start، فنقلبه هنا أولًا.
+         تصفيره بالجولة الأولى كان يعيد سحب البادئ عشوائيًا، فيقدر المضيف يكرر
+         الإلغاء لين ياخذ فريقه جانب الـ٩ كلمات (عدالة 2.10) */
+      case "abort": if (!host || !live(S)) return NO; S.phase = "LOBBY"; S.pn++; S.pend = null; S.disp = null; S.paused = false; S.ends = 0; S.start = other(S.start); S.round--; return "";
       case "pause": case "resume": if (!host || !live(S)) return NO; S.paused = m.a === "pause"; return "";
       case "askin": // دخول متأخر كمخمّن بموافقة المضيف
         if (!p || !live(S) || p.team || (m.team !== "r" && m.team !== "b")) return NO;
@@ -237,7 +240,13 @@
         if (S.phase !== "CLUE" || !mine || !holds(S, p) || m.pn !== S.pn) return NO; if (!p.key) return "المفتاح ما وصلك بعد";
         x = TX.check(m.w, S.words.filter(function (w, k) { return !S.open[k]; })); if (x.err) return x.err;
         i = m.n; if (!(i === INF || (i % 1 === 0 && i >= 0 && i <= 9))) return "اختر رقم";
-        S.clue = { w: x.w, n: i, by: p.id }; S.made = 0; S.left = duo || !i || i === INF ? INF : i + 1; S.log.push({ t: S.turn, w: x.w, n: i, by: p.id, g: [] }); go(S, "GUESS", now); return "";
+        /* (2.10 متعة) «تخمين العودة»: فريق متأخر بـ٤ كلمات فأكثر ياخذ تخمينًا
+           إضافيًا واحدًا مرة بالجولة — كرة الثلج بالشفرة قاسية والمتأخر
+           يحتاج نافذة عودة حقيقية لا تشجيعًا لفظيًا. */
+        S.boost = S.boost || { r: false, b: false };
+        var boost = !duo && i > 0 && i !== INF && !S.boost[S.turn] && S.rem[S.turn] - S.rem[other(S.turn)] >= 4;
+        if (boost) S.boost[S.turn] = true;
+        S.clue = { w: x.w, n: i, by: p.id, boost: boost || undefined }; S.made = 0; S.left = duo || !i || i === INF ? INF : i + 1 + (boost ? 1 : 0); S.log.push({ t: S.turn, w: x.w, n: i, by: p.id, g: [] }); go(S, "GUESS", now); return "";
       case "nom": i = m.i; x = canGuess(S, p, i); if (x) return x; if (!S.noms[i]) S.noms[i] = []; t = S.noms[i].indexOf(p.id); if (t >= 0) S.noms[i].splice(t, 1); else S.noms[i].push(p.id); if (!S.noms[i].length) delete S.noms[i]; return "";
       case "guess":
         i = m.i; if (S.pend) return "لحظة، نكشف كلمة"; if (m.pn !== S.pn) return "انكشفت كلمة قبلك، اضغط مرة ثانية"; x = canGuess(S, p, i); if (x) return x;

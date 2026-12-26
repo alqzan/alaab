@@ -136,6 +136,7 @@ button{cursor:pointer}
 .board li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li .sc{font-family:var(--display);font-size:1.3em;color:var(--saffron);font-variant-numeric:tabular-nums;padding-top:.1em}
 .board li.lead{background:color-mix(in srgb,var(--saffron) 22%,var(--ink-3))}
+.board li{display:flex;align-items:stretch;gap:6px}.board li .pick{flex:1;min-width:0}.board .wrong-btn{flex:none;min-width:48px;border:2px solid color-mix(in srgb,var(--coral) 60%,transparent);border-radius:12px;background:transparent;color:var(--coral);font:inherit;font-weight:900;cursor:pointer}
 .board li.just{animation:flash 1.6s ease-out}
 @keyframes flash{0%,30%{background:var(--mint);color:var(--ink)}}
 .board li.just .sc,.board li.just .rk{animation:flashTxt 1.6s ease-out}
@@ -439,7 +440,7 @@ body.g-hf .btn{min-height:44px}
       <main class="stage" id="stage"></main>
       <aside class="board" aria-label="لوحة الترتيب">
         <h2>لوحة الترتيب</h2>
-        <p class="tap" id="d-tap" hidden>اضغط اسم أول من أجاب صحيحًا</p>
+        <p class="tap" id="d-tap" hidden>اضغط اسم أول من أجاب صحيحًا · قال غلط؟ اضغط ✗ عنده ويطلع من هذي الكلمة</p>
         <ol id="d-board"></ol>
         <form class="d-add" id="d-add" autocomplete="off"><input id="d-add-name" maxlength="24" placeholder="أضف متسابقًا…" aria-label="اسم متسابق جديد"><button class="btn" type="submit" aria-label="إضافة">+</button></form>
       </aside>
@@ -679,7 +680,7 @@ body.g-hf .btn{min-height:44px}
   const CD_MS = window.__HF_CD === 0 ? 0 : 1500; // عدّ ١٫٥ث، والكامل ٣ث أول جولة بس (الصفر للاختبارات)
   const cdNow = (g) => (g.status === 'playing' && g.cd && Date.now() < g.cd ? Math.ceil((g.cd - Date.now()) / 1000) : 0);
   function beginRound(g, text) {
-    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.hint = false; g.seq++; g.status = 'playing'; g.nextAt = 0; g.hold = false; g.cd = Date.now() + (CD_MS && g.round <= 1 ? 3000 : CD_MS); g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
+    g.word = text; g.tiles = scramble(text); g.winnerId = null; g.hint = false; g.lockedOut = []; g.seq++; g.status = 'playing'; g.nextAt = 0; g.hold = false; g.cd = Date.now() + (CD_MS && g.round <= 1 ? 3000 : CD_MS); g.cdLeft = 0; g.t0 = g.cd; g.pMs = 0; g.pAt = 0;
     const Traw = +S.settings.timer || 0;
     // متناسب (-1): كلمة قصيرة وقت أقصر وعبارة طويلة وقت أطول، بين ٣٠ و٩٠ ثانية
     const T = Traw === -1 ? Math.max(30, Math.min(90, 15 + text.replace(/\s/g, "").length * 6)) : Traw;
@@ -722,8 +723,20 @@ body.g-hf .btn{min-height:44px}
     },
     hint() { if (live(G().status) && !cdNow(G()) && !G().hint) commit(() => { G().hint = true; }); },
     reveal() { if (live(G().status)) commit(() => { G().remaining = remainingNow(G()); G().status = 'revealed'; G().nextAt = Date.now() + NEXT_MS; G().hold = false; }); },
+    /* (2.10 متعة) صيحة غلط = برا هذي الكلمة: كان الصياح المتكرر مجانيًا
+       فالأسرع صوتًا يرمي تخمينات لين يصيب. المقدم يضغط ✗ عند اللي قال غلط. */
+    wrong(id) {
+      const g = G();
+      if (!['playing', 'paused'].includes(g.status) || g.winnerId || cdNow(g)) return;
+      if (!player(id)) return;
+      g.lockedOut = g.lockedOut || [];
+      if (g.lockedOut.includes(id)) return;
+      commit(() => { g.lockedOut.push(id); });
+      toast(player(id).name + ' قال غلط — برا هذي الكلمة 🔒');
+    },
     award(id) {
       const g = G();
+      if ((g.lockedOut || []).includes(id)) return toast('هذا قال غلط وبرا هذي الكلمة 🔒');
       if (g.winnerId) return toast('سُجّل فائز لهذه الجولة بالفعل');
       if (cdNow(g)) return toast('انتظروا العدّ التنازلي… الكلمة ما انفتحت بعد');
       if (!['playing', 'paused', 'timeout'].includes(g.status)) return toast('لا توجد جولة جارية');
@@ -888,7 +901,7 @@ body.g-hf .btn{min-height:44px}
 
     const board = ranked(), top = board.length && board[0].score > 0 ? board[0].score : -1;
     $('#d-board').innerHTML = board.length
-      ? board.map((p, k) => (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.score === top ? 'lead' : ''}${g.status === 'won' && p.id === g.winnerId ? ' just' : ''}${g.tb && !g.tb.includes(p.id) ? ' out' : ''}"><button type="button" class="pick" data-award="${p.id}" ${armed && !(g.tb && !g.tb.includes(p.id)) ? `aria-label="تسجيل ${esc(p.name)} فائزًا"` : 'disabled'}><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></button></li>`).join('')
+      ? board.map((p, k) => { const lockedOut = (g.lockedOut || []).includes(p.id); return (k && p.score !== board[k - 1].score ? '<li class="tie-sep" aria-hidden="true"></li>' : '') + `<li class="${p.score === top ? 'lead' : ''}${g.status === 'won' && p.id === g.winnerId ? ' just' : ''}${g.tb && !g.tb.includes(p.id) ? ' out' : ''}${lockedOut ? ' out' : ''}"><button type="button" class="pick" data-award="${p.id}" ${armed && !lockedOut && !(g.tb && !g.tb.includes(p.id)) ? `aria-label="تسجيل ${esc(p.name)} فائزًا"` : 'disabled'}><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}${lockedOut ? ' 🔒' : ''}</span><span class="sc">${p.score}</span></button>${armed && !lockedOut && !(g.tb && !g.tb.includes(p.id)) ? `<button type="button" class="wrong-btn" data-wrong="${p.id}" aria-label="${esc(p.name)} قال غلط" title="قال غلط — برا هذي الكلمة">✗</button>` : ''}</li>`; }).join('')
       : '<li class="empty" style="background:none">لم يُضف متسابقون بعد</li>';
 
     const win = player(g.winnerId);
@@ -1007,7 +1020,7 @@ body.g-hf .btn{min-height:44px}
         { t: 'أسرع واحد يصيح! 📣', p: 'أول واحد يعرف الكلمة يقولها <b>بصوت عالي</b> قبل الكل.',
           art: h.r(h.e('🤔', 'sm', 0) + h.v(h.b('قهوة!!', 'me pop', 1) + h.e('🙋‍♂️', 'xl', 0.5)) + h.e('🤔', 'sm', 0.2), 'nw wide') },
         { t: 'اضغطوا اسمه ✋', p: 'من <b>لوحة الترتيب</b> اضغطوا اسم اللي قالها وتنضاف نقاطه: السهل والمتوسط <b>نقطة</b>، والصعب <b>نقطتين</b>.',
-          tip: 'قال كلمة ثانية صحيحة من نفس الحروف؟ تنحسب له.',
+          tip: 'قال كلمة ثانية صحيحة من نفس الحروف؟ تنحسب له. وقال غلط؟ اضغطوا ✗ عند اسمه ويطلع من هذي الكلمة 🔒',
           art: h.v(h.c('🥇 سارة · 3', 'w', 0) + h.r(h.c('👆 محمد · 3', 'g glow', 0.8) + h.p('+1', 'pop', 1.4), 'nw') + h.c('🥉 نورة · 1', 'w', 0.4)) },
         { t: 'خلص الوقت؟ ⏱️', p: 'تنكشف الكلمة بدون نقاط، وبعدها <b>«الجولة التالية»</b>. وبعد آخر جولة يطلع البطل 🏆.',
           tip: 'علّقتم؟ زر «💡 تلميح» يكشف أول حرف. وتبون تنهونها بدري؟ زر «🏁 إنهاء» تحت شاشة اللعب.',
@@ -1083,6 +1096,7 @@ body.g-hf .btn{min-height:44px}
     const d = b.dataset;
     if (d.act === 'start') A.start();
     else if (d.act === 'undo') A.undo();
+    else if (d.wrong) A.wrong(d.wrong);
     else if (d.award) A.award(d.award);
     else if (d.rename) { editing = d.rename; render(); }
     else if (d.save) saveName(d.save);
@@ -1114,7 +1128,10 @@ body.g-hf .btn{min-height:44px}
     const inp = $('#d-add-name'), n = clean(inp.value);
     if (!n) return;
     if (S.players.some((p) => p.name === n)) return toast('هذا الاسم موجود');
-    commit((s) => s.players.push({ id: uid(), name: n, score: 0 }));
+    /* (2.10) داخل بنص المسابقة يبدأ بنقاط الأخير لا بصفر، فما تكون عودته مستحيلة */
+    const lateScore = S.game.round > 0 && S.players.length ? Math.min(...S.players.map((p) => p.score || 0)) : 0;
+    commit((s) => s.players.push({ id: uid(), name: n, score: lateScore }));
+    if (lateScore > 0) toast(n + ' دخل بنقاط الأخير (' + lateScore + ') عشان يقدر ينافس');
     inp.value = ''; inp.focus();
   });
   function nmList() { try { let r = JSON.parse(localStorage.getItem('majlis_names') || '[]'); r = Array.isArray(r) ? r.map((x) => clean(x == null || typeof x === 'object' ? '' : x).slice(0, 16)).filter(Boolean) : []; if (r.length) return r; } catch (e) {} const B = ['محمد','أحمد','عبدالله','عبدالرحمن','فهد','خالد','سلطان','سعود','تركي','فيصل','ناصر','يوسف','عمر','بدر','نواف','عبدالعزيز'], G = ['نورة','سارة','ريم','لمى','هيا','منى','مها','العنود','دانة','جود','كادي','ترف','أسماء']; return B.concat(G); }

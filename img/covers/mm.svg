@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="غلاف mm"><title>mm</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#0284c7"/></linearGradient><pattern id="p" width="46" height="46" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#ffffff" opacity=".16"/></pattern></defs><rect width="800" height="500" fill="url(#g)"/><rect width="800" height="500" fill="url(#p)"/><circle cx="712" cy="64" r="120" fill="#ffffff" opacity=".10"/><circle cx="60" cy="470" r="130" fill="#000000" opacity=".10"/><ellipse cx="400" cy="512" rx="470" ry="92" fill="#000000" opacity=".14"/>
+<g font-size="58" font-weight="900" text-anchor="middle" font-family="sans-serif">
+<g transform="rotate(-4 170 230)"><rect x="105" y="150" width="130" height="160" rx="20" fill="#fff6e9"/><text x="170" y="252" fill="#0284c7">🍎</text></g>
+<g transform="rotate(3 335 230)"><rect x="270" y="150" width="130" height="160" rx="20" fill="#f2b33d"/><text x="335" y="252" fill="#17323a">⭐</text></g>
+<g transform="rotate(-3 500 230)" opacity=".75"><rect x="435" y="150" width="130" height="160" rx="20" fill="#fff6e9"/><text x="500" y="252" fill="#0284c7">🌙</text></g>
+<g transform="rotate(4 655 230)" opacity=".4"><rect x="590" y="150" width="130" height="160" rx="20" fill="#fff6e9"/><text x="655" y="252" fill="#0284c7">؟</text></g></g>
+<path d="M620 400 H210 M245 372 l-40 28 40 28" fill="none" stroke="#fde68a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="430" y="395" font-size="34" font-weight="900" text-anchor="middle" fill="#fff6e9" font-family="sans-serif">بالعكس!</text></svg>

@@ -55,7 +55,7 @@
     return "";
   }
   function clueBox(v) {
-    if (!v.clue) return ""; return '<div class="s-clue ' + v.turn + '"><b>' + esc(v.clue.w) + "</b><i>" + num(v.clue.n) + "</i><small>" + (v.left === E.INF ? "بلا حد" : v.left === 1 ? "باقي تخمين" : v.left === 2 ? "باقي تخمينين" : "باقي " + v.left + " تخمينات") + "</small></div>";
+    if (!v.clue) return ""; return '<div class="s-clue ' + v.turn + '"><b>' + esc(v.clue.w) + "</b><i>" + num(v.clue.n) + "</i><small>" + (v.left === E.INF ? "بلا حد" : v.left === 1 ? "باقي تخمين" : v.left === 2 ? "باقي تخمينين" : "باقي " + v.left + " تخمينات") + (v.clue.boost ? " · 🛟 تخمين عودة إضافي" : "") + "</small></div>";
   }
   function rem(v, t) { return '<span class="s-rem ' + t + (v.turn === t && v.phase !== "OVER" ? " on" : "") + '"><i>' + TEAM[t].s + "</i><b>" + v.rem[t] + "</b></span>"; }
   /* الثنائي: كم كلمة لقينا وكم دور باقي */

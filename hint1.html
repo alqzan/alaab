@@ -59,6 +59,20 @@ body[data-game="hn"] .ng-btn:active{transform:scale(.97)}
   body[data-game="hn"] .ng-home .ng-hint{grid-area:hint}
 }
 @media (prefers-reduced-motion:reduce){body[data-game="hn"] .ng-screen{animation:none}body[data-game="hn"] .ng-btn{transition:none}}
+/* 2.10 تلميح: شريط بدء ثابت بالجوال + شرائح تلميح كقصاصات ورق مائلة */
+@media (max-width:760px){
+  /* 2.10: شريط بدء ثابت لا يغطي أيقونتي الصوت/الإعدادات أسفل اليسار */
+  body[data-game="hn"] .hn-cta{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px;
+    width:auto;max-width:none;margin:0;z-index:6;justify-content:center;
+    background:rgba(11,42,50,.92);padding:7px 7px 7px 104px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);flex-wrap:nowrap}
+  body[data-game="hn"] .hn-cta .ng-btn.big{padding:.5em .8em;font-size:16px}
+  body[data-game="hn"] .hn-cta .ng-btn{padding-inline:.65em;white-space:nowrap;font-size:15px;flex:none}
+}
+@media (max-width:760px){body[data-game="hn"] .ng-home .ng-card{padding-bottom:96px}}
+body[data-game="hn"] .ng-clue-chip{transform:rotate(-1.3deg);border:2px dashed rgba(11,110,99,.55)}
+body[data-game="hn"] .ng-clue-chip:nth-child(even){transform:rotate(1.3deg)}
+body[data-game="hn"] .ng-clue-chip.dead{border-color:rgba(255,246,233,.4)}
 </style>
 </head>
 <body class="g-ng" data-game="hn" data-home-label="ألعاب" data-back="ui:home">

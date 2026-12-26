@@ -810,7 +810,7 @@ if(q.get("welcome")==="1"){set("1");return}
 var w=null;try{w=JSON.parse(localStorage.getItem("alaab_welcome")||"null")}catch(e){}
 if(w&&w.done){set("0");return}
 /* جلسة/قائمة جارية أهم من الشرح: لا نخفي شريطها خلف ترحيب */
-if(localStorage.getItem("alaab_session")!=null||localStorage.getItem("alaab_queue")!=null){set("0");return}
+if(localStorage.getItem("alaab_organizer")!=null||localStorage.getItem("alaab_session")!=null||localStorage.getItem("alaab_queue")!=null){set("0");return}
 if(w){set("1");return}
 var prior=["alaab_filter","alaab_favs","alaab_queue","alaab_session","majlis_who"].some(function(k){return localStorage.getItem(k)!=null});
 if(prior){try{localStorage.setItem("alaab_welcome",JSON.stringify({done:true,returning:true}))}catch(e){}set("0")}
@@ -824,7 +824,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
 <body data-hub>
 <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fff6e9;color:#17323a;font-family:sans-serif;text-align:center">«ألعاب» تحتاج تفعيل الجافاسكربت في المتصفح عشان تشتغل الألعاب.</p></noscript>
 <div class="sp-names" id="spnames" hidden role="dialog" aria-label="مين بيلعب؟"><div class="box"><h2>👥 مين بيلعب؟</h2>
-  <div class="who-tabs" role="tablist" aria-label="طريقة اللعب"><button type="button" role="tab" data-kind="teams"><b>👥 فرق</b><small>فريقين أو أكثر يتنافسون</small></button><button type="button" role="tab" data-kind="players"><b>🙋 كل واحد لحاله</b><small>كل لاعب باسمه</small></button></div>
+  <div class="who-tabs" role="tablist" aria-label="طريقة اللعب"><button type="button" role="tab" data-kind="teams"><b>فرق</b><small>فريقين أو أكثر يتنافسون</small></button><button type="button" role="tab" data-kind="players"><b>🙋 كل واحد لحاله</b><small>كل لاعب باسمه</small></button></div>
   <div class="who-list" id="wholist"></div>
   <div class="who-row"><button type="button" id="whoadd">＋ إضافة</button><button type="button" id="whodel">− حذف</button><button type="button" id="whorand">🎲 أسماء عشوائية</button></div>
   <p class="hint" id="whochipst"></p><div class="chips who-chips" id="whochips"></div>
@@ -835,6 +835,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.10:</b> أربع ألعاب جديدة («غرفة الأسرار» و«تعليمات متضاربة» و«ذاكرة المجلس» و«المخرج») والكتالوج صار ٣٣ لعبة، مع منظّم جلسة ومصدر بيانات موحّد للألعاب وتحسينات واجهة ومحتوى وعدالة عبر الألعاب.</li>
     <li><b>نسخة 2.09:</b> دخول أسرع («ابدأ سهرة» بضغطة وشريط كمّلوا/مفضلة/آخر ألعاب)، «عقارات الرياض» بأربعة لاعبين وقرعة ترتيب وتوزيع أراضٍ وتبادل مركزي واقتصاد معاير بمحاكاة، لا تتويج لمن لم يلعب، وحفظ نقر Couples والحكم والمنظّم، وتصحيح محتوى وأسعار وحقوق مشاهد.</li>
     <li><b>نسخة 2.08:</b> واجهة شرح مصوّرة، «عقارات الرياض» أصلية، عدالة ومحتوى وتصميم وغرف وCouples ووسائط واختبارات شاملة.</li>
     <li><b>نسخة 2.07:</b> نظام صوتي موحّد لكل الألعاب بكتم ومستوى محفوظين، ولعبة «عقارات الرياض» جديدة: أحياء الرياض حتى ٨ لاعبين، مزاد ورهن ومتاجرة وبيوت وفنادق وقرض بنك ونهايتان، جهاز واحد أو شاشة وجوالات.</li>
@@ -852,41 +853,46 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
 <main>
   <header class="home-head">
     <h1>ألعاب<span>!</span></h1>
-    <p class="cat-sub">٢٩ لعبة جماعية — اختاروا وحدة وابدأوا</p>
-    <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">📺 وضع التلفزيون</button>
+    <p class="cat-sub">٣٣ لعبة جماعية — اختاروا وحدة وابدأوا</p>
+    <button type="button" class="cat-btn tv-btn" id="tvbtn" aria-pressed="false" title="بطاقات وخط أكبر للشاشات البعيدة">وضع التلفزيون</button>
   </header>
   <section id="welcome" aria-label="وش هذا؟ وكيف نبدأ؟">
     <div class="w-panel w-home" data-step="0">
       <div class="w-hero">
         <div class="w-hero-txt">
-          <p class="w-kicker">أهلًا فيكم في مجلسكم 🎲</p>
+          <p class="w-kicker">أهلًا فيكم في مجلسكم</p>
           <h2 class="w-title">ألعاب<span>!</span></h2>
-          <p class="w-lede">٢٩ لعبة جماعية للمجلس: أسئلة وخداع وحروف ولوحية وضحك — افتحوا والعبوا على طول، والنقاط والأدوار علينا.</p>
-          <ul class="w-points">
-            <li>✅ بلا تحميل</li><li>✅ بلا تسجيل</li><li>🔓 كل الألعاب مفتوحة</li><li>📺📱 شاشة وجوالات أو جهاز واحد</li>
-          </ul>
+          <p class="w-promise">٣٣ لعبة · بلا تحميل ولا حساب · شاشة واحدة أو كلٌّ من جواله</p>
         </div>
-        <button type="button" class="mono-feat" data-mono-open aria-label="العبوا عقارات الرياض الحين">
-          <img class="mono-feat-cover" src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" fetchpriority="high" decoding="async">
-          <span class="mono-feat-body">
-            <span class="mono-badge">✨ جديدة — لا تفوتكم</span>
-            <span class="mono-feat-name">عقارات الرياض</span>
-            <span class="mono-feat-desc">لعبة لوحية أصلية في ٢٢ حيًا: دورة سوق، تطوير ومزاد وتفاوض وتمويل — والفوز لأعلى ثروة صافية.</span>
-            <span class="mono-feat-meta"><span>👥 ٢–٨ لاعبين</span><span>📱 جهاز واحد</span><span>📺📱 شاشة وجوالات QR</span></span>
-            <span class="mono-feat-cta">العبوها الحين ▶</span>
-          </span>
-        </button>
-        <div class="w-cta">
-          <button type="button" class="w-primary js-start-soiree" id="wstart">🎲 ابدأ سهرة</button>
-          <p class="w-cta-hint">نرتّب لكم جلسة ألعاب جاهزة ونفتح أول لعبة فورًا — بلا أسئلة.</p>
-          <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
-          <div class="w-sub-actions">
-            <button type="button" class="w-ghost" data-w-start>ثلاث أسئلة ونرشّح لكم</button>
-            <button type="button" class="w-ghost" id="wexplainbtn" aria-expanded="false" aria-controls="wexplain">كيف تشتغل؟ شرح سريع</button>
-          </div>
+        <nav class="home-actions" aria-label="وش تبغون تسوّون؟">
+          <button type="button" class="home-act home-act-primary js-start-soiree" id="wstart">
+            <span class="home-act-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+            <b>العبوا الآن</b><small>جلسة جاهزة تفتح أول لعبة فورًا — بلا أسئلة</small>
+          </button>
+          <button type="button" class="home-act" data-w-all>
+            <span class="home-act-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+            <b>اختاروا لعبة</b><small>تصفّحوا ٣٣ لعبة وابحثوا وفلتروا</small>
+          </button>
+          <button type="button" class="home-act" data-home="join" aria-expanded="false" aria-controls="joinpanel">
+            <span class="home-act-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg></span>
+            <b>انضمّوا برمز</b><small>عندكم رمز غرفة من شاشة المضيف؟</small>
+          </button>
+        </nav>
+        <div class="home-links">
+          <button type="button" data-home="session">رتّبوا جلسة على وقتكم</button>
+          <button type="button" data-home="resume">استكمال جلستكم</button>
+        </div>
+        <p class="w-note" id="resumenote" hidden aria-live="polite"></p>
+        <div class="w-sub-actions">
+          <button type="button" class="w-ghost" data-w-start>ثلاث أسئلة ونرشّح</button>
+          <button type="button" class="w-ghost" id="wexplainbtn" aria-expanded="false" aria-controls="wexplain">كيف تشتغل؟</button>
         </div>
       </div>
 
+      <section id="tonight" aria-label="ألعاب الليلة">
+        <h3 class="tonight-title">ألعاب الليلة <small>ستّ نرشّحها لبداية سريعة</small></h3>
+        <div class="tonight-row" id="tonightrow"></div>
+      </section>
       <div id="wexplain" hidden>
       <section class="w-sec" id="whow" aria-label="كيف نبدأ؟">
         <h3 class="w-sec-title">كيف نبدأ؟ أربع خطوات وبس</h3>
@@ -894,7 +900,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
           <li>
             <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="18" width="48" height="30" rx="15"/><path d="M22 28v10M17 33h10"/><circle cx="42" cy="29" r="2.6"/><circle cx="48" cy="37" r="2.6"/></svg>
             <b>١ · اختاروا لعبة</b>
-            <span>قولوا لنا كم أنتم ووش أجهزتكم، ونرشّح المناسبة — أو تصفّحوا الكل وابحثوا بالاسم (جرّبوا: عقارات).</span>
+            <span>قولوا لنا كم أنتم ووش أجهزتكم، ونرشّح المناسبة — أو تصفّحوا الكل وابحثوا بالاسم (جرّبوا: سين جيم).</span>
           </li>
           <li>
             <svg class="w-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="38" height="27" rx="4"/><path d="M18 50h14M25 39v11"/><rect x="46" y="26" width="13" height="26" rx="3"/><path d="M50 46h5"/></svg>
@@ -918,9 +924,9 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         <h3 class="w-sec-title">في الألعاب الجماعية: اقترحوا… وصاحب الجواب يعتمد</h3>
         <p class="w-sec-sub">ما يفوز أسرع إصبع. كل فريق يقترح من جواله، وصاحب الدور يشوف الاقتراحات ويعتمد جوابًا واحدًا قبل ما ينتهي المؤقّت.</p>
         <div class="w-teamflow" role="img" aria-label="مثال: سؤال في الأعلى، اقتراحات الفريق، ثم زر اعتماد واحد عند صاحب الجواب">
-          <div class="w-tf-top"><span class="w-tf-timer">⏱ ٣٤ ثانية</span><span class="w-tf-rounds"><b class="on">جولة ١</b><i></i><b>جولة ٢</b><i></i><b>جولة ٣</b></span></div>
+          <div class="w-tf-top"><span class="w-tf-timer">٣٤ ثانية</span><span class="w-tf-rounds"><b class="on">جولة ١</b><i></i><b>جولة ٢</b><i></i><b>جولة ٣</b></span></div>
           <div class="w-tf-q"><span>سؤال الجولة يظهر للكل على الشاشة</span><b>؟</b></div>
-          <div class="w-tf-suggest"><b>اقتراحات فريقكم 💡</b><span>اقتراح أول وصل</span><span class="wait">بانتظار بقية الفريق…</span></div>
+          <div class="w-tf-suggest"><b>اقتراحات فريقكم</b><span>اقتراح أول وصل</span><span class="wait">بانتظار بقية الفريق…</span></div>
           <div class="w-tf-owner"><span>جواب فريقكم عند صاحب الدور — وأنتم تقترحون</span><b>اعتماد الجواب ✓</b></div>
         </div>
         <ol class="w-teamsteps">
@@ -933,45 +939,45 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <section class="w-sec" aria-label="وش أنواع الألعاب؟">
         <h3 class="w-sec-title">وش عندنا؟ خمسة أجواء</h3>
         <div class="w-cats">
-          <button type="button" class="w-cat" data-w-all><img src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🧠 أسئلة ومعرفة</b><span>سين جيم وخمّن ومن أنا؟ — مين يعرف أكثر؟</span></button>
-          <button type="button" class="w-cat" data-w-all><img src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🎭 خداع وتمثيل</b><span>برا السالفة والمافيا — اكشفوا الكذّاب قبل يكشفكم</span></button>
-          <button type="button" class="w-cat" data-w-all><img src="img/covers/hu.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🔤 حروف وكلمات</b><span>حروف وألوف وشفرة ألعاب — سرعة وذكاء لغوي</span></button>
-          <button type="button" class="w-cat w-cat-mono" data-mono-open><img src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>🏙️ لوحية واستراتيجية</b><span>عقارات الرياض والسوق الأسود — فلوس وتفاوض ودهاء</span></button>
-          <button type="button" class="w-cat" data-w-all><img src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>💞 أزواج وشخصان</b><span>من يعرف الثاني أكثر؟ على جهاز أو جهازين</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/sj.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>أسئلة ومعرفة</b><span>سين جيم وخمّن ومن أنا؟ — مين يعرف أكثر؟</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/br.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>خداع وتمثيل</b><span>برا السالفة والمافيا — اكشفوا الكذّاب قبل يكشفكم</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/hu.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>حروف وكلمات</b><span>حروف وألوف وشفرة ألعاب — سرعة وذكاء لغوي</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>لوحية واستراتيجية</b><span>عقارات الرياض والسوق الأسود — فلوس وتفاوض ودهاء</span></button>
+          <button type="button" class="w-cat" data-w-all><img src="img/covers/cp.svg" alt="" width="800" height="500" loading="lazy" decoding="async"><b>أزواج وشخصان</b><span>من يعرف الثاني أكثر؟ على جهاز أو جهازين</span></button>
         </div>
       </section>
 
       <section class="w-sec" aria-label="ثلاثة أسئلة ونرشح لكم">
         <h3 class="w-sec-title">قبل اللعب: ثلاث أسئلة سريعة</h3>
-        <p class="w-sec-sub">ما نبيكم تدوّرون بين ٢٩ لعبة. جاوبوا ثلاث أسئلة ونعرض المناسبة لكم أولًا — والكل يبقى متاحًا دائمًا بزر «كل الألعاب».</p>
+        <p class="w-sec-sub">ما نبيكم تدوّرون بين ٣٣ لعبة. جاوبوا ثلاث أسئلة ونعرض المناسبة لكم أولًا — والكل يبقى متاحًا دائمًا بزر «كل الألعاب».</p>
         <div class="w-trio">
-          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">👥</span><b>كم أنتم؟</b><span>من شخص واحد إلى فرق كبيرة. لعبة الشخصين ما تنفع لعشرة، والعكس صحيح.</span></div>
-          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">📺📱</span><b>وش الأجهزة؟</b><span>شاشة وجوالات، شاشة وحدة، جوال يتنقّل، أو جهازان — نرشّح ما يشتغل عندكم فعلًا.</span></div>
-          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">🏆</span><b>كيف تبغون تلعبون؟</b><span>لعبة وحدة، جلسة مرتّبة على وقتكم، بطولة بنقاط وبطل، أو قائمة تبنونها بأنفسكم.</span></div>
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">١</span><b>كم أنتم؟</b><span>من شخص واحد إلى فرق كبيرة. لعبة الشخصين ما تنفع لعشرة، والعكس صحيح.</span></div>
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">٢</span><b>وش الأجهزة؟</b><span>شاشة وجوالات، شاشة وحدة، جوال يتنقّل، أو جهازان — نرشّح ما يشتغل عندكم فعلًا.</span></div>
+          <div class="w-trio-card"><span class="w-trio-ic" aria-hidden="true">٣</span><b>كيف تبغون تلعبون؟</b><span>لعبة وحدة، جلسة مرتّبة على وقتكم، بطولة بنقاط وبطل، أو قائمة تبنونها بأنفسكم.</span></div>
         </div>
       </section>
 
       <section class="w-sec" aria-label="طرق اللعب">
         <h3 class="w-sec-title">أربع طرق لليلة كاملة</h3>
         <div class="w-modes">
-          <div class="w-mode"><b>🎮 لعبة وحدة الحين</b><span>أسرع بداية: اختاروا وحدة وادخلوا. مناسبة لتجربة سريعة أو ختام الليلة.</span></div>
-          <div class="w-mode"><b>🧭 رتّبوا لنا جلسة</b><span>قولوا عددكم ووقتكم والجو، ونقترح ترتيب ألعاب جاهزًا تعدّلونه ثم تبدأون.</span></div>
-          <div class="w-mode"><b>🏆 بطولة بنقاط</b><span>عدة ألعاب ورا بعض، النقاط تتراكم من لعبة للثانية، وبطل واحد يُتوَّج بالنهاية.</span></div>
-          <div class="w-mode"><b>📋 نختار ألعاب ورا بعض</b><span>ابنوا قائمتكم بأنفسكم من الكتالوج، ونمشي عليها بالترتيب لعبة لعبة.</span></div>
+          <div class="w-mode"><b>لعبة وحدة الحين</b><span>أسرع بداية: اختاروا وحدة وادخلوا. مناسبة لتجربة سريعة أو ختام الليلة.</span></div>
+          <div class="w-mode"><b>رتّبوا لنا جلسة</b><span>قولوا عددكم ووقتكم والجو، ونقترح ترتيب ألعاب جاهزًا تعدّلونه ثم تبدأون.</span></div>
+          <div class="w-mode"><b>بطولة بنقاط</b><span>عدة ألعاب ورا بعض، النقاط تتراكم من لعبة للثانية، وبطل واحد يُتوَّج بالنهاية.</span></div>
+          <div class="w-mode"><b>نختار ألعاب ورا بعض</b><span>ابنوا قائمتكم بأنفسكم من الكتالوج، ونمشي عليها بالترتيب لعبة لعبة.</span></div>
         </div>
       </section>
 
       <section class="w-sec w-faq" aria-label="أسئلة سريعة">
         <h3 class="w-sec-title">أسئلة سريعة</h3>
         <details><summary>يحتاج تحميل أو تسجيل؟</summary><p>لا. تفتحون الرابط وتلعبون من المتصفح مباشرة، والجوالات تدخل بمسح QR أو رمز الغرفة.</p></details>
-        <details><summary>عندنا جوال واحد بس، ينفع؟</summary><p>ينفع وبقوة: ألعاب كثيرة مصممة لجهاز واحد يتنقّل بين اللاعبين، ومنها عقارات الرياض وبرا السالفة والمافيا.</p></details>
+        <details><summary>عندنا جوال واحد بس، ينفع؟</summary><p>ينفع وبقوة: ألعاب كثيرة مصممة لجهاز واحد يتنقّل بين اللاعبين، وأغلب الألعاب مصممة له وبرا السالفة والمافيا.</p></details>
         <details><summary>كيف نلعب على التلفزيون؟</summary><p>افتحوا الموقع على التلفزيون وفعّلوا «وضع التلفزيون» لخط وبطاقات أكبر، وتنقّلوا بالريموت بالأسهم — والجوالات تدخل بـQR.</p></details>
-        <details><summary>أدوّر على لعبة بعينها؟</summary><p>في الكتالوج بحث بالاسم فوق الألعاب — اكتبوا «عقارات» أو حتى «مونوبولي» وتطلع لكم فورًا، والقلب ❤️ يحفظ مفضلتكم.</p></details>
+        <details><summary>أدوّر على لعبة بعينها؟</summary><p>في الكتالوج بحث بالاسم فوق الألعاب — اكتبوا اسمها أو جزءًا منه وتطلع، والهمزات ما تفرق لكم فورًا، والقلب ❤️ يحفظ مفضلتكم.</p></details>
       </section>
 
       <div class="w-cta w-cta-end">
-        <button type="button" class="w-primary js-start-soiree">🎲 ابدأ سهرة</button>
-        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+        <button type="button" class="w-primary js-start-soiree">العبوا الآن</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٣٣)</button>
       </div>
       </div>
     </div>
@@ -980,16 +986,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">كم أنتم؟</h2>
       <p class="w-sub">نرشّح لكم الألعاب اللي تناسب عددكم — وتقدرون تشوفون الكل بعدين.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-people="1" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🙋</span><b>شخص واحد</b><small>ألعاب تلعبها لحالك على راحتك</small></button>
-        <button type="button" class="w-opt" data-w-people="2" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">💞</span><b>شخصان</b><small>ألعاب ثنائية وألعاب أزواج</small></button>
-        <button type="button" class="w-opt" data-w-people="4" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">👨‍👩‍👧</span><b>٣–٤</b><small>جمعة صغيرة: فرق أو كل واحد لحاله</small></button>
-        <button type="button" class="w-opt" data-w-people="6" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">👥</span><b>٥–٨</b><small>أغلب ألعاب الجمعات تناسبكم</small></button>
-        <button type="button" class="w-opt" data-w-people="10" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🏟️</span><b>٩ فأكثر / فرق</b><small>ألعاب فرق كبيرة وشاشة تجمع الكل</small></button>
+        <button type="button" class="w-opt" data-w-people="1" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">١</span><b>شخص واحد</b><small>ألعاب تلعبها لحالك على راحتك</small></button>
+        <button type="button" class="w-opt" data-w-people="2" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">٢</span><b>شخصان</b><small>ألعاب ثنائية وألعاب أزواج</small></button>
+        <button type="button" class="w-opt" data-w-people="4" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">٤</span><b>٣–٤</b><small>جمعة صغيرة: فرق أو كل واحد لحاله</small></button>
+        <button type="button" class="w-opt" data-w-people="6" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">٨</span><b>٥–٨</b><small>أغلب ألعاب الجمعات تناسبكم</small></button>
+        <button type="button" class="w-opt" data-w-people="10" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">٩+</span><b>٩ فأكثر / فرق</b><small>ألعاب فرق كبيرة وشاشة تجمع الكل</small></button>
       </div>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
-        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
-        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٣٣)</button>
       </div>
     </div>
     <div class="w-panel" data-step="2" hidden>
@@ -997,15 +1002,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">وش الأجهزة عندكم؟</h2>
       <p class="w-sub">عشان ما نرشّح لعبة تحتاج جهاز ما عندكم.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-device="b" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📺📱</span><b>شاشة وجوالاتنا</b><small>تلفزيون أو لابتوب، وجوال لكل لاعب أو فريق — تفتح أغلب الألعاب</small></button>
-        <button type="button" class="w-opt" data-w-device="s" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📺</span><b>شاشة وحدة بس</b><small>الكل يناظر نفس الشاشة ويلعب منها</small></button>
-        <button type="button" class="w-opt" data-w-device="p" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📱</span><b>جوال واحد يتنقّل بيننا</b><small>نمرّره لبعض، وكل واحد يلعب بدوره</small></button>
-        <button type="button" class="w-opt" data-w-device="t" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📱📱</span><b>جهازان</b><small>كل واحد بجهازه — يناسب شخصين خصوصًا</small></button>
+        <button type="button" class="w-opt" data-w-device="b" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">شاشة+جوال</span><b>شاشة وجوالاتنا</b><small>تلفزيون أو لابتوب، وجوال لكل لاعب أو فريق — تفتح أغلب الألعاب</small></button>
+        <button type="button" class="w-opt" data-w-device="s" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">شاشة</span><b>شاشة وحدة بس</b><small>الكل يناظر نفس الشاشة ويلعب منها</small></button>
+        <button type="button" class="w-opt" data-w-device="p" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">جوال</span><b>جوال واحد يتنقّل بيننا</b><small>نمرّره لبعض، وكل واحد يلعب بدوره</small></button>
+        <button type="button" class="w-opt" data-w-device="t" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">جهازان</span><b>جهازان</b><small>كل واحد بجهازه — يناسب شخصين خصوصًا</small></button>
       </div>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
-        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
-        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٣٣)</button>
       </div>
     </div>
     <div class="w-panel" data-step="3" hidden>
@@ -1013,53 +1017,103 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2 class="w-q">كيف تبغون تلعبون الليلة؟</h2>
       <p class="w-sub">كل اختيار يقول وش بيصير — وتقدرون تغيّرونه أي وقت.</p>
       <div class="w-opts">
-        <button type="button" class="w-opt" data-w-mode="one" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🎮</span><b>لعبة وحدة الحين</b><small>نعرض المناسبة لعددكم وأجهزتكم وتختارون وحدة</small></button>
-        <button type="button" class="w-opt" data-w-mode="session" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🧭</span><b>رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم، تعدّلونه وتبدأون</small></button>
-        <button type="button" class="w-opt" data-w-mode="tournament" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">🏆</span><b>بطولة بنقاط</b><small>عدة ألعاب ورا بعض، نقاط تتراكم، وبطل بالنهاية</small></button>
-        <button type="button" class="w-opt" data-w-mode="queue" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">📋</span><b>نختار ألعاب ورا بعض</b><small>تبنون قائمتكم بنفسكم ونمشي عليها بالترتيب</small></button>
+        <button type="button" class="w-opt" data-w-mode="one" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">▶</span><b>لعبة وحدة الحين</b><small>نعرض المناسبة لعددكم وأجهزتكم وتختارون وحدة</small></button>
+        <button type="button" class="w-opt" data-w-mode="session" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">☰</span><b>رتّبوا لنا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم، تعدّلونه وتبدأون</small></button>
+        <button type="button" class="w-opt" data-w-mode="tournament" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">★</span><b>بطولة بنقاط</b><small>عدة ألعاب ورا بعض، نقاط تتراكم، وبطل بالنهاية</small></button>
+        <button type="button" class="w-opt" data-w-mode="queue" aria-pressed="false"><span class="w-opt-ic" aria-hidden="true">☷</span><b>نختار ألعاب ورا بعض</b><small>تبنون قائمتكم بنفسكم ونمشي عليها بالترتيب</small></button>
       </div>
       <p class="w-note" id="wmodenote" hidden></p>
       <div class="w-nav">
         <button type="button" class="w-back" data-w-back>رجوع</button>
-        <button type="button" class="w-mono-quick" data-mono-open>🏙️ عقارات الرياض مباشرة</button>
-        <button type="button" class="w-all" data-w-all>كل الألعاب (٢٩)</button>
+        <button type="button" class="w-all" data-w-all>كل الألعاب (٣٣)</button>
       </div>
     </div>
+  </section>
+<section id="returnstrip" hidden aria-label="كمّلوا من وين وقفتوا"></section>
+    <section id="joinpanel" hidden aria-label="الانضمام برمز غرفة">
+    <h2>انضمّوا لغرفة جارية</h2>
+    <p>اختاروا اللعبة اللي على شاشة المضيف واكتبوا رمز الغرفة الظاهر عنده. إذا عندكم رمز QR فمسحه أسرع.</p>
+    <div class="join-row">
+      <label>اللعبة
+        <select id="joingame">
+          <option value="seenjeem.html">سين جيم</option>
+          <option value="codenames.html">الشفرة</option>
+          <option value="hurouf.html">حروف وألوف</option>
+          <option value="suwar.html">تحدي الصور</option>
+          <option value="wsh.html">وش الصح؟</option>
+          <option value="jawlat.html">لمّة</option>
+          <option value="mafia.html">المافيا</option>
+          <option value="makrak.html">مباراة كاملة</option>
+          <option value="couples-online.html">ألعاب Couples — جهازان</option>
+          <option value="monopoly.html">عقارات الرياض</option>
+        </select>
+      </label>
+      <label>رمز الغرفة
+        <input id="joincode" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="مثال: ٤٨٢١" enterkeyhint="go">
+      </label>
+      <button type="button" class="cat-btn join-go" id="joingo">انضمّوا</button>
+      <button type="button" class="cat-btn" id="joinclose">إغلاق</button>
+    </div>
+    <p class="join-err" id="joinerr" aria-live="polite"></p>
   </section>
   <div id="choicesummary" hidden>
     <p id="choicetext" aria-live="polite"></p>
     <div class="choice-btns">
       <button type="button" class="cat-btn" id="changechoices">غيّروا عددكم أو طريقتكم</button>
-      <button type="button" class="cat-btn" id="showallgames">كل الألعاب (٢٩)</button>
+      <button type="button" class="cat-btn" id="showallgames">كل الألعاب (٣٣)</button>
     </div>
   </div>
-  <section id="returnstrip" hidden aria-label="كمّلوا من وين وقفتوا"></section>
   <div class="session-bar" id="sessionbar" hidden aria-live="polite"></div>
   <div class="queue-bar" id="queuebar" aria-live="polite"></div>
   <div class="cat-bar" role="group" aria-label="تصنيف الألعاب وطرق اللعب">
+    <div class="cat-sticky">
     <div class="cat-row cat-search">
       <label class="sr-only" for="gamesearch">ابحثوا عن لعبة بالاسم</label>
-      <input type="search" id="gamesearch" placeholder="دوّروا بالاسم… مثال: عقارات الرياض" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="gamesearch" placeholder="دوّروا بالاسم أو الجو… سينجيم، خداع" autocomplete="off" enterkeyhint="search">
       <button type="button" class="cat-btn" id="clearsearch" hidden>مسح البحث</button>
     </div>
     <div class="cat-row cat-filters">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
-      <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">🙋 واحد</button>
-      <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">💞 اثنان</button>
-      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false">👥 فرق</button>
-      <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false">❤️ المفضلة</button>
-      <button type="button" class="cat-btn" id="suggestbtn">🎲 اقترحوا</button>
+      <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">واحد</button>
+      <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">اثنان</button>
+      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false">جماعية (٣+)</button>
+      <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false">المفضلة ♥</button>
+      <button type="button" class="cat-btn" id="suggestbtn">اقترحوا علينا</button>
+      <button type="button" class="cat-btn" id="morefilters" aria-expanded="false" aria-controls="stagefilters">فلاتر أكثر</button>
+    </div>
+    <div id="stagefilters" hidden>
+      <div class="cat-row cat-filters">
+        <span class="cat-lab">الأجهزة؟</span>
+        <button type="button" class="cat-btn" data-devfilter="all" aria-pressed="true">أي جهاز</button>
+        <button type="button" class="cat-btn" data-devfilter="b" aria-pressed="false">شاشة وجوالات</button>
+        <button type="button" class="cat-btn" data-devfilter="s" aria-pressed="false">شاشة وحدة</button>
+        <button type="button" class="cat-btn" data-devfilter="p" aria-pressed="false">جوال يتنقّل</button>
+        <button type="button" class="cat-btn" data-devfilter="t" aria-pressed="false">جهازان</button>
+      </div>
+      <div class="cat-row cat-filters">
+        <span class="cat-lab">الجو؟</span>
+        <button type="button" class="cat-btn" data-typefilter="all" aria-pressed="true">كل الأجواء</button>
+        <button type="button" class="cat-btn" data-typefilter="q" aria-pressed="false">أسئلة ومعرفة</button>
+        <button type="button" class="cat-btn" data-typefilter="bluff" aria-pressed="false">خداع وتمثيل</button>
+        <button type="button" class="cat-btn" data-typefilter="words" aria-pressed="false">حروف وكلمات</button>
+        <button type="button" class="cat-btn" data-typefilter="board" aria-pressed="false">لوحية واستراتيجية</button>
+        <button type="button" class="cat-btn" data-typefilter="party" aria-pressed="false">جمعة وضحك</button>
+        <button type="button" class="cat-btn" data-typefilter="couple" aria-pressed="false">أزواج وشخصان</button>
+        <button type="button" class="cat-btn" id="clearfilters" hidden>مسح كل الفلاتر</button>
+      </div>
+    </div>
     </div>
     <div class="cat-row cat-actions">
-      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>🧭 جلسة مرتّبة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
-      <button type="button" class="cat-btn mode" id="fambtn"><b>🏆 بطولة</b><small>عدة ألعاب وبطل بالنهاية</small></button>
-      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>🎮 قائمة ألعاب</b><small>تبنون قائمتكم ونمشي عليها</small></button>
+      <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>رتّبوا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
+      <button type="button" class="cat-btn mode" id="fambtn"><b>بطولة</b><small>عدة ألعاب وبطل بالنهاية</small></button>
+      <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>قائمة ألعاب</b><small>تبنون قائمتكم ونمشي عليها</small></button>
+      <button type="button" class="cat-btn mode" data-home="join" aria-expanded="false" aria-controls="joinpanel"><b>انضمّوا برمز</b><small>رمز غرفة من شاشة المضيف</small></button>
       <details class="more-menu" id="moremenu">
         <summary class="cat-btn mode">المزيد ▾</summary>
         <div class="more-panel">
-          <button type="button" class="cat-btn mode" id="whobtn">✍️ سجّلوا أسماءكم</button>
-          <a class="cat-btn mode" href="encyclopedia.html" id="enclink">📚 ابحث في الأسئلة</a>
+          <button type="button" class="cat-btn mode" id="whobtn">سجّلوا أسماءكم</button>
+          <a class="cat-btn mode" href="encyclopedia.html" id="enclink">ابحث في الأسئلة</a>
         </div>
       </details>
     </div>
@@ -1067,37 +1121,14 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   </div>
   <section class="session-box" id="sessionbox" hidden aria-label="رتّبوا لنا جلسة">
     <div class="session-head">
-      <h2>🧭 رتّبوا لنا جلسة</h2>
+      <h2>رتّبوا لنا جلسة</h2>
       <p>قولوا لنا عددكم ووقتكم وأجهزتكم والجو اللي تبغونه، ونرتّب لكم جلسة جاهزة — عدّلوها ثم ابدأوا.</p>
       <button type="button" class="cat-btn" id="sessionclose">إغلاق ✕</button>
     </div>
-    <div class="session-opts">
-      <fieldset data-opt="people"><legend>كم شخص؟</legend>
-        <button type="button" data-v="1" aria-pressed="false">شخص واحد</button>
-        <button type="button" data-v="2" aria-pressed="false">شخصان</button>
-        <button type="button" data-v="4" aria-pressed="true">٣–٤</button>
-        <button type="button" data-v="6" aria-pressed="false">٥–٨</button>
-        <button type="button" data-v="10" aria-pressed="false">٩ فأكثر</button>
-      </fieldset>
-      <fieldset data-opt="time"><legend>كم عندكم وقت؟</legend>
-        <button type="button" data-v="15" aria-pressed="false">١٥ دقيقة</button>
-        <button type="button" data-v="30" aria-pressed="false">نصف ساعة</button>
-        <button type="button" data-v="60" aria-pressed="true">ساعة</button>
-        <button type="button" data-v="90" aria-pressed="false">ساعة ونصف+</button>
-      </fieldset>
-      <fieldset data-opt="devices"><legend>وش الأجهزة؟</legend>
-        <button type="button" data-v="s" aria-pressed="false">📺 شاشة وحدة</button>
-        <button type="button" data-v="b" aria-pressed="true">📺+📱 شاشة وجوالات</button>
-        <button type="button" data-v="p" aria-pressed="false">📱 جوال يتنقّل</button>
-        <button type="button" data-v="t" aria-pressed="false">📱📱 جهازان</button>
-      </fieldset>
-      <fieldset data-opt="mood"><legend>وش الجو؟</legend>
-        <button type="button" data-v="l" aria-pressed="true">😄 ضحك وخفة</button>
-        <button type="button" data-v="c" aria-pressed="false">🔥 منافسة وحماس</button>
-        <button type="button" data-v="h" aria-pressed="false">🌙 هدوء وحوار</button>
-        <button type="button" data-v="f" aria-pressed="false">👨‍👩‍👧 عائلي مختلط</button>
-      </fieldset>
-    </div>
+    <div class="session-opts" id="sessionopts"></div>
+    <label class="session-names">أسماء اللاعبين أو الفرق (اختياري — افصلوها بفاصلة)
+      <input id="sessionnames" type="text" autocomplete="off" placeholder="مثال: فريق النخلة، فريق البحر">
+    </label>
     <div class="session-actions">
       <button type="button" class="cat-btn session-cta" id="sessionplan">اقترحوا الترتيب</button>
       <button type="button" class="cat-btn session-start" id="sessionstart" disabled>▶ ابدأوا الجلسة</button>
@@ -1106,14 +1137,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     <ol class="session-list" id="sessionlist"></ol>
   </section>
   <div class="mode-dlg" id="modedlg" hidden role="dialog" aria-label="اختيار نمط اللعبة"></div>
+  <section id="nextup" hidden aria-label="العبوا بعدها"></section>
+  <h2 id="gridtitle" hidden aria-live="polite"></h2>
   <nav class="games" aria-label="كتالوج الألعاب">
-    <a class="game g5 mono-card" data-nav-first href="monopoly.html" data-g="mono" data-nofam data-norandom="1">
-      <span class="new">✨ جديدة — عقارات الرياض</span>
-      <div class="art"><img class="cover" data-src="img/covers/mono.svg" alt="" width="800" height="500" loading="eager" fetchpriority="high" decoding="async"></div>
-      <h2>عقارات الرياض</h2>
-      <p>لعبة عقارات أصلية: ٢٢ حيًا من الرين إلى القيروان، دورة سوق وتطوير ومزاد وتفاوض وتمويل — الفوز بالثروة، حتى ٨ لاعبين</p>
-    </a>
-    <a class="game g1" href="min-akoon.html" data-g="mak" data-modes="💡 تلميحات متدرجة|min-akoon.html;🔔 جرس سريع (مين ذا؟)|makrak.html?game=who&amp;rounds=3">
+    <a class="game g1" data-nav-first href="min-akoon.html" data-g="mak" data-modes="💡 تلميحات متدرجة|min-akoon.html;🔔 جرس سريع (مين ذا؟)|makrak.html?game=who&amp;rounds=3">
       <div class="art"><img class="cover" data-src="img/covers/mak.svg" alt="" width="800" height="500" loading="eager" fetchpriority="low" decoding="async"></div>
       <span class="chip sets"></span><span class="live" id="resume-a" hidden>محفوظة</span>
       <h2>من أنا؟</h2>
@@ -1273,8 +1300,38 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <h2>النصف الآخر</h2>
       <p>كلمتان وكلمة رابطة تجمعهما: أول محاولة بأعلى النقاط</p>
     </a>
+    <a class="game g12" href="secrets.html" data-g="gs">
+      <span class="new">جديدة</span>
+      <div class="art"><img class="cover" data-src="img/covers/gs.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>غرفة الأسرار</h2>
+      <p>تعاونية: كل واحد يعرف سرًا عن القفل — ما ينفتح إلا إذا تكلمتم وجمعتم الأسرار</p>
+    </a>
+    <a class="game g6" href="conflict.html" data-g="ct">
+      <span class="new">جديدة</span>
+      <div class="art"><img class="cover" data-src="img/covers/ct.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>تعليمات متضاربة</h2>
+      <p>لكل واحد تعليمة سرية وبعضها يتعارض مع غيره: تفاوضوا واختاروا معًا</p>
+    </a>
+    <a class="game g4" href="memory.html" data-g="mm">
+      <span class="new">جديدة</span>
+      <div class="art"><img class="cover" data-src="img/covers/mm.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>ذاكرة المجلس</h2>
+      <p>سلسلة تظهر ثم تختفي: أعيدوها بنفس الترتيب من ذاكرتكم… والأخيرة مقلوبة</p>
+    </a>
+    <a class="game g11" href="director.html" data-g="dr">
+      <span class="new">جديدة</span>
+      <div class="art"><img class="cover" data-src="img/covers/dr.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>المخرج</h2>
+      <p>المخرج يرى المشهد وحده ويوجّه فريقه بالكلام فقط، والبنّاؤون يرتّبون القطع</p>
+    </a>
+    <a class="game g5" href="monopoly.html" data-g="mono" data-nofam data-norandom="1">
+      <span class="chip sets"></span><span class="new">جديدة</span>
+      <div class="art"><img class="cover" data-src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
+      <h2>عقارات الرياض</h2>
+      <p>لعبة عقارات أصلية: ٢٢ حيًا من الرين إلى القيروان، دورة سوق وتطوير ومزاد وتفاوض وتمويل — الفوز بالثروة، حتى ٨ لاعبين</p>
+    </a>
   </nav>
-  <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden></button></div>
+  <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden aria-label="شيخ الجلسة"></button></div>
 </main>
 <!-- أزرار الزوايا بعد main لا قبلها: موضعها البصري ثابت بالزوايا، لكن
      ترتيب Tab يبدأ بالمحتوى (بحث/فلاتر/بطاقات) لا بأزرار ثانوية.
@@ -1529,6 +1586,8 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     if ((href === "aql.html" || href === "hint1.html") && n < 3) return "من 3 وفوق";
     if (href === "drawchain.html" && n < 4) return "من 4 وفوق";
     if (href === "souq.html" && n < 3) return "من 3 وفوق";
+    if (href === "conflict.html" && n < 3) return "من 3 وفوق";
+    if (href === "director.html" && n !== 2) return "لفريقين بس"; // فريقان بأسماء البطولة مثل الموجة
     return "";
   }
   function famFits(n, kind) { return gameList().map(function (g) { return g.href; }).filter(function (h) { return !famUnfit(h, n, kind); }); }
@@ -2086,7 +2145,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     if (act && famBox.contains(act)) ["data-fg", "data-f-kind", "data-f-hide", "data-f"].some(function (a) { var v = act.getAttribute(a); if (v != null) back = "[" + a + '="' + v + '"]'; return v != null; });
     if (S === 1) {
       main = '<h2 class="f-q">مين يلعب؟</h2>' +
-        '<div class="f-row f-kind"><button type="button" data-f-kind="teams" aria-pressed="' + !pl + '">👥 فرق</button><button type="button" data-f-kind="players" aria-pressed="' + pl + '">🙋 أشخاص</button></div>' +
+        '<div class="f-row f-kind"><button type="button" data-f-kind="teams" aria-pressed="' + !pl + '">فرق</button><button type="button" data-f-kind="players" aria-pressed="' + pl + '">🙋 أشخاص</button></div>' +
         '<div class="f-teams">' + d.teams.map(function (t, i) { return '<span class="f-tn"><input data-ft="' + i + '" maxlength="20" enterkeyhint="next" autocomplete="off" value="' + fesc(t) + '" placeholder="اسم ال' + who + " " + (i + 1) + '" aria-label="اسم ال' + who + " " + (i + 1) + '">' + famGenBtn(d, i, t) + "</span>"; }).join("") + "</div>" +
         '<div class="f-row">' + (d.teams.length < famMax(d) ? '<button type="button" data-f="addteam">➕ ' + who + "</button>" : "") + (d.teams.length > 2 ? '<button type="button" data-f="delteam">➖ ' + who + "</button>" : "") + "</div>";
     } else if (S === 2) {
@@ -2263,7 +2322,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     famPaint({ view: "editteams", prog: famProg(f), mcls: "f-center f-wiz",
       main: '<h2 class="f-q">✏️ تعديل ' + (pl ? "اللاعبين" : "الفرق") + '</h2>' +
         '<p class="f-muted">غيّروا الأسماء أو النوع أو العدد — النقاط الحالية محفوظة، والجديد يبدأ من صفر.</p>' +
-        '<div class="f-row f-kind"><button type="button" data-f="etkind" data-v="teams" aria-pressed="' + !pl + '">👥 فرق</button>' +
+        '<div class="f-row f-kind"><button type="button" data-f="etkind" data-v="teams" aria-pressed="' + !pl + '">فرق</button>' +
         '<button type="button" data-f="etkind" data-v="players" aria-pressed="' + pl + '">🙋 أشخاص</button></div>' +
         '<div class="f-teams">' + d.rows.map(function (r, k) {
           return '<span class="f-tn"><input data-et="' + k + '" maxlength="20" value="' + fesc(r.name) + '" aria-label="الاسم ' + (k + 1) + '">' +
@@ -2920,7 +2979,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
      watch(href, onFinish) يراقب لعبة بعينها (href كما فُتحت فعلاً) ويرجع
      مقبضاً: finished() / check() فحص أخير قبل الإغلاق / stop(). */
   var finishWatchers = [], finishPoll = 0;
-  var NG_PAGES = { "wave.html": 1, "aql.html": 1, "hint1.html": 1, "drawchain.html": 1, "souq.html": 1, "nisf.html": 1, "mzad.html": 1 };
+  var NG_PAGES = { "wave.html": 1, "aql.html": 1, "hint1.html": 1, "drawchain.html": 1, "souq.html": 1, "nisf.html": 1, "mzad.html": 1, "secrets.html": 1, "conflict.html": 1, "memory.html": 1, "director.html": 1 };
   function domFinished(href) {
     if (!frame || frame.getAttribute("src") !== href) return false;
     var doc; try { doc = frame.contentDocument; } catch (e) { return false; }
@@ -3112,6 +3171,8 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
 })();
 </script>
 <script src="js/alaab-stats.js"></script>
+<script src="js/games-data.js"></script>
+<script src="js/session-organizer.js"></script>
 <script src="js/catalog.js"></script>
 <script>
 /* منظّم الجلسة + زر وضع التلفزيون (fix43): اقتراح ترتيب حسب العدد/الوقت/الأجهزة/الجو،
@@ -3134,118 +3195,119 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   });
   paintTv();
 
-  /* --- منظّم الجلسة --- */
+  /* --- منظّم الجلسة (v210): الأسئلة والخطة والتبديل والتقدّم والمغادرة
+     كلها من ALAAB_ORGANIZER فوق مصدر البيانات الموحّد ALAAB_GAMES —
+     لا أعداد ولا مدد منسوخة هنا. حالة واحدة: alaab_organizer، ومرآة
+     alaab_session {plan,idx,finished} لشريط العودة فقط. التقدّم مربوط
+     بحدث انتهاء فعلي (__alaabFinish)؛ الخروج المبكر لا يُحتسب إكمالًا. --- */
   var box = document.getElementById("sessionbox"), openBtn = document.getElementById("sessionbtn");
-  if (!box || !openBtn) return;
-  /* [أقل عدد، أكبر عدد، دقائق تقريبية، أجهزة s/b/p/t، جو l/c/h/f، دور ٠ افتتاحية ١ أساسية ٢ ختامية] */
-  var META = {
-    mak:[1,12,10,"sb","lfc",0], kh:[2,16,12,"sbp","lf",0], hf:[1,12,8,"s","cf",0],
-    hu:[4,12,20,"b","cf",1], sw:[4,12,15,"bs","cf",1], sj:[4,16,25,"bs","cf",1],
-    cn:[2,12,15,"bsp","chf",1], wsh:[3,12,15,"b","lf",1], br:[3,10,12,"p","lf",1],
-    jw:[2,16,30,"b","lfc",1], maf:[5,16,25,"bp","ch",2],
-    "mk-reveal":[4,8,10,"bp","lc",1], "mk-warret":[4,8,10,"bp","lc",1],
-    "mk-impossible":[4,8,10,"bp","lf",1], "mk-telepathy":[4,8,10,"bp","lhf",1],
-    "mk-distribute":[4,8,10,"bp","c",1], "mk-trust":[4,8,10,"bp","ch",1],
-    "mk-izhalni":[4,8,10,"bp","hf",1], "mk-silent":[4,8,10,"bp","lf",1],
-    "mk-full":[4,8,45,"bp","lcf",2], cp:[2,2,20,"pt","h",1],
-    rt:[1,12,10,"s","cf",0], wv:[4,10,12,"p","lhf",1], aq:[3,10,12,"p","lf",0],
-    hn:[3,8,12,"p","hf",1], dc:[4,8,15,"p","lf",1], bm:[3,8,20,"p","c",2],
-    nh:[2,8,10,"p","hf",0], mono:[2,8,45,"bp","cf",2]
-  };
+  if (!box || !openBtn || !window.ALAAB_ORGANIZER || !window.ALAAB_GAMES) return;
+  var ORG = window.ALAAB_ORGANIZER, GAMES = window.ALAAB_GAMES;
   var cards = [].slice.call(document.querySelectorAll("a.game[data-g]"));
   function cardByHref(href) { return cards.filter(function (a) { return a.getAttribute("href") === href; })[0] || null; }
-  function nameOf(href) { var a = cardByHref(href); return a ? a.querySelector("h2").textContent.trim() : href; }
+  function nameOf(href) { var g = GAMES.byHref(href); return g ? g.name : href; }
   function esc(t) { return window.ALAAB_UTIL.esc(t); }
-  var DEV = { s:"شاشة وحدة", b:"شاشة وجوالات", p:"جوال يتنقّل", t:"جهازان" };
-  var MOOD = { l:"ضحك وخفة", c:"منافسة وحماس", h:"هدوء وحوار", f:"عائلي مختلط" };
-  var sel = { people:4, time:60, devices:"b", mood:"l" };
-  box.querySelectorAll("fieldset[data-opt]").forEach(function (fs) {
-    fs.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-v]"); if (!b) return;
-      var k = fs.getAttribute("data-opt");
-      sel[k] = (k === "people" || k === "time") ? +b.getAttribute("data-v") : b.getAttribute("data-v");
-      fs.querySelectorAll("button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-    });
+  function arNum(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function stripEmoji(t) {
+    return String(t || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")
+      .replace(/\s*\+\s*/g, " ").replace(/\s+/g, " ").trim();
+  }
+  var sel = { people: 4, time: 60, devices: "b", mood: "l", couples: false };
+  /* الأسئلة تُبنى من ORG.QUESTIONS: العدد عدّاد فعلي ١–١٦ لا مدى */
+  var optsEl = document.getElementById("sessionopts");
+  function buildQuestions() {
+    optsEl.innerHTML = ORG.QUESTIONS.filter(function (q) { return q.type !== "names"; }).map(function (q) {
+      if (q.type === "stepper") {
+        return '<fieldset data-opt="people"><legend>' + esc(q.label) + "</legend>" +
+          '<span class="people-stepper">' +
+          '<button type="button" data-step="-1" aria-label="إنقاص العدد">−</button>' +
+          '<b id="peopleval" aria-live="polite">' + arNum(sel.people) + "</b>" +
+          '<button type="button" data-step="1" aria-label="زيادة العدد">+</button></span>' +
+          "<small>العدد الفعلي — نرشّح ما يعمل به تمامًا</small></fieldset>";
+      }
+      var key = q.key === "minutes" ? "time" : q.key === "device" ? "devices" : q.key;
+      return '<fieldset data-opt="' + key + '"><legend>' + esc(q.label) + "</legend>" +
+        q.options.map(function (o) {
+          return '<button type="button" data-v="' + esc(String(o[0])) + '" aria-pressed="' +
+            String(String(sel[key]) === String(o[0])) + '">' + esc(stripEmoji(o[1])) + "</button>";
+        }).join("") + "</fieldset>";
+    }).join("") + (sel.people === 2
+      /* Couples قسم مخصص: لا يدخل خطة شخصين إلا بسؤال صريح وموافقة */
+      ? '<fieldset data-opt="couples"><legend>تضيفون ألعاب Couples للخطة؟</legend>' +
+        '<button type="button" data-v="no" aria-pressed="' + String(!sel.couples) + '">لا، خطة عامة</button>' +
+        '<button type="button" data-v="yes" aria-pressed="' + String(!!sel.couples) + '">نعم، ضيفوها</button></fieldset>'
+      : "");
+  }
+  buildQuestions();
+  var savedNames = ORG.loadNames();
+  var namesIn = document.getElementById("sessionnames");
+  if (savedNames && namesIn) namesIn.value = savedNames.names.join("، ");
+  optsEl.addEventListener("click", function (e) {
+    var step = e.target.closest("button[data-step]");
+    if (step) {
+      var was2 = sel.people === 2, dir = step.getAttribute("data-step");
+      sel.people = Math.max(1, Math.min(16, sel.people + (+dir)));
+      if (sel.people !== 2) sel.couples = false;
+      if (was2 !== (sel.people === 2)) {
+        buildQuestions();
+        var nb = optsEl.querySelector('button[data-step="' + dir + '"]');
+        if (nb) nb.focus({ preventScroll: true });
+      } else {
+        var pv = document.getElementById("peopleval"); if (pv) pv.textContent = arNum(sel.people);
+      }
+      return;
+    }
+    var b = e.target.closest("button[data-v]"); if (!b) return;
+    var fs = b.closest("fieldset[data-opt]"), k = fs.getAttribute("data-opt");
+    sel[k] = k === "time" ? +b.getAttribute("data-v")
+      : k === "couples" ? b.getAttribute("data-v") === "yes" : b.getAttribute("data-v");
+    fs.querySelectorAll("button[data-v]").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(x === b)); });
   });
-  function deviceOk(m, d) {
-    if (m[3].indexOf(d) >= 0) return 3;
-    if (d === "b") return 1;                    /* شاشة+جوالات تشغّل الكل تقريبًا */
-    if (d === "t" && m[3].indexOf("p") >= 0) return 1;
-    return 0;
+  function planOpts() {
+    return { people: sel.people, device: sel.devices, minutes: sel.time, mood: sel.mood,
+      includeCouples: sel.people === 2 && sel.couples === true,
+      favorites: window.__alaabCatalog ? __alaabCatalog.favs() : [],
+      history: ORG.historyWeights(ORG.loadHistory()) };
   }
-  function candidates() {
-    return cards.map(function (a) {
-      var id = a.getAttribute("data-g"), m = META[id];
-      if (!m) return null;
-      if (sel.people < m[0] || sel.people > m[1]) return null;
-      var dv = deviceOk(m, sel.devices); if (!dv) return null;
-      var score = dv * 2 + (m[4].indexOf(sel.mood) >= 0 ? 4 : (sel.mood === "f" ? 1 : 0));
-      if (sel.time <= 30 && m[2] > 20) score -= 3;
-      if (sel.time >= 90 && m[5] === 2) score += 2;
-      var why = [];
-      why.push(dv === 3 ? "تناسب أجهزتكم (" + DEV[sel.devices] + ")" : "تشتغل بأجهزتكم");
-      if (m[4].indexOf(sel.mood) >= 0) why.push("جوّها " + MOOD[sel.mood]);
-      why.push("~" + m[2] + " دقيقة");
-      return { id:id, href:a.getAttribute("href"), m:m, score:score, why:why };
-    }).filter(Boolean).sort(function (x, y) { return y.score - x.score || x.m[2] - y.m[2]; });
-  }
-  var plan = []; /* hrefs بالترتيب */
+  var items = []; /* عناصر الخطة من planSession */
   var listEl = document.getElementById("sessionlist"), totalEl = document.getElementById("sessiontotal"),
       startBtn = document.getElementById("sessionstart");
-  function metaOfHref(href) { var a = cardByHref(href); return a ? META[a.getAttribute("data-g")] : null; }
   function paintPlan() {
-    var mins = plan.reduce(function (t, h) { var m = metaOfHref(h); return t + (m ? m[2] : 0); }, 0);
-    totalEl.textContent = plan.length ? plan.length + " ألعاب · ~" + mins + " دقيقة" : "";
-    startBtn.disabled = !plan.length;
-    listEl.innerHTML = plan.map(function (href, i) {
-      var a = cardByHref(href), m = metaOfHref(href), id = a ? a.getAttribute("data-g") : "";
-      var cand = candidates().filter(function (c) { return c.href === href; })[0];
-      var why = cand ? cand.why.join(" · ") : (m ? "~" + m[2] + " دقيقة" : "");
-      return '<li><img class="session-cover" src="img/covers/' + esc(id) + '.svg" alt="" width="800" height="500" loading="lazy" decoding="async">' +
-        '<span class="session-txt"><b>' + (i + 1) + ". " + esc(nameOf(href)) + "</b><small>" + esc(why) + "</small></span>" +
+    var mins = items.reduce(function (t, i) { return t + i.minutes; }, 0);
+    totalEl.textContent = items.length
+      ? arNum(items.length) + " ألعاب · ~" + arNum(mins) + " دقيقة من " + arNum(sel.time) : "";
+    startBtn.disabled = !items.length;
+    listEl.innerHTML = items.map(function (it, i) {
+      return '<li><img class="session-cover" src="img/covers/' + esc(it.id) + '.svg" alt="" width="800" height="500" loading="lazy" decoding="async">' +
+        '<span class="session-txt"><b>' + arNum(i + 1) + ". " + esc(it.name) + "</b><small>" +
+        esc((it.why || []).join(" · ")) + "</small></span>" +
         '<span class="session-ctl">' +
-        '<button type="button" data-act="up" data-i="' + i + '" aria-label="تقديم ' + esc(nameOf(href)) + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
-        '<button type="button" data-act="down" data-i="' + i + '" aria-label="تأخير ' + esc(nameOf(href)) + '"' + (i === plan.length - 1 ? " disabled" : "") + ">↓</button>" +
-        '<button type="button" data-act="swap" data-i="' + i + '" aria-label="تبديل ' + esc(nameOf(href)) + '">بدّل</button>' +
-        '<button type="button" data-act="del" data-i="' + i + '" aria-label="حذف ' + esc(nameOf(href)) + '">✕</button>' +
+        '<button type="button" data-act="up" data-i="' + i + '" aria-label="تقديم ' + esc(it.name) + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button type="button" data-act="down" data-i="' + i + '" aria-label="تأخير ' + esc(it.name) + '"' + (i === items.length - 1 ? " disabled" : "") + ">↓</button>" +
+        '<button type="button" data-act="swap" data-i="' + i + '" aria-label="تبديل ' + esc(it.name) + '">بدّل</button>' +
+        '<button type="button" data-act="del" data-i="' + i + '" aria-label="حذف ' + esc(it.name) + '">✕</button>' +
         "</span></li>";
     }).join("");
   }
   function propose() {
-    var cands = candidates();
-    var want = sel.time <= 15 ? 2 : sel.time <= 30 ? 3 : sel.time <= 60 ? 4 : 6;
-    var picked = [], mk = 0, mkCap = want >= 6 ? 2 : 1;
-    cands.forEach(function (c) {
-      if (picked.length >= want) return;
-      if (c.id.indexOf("mk-") === 0 && mk >= mkCap) return;
-      picked.push(c); if (c.id.indexOf("mk-") === 0) mk++;
-    });
-    /* ختامية قوية للجلسات الطويلة إن ما انختارت وما تجاوزت الوقت المطلوب بهامش بسيط */
-    if (sel.time >= 60 && !picked.some(function (c) { return c.m[5] === 2; })) {
-      var fin = cands.filter(function (c) { return c.m[5] === 2 && picked.indexOf(c) < 0; })[0];
-      if (fin) {
-        var rest = picked.slice(0, want - 1);
-        var total = rest.reduce(function (t, c) { return t + c.m[2]; }, 0) + fin.m[2];
-        if (total <= sel.time + 15) { picked = rest; picked.push(fin); }
-      }
-    }
-    /* افتتاحية خفيفة أولًا، ختامية أخيرًا، والباقي بترتيب النقاط */
-    picked.sort(function (x, y) { return x.m[5] - y.m[5] || y.score - x.score; });
-    plan = picked.map(function (c) { return c.href; });
-    if (!plan.length) totalEl.textContent = "ما لقينا ألعاب تناسب هالاختيارات — جرّبوا تغيير الأجهزة أو العدد.";
+    var plan = ORG.planSession(planOpts());
+    items = plan.items || [];
+    if (!items.length) totalEl.textContent = "ما لقينا ألعاب تعمل بعددكم وأجهزتكم — جرّبوا تغيير الأجهزة أو العدد.";
     paintPlan();
-    if (plan.length) listEl.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    if (items.length) listEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   document.getElementById("sessionplan").addEventListener("click", propose);
   listEl.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
     var i = +b.getAttribute("data-i"), act = b.getAttribute("data-act");
-    if (act === "up" && i > 0) { plan.splice(i - 1, 0, plan.splice(i, 1)[0]); }
-    else if (act === "down" && i < plan.length - 1) { plan.splice(i + 1, 0, plan.splice(i, 1)[0]); }
-    else if (act === "del") { plan.splice(i, 1); }
+    if (act === "up" && i > 0) items.splice(i - 1, 0, items.splice(i, 1)[0]);
+    else if (act === "down" && i < items.length - 1) items.splice(i + 1, 0, items.splice(i, 1)[0]);
+    else if (act === "del") items.splice(i, 1);
     else if (act === "swap") {
-      var alt = candidates().filter(function (c) { return plan.indexOf(c.href) < 0; })[0];
-      if (alt) plan[i] = alt.href; else { totalEl.textContent = "ما فيه بديل آخر يناسب اختياراتكم."; return; }
+      var alt = ORG.swapItem(items, i, planOpts());
+      if (alt) items[i] = alt;
+      else { totalEl.textContent = "ما فيه بديل مشروع يناسب عددكم وأجهزتكم ووقتكم."; return; }
     }
     paintPlan();
   });
@@ -3253,115 +3315,190 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var show = typeof force === "boolean" ? force : box.hidden;
     box.hidden = !show;
     openBtn.setAttribute("aria-expanded", String(show));
-    if (show) { if (!plan.length) propose(); box.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
+    if (show) { if (!items.length) propose(); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   }
   openBtn.addEventListener("click", function () { toggleBox(); });
   document.getElementById("sessionclose").addEventListener("click", function () { toggleBox(false); openBtn.focus(); });
 
-  /* تشغيل الجلسة (2.04، توحّدت آليته في 2.05): التقدّم مربوط بحدث انتهاء
-     فعلي من اللعبة عبر المراقب الموحّد __alaabFinish (نفسه للبطولة واللعب
-     الحر — تعريفه ومحوّلات DOM عنده في السكربت الرئيسي)، لا بمجرد الخروج.
-     عند الإغلاق: إن وصل حدث الانتهاء تقدّمنا للعبة التالية؛ وإن خرجوا قبل
-     النهاية بقينا على نفس اللعبة (أكملوها/تخطّوها صراحة/أنهوا الجلسة).
-     الحالة محفوظة لو أُعيد التحميل، وعلم finished محفوظ معها فلا يضيع
-     انتهاء وصل قبل إعادة التحميل. */
-  var bar = document.getElementById("sessionbar"), state = null, awaiting = null, watch = null;
-  function saveState() { try { if (state) localStorage.setItem("alaab_session", JSON.stringify(state)); else localStorage.removeItem("alaab_session"); } catch (e) {} }
-  function loadState() {
-    try { var v = JSON.parse(localStorage.getItem("alaab_session") || "null");
-      if (v && Array.isArray(v.plan) && v.plan.length && v.idx >= 0 && v.idx < v.plan.length &&
-          v.plan.every(function (h) { return !!cardByHref(h); })) { v.finished = !!v.finished; v.playing = !!v.playing; v.idx = Math.floor(v.idx); return v; }
+  /* تشغيل الجلسة: حالة المنظّم وحدها، ومرآة لشريط العودة */
+  var bar = document.getElementById("sessionbar"), state = null, awaiting = null, watch = null,
+      pendingFinished = false;
+  function mirror() {
+    try {
+      if (state && state.status !== "done" && state.status !== "left")
+        localStorage.setItem("alaab_session", JSON.stringify(
+          { plan: state.hrefs.slice(), idx: state.idx, finished: pendingFinished,
+            playing: state.status === "playing" || state.status === "early-exit",
+            people: state.people, minutes: state.budgetMin, device: state.device,
+            mood: state.mood, startedAt: state.startedAt }));
+      else localStorage.removeItem("alaab_session");
     } catch (e) {}
-    return null;
   }
-  function markFinished(how) {
-    if (!state || !awaiting || awaiting !== state.plan[state.idx] || state.finished) return false;
-    state.finished = true; state.finishHow = how || "event"; saveState();
-    return true;
+  function saveState() {
+    if (state) ORG.saveSession(state); else ORG.clearSession();
+    mirror();
   }
-  function ptsLine() { /* متصدر نقاط الجلسة الموحدة (نفس قانون البطولة) */
+  function ptsLine() {
     try { var sp = window.__alaabSessionPoints && __alaabSessionPoints();
-      if (sp && sp.length && sp[0].pts > 0) return " · 👑 نقاط الجلسة: " + sp[0].n + " (" + (Math.round(sp[0].pts * 100) / 100) + ")";
+      if (sp && sp.length && sp[0].pts > 0) return " · نقاط الجلسة: " + sp[0].n + " (" + (Math.round(sp[0].pts * 100) / 100) + ")";
     } catch (e) {}
     return "";
   }
+  function progressLine() {
+    var pr = ORG.progress(state);
+    var up = pr.upcoming.length ? " · بعدها: " + nameOf(state.hrefs[state.idx + 1]) : "";
+    return "التقدّم " + arNum(pr.percent) + "٪ (" + arNum(pr.doneCount + pr.skippedCount) + "/" +
+      arNum(pr.total) + ") · متبقٍ تقديريًا ~" + arNum(pr.estimatedRemainingMin) + " دقيقة" + up;
+  }
+  function leaveButtons() {
+    return ORG.leaveOptions(state).map(function (o) {
+      var attr = o.id === "play" || o.id === "resume" ? ' data-snext="1"' + (o.id === "resume" ? ' data-sresume="1"' : "")
+        : o.id === "skip" ? ' data-sskip="1"'
+        : o.id.indexOf("end") === 0 ? ' data-send="1" data-send-kind="' + o.id + '"' : "";
+      var cls = o.id === "play" || o.id === "resume" || o.id === "new" ? "cat-btn session-cta" : "cat-btn";
+      return '<button type="button" class="' + cls + '" data-leave="' + o.id + '"' + attr + ">" +
+        esc(stripEmoji(o.label)) + "</button>";
+    }).join("");
+  }
+  function paintBar(doneName) {
+    if (!state || state.status === "done") { if (!state) { bar.hidden = true; bar.innerHTML = ""; } return; }
+    var next = state.hrefs[state.idx];
+    bar.hidden = false;
+    bar.innerHTML = "<span>" + (doneName ? "خلصتوا «" + esc(doneName) + "» — " : "جلستكم جاهزة — ") +
+      "التالي (" + arNum(state.idx + 1) + "/" + arNum(state.plan.length) + "): <b>" + esc(nameOf(next)) +
+      "</b> · " + esc(progressLine()) + esc(ptsLine()) + "</span>" + leaveButtons();
+  }
+  function paintEarlyExit() {
+    var cur = state.hrefs[state.idx];
+    bar.hidden = false;
+    bar.innerHTML = "<span>خرجتوا من «" + esc(nameOf(cur)) + "» قبل ما تخلص — ما احتسبناها. لسّا دورها (" +
+      arNum(state.idx + 1) + "/" + arNum(state.plan.length) + ") · " + esc(progressLine()) +
+      esc(ptsLine()) + "</span>" + leaveButtons();
+  }
+  function paintPaused() {
+    bar.hidden = false;
+    bar.innerHTML = "<span>جلستكم محفوظة بتقدّمها (" + esc(progressLine()) + ") — كمّلوها متى ما رجعتوا.</span>" +
+      '<button type="button" class="cat-btn session-cta" data-leave="unpause" data-snext="1">كمّلوا الجلسة</button>' +
+      '<button type="button" class="cat-btn" data-leave="end-clear" data-send="1" data-send-kind="end-clear">إنهاء ومسح الجلسة</button>';
+  }
+  function paintDone() {
+    bar.hidden = false;
+    bar.innerHTML = "<span>خلصت الجلسة! يعطيكم العافية — تبغون جلسة جديدة؟</span>" + leaveButtons();
+  }
+  function markFinished() {
+    if (!state || !awaiting || awaiting !== state.hrefs[state.idx] || pendingFinished) return false;
+    pendingFinished = true; mirror();
+    return true;
+  }
   function openGame(href) {
-    awaiting = href; /* ننتظر حدث انتهاء هذي اللعبة بالذات، لا أي لعبة حرة */
-    if (state) { state.finished = false; state.playing = true; saveState(); }
+    awaiting = href; pendingFinished = false;
+    ORG.advance(state, state.status === "early-exit" ? "resume" : "start");
+    saveState();
     if (watch) watch.stop();
     if (window.__alaabOpenGame) window.__alaabOpenGame(href, "session");
     else { var a = cardByHref(href); if (a) a.click(); if (window.__alaabPlayOwner) __alaabPlayOwner.set("session", href); }
     watch = window.__alaabFinish ? window.__alaabFinish.watch(href, markFinished) : null;
   }
-  function paintBar(doneName) {
-    if (!state) { bar.hidden = true; bar.innerHTML = ""; return; }
-    var next = state.plan[state.idx];
-    bar.hidden = false;
-    bar.innerHTML = "<span>" + (doneName ? "✅ خلصتوا «" + esc(doneName) + "» — " : "🧭 جلستكم جاهزة — ") +
-      "التالي (" + (state.idx + 1) + "/" + state.plan.length + "): <b>" + esc(nameOf(next)) + "</b>" + esc(ptsLine()) + "</span>" +
-      '<button type="button" class="cat-btn session-cta" data-snext="1">▶ العبوا التالية</button>' +
-      '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
+  function endSession(kind) {
+    awaiting = null; pendingFinished = false;
+    if (watch) { watch.stop(); watch = null; }
+    if (kind === "end-clear") { state = null; saveState(); bar.hidden = true; bar.innerHTML = ""; }
+    else { ORG.advance(state, "end"); saveState(); paintPaused(); }
+    if (window.__alaabCatalog) __alaabCatalog.paintReturnStrip();
   }
-  function paintEarlyExit() {
-    var cur = state.plan[state.idx];
-    bar.hidden = false;
-    bar.innerHTML = "<span>↩️ خرجتوا من «" + esc(nameOf(cur)) + "» قبل ما تخلص — ما احتسبناها. " +
-      "لسّا دورها (" + (state.idx + 1) + "/" + state.plan.length + ")" + esc(ptsLine()) + "</span>" +
-      '<button type="button" class="cat-btn session-cta" data-snext="1" data-sresume="1">▶ أكملوها</button>' +
-      '<button type="button" class="cat-btn" data-sskip="1">⏭ تخطّوها</button>' +
-      '<button type="button" class="cat-btn" data-send="1">إنهاء الجلسة</button>';
-  }
-  function paintDone() {
-    bar.hidden = false;
-    bar.innerHTML = "<span>🏁 خلصت الجلسة! يعطيكم العافية — تبغون جلسة جديدة؟</span>" +
-      '<button type="button" class="cat-btn session-cta" data-sagain="1">🧭 منظّم الجلسة</button>' +
-      '<button type="button" class="cat-btn" data-sclose="1">إغلاق</button>';
-    bar.querySelector("[data-sagain]").addEventListener("click", function () { bar.hidden = true; toggleBox(true); });
-    bar.querySelector("[data-sclose]").addEventListener("click", function () { bar.hidden = true; });
-  }
-  /* تقدّم واحد: بعد انتهاء فعلي أو تخطٍّ صريح من المستخدم فقط */
-  function advance(doneName) {
-    state.idx++; state.finished = false; state.playing = false; delete state.finishHow;
-    if (state.idx >= state.plan.length) { state = null; saveState(); paintDone(); }
-    else { saveState(); paintBar(doneName); }
+  function swapCurrent() {
+    var curItems = state.plan.map(function (id, i) {
+      var g = GAMES.get(id);
+      return { id: id, href: state.hrefs[i], name: g.name, minutes: g.minutes, mechanic: g.mechanic, why: [] };
+    });
+    var alt = ORG.swapItem(curItems, state.idx, { people: state.people || sel.people,
+      device: state.device || sel.devices, minutes: state.budgetMin, mood: state.mood || sel.mood,
+      includeCouples: state.plan.indexOf("cp") >= 0,
+      favorites: window.__alaabCatalog ? __alaabCatalog.favs() : [],
+      history: ORG.historyWeights(ORG.loadHistory()) });
+    if (!alt) { paintEarlyExit(); bar.querySelector("span").textContent += " — ما فيه بديل مشروع الحين."; return; }
+    state.plan[state.idx] = alt.id; state.hrefs[state.idx] = alt.href;
+    state.status = "ready"; saveState(); paintBar();
   }
   bar.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || !state) return;
-    if (b.hasAttribute("data-send")) { state = null; awaiting = null; if (watch) { watch.stop(); watch = null; } saveState(); paintBar(); return; }
-    if (b.hasAttribute("data-sskip")) { awaiting = null; if (watch) { watch.stop(); watch = null; } state.playing = false; advance(); return; }
-    if (b.hasAttribute("data-snext")) { var href = state.plan[state.idx]; bar.hidden = true; openGame(href); }
+    var b = e.target.closest("button[data-leave]"); if (!b || !state) return;
+    var id = b.getAttribute("data-leave");
+    if (id === "play" || id === "resume" || id === "unpause") {
+      if (id === "unpause") state.status = "ready";
+      bar.hidden = true; openGame(state.hrefs[state.idx]);
+    } else if (id === "skip") {
+      awaiting = null; if (watch) { watch.stop(); watch = null; }
+      ORG.advance(state, "skipped"); saveState();
+      if (state.status === "done") { paintDone(); } else paintBar();
+    } else if (id === "swap") swapCurrent();
+    else if (id === "end-keep" || id === "end-clear") endSession(id);
+    else if (id === "new") { state = null; saveState(); bar.hidden = true; toggleBox(true); }
+    else if (id === "close") { state = null; saveState(); bar.hidden = true; bar.innerHTML = ""; }
+    if (window.__alaabCatalog) __alaabCatalog.paintReturnStrip();
   });
   startBtn.addEventListener("click", function () {
-    if (!plan.length) return;
-    state = { plan: plan.slice(), idx: 0, finished: false }; saveState();
+    if (!items.length) return;
+    var names = namesIn ? namesIn.value.split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    if (names.length >= 2) ORG.saveNames(names, "teams");
+    state = ORG.createSession({ items: items, budget: sel.time },
+      { people: sel.people, device: sel.devices, mood: sel.mood, minutes: sel.time, names: names });
+    pendingFinished = false; saveState();
     toggleBox(false); bar.hidden = true;
-    openGame(state.plan[0]);
+    openGame(state.hrefs[0]);
   });
   var play = document.getElementById("play");
   if (play && window.MutationObserver) new MutationObserver(function () {
     if (!play.hidden || !state || !awaiting) return;
     var was = awaiting;
-    if (watch) { watch.check(); watch.stop(); watch = null; } /* فحص أخير قبل الحكم (awaiting لسّا حي ل markFinished) */
+    if (watch) { watch.check(); watch.stop(); watch = null; }
     awaiting = null;
-
-    if (state.finished) advance(nameOf(was));
-    else { saveState(); paintEarlyExit(); }
-  }).observe(play, { attributes:true, attributeFilter:["hidden"] });
-  state = loadState();
-  if (state && state.finished) advance(); /* انتهاء وصل ثم أُعيد تحميل الصفحة قبل الخروج */
+    if (pendingFinished) {
+      var doneId = state.plan[state.idx];
+      ORG.saveHistory(ORG.recordPlay(ORG.loadHistory(), doneId));
+      ORG.advance(state, "finished"); pendingFinished = false; saveState();
+      if (state.status === "done") paintDone(); else paintBar(nameOf(was));
+    } else {
+      ORG.advance(state, "left"); saveState(); paintEarlyExit();
+    }
+    if (window.__alaabCatalog) __alaabCatalog.paintReturnStrip();
+  }).observe(play, { attributes: true, attributeFilter: ["hidden"] });
+  /* استعادة: حالة المنظّم أولًا؛ جلسة قديمة alaab_session تُهجَّر مرة واحدة */
+  state = ORG.loadSession();
+  if (!state) {
+    try {
+      var legacy = JSON.parse(localStorage.getItem("alaab_session") || "null");
+      state = ORG.migrateLegacy(legacy);
+      if (state) {
+        pendingFinished = !!state.pendingFinished;
+        delete state.pendingFinished;
+        saveState();
+      }
+    } catch (e) {}
+  }
+  if (state && state.status === "done") paintDone();
+  else if (state && state.status === "left") paintPaused();
   else if (state) {
-    /* إعادة تحميل والرابط يعيد فتح لعبة الجلسة الجارية: أعد تسليح المراقب
-       فخروجها يُحكم عليه كأن الانقطاع ما صار */
     var hm = /^#play=([\w.-]+\.html(?:\?[\w=&-]+)?)$/.exec(location.hash);
-    if (hm && hm[1] === state.plan[state.idx] && play && !play.hidden &&
+    if (hm && hm[1] === state.hrefs[state.idx] && play && !play.hidden &&
         (!window.__alaabPlayOwner || __alaabPlayOwner.owns("session", hm[1]))) {
-      awaiting = hm[1]; state.playing = true; saveState();
+      awaiting = hm[1]; state.status = "playing"; saveState();
       watch = window.__alaabFinish ? window.__alaabFinish.watch(hm[1], markFinished) : null;
-    } else if (state.playing) paintEarlyExit(); /* انقطعنا وهي تُلعب: أكملوها/تخطّوها، لا «التالي» */
+    } else if (state.status === "early-exit") paintEarlyExit();
     else paintBar();
   }
-  window.__alaabSession = { propose:propose, plan:function () { return plan.slice(); },
-    sel:function () { return Object.assign({}, sel); }, state:function () { return state; } };
+  window.__alaabSession = { propose: propose,
+    plan: function () { return items.map(function (i) { return i.href; }); },
+    items: function () { return items.slice(); },
+    sel: function () { return Object.assign({}, sel); },
+    setSel: function (v) {
+      if (v.people) sel.people = Math.max(1, Math.min(16, v.people));
+      if (v.device) sel.devices = v.device;
+      if (v.time) sel.time = v.time;
+      if (v.mood) sel.mood = v.mood;
+      if (typeof v.couples === "boolean") sel.couples = v.couples;
+      buildQuestions(); items = [];
+    },
+    state: function () { return state; } };
 })();
 </script>
 <script src="js/welcome.js"></script>

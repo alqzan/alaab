@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="غلاف dr"><title>dr</title><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#0d9488"/></linearGradient><pattern id="p" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="34" fill="#ffffff" opacity=".10"/></pattern></defs><rect width="800" height="500" fill="url(#g)"/><rect width="800" height="500" fill="url(#p)"/><circle cx="712" cy="64" r="120" fill="#ffffff" opacity=".10"/><circle cx="60" cy="470" r="130" fill="#000000" opacity=".10"/><ellipse cx="400" cy="512" rx="470" ry="92" fill="#000000" opacity=".14"/>
+<g transform="rotate(-6 255 240)"><rect x="140" y="190" width="230" height="170" rx="16" fill="#17323a"/>
+<path d="M140 190 l28-52 202 34 -18 54z" fill="#fff6e9"/>
+<path d="M185 132 l30 46 M245 142 l28 44 M305 152 l26 42" stroke="#17323a" stroke-width="18"/>
+<path d="M205 245 l70 42 -70 42z" fill="#f2b33d"/></g>
+<g>
+<rect x="445" y="105" width="255" height="255" rx="18" fill="#fff6e9"/>
+<path d="M530 105 v255 M615 105 v255 M445 190 h255 M445 275 h255" stroke="#0d9488" stroke-width="8"/>
+<text x="487" y="172" font-size="52" text-anchor="middle" font-family="sans-serif">🌴</text>
+<text x="657" y="172" font-size="52" text-anchor="middle" font-family="sans-serif">☀️</text>
+<text x="572" y="257" font-size="52" text-anchor="middle" font-family="sans-serif">🏠</text>
+<text x="487" y="342" font-size="52" text-anchor="middle" font-family="sans-serif">🐪</text>
+<text x="657" y="342" font-size="52" text-anchor="middle" font-family="sans-serif">⭐</text></g>
+<path d="M385 410 q60-34 120 0" fill="none" stroke="#fde68a" stroke-width="12" stroke-linecap="round"/>
+<circle cx="385" cy="410" r="12" fill="#fde68a"/><circle cx="505" cy="410" r="12" fill="#fde68a"/></svg>
