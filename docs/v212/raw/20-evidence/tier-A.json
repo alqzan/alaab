@@ -1,0 +1,118 @@
+{
+  "at": "2026-12-27T09:57:57.678Z",
+  "tier": "A",
+  "results": [
+    {
+      "cmd": "node jerboa/suites/catalog-accept.js",
+      "exit": 0,
+      "secs": 0.5,
+      "tail": "✅ مباراة كاملة = 11 لعبة | PASS 36 FAIL 0",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node tools/home-v208-test.js",
+      "exit": 0,
+      "secs": 37.3,
+      "tail": "✅ TV: لا أخطاء صفحة | 24 ناجح، 0 فاشل",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node tools/catalog-ui-test.js",
+      "exit": 0,
+      "secs": 37.4,
+      "tail": "✅ لا أخطاء صفحة | 32 ناجح، 0 فاشل",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node docs/v208/24-approved-decisions-test.js",
+      "exit": 0,
+      "secs": 51,
+      "tail": "ok   mono: no page errors  | ALL OK 15",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "python3 tools/check-innerhtml.py",
+      "exit": 0,
+      "secs": 1.2,
+      "tail": "innerHTML sinks with concatenation: 110 | OK: no unsanitized user-data interpolation into innerHTML",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/wsh-security.js",
+      "exit": 0,
+      "secs": 9.3,
+      "tail": "[wsh-net] تجاهلنا معاملات وسيط غير افتراضي (mq,ps) — تحتاج dev=1 وتأكيداً | [wsh-net] تجاهلنا معاملات وسيط غير افتراضي (mq) — تحتاج dev=1 وتأكيداً",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/wsh-e2ee.js",
+      "exit": 0,
+      "secs": 3.2,
+      "tail": "ok   الرسائل تعمل بعد إعادة الاتصال | ALL OK",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/sj-core.js",
+      "exit": 0,
+      "secs": 7.9,
+      "tail": "ALL OK 236657",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/monopoly-engine.js",
+      "exit": 0,
+      "secs": 0.4,
+      "tail": "-- افتراضي v209: ٤ لاعبين وقرعة وتوزيع وأسماء مميزة | ALL OK 111",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/v205-flow.js",
+      "exit": 0,
+      "secs": 91,
+      "tail": "ok   t7: بلا أخطاء صفحات  | ALL OK",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/v208-couples-privacy.js",
+      "exit": 0,
+      "secs": 22.7,
+      "tail": "ok   بلا أخطاء صفحة | ALL OK",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/v208-doubleclick-general.js",
+      "exit": 0,
+      "secs": 124,
+      "tail": "  gate Enter ريموت tocats->start: 1/1 |   gate Enter ريموت حساس->leave: 1/1",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/v208-rooms.js",
+      "exit": 0,
+      "secs": 101.5,
+      "tail": "ok   بلا أخطاء صفحة:  | ALL OK (27)",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node jerboa/suites/v208-rooms.js parallel10",
+      "exit": 0,
+      "secs": 37.1,
+      "tail": "ok   بلا أخطاء صفحة:  | ALL OK (4)",
+      "note": "عزل 10 غرف متوازية داخل الجناح نفسه",
+      "verdict": "pass"
+    }
+  ]
+}

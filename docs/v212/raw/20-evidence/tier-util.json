@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-27T09:46:27.331Z",
+  "tier": "util",
+  "results": [
+    {
+      "cmd": "node tools/alaab-util-test.js",
+      "exit": 0,
+      "secs": 0.8,
+      "tail": "ok tone يحترم البوابة ولا يرمي بلا سياق صوت | ALL OK 7",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node tools/games-list.js",
+      "exit": 0,
+      "secs": 0.8,
+      "tail": "المجموع: 33 بطاقة، أوضاع بطاقة صريحة في 5 بطاقات (10 أوضاع). | ALL OK 33",
+      "note": "",
+      "verdict": "pass"
+    },
+    {
+      "cmd": "node tools/alaab-util-smoke.js",
+      "exit": 0,
+      "secs": 166.6,
+      "tail": "ok wsh.html text=433 errs=[] | ALL OK 31",
+      "note": "",
+      "verdict": "pass"
+    }
+  ]
+}

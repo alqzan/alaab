@@ -1,0 +1,47 @@
+ok secrets logic: 500 puzzles unique-solution, clues true, >=8 clues (bad=0)
+ok secrets bank: 12 rooms x 6 symbols, avg clues 12.0
+ok secrets no page errors 
+ok secrets home no h-overflow 390 sw=390 iw=390
+ok conflict logic: 500 rounds, unique+satisfiable constraints (bad=0)
+ok conflict: deliberate in/out conflict in 396/500 rounds
+ok conflict bank: 20 scenarios x 8 items pick 4
+ok conflict home no h-overflow 390 sw=390 iw=390
+ok memory lengths escalate 5,7,9,11
+ok memory scoring prefix+perfect bonus 0,3,7
+ok memory bank: 36 unique tiles
+ok memory home no h-overflow 390 sw=390 iw=390
+ok director scoring exact=6 adjacent=3 far=0
+ok director bank: 24 scenes x 8 pieces
+ok director home no h-overflow 390 sw=390 iw=390
+ok secrets lock 1: hints reveal all positions
+ok secrets lock 1 opened
+ok secrets lock 2: hints reveal all positions
+ok secrets lock 2 opened
+ok secrets lock 3: hints reveal all positions
+ok secrets lock 3 opened
+ok secrets full playthrough reaches win ending
+ok secrets playthrough no errors 
+ok conflict round 1 reveal
+ok conflict round 2 reveal
+ok conflict round 3 reveal
+ok conflict full playthrough reaches ending
+ok conflict playthrough no errors 
+ok memory setup: 2 players (2)
+ok memory turn 1: ready attempt 1/2 len 5 reversed=false
+ok memory turn 1: sequence shown (5/5 items, reversed=false) حقيبة،نظارة،ورق،كلب،بيضة
+ok memory turn 1: perfect recall scored
+ok memory turn 2: ready attempt 1/2 len 5 reversed=false
+ok memory turn 2: sequence shown (5/5 items, reversed=false) ببغاء،تفاحة،كنبة،مفتاح،طائرة
+ok memory turn 2: perfect recall scored
+ok memory turn 3: ready attempt 2/2 len 7 reversed=true
+ok memory turn 3: sequence shown (7/7 items, reversed=true) مفتاح،وردة،بطيخ،غيتار،نظارة،كرة،طائرة
+ok memory turn 3: perfect recall scored
+ok memory turn 4: ready attempt 2/2 len 7 reversed=true
+ok memory turn 4: sequence shown (7/7 items, reversed=true) قبعة،دراجة،تفاحة،كرة،ورق،صقر،إبريق شاي
+ok memory turn 4: perfect recall scored
+ok memory full playthrough reaches ending
+ok memory playthrough no errors 
+FAIL director round 1: scene has 5 pieces
+FAIL director round 1: submit enabled after 5 placements
+FAIL exception Error: director round 1: submit معطّل بعد الوضع
+    at /home/hatch/workspace/projects/alaab/docs/v210/06-diversity.test.js:354:31

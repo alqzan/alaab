@@ -1,0 +1,22 @@
+ok   مقعد: دخول أول وصل
+ok   مقعد: سرّ المقعد صدر وحُفظ عند الجوال
+ok   مقعد: تحديث الجوال استعاد المقعد بسرّ المقعد رغم هوية جديدة
+ok   مقعد: منتحل بلا سرّ مرفوض عند المضيف
+ok   مقعد: الرفض بُلّغ للجوال المرفوض (لا صمت)
+ok   مقعد: الأصلي يكمل بعد محاولة الانتحال
+ok   parseInvite: رابط ملصوق بأرقام عربية يُقرأ كاملاً
+ok   parseInvite: الرقم وحده ليس دعوة (لا دخول وهمي)
+ok   مافيا-نت: مغلف شرعي يُفتح
+ok   مافيا-نت: إعادة إرسال نفس المغلف تُرفض (seq)
+ok   مافيا-نت: مغلف قديم بلا seq/ts مرفوض (لا إعادة بلا انتهاء)
+FAIL exception browserType.launch: Executable doesn't exist at /home/hatch/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at browser (/home/hatch/workspace/projects/alaab/jerboa/suites/rooms-qr-fixes.js:111:28)
+    at /home/hatch/workspace/projects/alaab/jerboa/suites/rooms-qr-fixes.js:270:9

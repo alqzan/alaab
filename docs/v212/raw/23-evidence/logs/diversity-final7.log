@@ -1,0 +1,78 @@
+ok secrets logic: 500 puzzles unique-solution, clues true, >=8 clues (bad=0)
+ok secrets bank: 12 rooms x 6 symbols, avg clues 12.0
+ok secrets no page errors 
+ok secrets home no h-overflow 390 sw=390 iw=390
+ok conflict logic: 500 rounds, unique+satisfiable constraints (bad=0)
+ok conflict: deliberate in/out conflict in 410/500 rounds
+ok conflict bank: 20 scenarios x 8 items pick 4
+ok conflict home no h-overflow 390 sw=390 iw=390
+ok memory lengths escalate 5,7,9,11
+ok memory scoring prefix+perfect bonus 0,3,7
+ok memory bank: 36 unique tiles
+ok memory home no h-overflow 390 sw=390 iw=390
+ok director scoring exact=6 adjacent=3 far=0
+ok director bank: 24 scenes x 8 pieces
+ok director home no h-overflow 390 sw=390 iw=390
+ok secrets lock 1: hints reveal all positions
+ok secrets lock 1 opened
+ok secrets lock 2: hints reveal all positions
+ok secrets lock 2 opened
+ok secrets lock 3: hints reveal all positions
+ok secrets lock 3 opened
+ok secrets full playthrough reaches win ending
+ok secrets playthrough no errors 
+ok conflict round 1 reveal
+ok conflict round 2 reveal
+ok conflict round 3 reveal
+ok conflict full playthrough reaches ending
+ok conflict playthrough no errors 
+ok memory setup: 2 players (2)
+ok memory turn 1: ready attempt 1/2 len 5 reversed=false
+ok memory turn 1: sequence shown (5/5 items, reversed=false) كنبة،قهوة،جمل،طائرة،بطيخ
+ok memory turn 1: perfect recall scored
+ok memory turn 2: ready attempt 1/2 len 5 reversed=false
+ok memory turn 2: sequence shown (5/5 items, reversed=false) تمر،جبن،مفتاح،بطيخ،دراجة
+ok memory turn 2: perfect recall scored
+ok memory turn 3: ready attempt 2/2 len 7 reversed=true
+ok memory turn 3: sequence shown (7/7 items, reversed=true) قبعة،مفتاح،هلال،سيارة،نرد،إبريق شاي،موز
+ok memory turn 3: perfect recall scored
+ok memory turn 4: ready attempt 2/2 len 7 reversed=true
+ok memory turn 4: sequence shown (7/7 items, reversed=true) ببغاء،نجمة،كنبة،عنب،نرد،تمر،وردة
+ok memory turn 4: perfect recall scored
+ok memory full playthrough reaches ending
+ok memory playthrough no errors 
+ok director round 1: scene has 5 pieces
+ok director round 1: piece سجادة placed in cell 0
+ok director round 1: piece مصباح placed in cell 3
+ok director round 1: piece تلفزيون placed in cell 6
+ok director round 1: piece نبتة placed in cell 7
+ok director round 1: piece كنبة placed in cell 8
+ok director round 1: submit enabled after 5 placements
+ok director round 1: exact build scores 10/10
+ok director round 2: scene has 5 pieces
+ok director round 2: piece صدفة placed in cell 2
+ok director round 2: piece سرطان placed in cell 3
+ok director round 2: piece نخلة placed in cell 4
+ok director round 2: piece قارب placed in cell 7
+ok director round 2: piece نظارة placed in cell 8
+ok director round 2: submit enabled after 5 placements
+ok director round 2: exact build scores 10/10
+ok director round 3: scene has 5 pieces
+ok director round 3: piece بوق placed in cell 1
+ok director round 3: piece غيتار placed in cell 2
+ok director round 3: piece بيانو placed in cell 4
+ok director round 3: piece ميكروفون placed in cell 5
+ok director round 3: piece راديو placed in cell 6
+ok director round 3: submit enabled after 5 placements
+ok director round 3: exact build scores 10/10
+ok director round 4: scene has 5 pieces
+ok director round 4: piece مشروب ساخن placed in cell 2
+ok director round 4: piece قوس قزح placed in cell 4
+ok director round 4: piece برق placed in cell 5
+ok director round 4: piece ضفدع placed in cell 7
+ok director round 4: piece معطف placed in cell 8
+ok director round 4: submit enabled after 5 placements
+ok director round 4: exact build scores 10/10
+ok director full playthrough reaches ending
+ok director playthrough no errors 
+ALL OK

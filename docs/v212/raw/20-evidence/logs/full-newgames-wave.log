@@ -1,0 +1,35 @@
+ok home title
+ok howto explains zones
+ok pass screen hides target
+ok no dial on pass screen (secret)
+ok clue: 1 word rejected
+ok clue: pole word rejected
+ok clue: direction rejected
+ok clue: digits rejected
+ok suggest tap places pin [76]/76
+ok stage 1 label clear
+ok stage 2 captain label clear
+ok needle starts at pin median 76/76
+ok reveal shows zone result round 1
+ok suggest tap places pin [73]/73
+ok stage 1 label clear
+ok stage 2 captain label clear
+ok needle starts at pin median 73/73
+ok reveal shows zone result round 2
+ok suggest tap places pin [32]/32
+ok stage 1 label clear
+ok stage 2 captain label clear
+ok needle starts at pin median 32/32
+ok reveal shows zone result round 3
+ok suggest tap places pin [57]/57
+ok stage 1 label clear
+ok stage 2 captain label clear
+ok needle starts at pin median 57/57
+ok reveal shows zone result round 4
+ok match ends at goal [9,4]
+ok winner reached 7
+ok honor recorded once
+ok winner announced
+ok remote arrows keep focus on a button
+ok no page errors 
+ALL OK

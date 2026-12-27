@@ -1,0 +1,34 @@
+{
+ "phase": "browsers",
+ "date": "2026-12-27T08:47:22.707Z",
+ "loadavg": [
+  1.62,
+  1.84,
+  2.36
+ ],
+ "games": {},
+ "extra": {
+  "browsers": {
+   "chromium": {
+    "launched": true,
+    "version": "158.0.8127.123",
+    "cards": 33,
+    "sampleButtons": 5,
+    "errors": []
+   },
+   "firefox": {
+    "launched": false,
+    "error": "browserType.launch: Executable doesn't exist at /home/hatch/.cache/ms-playwright/firefox-1589/firefox/firefox | ╔════════════════════════════════════════════════════════════╗ | ║ Looks like Playwright was just installed or updated.       ║ | ║ Please run the following command to download new browsers: ║"
+   },
+   "webkit": {
+    "launched": false,
+    "error": "browserType.launch: Executable doesn't exist at /home/hatch/.cache/ms-playwright/webkit-2413/pw_run.sh | ╔════════════════════════════════════════════════════════════╗ | ║ Looks like Playwright was just installed or updated.       ║ | ║ Please run the following command to download new browsers: ║"
+   }
+  }
+ },
+ "loadEnd": [
+  1.49,
+  1.81,
+  2.34
+ ]
+}

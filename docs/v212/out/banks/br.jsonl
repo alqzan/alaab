@@ -1,0 +1,772 @@
+{"_bank":"br","_game":"br","_id":"b1","id":"b1","cat":"food","w":"كبسة"}
+{"_bank":"br","_game":"br","_id":"b2","id":"b2","cat":"food","w":"مندي"}
+{"_bank":"br","_game":"br","_id":"b3","id":"b3","cat":"food","w":"مطبق"}
+{"_bank":"br","_game":"br","_id":"b4","id":"b4","cat":"food","w":"جريش"}
+{"_bank":"br","_game":"br","_id":"b5","id":"b5","cat":"food","w":"سليق"}
+{"_bank":"br","_game":"br","_id":"b6","id":"b6","cat":"food","w":"مرقوق"}
+{"_bank":"br","_game":"br","_id":"b7","id":"b7","cat":"food","w":"حنيني"}
+{"_bank":"br","_game":"br","_id":"b8","id":"b8","cat":"food","w":"كليجا"}
+{"_bank":"br","_game":"br","_id":"b9","id":"b9","cat":"food","w":"شاورما"}
+{"_bank":"br","_game":"br","_id":"b10","id":"b10","cat":"food","w":"برجر"}
+{"_bank":"br","_game":"br","_id":"b11","id":"b11","cat":"food","w":"بيتزا"}
+{"_bank":"br","_game":"br","_id":"b12","id":"b12","cat":"food","w":"فلافل"}
+{"_bank":"br","_game":"br","_id":"b13","id":"b13","cat":"food","w":"فول"}
+{"_bank":"br","_game":"br","_id":"b14","id":"b14","cat":"food","w":"تمر"}
+{"_bank":"br","_game":"br","_id":"b15","id":"b15","cat":"food","w":"قهوة عربية"}
+{"_bank":"br","_game":"br","_id":"b16","id":"b16","cat":"food","w":"شاي كرك"}
+{"_bank":"br","_game":"br","_id":"b17","id":"b17","cat":"food","w":"لقيمات"}
+{"_bank":"br","_game":"br","_id":"b18","id":"b18","cat":"food","w":"سمبوسة"}
+{"_bank":"br","_game":"br","_id":"b19","id":"b19","cat":"food","w":"مظبي"}
+{"_bank":"br","_game":"br","_id":"b20","id":"b20","cat":"food","w":"مفطح"}
+{"_bank":"br","_game":"br","_id":"b21","id":"b21","cat":"food","w":"عصير برتقال"}
+{"_bank":"br","_game":"br","_id":"b22","id":"b22","cat":"food","w":"آيس كريم"}
+{"_bank":"br","_game":"br","_id":"b23","id":"b23","cat":"food","w":"بسبوسة"}
+{"_bank":"br","_game":"br","_id":"b24","id":"b24","cat":"food","w":"كنافة"}
+{"_bank":"br","_game":"br","_id":"b25","id":"b25","cat":"animals","w":"جمل"}
+{"_bank":"br","_game":"br","_id":"b26","id":"b26","cat":"animals","w":"صقر"}
+{"_bank":"br","_game":"br","_id":"b27","id":"b27","cat":"animals","w":"ذئب"}
+{"_bank":"br","_game":"br","_id":"b29","id":"b29","cat":"animals","w":"حصان"}
+{"_bank":"br","_game":"br","_id":"b30","id":"b30","cat":"animals","w":"أسد"}
+{"_bank":"br","_game":"br","_id":"b31","id":"b31","cat":"animals","w":"فيل"}
+{"_bank":"br","_game":"br","_id":"b32","id":"b32","cat":"animals","w":"زرافة"}
+{"_bank":"br","_game":"br","_id":"b33","id":"b33","cat":"animals","w":"قرد"}
+{"_bank":"br","_game":"br","_id":"b34","id":"b34","cat":"animals","w":"دلفين"}
+{"_bank":"br","_game":"br","_id":"b35","id":"b35","cat":"animals","w":"قطة"}
+{"_bank":"br","_game":"br","_id":"b36","id":"b36","cat":"animals","w":"كلب"}
+{"_bank":"br","_game":"br","_id":"b37","id":"b37","cat":"animals","w":"نعامة"}
+{"_bank":"br","_game":"br","_id":"b38","id":"b38","cat":"animals","w":"ثعلب"}
+{"_bank":"br","_game":"br","_id":"b39","id":"b39","cat":"animals","w":"حمامة"}
+{"_bank":"br","_game":"br","_id":"b40","id":"b40","cat":"animals","w":"ببغاء"}
+{"_bank":"br","_game":"br","_id":"b41","id":"b41","cat":"animals","w":"تمساح"}
+{"_bank":"br","_game":"br","_id":"b42","id":"b42","cat":"animals","w":"بطريق"}
+{"_bank":"br","_game":"br","_id":"b43","id":"b43","cat":"animals","w":"دب"}
+{"_bank":"br","_game":"br","_id":"b44","id":"b44","cat":"animals","w":"نحلة"}
+{"_bank":"br","_game":"br","_id":"b45","id":"b45","cat":"animals","w":"ضب"}
+{"_bank":"br","_game":"br","_id":"b46","id":"b46","cat":"animals","w":"جربوع"}
+{"_bank":"br","_game":"br","_id":"b47","id":"b47","cat":"animals","w":"حوت"}
+{"_bank":"br","_game":"br","_id":"b48","id":"b48","cat":"animals","w":"فأر"}
+{"_bank":"br","_game":"br","_id":"b49","id":"b49","cat":"places","w":"مكة"}
+{"_bank":"br","_game":"br","_id":"b50","id":"b50","cat":"places","w":"المدينة المنورة"}
+{"_bank":"br","_game":"br","_id":"b51","id":"b51","cat":"places","w":"الرياض"}
+{"_bank":"br","_game":"br","_id":"b52","id":"b52","cat":"places","w":"جدة"}
+{"_bank":"br","_game":"br","_id":"b53","id":"b53","cat":"places","w":"الدمام"}
+{"_bank":"br","_game":"br","_id":"b54","id":"b54","cat":"places","w":"أبها"}
+{"_bank":"br","_game":"br","_id":"b55","id":"b55","cat":"places","w":"الطائف"}
+{"_bank":"br","_game":"br","_id":"b56","id":"b56","cat":"places","w":"العلا"}
+{"_bank":"br","_game":"br","_id":"b57","id":"b57","cat":"places","w":"تبوك"}
+{"_bank":"br","_game":"br","_id":"b58","id":"b58","cat":"places","w":"الكورنيش"}
+{"_bank":"br","_game":"br","_id":"b59","id":"b59","cat":"places","w":"المطار"}
+{"_bank":"br","_game":"br","_id":"b60","id":"b60","cat":"places","w":"المستشفى"}
+{"_bank":"br","_game":"br","_id":"b61","id":"b61","cat":"places","w":"المدرسة"}
+{"_bank":"br","_game":"br","_id":"b62","id":"b62","cat":"places","w":"السوق"}
+{"_bank":"br","_game":"br","_id":"b63","id":"b63","cat":"places","w":"الحديقة"}
+{"_bank":"br","_game":"br","_id":"b64","id":"b64","cat":"places","w":"الشاطئ"}
+{"_bank":"br","_game":"br","_id":"b65","id":"b65","cat":"places","w":"الجامعة"}
+{"_bank":"br","_game":"br","_id":"b66","id":"b66","cat":"places","w":"المطعم"}
+{"_bank":"br","_game":"br","_id":"b67","id":"b67","cat":"places","w":"السينما"}
+{"_bank":"br","_game":"br","_id":"b68","id":"b68","cat":"places","w":"الصحراء"}
+{"_bank":"br","_game":"br","_id":"b69","id":"b69","cat":"places","w":"المسجد"}
+{"_bank":"br","_game":"br","_id":"b70","id":"b70","cat":"places","w":"المكتبة"}
+{"_bank":"br","_game":"br","_id":"b71","id":"b71","cat":"places","w":"محطة البنزين"}
+{"_bank":"br","_game":"br","_id":"b72","id":"b72","cat":"places","w":"المول"}
+{"_bank":"br","_game":"br","_id":"b74","id":"b74","cat":"jobs","w":"معلم"}
+{"_bank":"br","_game":"br","_id":"b75","id":"b75","cat":"jobs","w":"طيار"}
+{"_bank":"br","_game":"br","_id":"b76","id":"b76","cat":"jobs","w":"مدير"}
+{"_bank":"br","_game":"br","_id":"b77","id":"b77","cat":"jobs","w":"رجل إطفاء"}
+{"_bank":"br","_game":"br","_id":"b78","id":"b78","cat":"jobs","w":"طباخ"}
+{"_bank":"br","_game":"br","_id":"b79","id":"b79","cat":"jobs","w":"نجار"}
+{"_bank":"br","_game":"br","_id":"b80","id":"b80","cat":"jobs","w":"حلاق"}
+{"_bank":"br","_game":"br","_id":"b81","id":"b81","cat":"jobs","w":"سائق حافلة"}
+{"_bank":"br","_game":"br","_id":"b82","id":"b82","cat":"jobs","w":"ممرض"}
+{"_bank":"br","_game":"br","_id":"b83","id":"b83","cat":"jobs","w":"محامي"}
+{"_bank":"br","_game":"br","_id":"b84","id":"b84","cat":"jobs","w":"مزارع"}
+{"_bank":"br","_game":"br","_id":"b85","id":"b85","cat":"jobs","w":"صقار"}
+{"_bank":"br","_game":"br","_id":"b86","id":"b86","cat":"jobs","w":"رسام"}
+{"_bank":"br","_game":"br","_id":"b87","id":"b87","cat":"jobs","w":"مذيع"}
+{"_bank":"br","_game":"br","_id":"b88","id":"b88","cat":"jobs","w":"حارس"}
+{"_bank":"br","_game":"br","_id":"b89","id":"b89","cat":"jobs","w":"سكرتير"}
+{"_bank":"br","_game":"br","_id":"b90","id":"b90","cat":"jobs","w":"خياط"}
+{"_bank":"br","_game":"br","_id":"b91","id":"b91","cat":"jobs","w":"ميكانيكي"}
+{"_bank":"br","_game":"br","_id":"b92","id":"b92","cat":"jobs","w":"لاعب كرة"}
+{"_bank":"br","_game":"br","_id":"b93","id":"b93","cat":"jobs","w":"رائد فضاء"}
+{"_bank":"br","_game":"br","_id":"b94","id":"b94","cat":"jobs","w":"شرطي"}
+{"_bank":"br","_game":"br","_id":"b95","id":"b95","cat":"jobs","w":"صيدلي"}
+{"_bank":"br","_game":"br","_id":"b96","id":"b96","cat":"jobs","w":"مصور"}
+{"_bank":"br","_game":"br","_id":"b97","id":"b97","cat":"home","w":"ثلاجة"}
+{"_bank":"br","_game":"br","_id":"b98","id":"b98","cat":"home","w":"مكيف"}
+{"_bank":"br","_game":"br","_id":"b99","id":"b99","cat":"home","w":"سجادة"}
+{"_bank":"br","_game":"br","_id":"b100","id":"b100","cat":"home","w":"مخدة"}
+{"_bank":"br","_game":"br","_id":"b101","id":"b101","cat":"home","w":"ستارة"}
+{"_bank":"br","_game":"br","_id":"b102","id":"b102","cat":"home","w":"مغسلة"}
+{"_bank":"br","_game":"br","_id":"b103","id":"b103","cat":"home","w":"مفتاح"}
+{"_bank":"br","_game":"br","_id":"b104","id":"b104","cat":"home","w":"سطل"}
+{"_bank":"br","_game":"br","_id":"b105","id":"b105","cat":"home","w":"منشر"}
+{"_bank":"br","_game":"br","_id":"b106","id":"b106","cat":"home","w":"تلفزيون"}
+{"_bank":"br","_game":"br","_id":"b107","id":"b107","cat":"home","w":"دلة"}
+{"_bank":"br","_game":"br","_id":"b108","id":"b108","cat":"home","w":"فنجان"}
+{"_bank":"br","_game":"br","_id":"b109","id":"b109","cat":"home","w":"لابتوب"}
+{"_bank":"br","_game":"br","_id":"b110","id":"b110","cat":"home","w":"مرتبة"}
+{"_bank":"br","_game":"br","_id":"b111","id":"b111","cat":"home","w":"باب"}
+{"_bank":"br","_game":"br","_id":"b112","id":"b112","cat":"home","w":"نافذة"}
+{"_bank":"br","_game":"br","_id":"b113","id":"b113","cat":"home","w":"لمبة"}
+{"_bank":"br","_game":"br","_id":"b114","id":"b114","cat":"home","w":"مكتب"}
+{"_bank":"br","_game":"br","_id":"b115","id":"b115","cat":"home","w":"شمعة"}
+{"_bank":"br","_game":"br","_id":"b116","id":"b116","cat":"home","w":"مظلة"}
+{"_bank":"br","_game":"br","_id":"b117","id":"b117","cat":"home","w":"شاحن"}
+{"_bank":"br","_game":"br","_id":"b118","id":"b118","cat":"home","w":"ريموت"}
+{"_bank":"br","_game":"br","_id":"b119","id":"b119","cat":"home","w":"صحن"}
+{"_bank":"br","_game":"br","_id":"b120","id":"b120","cat":"home","w":"ملعقة"}
+{"_bank":"br","_game":"br","_id":"b121","id":"b121","cat":"sport","w":"كرة قدم"}
+{"_bank":"br","_game":"br","_id":"b122","id":"b122","cat":"sport","w":"سكوات"}
+{"_bank":"br","_game":"br","_id":"b123","id":"b123","cat":"sport","w":"جري"}
+{"_bank":"br","_game":"br","_id":"b124","id":"b124","cat":"sport","w":"شطرنج"}
+{"_bank":"br","_game":"br","_id":"b125","id":"b125","cat":"sport","w":"بلوت"}
+{"_bank":"br","_game":"br","_id":"b126","id":"b126","cat":"sport","w":"كيرم"}
+{"_bank":"br","_game":"br","_id":"b127","id":"b127","cat":"sport","w":"بلايستيشن"}
+{"_bank":"br","_game":"br","_id":"b128","id":"b128","cat":"sport","w":"تنس أرضي"}
+{"_bank":"br","_game":"br","_id":"b129","id":"b129","cat":"sport","w":"فروسية"}
+{"_bank":"br","_game":"br","_id":"b130","id":"b130","cat":"sport","w":"مبارزة"}
+{"_bank":"br","_game":"br","_id":"b131","id":"b131","cat":"sport","w":"مصارعة"}
+{"_bank":"br","_game":"br","_id":"b132","id":"b132","cat":"sport","w":"ملاكمة"}
+{"_bank":"br","_game":"br","_id":"b133","id":"b133","cat":"sport","w":"كرة سلة"}
+{"_bank":"br","_game":"br","_id":"b134","id":"b134","cat":"sport","w":"غوص"}
+{"_bank":"br","_game":"br","_id":"b135","id":"b135","cat":"sport","w":"دراجة"}
+{"_bank":"br","_game":"br","_id":"b136","id":"b136","cat":"sport","w":"بولينج"}
+{"_bank":"br","_game":"br","_id":"b137","id":"b137","cat":"sport","w":"جمباز"}
+{"_bank":"br","_game":"br","_id":"b138","id":"b138","cat":"sport","w":"سباق سيارات"}
+{"_bank":"br","_game":"br","_id":"b139","id":"b139","cat":"sport","w":"كرة طائرة"}
+{"_bank":"br","_game":"br","_id":"b140","id":"b140","cat":"sport","w":"تزلج"}
+{"_bank":"br","_game":"br","_id":"b141","id":"b141","cat":"sport","w":"دومينو"}
+{"_bank":"br","_game":"br","_id":"b142","id":"b142","cat":"sport","w":"مونوبولي"}
+{"_bank":"br","_game":"br","_id":"b144","id":"b144","cat":"sport","w":"قفز الحبل"}
+{"_bank":"br","_game":"br","_id":"b145","id":"b145","cat":"nature","w":"تفاح"}
+{"_bank":"br","_game":"br","_id":"b146","id":"b146","cat":"nature","w":"موز"}
+{"_bank":"br","_game":"br","_id":"b147","id":"b147","cat":"nature","w":"عنب"}
+{"_bank":"br","_game":"br","_id":"b148","id":"b148","cat":"nature","w":"بطيخ"}
+{"_bank":"br","_game":"br","_id":"b149","id":"b149","cat":"nature","w":"رمان"}
+{"_bank":"br","_game":"br","_id":"b150","id":"b150","cat":"nature","w":"مانجو"}
+{"_bank":"br","_game":"br","_id":"b151","id":"b151","cat":"nature","w":"نخلة"}
+{"_bank":"br","_game":"br","_id":"b152","id":"b152","cat":"nature","w":"بحر"}
+{"_bank":"br","_game":"br","_id":"b153","id":"b153","cat":"nature","w":"جبل"}
+{"_bank":"br","_game":"br","_id":"b154","id":"b154","cat":"nature","w":"كثبان"}
+{"_bank":"br","_game":"br","_id":"b155","id":"b155","cat":"nature","w":"مطر"}
+{"_bank":"br","_game":"br","_id":"b156","id":"b156","cat":"nature","w":"رعد"}
+{"_bank":"br","_game":"br","_id":"b157","id":"b157","cat":"nature","w":"قمر"}
+{"_bank":"br","_game":"br","_id":"b158","id":"b158","cat":"nature","w":"شمس"}
+{"_bank":"br","_game":"br","_id":"b159","id":"b159","cat":"nature","w":"نجمة"}
+{"_bank":"br","_game":"br","_id":"b160","id":"b160","cat":"nature","w":"سحابة"}
+{"_bank":"br","_game":"br","_id":"b161","id":"b161","cat":"nature","w":"وادي"}
+{"_bank":"br","_game":"br","_id":"b162","id":"b162","cat":"nature","w":"واحة"}
+{"_bank":"br","_game":"br","_id":"b163","id":"b163","cat":"nature","w":"شلال"}
+{"_bank":"br","_game":"br","_id":"b164","id":"b164","cat":"nature","w":"بركان"}
+{"_bank":"br","_game":"br","_id":"b165","id":"b165","cat":"nature","w":"عاصفة رملية"}
+{"_bank":"br","_game":"br","_id":"b166","id":"b166","cat":"nature","w":"قوس قزح"}
+{"_bank":"br","_game":"br","_id":"b167","id":"b167","cat":"nature","w":"فراولة"}
+{"_bank":"br","_game":"br","_id":"b168","id":"b168","cat":"nature","w":"ليمون"}
+{"_bank":"br","_game":"br","_id":"b169","id":"b169","cat":"heritage","w":"ليلة العيد"}
+{"_bank":"br","_game":"br","_id":"b170","id":"b170","cat":"heritage","w":"رمضان"}
+{"_bank":"br","_game":"br","_id":"b171","id":"b171","cat":"heritage","w":"حج"}
+{"_bank":"br","_game":"br","_id":"b172","id":"b172","cat":"heritage","w":"عرضة"}
+{"_bank":"br","_game":"br","_id":"b173","id":"b173","cat":"heritage","w":"سامري"}
+{"_bank":"br","_game":"br","_id":"b174","id":"b174","cat":"heritage","w":"زواج"}
+{"_bank":"br","_game":"br","_id":"b175","id":"b175","cat":"heritage","w":"تخرج"}
+{"_bank":"br","_game":"br","_id":"b176","id":"b176","cat":"heritage","w":"عزومة"}
+{"_bank":"br","_game":"br","_id":"b177","id":"b177","cat":"heritage","w":"يوم الوطن"}
+{"_bank":"br","_game":"br","_id":"b178","id":"b178","cat":"heritage","w":"سوق عكاظ"}
+{"_bank":"br","_game":"br","_id":"b179","id":"b179","cat":"heritage","w":"كرم"}
+{"_bank":"br","_game":"br","_id":"b180","id":"b180","cat":"heritage","w":"مجلس"}
+{"_bank":"br","_game":"br","_id":"b181","id":"b181","cat":"heritage","w":"بخور"}
+{"_bank":"br","_game":"br","_id":"b182","id":"b182","cat":"heritage","w":"عود موسيقي"}
+{"_bank":"br","_game":"br","_id":"b183","id":"b183","cat":"heritage","w":"شماغ"}
+{"_bank":"br","_game":"br","_id":"b184","id":"b184","cat":"heritage","w":"بشت"}
+{"_bank":"br","_game":"br","_id":"b185","id":"b185","cat":"heritage","w":"خنجر"}
+{"_bank":"br","_game":"br","_id":"b186","id":"b186","cat":"heritage","w":"ربابة"}
+{"_bank":"br","_game":"br","_id":"b187","id":"b187","cat":"heritage","w":"مسحراتي"}
+{"_bank":"br","_game":"br","_id":"b188","id":"b188","cat":"heritage","w":"قهوجي"}
+{"_bank":"br","_game":"br","_id":"b189","id":"b189","cat":"heritage","w":"هدية"}
+{"_bank":"br","_game":"br","_id":"b190","id":"b190","cat":"heritage","w":"مفرقعات"}
+{"_bank":"br","_game":"br","_id":"b191","id":"b191","cat":"heritage","w":"عرس"}
+{"_bank":"br","_game":"br","_id":"b192","id":"b192","cat":"heritage","w":"يوم التأسيس"}
+{"_bank":"br","_game":"br","_id":"b193","id":"b193","cat":"food","w":"مقلوبة"}
+{"_bank":"br","_game":"br","_id":"b194","id":"b194","cat":"food","w":"معصوب"}
+{"_bank":"br","_game":"br","_id":"b195","id":"b195","cat":"food","w":"مطازيز"}
+{"_bank":"br","_game":"br","_id":"b196","id":"b196","cat":"food","w":"هريس"}
+{"_bank":"br","_game":"br","_id":"b197","id":"b197","cat":"food","w":"قرصان"}
+{"_bank":"br","_game":"br","_id":"b198","id":"b198","cat":"food","w":"عريكة"}
+{"_bank":"br","_game":"br","_id":"b199","id":"b199","cat":"food","w":"كباب"}
+{"_bank":"br","_game":"br","_id":"b201","id":"b201","cat":"food","w":"حمص"}
+{"_bank":"br","_game":"br","_id":"b202","id":"b202","cat":"food","w":"تبولة"}
+{"_bank":"br","_game":"br","_id":"b203","id":"b203","cat":"food","w":"شكشوكة"}
+{"_bank":"br","_game":"br","_id":"b204","id":"b204","cat":"food","w":"مكرونة"}
+{"_bank":"br","_game":"br","_id":"b205","id":"b205","cat":"food","w":"سوشي"}
+{"_bank":"br","_game":"br","_id":"b206","id":"b206","cat":"food","w":"دونات"}
+{"_bank":"br","_game":"br","_id":"b207","id":"b207","cat":"food","w":"كيك"}
+{"_bank":"br","_game":"br","_id":"b208","id":"b208","cat":"food","w":"بان كيك"}
+{"_bank":"br","_game":"br","_id":"b209","id":"b209","cat":"food","w":"كرواسون"}
+{"_bank":"br","_game":"br","_id":"b210","id":"b210","cat":"food","w":"شوربة خضار"}
+{"_bank":"br","_game":"br","_id":"b211","id":"b211","cat":"food","w":"فشار"}
+{"_bank":"br","_game":"br","_id":"b212","id":"b212","cat":"food","w":"شوكولاتة"}
+{"_bank":"br","_game":"br","_id":"b213","id":"b213","cat":"food","w":"معمول"}
+{"_bank":"br","_game":"br","_id":"b214","id":"b214","cat":"food","w":"عسل"}
+{"_bank":"br","_game":"br","_id":"b215","id":"b215","cat":"food","w":"لبن"}
+{"_bank":"br","_game":"br","_id":"b216","id":"b216","cat":"food","w":"بروستد"}
+{"_bank":"br","_game":"br","_id":"b217","id":"b217","cat":"animals","w":"بقرة"}
+{"_bank":"br","_game":"br","_id":"b218","id":"b218","cat":"animals","w":"خروف"}
+{"_bank":"br","_game":"br","_id":"b219","id":"b219","cat":"animals","w":"نعجة"}
+{"_bank":"br","_game":"br","_id":"b220","id":"b220","cat":"animals","w":"دجاجة"}
+{"_bank":"br","_game":"br","_id":"b221","id":"b221","cat":"animals","w":"ديك"}
+{"_bank":"br","_game":"br","_id":"b222","id":"b222","cat":"animals","w":"بطة"}
+{"_bank":"br","_game":"br","_id":"b223","id":"b223","cat":"animals","w":"بغل"}
+{"_bank":"br","_game":"br","_id":"b224","id":"b224","cat":"animals","w":"نمر"}
+{"_bank":"br","_game":"br","_id":"b225","id":"b225","cat":"animals","w":"فهد"}
+{"_bank":"br","_game":"br","_id":"b226","id":"b226","cat":"animals","w":"ضبع"}
+{"_bank":"br","_game":"br","_id":"b227","id":"b227","cat":"animals","w":"قنفذ"}
+{"_bank":"br","_game":"br","_id":"b228","id":"b228","cat":"animals","w":"خفاش"}
+{"_bank":"br","_game":"br","_id":"b229","id":"b229","cat":"animals","w":"بومة"}
+{"_bank":"br","_game":"br","_id":"b230","id":"b230","cat":"animals","w":"نسر"}
+{"_bank":"br","_game":"br","_id":"b231","id":"b231","cat":"animals","w":"طاووس"}
+{"_bank":"br","_game":"br","_id":"b232","id":"b232","cat":"animals","w":"فراشة"}
+{"_bank":"br","_game":"br","_id":"b233","id":"b233","cat":"animals","w":"نملة"}
+{"_bank":"br","_game":"br","_id":"b234","id":"b234","cat":"animals","w":"ثعبان"}
+{"_bank":"br","_game":"br","_id":"b235","id":"b235","cat":"animals","w":"قرش"}
+{"_bank":"br","_game":"br","_id":"b236","id":"b236","cat":"animals","w":"أخطبوط"}
+{"_bank":"br","_game":"br","_id":"b237","id":"b237","cat":"animals","w":"وحيد القرن"}
+{"_bank":"br","_game":"br","_id":"b238","id":"b238","cat":"animals","w":"كنغر"}
+{"_bank":"br","_game":"br","_id":"b239","id":"b239","cat":"animals","w":"باندا"}
+{"_bank":"br","_game":"br","_id":"b240","id":"b240","cat":"animals","w":"ضفدع"}
+{"_bank":"br","_game":"br","_id":"b241","id":"b241","cat":"places","w":"حائل"}
+{"_bank":"br","_game":"br","_id":"b242","id":"b242","cat":"places","w":"جازان"}
+{"_bank":"br","_game":"br","_id":"b243","id":"b243","cat":"places","w":"نجران"}
+{"_bank":"br","_game":"br","_id":"b244","id":"b244","cat":"places","w":"الأحساء"}
+{"_bank":"br","_game":"br","_id":"b245","id":"b245","cat":"places","w":"ينبع"}
+{"_bank":"br","_game":"br","_id":"b246","id":"b246","cat":"places","w":"الخبر"}
+{"_bank":"br","_game":"br","_id":"b247","id":"b247","cat":"places","w":"الباحة"}
+{"_bank":"br","_game":"br","_id":"b248","id":"b248","cat":"places","w":"القصيم"}
+{"_bank":"br","_game":"br","_id":"b249","id":"b249","cat":"places","w":"الملاهي"}
+{"_bank":"br","_game":"br","_id":"b250","id":"b250","cat":"places","w":"الاستراحة"}
+{"_bank":"br","_game":"br","_id":"b251","id":"b251","cat":"places","w":"المخيم"}
+{"_bank":"br","_game":"br","_id":"b252","id":"b252","cat":"places","w":"الملعب"}
+{"_bank":"br","_game":"br","_id":"b253","id":"b253","cat":"places","w":"البنك"}
+{"_bank":"br","_game":"br","_id":"b254","id":"b254","cat":"places","w":"البقالة"}
+{"_bank":"br","_game":"br","_id":"b255","id":"b255","cat":"places","w":"الصيدلية"}
+{"_bank":"br","_game":"br","_id":"b256","id":"b256","cat":"places","w":"الفندق"}
+{"_bank":"br","_game":"br","_id":"b257","id":"b257","cat":"places","w":"المزرعة"}
+{"_bank":"br","_game":"br","_id":"b258","id":"b258","cat":"places","w":"حديقة الحيوان"}
+{"_bank":"br","_game":"br","_id":"b259","id":"b259","cat":"places","w":"المتحف"}
+{"_bank":"br","_game":"br","_id":"b260","id":"b260","cat":"places","w":"المخبز"}
+{"_bank":"br","_game":"br","_id":"b261","id":"b261","cat":"places","w":"النادي الرياضي"}
+{"_bank":"br","_game":"br","_id":"b262","id":"b262","cat":"places","w":"مغسلة السيارات"}
+{"_bank":"br","_game":"br","_id":"b263","id":"b263","cat":"places","w":"محطة القطار"}
+{"_bank":"br","_game":"br","_id":"b264","id":"b264","cat":"places","w":"الميناء"}
+{"_bank":"br","_game":"br","_id":"b265","id":"b265","cat":"jobs","w":"قاضي"}
+{"_bank":"br","_game":"br","_id":"b266","id":"b266","cat":"jobs","w":"مؤذن"}
+{"_bank":"br","_game":"br","_id":"b267","id":"b267","cat":"jobs","w":"جندي"}
+{"_bank":"br","_game":"br","_id":"b268","id":"b268","cat":"jobs","w":"بحار"}
+{"_bank":"br","_game":"br","_id":"b269","id":"b269","cat":"jobs","w":"ساعي بريد"}
+{"_bank":"br","_game":"br","_id":"b270","id":"b270","cat":"jobs","w":"خباز"}
+{"_bank":"br","_game":"br","_id":"b271","id":"b271","cat":"jobs","w":"جزار"}
+{"_bank":"br","_game":"br","_id":"b272","id":"b272","cat":"jobs","w":"كهربائي"}
+{"_bank":"br","_game":"br","_id":"b273","id":"b273","cat":"jobs","w":"سباك"}
+{"_bank":"br","_game":"br","_id":"b274","id":"b274","cat":"jobs","w":"مبرمج"}
+{"_bank":"br","_game":"br","_id":"b275","id":"b275","cat":"jobs","w":"معلق رياضي"}
+{"_bank":"br","_game":"br","_id":"b276","id":"b276","cat":"jobs","w":"حكم"}
+{"_bank":"br","_game":"br","_id":"b277","id":"b277","cat":"jobs","w":"مدرب"}
+{"_bank":"br","_game":"br","_id":"b278","id":"b278","cat":"jobs","w":"مضيف طيران"}
+{"_bank":"br","_game":"br","_id":"b279","id":"b279","cat":"jobs","w":"عالم آثار"}
+{"_bank":"br","_game":"br","_id":"b280","id":"b280","cat":"jobs","w":"طبيب أسنان"}
+{"_bank":"br","_game":"br","_id":"b281","id":"b281","cat":"jobs","w":"طبيب بيطري"}
+{"_bank":"br","_game":"br","_id":"b282","id":"b282","cat":"jobs","w":"صحفي"}
+{"_bank":"br","_game":"br","_id":"b283","id":"b283","cat":"jobs","w":"مترجم"}
+{"_bank":"br","_game":"br","_id":"b284","id":"b284","cat":"jobs","w":"مصمم أزياء"}
+{"_bank":"br","_game":"br","_id":"b285","id":"b285","cat":"jobs","w":"عامل بناء"}
+{"_bank":"br","_game":"br","_id":"b286","id":"b286","cat":"jobs","w":"حداد"}
+{"_bank":"br","_game":"br","_id":"b287","id":"b287","cat":"jobs","w":"صائغ"}
+{"_bank":"br","_game":"br","_id":"b288","id":"b288","cat":"jobs","w":"مرشد سياحي"}
+{"_bank":"br","_game":"br","_id":"b289","id":"b289","cat":"home","w":"فرن"}
+{"_bank":"br","_game":"br","_id":"b290","id":"b290","cat":"home","w":"ميكروويف"}
+{"_bank":"br","_game":"br","_id":"b291","id":"b291","cat":"home","w":"خلاط"}
+{"_bank":"br","_game":"br","_id":"b292","id":"b292","cat":"home","w":"غلاية"}
+{"_bank":"br","_game":"br","_id":"b293","id":"b293","cat":"home","w":"مكواة"}
+{"_bank":"br","_game":"br","_id":"b295","id":"b295","cat":"home","w":"طاولة مكتب"}
+{"_bank":"br","_game":"br","_id":"b297","id":"b297","cat":"home","w":"بطانية"}
+{"_bank":"br","_game":"br","_id":"b298","id":"b298","cat":"home","w":"فرشاة أسنان"}
+{"_bank":"br","_game":"br","_id":"b299","id":"b299","cat":"home","w":"صابون"}
+{"_bank":"br","_game":"br","_id":"b300","id":"b300","cat":"home","w":"منشفة"}
+{"_bank":"br","_game":"br","_id":"b301","id":"b301","cat":"home","w":"مشط"}
+{"_bank":"br","_game":"br","_id":"b302","id":"b302","cat":"home","w":"جرس الباب"}
+{"_bank":"br","_game":"br","_id":"b303","id":"b303","cat":"home","w":"ثريا"}
+{"_bank":"br","_game":"br","_id":"b304","id":"b304","cat":"home","w":"مزهرية"}
+{"_bank":"br","_game":"br","_id":"b306","id":"b306","cat":"home","w":"كمبيوتر"}
+{"_bank":"br","_game":"br","_id":"b308","id":"b308","cat":"home","w":"راوتر"}
+{"_bank":"br","_game":"br","_id":"b309","id":"b309","cat":"home","w":"طفاية حريق"}
+{"_bank":"br","_game":"br","_id":"b310","id":"b310","cat":"home","w":"مبخرة"}
+{"_bank":"br","_game":"br","_id":"b311","id":"b311","cat":"home","w":"ترمس"}
+{"_bank":"br","_game":"br","_id":"b312","id":"b312","cat":"home","w":"مفرش"}
+{"_bank":"br","_game":"br","_id":"b313","id":"b313","cat":"sport","w":"كرة يد"}
+{"_bank":"br","_game":"br","_id":"b314","id":"b314","cat":"sport","w":"بادل"}
+{"_bank":"br","_game":"br","_id":"b315","id":"b315","cat":"sport","w":"تنس طاولة"}
+{"_bank":"br","_game":"br","_id":"b316","id":"b316","cat":"sport","w":"هوكي"}
+{"_bank":"br","_game":"br","_id":"b317","id":"b317","cat":"sport","w":"غولف"}
+{"_bank":"br","_game":"br","_id":"b318","id":"b318","cat":"sport","w":"كاراتيه"}
+{"_bank":"br","_game":"br","_id":"b319","id":"b319","cat":"sport","w":"تايكوندو"}
+{"_bank":"br","_game":"br","_id":"b320","id":"b320","cat":"sport","w":"رفع أثقال"}
+{"_bank":"br","_game":"br","_id":"b321","id":"b321","cat":"sport","w":"سباق خيل"}
+{"_bank":"br","_game":"br","_id":"b322","id":"b322","cat":"sport","w":"صيد سمك"}
+{"_bank":"br","_game":"br","_id":"b323","id":"b323","cat":"sport","w":"تسلق جبال"}
+{"_bank":"br","_game":"br","_id":"b324","id":"b324","cat":"sport","w":"ركوب أمواج"}
+{"_bank":"br","_game":"br","_id":"b325","id":"b325","cat":"sport","w":"بلياردو"}
+{"_bank":"br","_game":"br","_id":"b326","id":"b326","cat":"sport","w":"رمي السهام"}
+{"_bank":"br","_game":"br","_id":"b327","id":"b327","cat":"sport","w":"أونو"}
+{"_bank":"br","_game":"br","_id":"b328","id":"b328","cat":"sport","w":"جاكارو"}
+{"_bank":"br","_game":"br","_id":"b329","id":"b329","cat":"sport","w":"سلم وثعبان"}
+{"_bank":"br","_game":"br","_id":"b330","id":"b330","cat":"sport","w":"بازل"}
+{"_bank":"br","_game":"br","_id":"b331","id":"b331","cat":"sport","w":"ماين كرافت"}
+{"_bank":"br","_game":"br","_id":"b332","id":"b332","cat":"sport","w":"فيفا"}
+{"_bank":"br","_game":"br","_id":"b333","id":"b333","cat":"sport","w":"حجرة ورقة مقص"}
+{"_bank":"br","_game":"br","_id":"b334","id":"b334","cat":"sport","w":"غميضة"}
+{"_bank":"br","_game":"br","_id":"b335","id":"b335","cat":"sport","w":"طاق طاق طاقية"}
+{"_bank":"br","_game":"br","_id":"b336","id":"b336","cat":"sport","w":"سودوكو"}
+{"_bank":"br","_game":"br","_id":"b337","id":"b337","cat":"nature","w":"كرز"}
+{"_bank":"br","_game":"br","_id":"b338","id":"b338","cat":"nature","w":"خوخ"}
+{"_bank":"br","_game":"br","_id":"b339","id":"b339","cat":"nature","w":"مشمش"}
+{"_bank":"br","_game":"br","_id":"b340","id":"b340","cat":"nature","w":"كيوي"}
+{"_bank":"br","_game":"br","_id":"b341","id":"b341","cat":"nature","w":"أناناس"}
+{"_bank":"br","_game":"br","_id":"b342","id":"b342","cat":"nature","w":"تين"}
+{"_bank":"br","_game":"br","_id":"b343","id":"b343","cat":"nature","w":"زيتون"}
+{"_bank":"br","_game":"br","_id":"b344","id":"b344","cat":"nature","w":"جوافة"}
+{"_bank":"br","_game":"br","_id":"b345","id":"b345","cat":"nature","w":"شمام"}
+{"_bank":"br","_game":"br","_id":"b346","id":"b346","cat":"nature","w":"توت"}
+{"_bank":"br","_game":"br","_id":"b347","id":"b347","cat":"nature","w":"جوز هند"}
+{"_bank":"br","_game":"br","_id":"b348","id":"b348","cat":"nature","w":"نهر"}
+{"_bank":"br","_game":"br","_id":"b349","id":"b349","cat":"nature","w":"بحيرة"}
+{"_bank":"br","_game":"br","_id":"b350","id":"b350","cat":"nature","w":"جزيرة"}
+{"_bank":"br","_game":"br","_id":"b351","id":"b351","cat":"nature","w":"غابة"}
+{"_bank":"br","_game":"br","_id":"b352","id":"b352","cat":"nature","w":"كهف"}
+{"_bank":"br","_game":"br","_id":"b353","id":"b353","cat":"nature","w":"ثلج"}
+{"_bank":"br","_game":"br","_id":"b354","id":"b354","cat":"nature","w":"برق"}
+{"_bank":"br","_game":"br","_id":"b355","id":"b355","cat":"nature","w":"ضباب"}
+{"_bank":"br","_game":"br","_id":"b356","id":"b356","cat":"nature","w":"وردة"}
+{"_bank":"br","_game":"br","_id":"b357","id":"b357","cat":"nature","w":"صبار"}
+{"_bank":"br","_game":"br","_id":"b358","id":"b358","cat":"nature","w":"غروب الشمس"}
+{"_bank":"br","_game":"br","_id":"b359","id":"b359","cat":"nature","w":"بئر"}
+{"_bank":"br","_game":"br","_id":"b360","id":"b360","cat":"nature","w":"نيزك"}
+{"_bank":"br","_game":"br","_id":"b361","id":"b361","cat":"heritage","w":"عيدية"}
+{"_bank":"br","_game":"br","_id":"b362","id":"b362","cat":"heritage","w":"ملابس العيد"}
+{"_bank":"br","_game":"br","_id":"b363","id":"b363","cat":"heritage","w":"إفطار رمضان"}
+{"_bank":"br","_game":"br","_id":"b364","id":"b364","cat":"heritage","w":"سحور"}
+{"_bank":"br","_game":"br","_id":"b365","id":"b365","cat":"heritage","w":"قرقيعان"}
+{"_bank":"br","_game":"br","_id":"b366","id":"b366","cat":"heritage","w":"فانوس رمضان"}
+{"_bank":"br","_game":"br","_id":"b367","id":"b367","cat":"heritage","w":"مزمار"}
+{"_bank":"br","_game":"br","_id":"b368","id":"b368","cat":"heritage","w":"دحة"}
+{"_bank":"br","_game":"br","_id":"b369","id":"b369","cat":"heritage","w":"خطوة جنوبية"}
+{"_bank":"br","_game":"br","_id":"b370","id":"b370","cat":"heritage","w":"سدو"}
+{"_bank":"br","_game":"br","_id":"b371","id":"b371","cat":"heritage","w":"نجر القهوة"}
+{"_bank":"br","_game":"br","_id":"b372","id":"b372","cat":"heritage","w":"بيت شعر"}
+{"_bank":"br","_game":"br","_id":"b373","id":"b373","cat":"heritage","w":"غترة"}
+{"_bank":"br","_game":"br","_id":"b374","id":"b374","cat":"heritage","w":"ثوب"}
+{"_bank":"br","_game":"br","_id":"b375","id":"b375","cat":"heritage","w":"عقال"}
+{"_bank":"br","_game":"br","_id":"b376","id":"b376","cat":"heritage","w":"زفة"}
+{"_bank":"br","_game":"br","_id":"b377","id":"b377","cat":"heritage","w":"ليالي رمضان"}
+{"_bank":"br","_game":"br","_id":"b378","id":"b378","cat":"heritage","w":"موسم الرياض"}
+{"_bank":"br","_game":"br","_id":"b379","id":"b379","cat":"heritage","w":"الجنادرية"}
+{"_bank":"br","_game":"br","_id":"b380","id":"b380","cat":"heritage","w":"مهرجان الإبل"}
+{"_bank":"br","_game":"br","_id":"b381","id":"b381","cat":"heritage","w":"مهرجان الصقور"}
+{"_bank":"br","_game":"br","_id":"b382","id":"b382","cat":"heritage","w":"المعايدة"}
+{"_bank":"br","_game":"br","_id":"b383","id":"b383","cat":"heritage","w":"ضيافة"}
+{"_bank":"br","_game":"br","_id":"b384","id":"b384","cat":"heritage","w":"يوم العلم"}
+{"_bank":"br","_game":"br","_id":"b385","id":"b385","cat":"food","w":"منسف"}
+{"_bank":"br","_game":"br","_id":"b386","id":"b386","cat":"food","w":"مسخن"}
+{"_bank":"br","_game":"br","_id":"b387","id":"b387","cat":"food","w":"كشري"}
+{"_bank":"br","_game":"br","_id":"b388","id":"b388","cat":"food","w":"شيش طاووق"}
+{"_bank":"br","_game":"br","_id":"b389","id":"b389","cat":"food","w":"مجبوس"}
+{"_bank":"br","_game":"br","_id":"b390","id":"b390","cat":"food","w":"برياني"}
+{"_bank":"br","_game":"br","_id":"b391","id":"b391","cat":"food","w":"رامن"}
+{"_bank":"br","_game":"br","_id":"b392","id":"b392","cat":"food","w":"تاكو"}
+{"_bank":"br","_game":"br","_id":"b393","id":"b393","cat":"animals","w":"مها"}
+{"_bank":"br","_game":"br","_id":"b394","id":"b394","cat":"animals","w":"أيل"}
+{"_bank":"br","_game":"br","_id":"b396","id":"b396","cat":"animals","w":"حرباء"}
+{"_bank":"br","_game":"br","_id":"b397","id":"b397","cat":"animals","w":"سلطعون"}
+{"_bank":"br","_game":"br","_id":"b398","id":"b398","cat":"animals","w":"قنديل البحر"}
+{"_bank":"br","_game":"br","_id":"b399","id":"b399","cat":"animals","w":"عقاب"}
+{"_bank":"br","_game":"br","_id":"b400","id":"b400","cat":"animals","w":"فرس النهر"}
+{"_bank":"br","_game":"br","_id":"b401","id":"b401","cat":"places","w":"نيوم"}
+{"_bank":"br","_game":"br","_id":"b402","id":"b402","cat":"places","w":"الدرعية"}
+{"_bank":"br","_game":"br","_id":"b403","id":"b403","cat":"places","w":"جزر فرسان"}
+{"_bank":"br","_game":"br","_id":"b404","id":"b404","cat":"places","w":"وادي الدواسر"}
+{"_bank":"br","_game":"br","_id":"b405","id":"b405","cat":"places","w":"جدة التاريخية"}
+{"_bank":"br","_game":"br","_id":"b406","id":"b406","cat":"places","w":"برج المملكة"}
+{"_bank":"br","_game":"br","_id":"b408","id":"b408","cat":"places","w":"المنتزه"}
+{"_bank":"br","_game":"br","_id":"b409","id":"b409","cat":"jobs","w":"مهندس معماري"}
+{"_bank":"br","_game":"br","_id":"b410","id":"b410","cat":"jobs","w":"طبيب أطفال"}
+{"_bank":"br","_game":"br","_id":"b411","id":"b411","cat":"jobs","w":"محقق"}
+{"_bank":"br","_game":"br","_id":"b412","id":"b412","cat":"jobs","w":"قبطان"}
+{"_bank":"br","_game":"br","_id":"b413","id":"b413","cat":"jobs","w":"مخرج"}
+{"_bank":"br","_game":"br","_id":"b414","id":"b414","cat":"jobs","w":"كاتب"}
+{"_bank":"br","_game":"br","_id":"b415","id":"b415","cat":"jobs","w":"شاعر"}
+{"_bank":"br","_game":"br","_id":"b416","id":"b416","cat":"jobs","w":"غواص"}
+{"_bank":"br","_game":"br","_id":"b417","id":"b417","cat":"home","w":"أباجورة"}
+{"_bank":"br","_game":"br","_id":"b418","id":"b418","cat":"home","w":"ساعة حائط"}
+{"_bank":"br","_game":"br","_id":"b419","id":"b419","cat":"home","w":"خزانة ملابس"}
+{"_bank":"br","_game":"br","_id":"b420","id":"b420","cat":"home","w":"مكتبة منزلية"}
+{"_bank":"br","_game":"br","_id":"b421","id":"b421","cat":"home","w":"كرسي هزاز"}
+{"_bank":"br","_game":"br","_id":"b422","id":"b422","cat":"home","w":"لوحة جدارية"}
+{"_bank":"br","_game":"br","_id":"b423","id":"b423","cat":"home","w":"نبتة داخلية"}
+{"_bank":"br","_game":"br","_id":"b424","id":"b424","cat":"home","w":"صندوق ألعاب"}
+{"_bank":"br","_game":"br","_id":"b425","id":"b425","cat":"sport","w":"مشي"}
+{"_bank":"br","_game":"br","_id":"b426","id":"b426","cat":"sport","w":"جودو"}
+{"_bank":"br","_game":"br","_id":"b427","id":"b427","cat":"sport","w":"تجديف"}
+{"_bank":"br","_game":"br","_id":"b428","id":"b428","cat":"sport","w":"ماراثون"}
+{"_bank":"br","_game":"br","_id":"b429","id":"b429","cat":"sport","w":"سنوكر"}
+{"_bank":"br","_game":"br","_id":"b430","id":"b430","cat":"sport","w":"رماية بندقية"}
+{"_bank":"br","_game":"br","_id":"b431","id":"b431","cat":"sport","w":"تسلق جدران"}
+{"_bank":"br","_game":"br","_id":"b432","id":"b432","cat":"sport","w":"ألعاب قوى"}
+{"_bank":"br","_game":"br","_id":"b433","id":"b433","cat":"nature","w":"أفوكادو"}
+{"_bank":"br","_game":"br","_id":"b434","id":"b434","cat":"nature","w":"بابايا"}
+{"_bank":"br","_game":"br","_id":"b437","id":"b437","cat":"nature","w":"نهر جليدي"}
+{"_bank":"br","_game":"br","_id":"b438","id":"b438","cat":"nature","w":"عين ماء"}
+{"_bank":"br","_game":"br","_id":"b439","id":"b439","cat":"nature","w":"رمال"}
+{"_bank":"br","_game":"br","_id":"b440","id":"b440","cat":"nature","w":"تل"}
+{"_bank":"br","_game":"br","_id":"b441","id":"b441","cat":"heritage","w":"ليلة الحناء"}
+{"_bank":"br","_game":"br","_id":"b442","id":"b442","cat":"heritage","w":"مهرجان ورد الطائف"}
+{"_bank":"br","_game":"br","_id":"b443","id":"b443","cat":"heritage","w":"مهرجان التمور"}
+{"_bank":"br","_game":"br","_id":"b444","id":"b444","cat":"heritage","w":"سباق الهجن"}
+{"_bank":"br","_game":"br","_id":"b445","id":"b445","cat":"heritage","w":"ليلة شعبية"}
+{"_bank":"br","_game":"br","_id":"b446","id":"b446","cat":"heritage","w":"سوق القيصرية"}
+{"_bank":"br","_game":"br","_id":"b447","id":"b447","cat":"heritage","w":"قصر المصمك"}
+{"_bank":"br","_game":"br","_id":"b448","id":"b448","cat":"heritage","w":"حي الطريف"}
+{"_bank":"br","_game":"br","_id":"b449","id":"b449","cat":"food","w":"حنيذ"}
+{"_bank":"br","_game":"br","_id":"b450","id":"b450","cat":"food","w":"مضغوط"}
+{"_bank":"br","_game":"br","_id":"b451","id":"b451","cat":"food","w":"مدفون"}
+{"_bank":"br","_game":"br","_id":"b452","id":"b452","cat":"food","w":"فتة"}
+{"_bank":"br","_game":"br","_id":"b453","id":"b453","cat":"food","w":"ورق عنب"}
+{"_bank":"br","_game":"br","_id":"b454","id":"b454","cat":"food","w":"ملوخية"}
+{"_bank":"br","_game":"br","_id":"b455","id":"b455","cat":"food","w":"صيادية"}
+{"_bank":"br","_game":"br","_id":"b456","id":"b456","cat":"food","w":"مناقيش"}
+{"_bank":"br","_game":"br","_id":"b457","id":"b457","cat":"food","w":"متبل"}
+{"_bank":"br","_game":"br","_id":"b458","id":"b458","cat":"food","w":"كبة"}
+{"_bank":"br","_game":"br","_id":"b460","id":"b460","cat":"food","w":"سبرينغ رول"}
+{"_bank":"br","_game":"br","_id":"b461","id":"b461","cat":"food","w":"بطاطس مقلية"}
+{"_bank":"br","_game":"br","_id":"b462","id":"b462","cat":"food","w":"ذرة مشوية"}
+{"_bank":"br","_game":"br","_id":"b463","id":"b463","cat":"food","w":"بليلة"}
+{"_bank":"br","_game":"br","_id":"b464","id":"b464","cat":"food","w":"سحلب"}
+{"_bank":"br","_game":"br","_id":"b465","id":"b465","cat":"food","w":"شاي عدني"}
+{"_bank":"br","_game":"br","_id":"b466","id":"b466","cat":"food","w":"قهوة تركية"}
+{"_bank":"br","_game":"br","_id":"b467","id":"b467","cat":"food","w":"عصير مانجو"}
+{"_bank":"br","_game":"br","_id":"b468","id":"b468","cat":"food","w":"ليموناضة"}
+{"_bank":"br","_game":"br","_id":"b469","id":"b469","cat":"food","w":"محشي باذنجان"}
+{"_bank":"br","_game":"br","_id":"b470","id":"b470","cat":"food","w":"بامية"}
+{"_bank":"br","_game":"br","_id":"b471","id":"b471","cat":"food","w":"فطيرة سبانخ"}
+{"_bank":"br","_game":"br","_id":"b472","id":"b472","cat":"food","w":"بابا غنوج"}
+{"_bank":"br","_game":"br","_id":"b473","id":"b473","cat":"animals","w":"سنجاب"}
+{"_bank":"br","_game":"br","_id":"b474","id":"b474","cat":"animals","w":"كوالا"}
+{"_bank":"br","_game":"br","_id":"b475","id":"b475","cat":"animals","w":"عقرب"}
+{"_bank":"br","_game":"br","_id":"b476","id":"b476","cat":"animals","w":"عنكبوت"}
+{"_bank":"br","_game":"br","_id":"b477","id":"b477","cat":"animals","w":"فرس البحر"}
+{"_bank":"br","_game":"br","_id":"b478","id":"b478","cat":"animals","w":"نجم البحر"}
+{"_bank":"br","_game":"br","_id":"b479","id":"b479","cat":"animals","w":"حبار"}
+{"_bank":"br","_game":"br","_id":"b480","id":"b480","cat":"animals","w":"روبيان"}
+{"_bank":"br","_game":"br","_id":"b481","id":"b481","cat":"animals","w":"إوزة"}
+{"_bank":"br","_game":"br","_id":"b482","id":"b482","cat":"animals","w":"بجعة"}
+{"_bank":"br","_game":"br","_id":"b483","id":"b483","cat":"animals","w":"فلامنغو"}
+{"_bank":"br","_game":"br","_id":"b484","id":"b484","cat":"animals","w":"غوريلا"}
+{"_bank":"br","_game":"br","_id":"b485","id":"b485","cat":"animals","w":"شمبانزي"}
+{"_bank":"br","_game":"br","_id":"b486","id":"b486","cat":"animals","w":"حلزون"}
+{"_bank":"br","_game":"br","_id":"b487","id":"b487","cat":"animals","w":"غراب"}
+{"_bank":"br","_game":"br","_id":"b488","id":"b488","cat":"animals","w":"كسلان الشجر"}
+{"_bank":"br","_game":"br","_id":"b489","id":"b489","cat":"animals","w":"آكل النمل"}
+{"_bank":"br","_game":"br","_id":"b490","id":"b490","cat":"animals","w":"حمار وحشي"}
+{"_bank":"br","_game":"br","_id":"b491","id":"b491","cat":"animals","w":"جاموس"}
+{"_bank":"br","_game":"br","_id":"b492","id":"b492","cat":"animals","w":"لاما"}
+{"_bank":"br","_game":"br","_id":"b493","id":"b493","cat":"animals","w":"سمكة"}
+{"_bank":"br","_game":"br","_id":"b494","id":"b494","cat":"animals","w":"هامستر"}
+{"_bank":"br","_game":"br","_id":"b495","id":"b495","cat":"animals","w":"سعدان"}
+{"_bank":"br","_game":"br","_id":"b496","id":"b496","cat":"animals","w":"كبش"}
+{"_bank":"br","_game":"br","_id":"b497","id":"b497","cat":"places","w":"بريدة"}
+{"_bank":"br","_game":"br","_id":"b498","id":"b498","cat":"places","w":"عنيزة"}
+{"_bank":"br","_game":"br","_id":"b499","id":"b499","cat":"places","w":"سكاكا"}
+{"_bank":"br","_game":"br","_id":"b500","id":"b500","cat":"places","w":"عرعر"}
+{"_bank":"br","_game":"br","_id":"b501","id":"b501","cat":"places","w":"خميس مشيط"}
+{"_bank":"br","_game":"br","_id":"b502","id":"b502","cat":"places","w":"الخرج"}
+{"_bank":"br","_game":"br","_id":"b503","id":"b503","cat":"places","w":"الزلفي"}
+{"_bank":"br","_game":"br","_id":"b504","id":"b504","cat":"places","w":"الجبيل"}
+{"_bank":"br","_game":"br","_id":"b505","id":"b505","cat":"places","w":"القطيف"}
+{"_bank":"br","_game":"br","_id":"b506","id":"b506","cat":"places","w":"الهفوف"}
+{"_bank":"br","_game":"br","_id":"b507","id":"b507","cat":"places","w":"حفر الباطن"}
+{"_bank":"br","_game":"br","_id":"b508","id":"b508","cat":"places","w":"بيشة"}
+{"_bank":"br","_game":"br","_id":"b509","id":"b509","cat":"places","w":"أملج"}
+{"_bank":"br","_game":"br","_id":"b510","id":"b510","cat":"places","w":"الوجه"}
+{"_bank":"br","_game":"br","_id":"b511","id":"b511","cat":"places","w":"ضباء"}
+{"_bank":"br","_game":"br","_id":"b512","id":"b512","cat":"places","w":"تيماء"}
+{"_bank":"br","_game":"br","_id":"b513","id":"b513","cat":"places","w":"مدائن صالح"}
+{"_bank":"br","_game":"br","_id":"b514","id":"b514","cat":"places","w":"المسرح"}
+{"_bank":"br","_game":"br","_id":"b515","id":"b515","cat":"places","w":"حديقة مائية"}
+{"_bank":"br","_game":"br","_id":"b516","id":"b516","cat":"places","w":"قاعة أفراح"}
+{"_bank":"br","_game":"br","_id":"b517","id":"b517","cat":"places","w":"ديوانية"}
+{"_bank":"br","_game":"br","_id":"b518","id":"b518","cat":"places","w":"سد"}
+{"_bank":"br","_game":"br","_id":"b519","id":"b519","cat":"places","w":"جسر الملك فهد"}
+{"_bank":"br","_game":"br","_id":"b520","id":"b520","cat":"places","w":"معرض سيارات"}
+{"_bank":"br","_game":"br","_id":"b521","id":"b521","cat":"jobs","w":"دهان"}
+{"_bank":"br","_game":"br","_id":"b522","id":"b522","cat":"jobs","w":"عامل نظافة"}
+{"_bank":"br","_game":"br","_id":"b523","id":"b523","cat":"jobs","w":"مراقب جوي"}
+{"_bank":"br","_game":"br","_id":"b524","id":"b524","cat":"jobs","w":"مصمم جرافيك"}
+{"_bank":"br","_game":"br","_id":"b525","id":"b525","cat":"jobs","w":"محرر فيديو"}
+{"_bank":"br","_game":"br","_id":"b526","id":"b526","cat":"jobs","w":"مراسل"}
+{"_bank":"br","_game":"br","_id":"b527","id":"b527","cat":"jobs","w":"ممثل"}
+{"_bank":"br","_game":"br","_id":"b528","id":"b528","cat":"jobs","w":"عازف"}
+{"_bank":"br","_game":"br","_id":"b529","id":"b529","cat":"jobs","w":"نحات"}
+{"_bank":"br","_game":"br","_id":"b530","id":"b530","cat":"jobs","w":"خطاط"}
+{"_bank":"br","_game":"br","_id":"b531","id":"b531","cat":"jobs","w":"أمين مكتبة"}
+{"_bank":"br","_game":"br","_id":"b532","id":"b532","cat":"jobs","w":"عالم فلك"}
+{"_bank":"br","_game":"br","_id":"b533","id":"b533","cat":"jobs","w":"مخترع"}
+{"_bank":"br","_game":"br","_id":"b534","id":"b534","cat":"jobs","w":"منقذ"}
+{"_bank":"br","_game":"br","_id":"b535","id":"b535","cat":"jobs","w":"مسعف"}
+{"_bank":"br","_game":"br","_id":"b536","id":"b536","cat":"jobs","w":"جراح"}
+{"_bank":"br","_game":"br","_id":"b537","id":"b537","cat":"jobs","w":"طبيب عيون"}
+{"_bank":"br","_game":"br","_id":"b538","id":"b538","cat":"jobs","w":"أخصائي تغذية"}
+{"_bank":"br","_game":"br","_id":"b539","id":"b539","cat":"jobs","w":"مدرب لياقة"}
+{"_bank":"br","_game":"br","_id":"b540","id":"b540","cat":"jobs","w":"بستاني"}
+{"_bank":"br","_game":"br","_id":"b541","id":"b541","cat":"jobs","w":"نادل"}
+{"_bank":"br","_game":"br","_id":"b542","id":"b542","cat":"jobs","w":"باريستا"}
+{"_bank":"br","_game":"br","_id":"b543","id":"b543","cat":"jobs","w":"كاشير"}
+{"_bank":"br","_game":"br","_id":"b544","id":"b544","cat":"jobs","w":"محاسب"}
+{"_bank":"br","_game":"br","_id":"b545","id":"b545","cat":"home","w":"مدفأة"}
+{"_bank":"br","_game":"br","_id":"b546","id":"b546","cat":"home","w":"سخان ماء"}
+{"_bank":"br","_game":"br","_id":"b547","id":"b547","cat":"home","w":"مبرد ماء"}
+{"_bank":"br","_game":"br","_id":"b548","id":"b548","cat":"home","w":"محمصة"}
+{"_bank":"br","_game":"br","_id":"b549","id":"b549","cat":"home","w":"عصارة"}
+{"_bank":"br","_game":"br","_id":"b550","id":"b550","cat":"home","w":"ماكينة قهوة"}
+{"_bank":"br","_game":"br","_id":"b551","id":"b551","cat":"home","w":"روبوت تنظيف"}
+{"_bank":"br","_game":"br","_id":"b552","id":"b552","cat":"home","w":"سماعة"}
+{"_bank":"br","_game":"br","_id":"b553","id":"b553","cat":"home","w":"لوحة مفاتيح"}
+{"_bank":"br","_game":"br","_id":"b554","id":"b554","cat":"home","w":"فأرة كمبيوتر"}
+{"_bank":"br","_game":"br","_id":"b555","id":"b555","cat":"home","w":"طابعة"}
+{"_bank":"br","_game":"br","_id":"b556","id":"b556","cat":"home","w":"كاميرا"}
+{"_bank":"br","_game":"br","_id":"b557","id":"b557","cat":"home","w":"منبه"}
+{"_bank":"br","_game":"br","_id":"b558","id":"b558","cat":"home","w":"قفل"}
+{"_bank":"br","_game":"br","_id":"b559","id":"b559","cat":"home","w":"سلة مهملات"}
+{"_bank":"br","_game":"br","_id":"b560","id":"b560","cat":"home","w":"علاقة ملابس"}
+{"_bank":"br","_game":"br","_id":"b561","id":"b561","cat":"home","w":"مجفف شعر"}
+{"_bank":"br","_game":"br","_id":"b562","id":"b562","cat":"home","w":"ماكينة حلاقة"}
+{"_bank":"br","_game":"br","_id":"b563","id":"b563","cat":"home","w":"معجون أسنان"}
+{"_bank":"br","_game":"br","_id":"b564","id":"b564","cat":"home","w":"شامبو"}
+{"_bank":"br","_game":"br","_id":"b565","id":"b565","cat":"home","w":"عطر"}
+{"_bank":"br","_game":"br","_id":"b566","id":"b566","cat":"home","w":"شوكة"}
+{"_bank":"br","_game":"br","_id":"b567","id":"b567","cat":"home","w":"سكين"}
+{"_bank":"br","_game":"br","_id":"b568","id":"b568","cat":"home","w":"كوب"}
+{"_bank":"br","_game":"br","_id":"b569","id":"b569","cat":"sport","w":"اسكواش"}
+{"_bank":"br","_game":"br","_id":"b570","id":"b570","cat":"sport","w":"ريشة طائرة"}
+{"_bank":"br","_game":"br","_id":"b571","id":"b571","cat":"sport","w":"كلمات متقاطعة"}
+{"_bank":"br","_game":"br","_id":"b572","id":"b572","cat":"sport","w":"مكعب روبيك"}
+{"_bank":"br","_game":"br","_id":"b573","id":"b573","cat":"sport","w":"طائرة ورقية"}
+{"_bank":"br","_game":"br","_id":"b574","id":"b574","cat":"sport","w":"شد الحبل"}
+{"_bank":"br","_game":"br","_id":"b575","id":"b575","cat":"sport","w":"كراسي موسيقية"}
+{"_bank":"br","_game":"br","_id":"b576","id":"b576","cat":"sport","w":"سباق أكياس"}
+{"_bank":"br","_game":"br","_id":"b577","id":"b577","cat":"sport","w":"رمي الجلة"}
+{"_bank":"br","_game":"br","_id":"b578","id":"b578","cat":"sport","w":"الوثب الطويل"}
+{"_bank":"br","_game":"br","_id":"b579","id":"b579","cat":"sport","w":"الوثب العالي"}
+{"_bank":"br","_game":"br","_id":"b580","id":"b580","cat":"sport","w":"كارتينج"}
+{"_bank":"br","_game":"br","_id":"b581","id":"b581","cat":"sport","w":"كرة ماء"}
+{"_bank":"br","_game":"br","_id":"b582","id":"b582","cat":"sport","w":"بيسبول"}
+{"_bank":"br","_game":"br","_id":"b583","id":"b583","cat":"sport","w":"كريكيت"}
+{"_bank":"br","_game":"br","_id":"b584","id":"b584","cat":"sport","w":"رجبي"}
+{"_bank":"br","_game":"br","_id":"b585","id":"b585","cat":"sport","w":"هوكي جليد"}
+{"_bank":"br","_game":"br","_id":"b586","id":"b586","cat":"sport","w":"زلاجات"}
+{"_bank":"br","_game":"br","_id":"b587","id":"b587","cat":"sport","w":"طيران شراعي"}
+{"_bank":"br","_game":"br","_id":"b588","id":"b588","cat":"sport","w":"قفز مظلي"}
+{"_bank":"br","_game":"br","_id":"b589","id":"b589","cat":"sport","w":"صيد بالصقور"}
+{"_bank":"br","_game":"br","_id":"b590","id":"b590","cat":"sport","w":"سباق قوارب"}
+{"_bank":"br","_game":"br","_id":"b591","id":"b591","cat":"sport","w":"يوجا"}
+{"_bank":"br","_game":"br","_id":"b592","id":"b592","cat":"sport","w":"بيلاتس"}
+{"_bank":"br","_game":"br","_id":"b593","id":"b593","cat":"nature","w":"برتقال"}
+{"_bank":"br","_game":"br","_id":"b594","id":"b594","cat":"nature","w":"يوسفي"}
+{"_bank":"br","_game":"br","_id":"b595","id":"b595","cat":"nature","w":"كمثرى"}
+{"_bank":"br","_game":"br","_id":"b596","id":"b596","cat":"nature","w":"برقوق"}
+{"_bank":"br","_game":"br","_id":"b597","id":"b597","cat":"nature","w":"جوز"}
+{"_bank":"br","_game":"br","_id":"b598","id":"b598","cat":"nature","w":"لوز"}
+{"_bank":"br","_game":"br","_id":"b599","id":"b599","cat":"nature","w":"فستق"}
+{"_bank":"br","_game":"br","_id":"b600","id":"b600","cat":"nature","w":"نعناع"}
+{"_bank":"br","_game":"br","_id":"b601","id":"b601","cat":"nature","w":"ريحان"}
+{"_bank":"br","_game":"br","_id":"b602","id":"b602","cat":"nature","w":"لافندر"}
+{"_bank":"br","_game":"br","_id":"b603","id":"b603","cat":"nature","w":"ياسمين"}
+{"_bank":"br","_game":"br","_id":"b604","id":"b604","cat":"nature","w":"دوار الشمس"}
+{"_bank":"br","_game":"br","_id":"b605","id":"b605","cat":"nature","w":"توليب"}
+{"_bank":"br","_game":"br","_id":"b606","id":"b606","cat":"nature","w":"بامبو"}
+{"_bank":"br","_game":"br","_id":"b607","id":"b607","cat":"nature","w":"قمح"}
+{"_bank":"br","_game":"br","_id":"b608","id":"b608","cat":"nature","w":"ذرة"}
+{"_bank":"br","_game":"br","_id":"b609","id":"b609","cat":"nature","w":"قطن"}
+{"_bank":"br","_game":"br","_id":"b610","id":"b610","cat":"nature","w":"برد"}
+{"_bank":"br","_game":"br","_id":"b611","id":"b611","cat":"nature","w":"صقيع"}
+{"_bank":"br","_game":"br","_id":"b612","id":"b612","cat":"nature","w":"شفق قطبي"}
+{"_bank":"br","_game":"br","_id":"b613","id":"b613","cat":"nature","w":"كسوف"}
+{"_bank":"br","_game":"br","_id":"b614","id":"b614","cat":"nature","w":"خسوف"}
+{"_bank":"br","_game":"br","_id":"b615","id":"b615","cat":"nature","w":"مذنب"}
+{"_bank":"br","_game":"br","_id":"b616","id":"b616","cat":"nature","w":"زلزال"}
+{"_bank":"br","_game":"br","_id":"b617","id":"b617","cat":"heritage","w":"خطوبة"}
+{"_bank":"br","_game":"br","_id":"b618","id":"b618","cat":"heritage","w":"ملكة"}
+{"_bank":"br","_game":"br","_id":"b619","id":"b619","cat":"heritage","w":"شبكة العروس"}
+{"_bank":"br","_game":"br","_id":"b620","id":"b620","cat":"heritage","w":"طبل"}
+{"_bank":"br","_game":"br","_id":"b621","id":"b621","cat":"heritage","w":"دف"}
+{"_bank":"br","_game":"br","_id":"b622","id":"b622","cat":"heritage","w":"عمرة"}
+{"_bank":"br","_game":"br","_id":"b623","id":"b623","cat":"heritage","w":"طواف"}
+{"_bank":"br","_game":"br","_id":"b624","id":"b624","cat":"heritage","w":"سعي"}
+{"_bank":"br","_game":"br","_id":"b625","id":"b625","cat":"heritage","w":"عرفة"}
+{"_bank":"br","_game":"br","_id":"b626","id":"b626","cat":"heritage","w":"أضحية"}
+{"_bank":"br","_game":"br","_id":"b627","id":"b627","cat":"heritage","w":"عباية"}
+{"_bank":"br","_game":"br","_id":"b628","id":"b628","cat":"heritage","w":"برقع"}
+{"_bank":"br","_game":"br","_id":"b629","id":"b629","cat":"heritage","w":"سيف"}
+{"_bank":"br","_game":"br","_id":"b630","id":"b630","cat":"heritage","w":"درع"}
+{"_bank":"br","_game":"br","_id":"b631","id":"b631","cat":"heritage","w":"رمح"}
+{"_bank":"br","_game":"br","_id":"b632","id":"b632","cat":"heritage","w":"قوس وسهم"}
+{"_bank":"br","_game":"br","_id":"b633","id":"b633","cat":"heritage","w":"سفينة شراعية"}
+{"_bank":"br","_game":"br","_id":"b634","id":"b634","cat":"heritage","w":"شبكة صيد"}
+{"_bank":"br","_game":"br","_id":"b635","id":"b635","cat":"heritage","w":"لؤلؤ"}
+{"_bank":"br","_game":"br","_id":"b636","id":"b636","cat":"heritage","w":"غوص اللؤلؤ"}
+{"_bank":"br","_game":"br","_id":"b637","id":"b637","cat":"heritage","w":"سوق شعبي"}
+{"_bank":"br","_game":"br","_id":"b638","id":"b638","cat":"heritage","w":"حرفة يدوية"}
+{"_bank":"br","_game":"br","_id":"b639","id":"b639","cat":"heritage","w":"فخار"}
+{"_bank":"br","_game":"br","_id":"b640","id":"b640","cat":"heritage","w":"نسيج"}
+{"_bank":"br","_game":"br","_id":"b641","id":"b641","cat":"food","w":"خبيصة"}
+{"_bank":"br","_game":"br","_id":"b642","id":"b642","cat":"food","w":"مسقعة"}
+{"_bank":"br","_game":"br","_id":"b643","id":"b643","cat":"food","w":"شوربة عدس"}
+{"_bank":"br","_game":"br","_id":"b644","id":"b644","cat":"food","w":"فتوش"}
+{"_bank":"br","_game":"br","_id":"b645","id":"b645","cat":"food","w":"أم علي"}
+{"_bank":"br","_game":"br","_id":"b646","id":"b646","cat":"food","w":"مهلبية"}
+{"_bank":"br","_game":"br","_id":"b647","id":"b647","cat":"food","w":"عصير ليمون بالنعناع"}
+{"_bank":"br","_game":"br","_id":"b648","id":"b648","cat":"food","w":"عصير قصب"}
+{"_bank":"br","_game":"br","_id":"b649","id":"b649","cat":"food","w":"تمر هندي"}
+{"_bank":"br","_game":"br","_id":"b650","id":"b650","cat":"food","w":"كركديه"}
+{"_bank":"br","_game":"br","_id":"b651","id":"b651","cat":"food","w":"سوبيا"}
+{"_bank":"br","_game":"br","_id":"b652","id":"b652","cat":"food","w":"عدس أصفر"}
+{"_bank":"br","_game":"br","_id":"b653","id":"b653","cat":"food","w":"عجة"}
+{"_bank":"br","_game":"br","_id":"b654","id":"b654","cat":"food","w":"فطير مشلتت"}
+{"_bank":"br","_game":"br","_id":"b655","id":"b655","cat":"food","w":"حواوشي"}
+{"_bank":"br","_game":"br","_id":"b656","id":"b656","cat":"food","w":"طاجن"}
+{"_bank":"br","_game":"br","_id":"b657","id":"b657","cat":"food","w":"كسكس"}
+{"_bank":"br","_game":"br","_id":"b658","id":"b658","cat":"food","w":"رز بخاري"}
+{"_bank":"br","_game":"br","_id":"b659","id":"b659","cat":"food","w":"حريرة"}
+{"_bank":"br","_game":"br","_id":"b660","id":"b660","cat":"food","w":"قدرة خليلية"}
+{"_bank":"br","_game":"br","_id":"b661","id":"b661","cat":"food","w":"عصيدة"}
+{"_bank":"br","_game":"br","_id":"b662","id":"b662","cat":"food","w":"ثريد"}
+{"_bank":"br","_game":"br","_id":"b663","id":"b663","cat":"animals","w":"شاهين"}
+{"_bank":"br","_game":"br","_id":"b664","id":"b664","cat":"animals","w":"دب قطبي"}
+{"_bank":"br","_game":"br","_id":"b665","id":"b665","cat":"animals","w":"وشق"}
+{"_bank":"br","_game":"br","_id":"b666","id":"b666","cat":"animals","w":"ثور"}
+{"_bank":"br","_game":"br","_id":"b667","id":"b667","cat":"animals","w":"سلحفاة بحرية"}
+{"_bank":"br","_game":"br","_id":"b668","id":"b668","cat":"animals","w":"محار"}
+{"_bank":"br","_game":"br","_id":"b669","id":"b669","cat":"animals","w":"جراد البحر"}
+{"_bank":"br","_game":"br","_id":"b670","id":"b670","cat":"animals","w":"سلمون"}
+{"_bank":"br","_game":"br","_id":"b671","id":"b671","cat":"animals","w":"فقمة"}
+{"_bank":"br","_game":"br","_id":"b672","id":"b672","cat":"animals","w":"غزال الرنة"}
+{"_bank":"br","_game":"br","_id":"b673","id":"b673","cat":"animals","w":"إبل"}
+{"_bank":"br","_game":"br","_id":"b674","id":"b674","cat":"animals","w":"خنفساء"}
+{"_bank":"br","_game":"br","_id":"b675","id":"b675","cat":"animals","w":"ورل"}
+{"_bank":"br","_game":"br","_id":"b676","id":"b676","cat":"animals","w":"ماعز"}
+{"_bank":"br","_game":"br","_id":"b677","id":"b677","cat":"animals","w":"غزال الريم"}
+{"_bank":"br","_game":"br","_id":"b678","id":"b678","cat":"animals","w":"أرنب"}
+{"_bank":"br","_game":"br","_id":"b679","id":"b679","cat":"animals","w":"قندس"}
+{"_bank":"br","_game":"br","_id":"b680","id":"b680","cat":"animals","w":"قنفذ البحر"}
+{"_bank":"br","_game":"br","_id":"b681","id":"b681","cat":"animals","w":"راكون"}
+{"_bank":"br","_game":"br","_id":"b682","id":"b682","cat":"places","w":"نفق"}
+{"_bank":"br","_game":"br","_id":"b683","id":"b683","cat":"places","w":"محطة مترو"}
+{"_bank":"br","_game":"br","_id":"b684","id":"b684","cat":"places","w":"مسبح"}
+{"_bank":"br","_game":"br","_id":"b685","id":"b685","cat":"places","w":"محمية طبيعية"}
+{"_bank":"br","_game":"br","_id":"b686","id":"b686","cat":"places","w":"أكواريوم"}
+{"_bank":"br","_game":"br","_id":"b687","id":"b687","cat":"places","w":"برج مراقبة"}
+{"_bank":"br","_game":"br","_id":"b688","id":"b688","cat":"places","w":"منارة"}
+{"_bank":"br","_game":"br","_id":"b689","id":"b689","cat":"places","w":"قلعة"}
+{"_bank":"br","_game":"br","_id":"b690","id":"b690","cat":"places","w":"قصر"}
+{"_bank":"br","_game":"br","_id":"b691","id":"b691","cat":"places","w":"مقهى"}
+{"_bank":"br","_game":"br","_id":"b692","id":"b692","cat":"places","w":"منتجع"}
+{"_bank":"br","_game":"br","_id":"b693","id":"b693","cat":"places","w":"مغسلة ملابس"}
+{"_bank":"br","_game":"br","_id":"b694","id":"b694","cat":"places","w":"ورشة"}
+{"_bank":"br","_game":"br","_id":"b695","id":"b695","cat":"places","w":"مصنع"}
+{"_bank":"br","_game":"br","_id":"b696","id":"b696","cat":"places","w":"سوق الجملة"}
+{"_bank":"br","_game":"br","_id":"b697","id":"b697","cat":"places","w":"مكتب بريد"}
+{"_bank":"br","_game":"br","_id":"b698","id":"b698","cat":"jobs","w":"مهندس مدني"}
+{"_bank":"br","_game":"br","_id":"b699","id":"b699","cat":"jobs","w":"مهندس كهرباء"}
+{"_bank":"br","_game":"br","_id":"b700","id":"b700","cat":"jobs","w":"ملحن"}
+{"_bank":"br","_game":"br","_id":"b701","id":"b701","cat":"jobs","w":"مهندس بترول"}
+{"_bank":"br","_game":"br","_id":"b702","id":"b702","cat":"jobs","w":"سائق قطار"}
+{"_bank":"br","_game":"br","_id":"b703","id":"b703","cat":"jobs","w":"أخصائي علاج طبيعي"}
+{"_bank":"br","_game":"br","_id":"b704","id":"b704","cat":"jobs","w":"شرطي مرور"}
+{"_bank":"br","_game":"br","_id":"b705","id":"b705","cat":"jobs","w":"صراف"}
+{"_bank":"br","_game":"br","_id":"b706","id":"b706","cat":"jobs","w":"دلال عقارات"}
+{"_bank":"br","_game":"br","_id":"b707","id":"b707","cat":"jobs","w":"بائع متجول"}
+{"_bank":"br","_game":"br","_id":"b708","id":"b708","cat":"jobs","w":"راعي إبل"}
+{"_bank":"br","_game":"br","_id":"b709","id":"b709","cat":"jobs","w":"صياد سمك"}
+{"_bank":"br","_game":"br","_id":"b710","id":"b710","cat":"jobs","w":"راعي غنم"}
+{"_bank":"br","_game":"br","_id":"b711","id":"b711","cat":"jobs","w":"نحال"}
+{"_bank":"br","_game":"br","_id":"b712","id":"b712","cat":"home","w":"طاولة"}
+{"_bank":"br","_game":"br","_id":"b713","id":"b713","cat":"home","w":"مصباح"}
+{"_bank":"br","_game":"br","_id":"b714","id":"b714","cat":"home","w":"مروحة"}
+{"_bank":"br","_game":"br","_id":"b715","id":"b715","cat":"home","w":"مرآة"}
+{"_bank":"br","_game":"br","_id":"b716","id":"b716","cat":"home","w":"رف أحذية"}
+{"_bank":"br","_game":"br","_id":"b717","id":"b717","cat":"home","w":"تسريحة"}
+{"_bank":"br","_game":"br","_id":"b718","id":"b718","cat":"home","w":"سرير"}
+{"_bank":"br","_game":"br","_id":"b719","id":"b719","cat":"home","w":"مهد"}
+{"_bank":"br","_game":"br","_id":"b720","id":"b720","cat":"home","w":"بوفيه"}
+{"_bank":"br","_game":"br","_id":"b721","id":"b721","cat":"home","w":"مسند"}
+{"_bank":"br","_game":"br","_id":"b722","id":"b722","cat":"home","w":"فريزر"}
+{"_bank":"br","_game":"br","_id":"b723","id":"b723","cat":"home","w":"غسالة صحون"}
+{"_bank":"br","_game":"br","_id":"b724","id":"b724","cat":"home","w":"غسالة"}
+{"_bank":"br","_game":"br","_id":"b725","id":"b725","cat":"home","w":"آلة خياطة"}
+{"_bank":"br","_game":"br","_id":"b726","id":"b726","cat":"home","w":"مكنسة"}
+{"_bank":"br","_game":"br","_id":"b727","id":"b727","cat":"home","w":"عجانة"}
+{"_bank":"br","_game":"br","_id":"b728","id":"b728","cat":"home","w":"مقلاة هوائية"}
+{"_bank":"br","_game":"br","_id":"b729","id":"b729","cat":"home","w":"قدر ضغط"}
+{"_bank":"br","_game":"br","_id":"b730","id":"b730","cat":"home","w":"مقلاة"}
+{"_bank":"br","_game":"br","_id":"b732","id":"b732","cat":"home","w":"لوح تقطيع"}
+{"_bank":"br","_game":"br","_id":"b733","id":"b733","cat":"home","w":"مبشرة"}
+{"_bank":"br","_game":"br","_id":"b734","id":"b734","cat":"home","w":"مغرفة"}
+{"_bank":"br","_game":"br","_id":"b735","id":"b735","cat":"home","w":"مصفاة"}
+{"_bank":"br","_game":"br","_id":"b736","id":"b736","cat":"home","w":"برطمان"}
+{"_bank":"br","_game":"br","_id":"b737","id":"b737","cat":"sport","w":"داما"}
+{"_bank":"br","_game":"br","_id":"b738","id":"b738","cat":"sport","w":"طاولة زهر"}
+{"_bank":"br","_game":"br","_id":"b739","id":"b739","cat":"sport","w":"سباحة"}
+{"_bank":"br","_game":"br","_id":"b740","id":"b740","cat":"sport","w":"غطس"}
+{"_bank":"br","_game":"br","_id":"b741","id":"b741","cat":"sport","w":"سباق دراجات"}
+{"_bank":"br","_game":"br","_id":"b742","id":"b742","cat":"sport","w":"قفز بالزانة"}
+{"_bank":"br","_game":"br","_id":"b743","id":"b743","cat":"sport","w":"رمي رمح"}
+{"_bank":"br","_game":"br","_id":"b745","id":"b745","cat":"sport","w":"سباق صقور"}
+{"_bank":"br","_game":"br","_id":"b746","id":"b746","cat":"sport","w":"تزلج مائي"}
+{"_bank":"br","_game":"br","_id":"b747","id":"b747","cat":"sport","w":"إبحار شراعي"}
+{"_bank":"br","_game":"br","_id":"b748","id":"b748","cat":"nature","w":"جريب فروت"}
+{"_bank":"br","_game":"br","_id":"b749","id":"b749","cat":"nature","w":"تين شوكي"}
+{"_bank":"br","_game":"br","_id":"b750","id":"b750","cat":"nature","w":"رطب"}
+{"_bank":"br","_game":"br","_id":"b751","id":"b751","cat":"nature","w":"شجرة سمر"}
+{"_bank":"br","_game":"br","_id":"b752","id":"b752","cat":"nature","w":"كاجو"}
+{"_bank":"br","_game":"br","_id":"b753","id":"b753","cat":"nature","w":"بندق"}
+{"_bank":"br","_game":"br","_id":"b754","id":"b754","cat":"nature","w":"سدرة"}
+{"_bank":"br","_game":"br","_id":"b755","id":"b755","cat":"nature","w":"أقحوان"}
+{"_bank":"br","_game":"br","_id":"b756","id":"b756","cat":"nature","w":"جبل طويق"}
+{"_bank":"br","_game":"br","_id":"b757","id":"b757","cat":"nature","w":"رمال الربع الخالي"}
+{"_bank":"br","_game":"br","_id":"b758","id":"b758","cat":"nature","w":"ورد طائفي"}
+{"_bank":"br","_game":"br","_id":"b759","id":"b759","cat":"nature","w":"مستنقع"}
+{"_bank":"br","_game":"br","_id":"b762","id":"b762","cat":"nature","w":"شجرة نيم"}
+{"_bank":"br","_game":"br","_id":"b764","id":"b764","cat":"nature","w":"شجرة أراك"}
+{"_bank":"br","_game":"br","_id":"b766","id":"b766","cat":"nature","w":"ألوفيرا"}
+{"_bank":"br","_game":"br","_id":"b767","id":"b767","cat":"nature","w":"ورد جوري"}
+{"_bank":"br","_game":"br","_id":"b768","id":"b768","cat":"nature","w":"فل"}
+{"_bank":"br","_game":"br","_id":"b769","id":"b769","cat":"heritage","w":"يوم اللغة العربية"}
+{"_bank":"br","_game":"br","_id":"b770","id":"b770","cat":"heritage","w":"عيد الفطر"}
+{"_bank":"br","_game":"br","_id":"b771","id":"b771","cat":"heritage","w":"عيد الأضحى"}
+{"_bank":"br","_game":"br","_id":"b772","id":"b772","cat":"heritage","w":"فطور العيد"}
+{"_bank":"br","_game":"br","_id":"b773","id":"b773","cat":"heritage","w":"التراويح"}
+{"_bank":"br","_game":"br","_id":"b774","id":"b774","cat":"heritage","w":"حداء الإبل"}
+{"_bank":"br","_game":"br","_id":"b775","id":"b775","cat":"heritage","w":"ليلة العمر"}
+{"_bank":"br","_game":"br","_id":"b776","id":"b776","cat":"heritage","w":"المهر"}
+{"_bank":"br","_game":"br","_id":"b777","id":"b777","cat":"heritage","w":"الوليمة"}
+{"_bank":"br","_game":"br","_id":"b779","id":"b779","cat":"heritage","w":"محماس قهوة"}
+{"_bank":"br","_game":"br","_id":"b780","id":"b780","cat":"heritage","w":"الفنجال"}
+{"_bank":"br","_game":"br","_id":"b781","id":"b781","cat":"heritage","w":"المسبحة"}
+{"_bank":"br","_game":"br","_id":"b782","id":"b782","cat":"heritage","w":"جلابية"}
+{"_bank":"br","_game":"br","_id":"b783","id":"b783","cat":"heritage","w":"الخلخال"}
+{"_bank":"br","_game":"br","_id":"b784","id":"b784","cat":"heritage","w":"القلادة الذهبية"}
+{"_bank":"br","_game":"br","_id":"b785","id":"b785","cat":"heritage","w":"خوص النخل"}
+{"_bank":"br","_game":"br","_id":"b786","id":"b786","cat":"heritage","w":"أواني نحاسية"}
+{"_bank":"br","_game":"br","_id":"b787","id":"b787","cat":"heritage","w":"قرية تراثية"}
+{"_bank":"br","_game":"br","_id":"b788","id":"b788","cat":"heritage","w":"البيت الطيني"}
+{"_bank":"br","_game":"br","_id":"b789","id":"b789","cat":"heritage","w":"المسجد الطيني"}
+{"_bank":"br","_game":"br","_id":"b790","id":"b790","cat":"heritage","w":"حصن"}
+{"_bank":"br","_game":"br","_id":"b791","id":"b791","cat":"heritage","w":"البرج الطيني"}
+{"_bank":"br","_game":"br","_id":"b792","id":"b792","cat":"heritage","w":"ساقية ماء"}

@@ -1,0 +1,32 @@
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-0","type":"start","name":"باب الرياض","note":"الانطلاق: كل لفة راتب + عوائد محفظتك","i":0}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-1","type":"street","name":"الرين","zone":"south","price":60,"note":"منطقة في نطاق الرياض الأوسع — أرخص خانة في اللوحة","i":1}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-2","type":"event","name":"أحداث السوق","i":2}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-3","type":"street","name":"المزاحمية","zone":"west","price":75,"note":"محافظة غرب العاصمة في نطاقها الأوسع","i":3}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-4","type":"street","name":"شبرا","zone":"south","price":90,"note":"حي جنوب غربي الرياض","i":4}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-5","type":"metro","name":"محطة مترو قصر الحكم","price":230,"note":"قلب الرياض التاريخي","i":5}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-6","type":"street","name":"السويدي","zone":"west","price":105,"note":"حي غربي عريق","i":6}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-7","type":"street","name":"الشفا","zone":"south","price":120,"note":"حي جنوب الرياض","i":7}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-8","type":"auction","name":"حراج المجلس","note":"مزاد مفتوح على أصل يعرضه السوق","i":8}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-9","type":"street","name":"العريجا","zone":"west","price":135,"note":"حي غربي على وادي حنيفة","i":9}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-10","type":"street","name":"لبن","zone":"west","price":150,"note":"ظهرة لبن غرب الرياض","i":10}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-11","type":"event","name":"أحداث السوق","i":11}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-12","type":"street","name":"النسيم","zone":"east","price":165,"note":"حي شرق الرياض","i":12}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-13","type":"street","name":"الروضة","zone":"east","price":180,"note":"حي شرقي نشط","i":13}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-14","type":"metro","name":"محطة مترو المتحف الوطني","price":230,"note":"حي المربع ومركز الملك عبدالعزيز التاريخي","i":14}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-15","type":"street","name":"قرطبة","zone":"east","price":195,"note":"حي شمال شرقي","i":15}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-16","type":"rest","name":"استراحة وادي حنيفة","note":"قف وارتح: سيولة صغيرة من المجلس","i":16}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-17","type":"street","name":"الملز","zone":"center","price":215,"note":"حي وسط الرياض العريق","i":17}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-18","type":"street","name":"السليمانية","zone":"center","price":235,"note":"حي وسط شمالي","i":18}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-19","type":"event","name":"أحداث السوق","i":19}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-20","type":"street","name":"العليا","zone":"center","price":260,"note":"قلب الأعمال وأبراجه","i":20}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-21","type":"street","name":"عرقة","zone":"northw","price":280,"note":"حي عند وادي حنيفة شمال غرب","i":21}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-22","type":"metro","name":"محطة مترو مركز الملك عبدالله المالي","price":230,"note":"حي العقيق ومركز المال","i":22}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-23","type":"street","name":"الصحافة","zone":"north","price":300,"note":"حي شمال الرياض","i":23}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-24","type":"traffic","name":"ازدحام الدائري","note":"رسوم وقت: ادفع أو انتظر دورك القادم","i":24}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-25","type":"street","name":"الياسمين","zone":"north","price":320,"note":"حي شمالي حديث","i":25}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-26","type":"street","name":"النرجس","zone":"north","price":340,"note":"حي شمالي قرب المطار","i":26}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-27","type":"street","name":"النخيل","zone":"northw","price":360,"note":"حي شمال غربي","i":27}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-28","type":"street","name":"العقيق","zone":"northw","price":380,"note":"حي قرب وادي حنيفة والمركز المالي","i":28}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-29","type":"street","name":"حطين","zone":"northw","price":400,"note":"حي شمال غربي راقٍ","i":29}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-30","type":"street","name":"الملقا","zone":"north","price":420,"note":"حي شمال الرياض — ثاني أغلى خانة","i":30}
+{"_bank":"mono-tiles","_game":"mono","_id":"tile-31","type":"street","name":"القيروان","zone":"north","price":460,"note":"أغلى خانة في اللوحة","i":31}

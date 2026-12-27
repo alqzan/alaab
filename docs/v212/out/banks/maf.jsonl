@@ -1,0 +1,122 @@
+{"_bank":"maf","_game":"maf","_id":"role-mafia","kind":"role","key":"mafia","name":"المافيا","team":"mafia","icon":"🎩","desc":"كل ليلة تختار ضحية. لا تخلّيهم يشكّون فيك."}
+{"_bank":"maf","_game":"maf","_id":"role-forger","kind":"role","key":"forger","name":"المزوّر","team":"mafia","icon":"🎭","desc":"من المافيا، ويطلع للشايب إنك مو مافيا."}
+{"_bank":"maf","_game":"maf","_id":"role-doctor","kind":"role","key":"doctor","name":"الدكتور","team":"town","icon":"🩺","desc":"كل ليلة تحمي واحد. تقدر تحمي نفسك، بس مو نفس الشخص ليلتين ورا بعض."}
+{"_bank":"maf","_game":"maf","_id":"role-sheikh","kind":"role","key":"sheikh","name":"الشايب","team":"town","icon":"👴","desc":"كل ليلة تسأل عن واحد وتعرف: مافيا أو لا."}
+{"_bank":"maf","_game":"maf","_id":"role-citizen","kind":"role","key":"citizen","name":"المواطن","team":"town","icon":"🏠","desc":"سلاحك الكلام والتصويت. اكشفوا المافيا."}
+{"_bank":"maf","_game":"maf","_id":"role-sniper","kind":"role","key":"sniper","name":"القنّاص","team":"town","icon":"🎯","desc":"طلقة وحدة طول اللعبة. لو أصابت مواطن تطلع معه."}
+{"_bank":"maf","_game":"maf","_id":"role-mayor","kind":"role","key":"mayor","name":"العمدة","team":"town","icon":"📜","desc":"تقدر تكشف نفسك وقت النقاش، وبعدها صوتك بصوتين."}
+{"_bank":"maf","_game":"maf","_id":"role-jester","kind":"role","key":"jester","name":"المهبول","team":"jester","icon":"🤪","desc":"تفوز لحالك إذا طلّعوك بأغلبية أصوات الأحياء."}
+{"_bank":"maf","_game":"maf","_id":"extra-sniper","kind":"extra","key":"sniper","v":8}
+{"_bank":"maf","_game":"maf","_id":"extra-forger","kind":"extra","key":"forger","v":9}
+{"_bank":"maf","_game":"maf","_id":"extra-mayor","kind":"extra","key":"mayor","v":8}
+{"_bank":"maf","_game":"maf","_id":"extra-jester","kind":"extra","key":"jester","v":8}
+{"_bank":"maf","_game":"maf","_id":"talk-0","kind":"talk","card":["قراءة التصويت","من غيّر رأيه بعد أول اتهام؟ ولماذا؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-1","kind":"talk","card":["قراءة التصويت","من صوّت بسرعة قبل سماع الدفاع؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-2","kind":"talk","card":["قراءة التصويت","من يتبع الأغلبية دائماً ولا يقود اتهاماً؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-3","kind":"talk","card":["قراءة التصويت","لو أعدنا تصويت الأمس الآن، من يخرج؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-4","kind":"talk","card":["قراءة التصويت","من استفاد أكثر من خروج آخر لاعب؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-5","kind":"talk","card":["قراءة التصويت","من كان صوته حاسماً في التعادل؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-6","kind":"talk","card":["قراءة التصويت","من يهدد بالتصويت ولا ينفذ؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-7","kind":"talk","card":["قراءة التصويت","من دافع عن شخص ثم صوّت ضده؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-8","kind":"talk","card":["قراءة التصويت","من لم يصوّت عليه أحد حتى الآن؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-9","kind":"talk","card":["قراءة التصويت","ما الصوت الذي لا تستطيع تفسيره؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-10","kind":"talk","card":["قراءة التصويت","من يطلب «ما نصوّت» كلما اقترب الخطر منه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-11","kind":"talk","card":["قراءة التصويت","لو كان عندك صوتان اليوم، أين يذهبان؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-12","kind":"talk","card":["قراءة السلوك","من صار أهدأ بعد الليلة الماضية؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-13","kind":"talk","card":["قراءة السلوك","من يضحك كلما ضاق عليه النقاش؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-14","kind":"talk","card":["قراءة السلوك","من يكرر عبارة غيره بدل رأيه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-15","kind":"talk","card":["قراءة السلوك","من يسأل كثيراً ولا يجيب؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-16","kind":"talk","card":["قراءة السلوك","من يراقب وجوه الناس أكثر مما يسمع كلامهم؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-17","kind":"talk","card":["قراءة السلوك","من تغيرت ثقته فجأة؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-18","kind":"talk","card":["قراءة السلوك","من يحاول إنهاء النقاش بسرعة؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-19","kind":"talk","card":["قراءة السلوك","من يطيل النقاش عندما يكون متهماً فقط؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-20","kind":"talk","card":["قراءة السلوك","من يعتذر قبل أن يتهمه أحد؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-21","kind":"talk","card":["قراءة السلوك","من يبدو مرتاحاً أكثر من اللازم؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-22","kind":"talk","card":["قراءة السلوك","من يدافع عن الجميع حتى لا يخطئ؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-23","kind":"talk","card":["قراءة السلوك","من يختار أضعف صوت في المجلس هدفاً؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-24","kind":"talk","card":["فرضيات","لو كان الخارج بالأمس بريئاً، من قادنا إليه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-25","kind":"talk","card":["فرضيات","لو بقي مافيا واحد، من الأقدر على التخفي؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-26","kind":"talk","card":["فرضيات","لو كان الشايب بيننا صامتاً، لماذا يصمت؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-27","kind":"talk","card":["فرضيات","لو حمى الدكتور نفسه، ماذا يعني ذلك؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-28","kind":"talk","card":["فرضيات","من المستفيد من بقاء لاعب مثير للشك؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-29","kind":"talk","card":["فرضيات","لو كانت المافيا اثنين، من الثنائي الأقرب؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-30","kind":"talk","card":["فرضيات","من لا يمكن أن يكون مع من في فريق واحد؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-31","kind":"talk","card":["فرضيات","ما المعلومة التي لو ظهرت تغير كل شيء؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-32","kind":"talk","card":["فرضيات","لو أخطأنا اليوم، ما خطتنا غداً؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-33","kind":"talk","card":["فرضيات","من تثق به اليوم ولا تثق به غداً؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-34","kind":"talk","card":["فرضيات","أي اتهام يبدو مصمماً أكثر من اللازم؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-35","kind":"talk","card":["فرضيات","ما أضعف دليل يبني عليه المجلس؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-36","kind":"talk","card":["ضغط لطيف","اختر شخصاً وقل له: أقنعني في جملة واحدة."]}
+{"_bank":"maf","_game":"maf","_id":"talk-37","kind":"talk","card":["ضغط لطيف","كل واحد يسمي مشتبهه الأول دون شرح، ثم نناقش."]}
+{"_bank":"maf","_game":"maf","_id":"talk-38","kind":"talk","card":["ضغط لطيف","من يجرؤ أن يعد المجلس بصوته من الآن؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-39","kind":"talk","card":["ضغط لطيف","لو كنت مافيا، من أول من ستضحي به؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-40","kind":"talk","card":["ضغط لطيف","لو كنت بريئاً، لماذا تبدو مريباً؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-41","kind":"talk","card":["ضغط لطيف","من تريد سماع دفاعه قبل أي اتهام جديد؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-42","kind":"talk","card":["ضغط لطيف","أعطِ كل متهم فرصة سؤال واحد لخصمه."]}
+{"_bank":"maf","_game":"maf","_id":"talk-43","kind":"talk","card":["ضغط لطيف","من يغير اتهامه إذا ظهر دليل واحد؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-44","kind":"talk","card":["ضغط لطيف","ما السؤال الذي يخافه المتهم؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-45","kind":"talk","card":["ضغط لطيف","من يستحق فرصة أخيرة اليوم؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-46","kind":"talk","card":["ضغط لطيف","لو أخطأ اتهامك، هل تعتذر أم تصر؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-47","kind":"talk","card":["ضغط لطيف","من يلعب للمجلس ومن يلعب لنفسه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-48","kind":"talk","card":["نهاية اللعبة","بقي القليل؛ من أخطر صوت هادئ؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-49","kind":"talk","card":["نهاية اللعبة","لا مجال لخطأين: ما الدليل الأقوى؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-50","kind":"talk","card":["نهاية اللعبة","من نجا أكثر مما يستحق؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-51","kind":"talk","card":["نهاية اللعبة","لو انتهت اللعبة الليلة، من يندم على صوته؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-52","kind":"talk","card":["ضحية الليل","من كان آخر من تحدث مع ضحية الليلة؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-53","kind":"talk","card":["ضحية الليل","لماذا اختيرت ضحية الليلة دون غيرها؟ ما الذي كانت تعرفه أو تهدد به؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-54","kind":"talk","card":["ضحية الليل","من ارتاح أكثر بعد غياب ضحية الليلة؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-55","kind":"talk","card":["ليلة هادئة","ليلة بلا ضحية: حماية ناجحة أم تمويه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-56","kind":"talk","card":["ليلة هادئة","ليلة بلا ضحية: هل أخطأت المافيا أم نجح الدكتور؟ من يتصرف كأنه يعرف؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-57","kind":"talk","card":["ليلة هادئة","ما أول اتهام بعد ليلة هادئة، ومن صاحبه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-58","kind":"talk","card":["المهبول","من يطلب التصويت عليه بصوت عالٍ؟ احذروا الفخ."]}
+{"_bank":"maf","_game":"maf","_id":"talk-59","kind":"talk","card":["المهبول","من يتصرف بغرابة اليوم: مهبول يجرّكم، أم مافيا يختبئ خلفه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-60","kind":"talk","card":["المزوّر","نتيجة الشايب قد تكون مزوّرة؛ ما دليلك الثاني؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-61","kind":"talk","card":["المزوّر","من نجا بنتيجة «مو مافيا» واحدة ولا دليل غيرها؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-62","kind":"talk","card":["العمدة","صوت العمدة المضاعف: متى يستحق أن يُكشف؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-63","kind":"talk","card":["العمدة","لو انكشف العمدة اليوم، أين يذهب صوتاه؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-64","kind":"talk","card":["كلمة أخيرة","لو خرجت اليوم، ما كلمتك الأخيرة للمجلس؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-65","kind":"talk","card":["الغياب","من غاب عن نقاش الأمس ثم حضر للتصويت؟"]}
+{"_bank":"maf","_game":"maf","_id":"talk-66","kind":"talk","card":["تغيّر السبب","من غيّر سبب اتهامه ثلاث مرات؟"]}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-0","kind":"dawn","key":"none","text":"عدّت الليلة على خير، وبقي الشك صاحياً."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-1","kind":"dawn","key":"none","text":"صباح هادئ… أهدأ مما ينبغي."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-2","kind":"dawn","key":"none","text":"لم يطح أحد الليلة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-3","kind":"dawn","key":"none","text":"نامت الديرة وصحت كاملة، والأسئلة ناقصة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-4","kind":"dawn","key":"none","text":"لا غائب اليوم، والاتهامات حاضرة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-5","kind":"dawn","key":"none","text":"نجت الديرة ليلة أخرى."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-6","kind":"dawn","key":"none","text":"الهدوء نفسه صار مريباً."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-7","kind":"dawn","key":"none","text":"كل الكراسي ممتلئة، وكل العيون مفتوحة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-8","kind":"dawn","key":"none","text":"ليلة بلا ضحية، ونهار بلا رحمة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-9","kind":"dawn","key":"none","text":"ما نقص العدد، نقصت الثقة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-10","kind":"dawn","key":"none","text":"صباح الخير للجميع… مؤقتاً."}
+{"_bank":"maf","_game":"maf","_id":"dawn-none-11","kind":"dawn","key":"none","text":"لم يمت أحد، لكن براءة أحدكم ماتت."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-0","kind":"dawn","key":"one","text":"صحت الديرة على كرسي فاضٍ: {name}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-1","kind":"dawn","key":"one","text":"غاب {name} عن صباح اليوم."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-2","kind":"dawn","key":"one","text":"الليلة أخذت {name} وتركت لنا الشك."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-3","kind":"dawn","key":"one","text":"ناقصنا {name}، وزايد علينا السؤال."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-4","kind":"dawn","key":"one","text":"انتهت حكاية {name} قبل الفجر."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-5","kind":"dawn","key":"one","text":"{name} لم يعد بيننا."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-6","kind":"dawn","key":"one","text":"صباح ثقيل على الديرة بعد رحيل {name}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-7","kind":"dawn","key":"one","text":"طاح {name}، وبقي الفاعل بيننا."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-8","kind":"dawn","key":"one","text":"{name} غاب عن الفجر، وكل الأسماء صارت متهمة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-9","kind":"dawn","key":"one","text":"ودّعنا {name} دون أن نعرف الحقيقة كاملة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-10","kind":"dawn","key":"one","text":"الليلة اختارت {name}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-one-11","kind":"dawn","key":"one","text":"كرسي {name} فاضٍ، والمجلس ممتلئ بالشك."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-0","kind":"dawn","key":"two","text":"صحينا ناقصين اثنين: {names}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-1","kind":"dawn","key":"two","text":"ليلة واحدة أخذت {names}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-2","kind":"dawn","key":"two","text":"كرسيان فاضيان: {names}، وسؤال واحد كبير."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-3","kind":"dawn","key":"two","text":"غاب {names} قبل طلوع الشمس."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-4","kind":"dawn","key":"two","text":"الديرة فقدت {names} في ليلة واحدة."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-5","kind":"dawn","key":"two","text":"{names} خارج المجلس، والخطر داخله."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-6","kind":"dawn","key":"two","text":"صباح قاسٍ: لا {names} اليوم."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-7","kind":"dawn","key":"two","text":"نقص العدد {names}، وزاد الشك أضعافاً."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-8","kind":"dawn","key":"two","text":"الليلة لم تكن رحيمة بـ{names}."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-9","kind":"dawn","key":"two","text":"انتهت جولة {names}، وبدأت محاكمة الباقين."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-10","kind":"dawn","key":"two","text":"غياب {names} في فجر واحد لا يمر بهدوء."}
+{"_bank":"maf","_game":"maf","_id":"dawn-two-11","kind":"dawn","key":"two","text":"{names} رحلا، وتركوا لنا أصعب نقاش."}
+{"_bank":"maf","_game":"maf","_id":"preset-first","kind":"preset","id":"first","name":"أول مرة","min":5,"max":8,"desc":"واضحة وسريعة، بلا أدوار زيادة","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":true,"extras":[]}}
+{"_bank":"maf","_game":"maf","_id":"preset-balanced","kind":"preset","id":"balanced","name":"المجلس المتوازن","min":9,"max":12,"desc":"العمدة يساعد البلدة، و٩–١٠ أصعب عليها","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":true,"extras":["mayor"]}}
+{"_bank":"maf","_game":"maf","_id":"preset-forger","kind":"preset","id":"forger","name":"خداع الشايب","min":9,"max":14,"desc":"المزوّر بس: نتيجة الشايب مو يقين كامل","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":true,"extras":["forger"]}}
+{"_bank":"maf","_game":"maf","_id":"preset-sniper","kind":"preset","id":"sniper","name":"طلقة واحدة","min":10,"max":14,"desc":"القنّاص بس: قرار واحد يقلب الليلة","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":true,"extras":["sniper"]}}
+{"_bank":"maf","_game":"maf","_id":"preset-jester","kind":"preset","id":"jester","name":"فوضى المهبول","min":12,"max":16,"desc":"لا تصدقوا كل من يطلب التصويت عليه: يفوز بالأغلبية بس","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":true,"extras":["jester"]}}
+{"_bank":"maf","_game":"maf","_id":"preset-big","kind":"preset","id":"big","name":"ليلة كبيرة","min":13,"max":16,"desc":"نقاش أطول وضجيج أقل، إضافة وحدة","set":{"killers":0,"night":45,"talk":300,"vote":45,"quiet":true,"reveal":true,"extras":["mayor"]}}
+{"_bank":"maf","_game":"maf","_id":"preset-pro","kind":"preset","id":"pro","name":"محترفون","min":12,"max":16,"desc":"ما ينكشف دور اللي يطلع، ومعكم المزوّر والعمدة","set":{"killers":0,"night":30,"talk":180,"vote":30,"quiet":true,"reveal":false,"extras":["forger","mayor"]}}

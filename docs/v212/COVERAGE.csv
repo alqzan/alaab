@@ -1,0 +1,63 @@
+game,bank,name,source,transform,raw,extracted,unique_primary,family_mode,safe_mode,checked,issues_error,issues_warn,issues_info,near_dup_pairs,sha256
+-,catalog,كتالوج الألعاب,js/games-data.js,ALAAB_GAMES.all(),33,33,33,,,33,0,0,0,0,4222c7c7d72d
+mono,mono-tiles,عقارات: الخانات,js/monopoly-data.js,MONOPOLY_DATA.TILES,32,32,30,,,32,0,2,0,0,a82be88faeb3
+mono,mono-events,عقارات: الأحداث,js/monopoly-data.js,MONOPOLY_DATA.EVENTS+MARKET,20,20,20,,,20,0,0,0,0,294a98ddb4a0
+mak,mak-questions,من أنا: الأسئلة,js/questions.js,DEFAULT_QUESTIONS,384,384,384,,,384,0,0,0,0,1f5ae32c7930
+mak,mak-quality,من أنا: قائمة الجودة,js/questions.js,MAK_QUALITY_V5 (يستهلكها app.js),144,144,144,,,144,0,0,0,0,b1cf7c5db4ab
+kh,kh,خمّن وش هو,js/khammen-data.js,CMS apply(kh) على KH_RAW ثم defaultBank: id=فئة-ترتيب، cat=KH_RECAT||الأصل، syn مقسومة |,1444,1444,1444,1444,1444,1444,0,0,0,0,da3b72e181bf
+kh/jw,kh-photos,صور خمّن المدمجة,js/khammen-photos.js,KH_PHOTOS مفاتيح فقط (src لا يُنسخ),40,40,40,,,40,0,0,0,0,7dd20fddc2c7
+hf,hf,فك الحروف,huruf.html (مضمّن),WORD_BANK→DEFAULT_WORDS: easy+medium+hard كلمات، phrases/short مقسومة |؛ RENAMED/REMOVED للترحيل فقط,1291,1291,1291,,,1291,0,0,0,0,84dc9ef217ce
+hu,hu,حروف وألوف,js/hurouf-data.js,CMS apply(hu) على HU_DATA.questions لكل حرف,1905,1905,1905,1905,1905,1905,0,7,100,706,606c641e4069
+sw,sw,تحدي الصور,js/suwar-data.js,CMS apply(sw) على SW_PUZZLES,285,285,285,285,285,285,0,0,0,0,01920ad29684
+sj,sj,سين جيم,js/seenjeem-data.js,CMS apply(sj) على SJ_DATA.questions,1095,1095,1095,1095,1095,1095,0,0,6,6,a11a9ae403d4
+cn,cn-words,الشفرة/كود نيمز: الكلمات,js/codenames-data.js,CN_DATA.ALL (مبني داخل الملف من CATS),1210,1210,1210,,,1210,0,0,0,0,567960405137
+cn,cn-clusters,كود نيمز: عناقيد التلميح,js/codenames-data.js,CN_DATA.CLUSTERS+AVOID,586,586,463,,,586,0,0,123,0,d78a4c8aa8db
+cn/mk-shafra,shafra-words,الشفرة: حزم الكلمات,js/shafra-words.js,SHAFRA_WORDS.packs[].w + syn,1610,1610,1575,,,1610,0,0,35,0,6aa2cbaa066e
+wsh,wsh,وش الصح,js/wsh-data.js,CMS apply(wsh) على WSH_QUESTIONS,826,826,826,826,0,826,0,0,6,6,ce87d97e9bf6
+br,br,برا السالفة,js/bara-data.js,CMS apply(br) على BR_BANK,772,772,772,772,772,772,0,0,0,0,357970a6ffcd
+jw,jw-quiz,لمّة: أسئلة,js/jw-data.js,JW_BANK.quiz بعد توسعات/تنظيفات jw-data المضمّنة,330,330,330,,,330,0,0,0,0,412bb2d57d4f
+jw,jw-num,لمّة: أرقام,js/jw-data.js,JW_BANK.num بعد توسعات/تنظيفات jw-data المضمّنة,139,139,139,,,139,0,0,0,0,c57a3670ab2c
+jw,jw-snap,لمّة: لقطة,js/jw-data.js,JW_BANK.snap بعد توسعات/تنظيفات jw-data المضمّنة,196,196,191,,,196,0,5,0,0,aa6efe34e8cd
+jw,jw-pin,لمّة: حدّد المكان,js/jw-data.js,JW_BANK.pin بعد توسعات/تنظيفات jw-data المضمّنة,142,142,142,,,142,0,0,0,0,bd93136f1a25
+jw,jw-draw,لمّة: رسم,js/jw-data.js,JW_BANK.draw بعد توسعات/تنظيفات jw-data المضمّنة,153,153,153,,,153,0,0,0,0,c8591b06261b
+jw,jw-desc,لمّة: عين الصقر (مشاهد),js/jw-data.js,JW_BANK.desc بعد توسعات/تنظيفات jw-data المضمّنة,80,80,80,,,80,0,0,0,0,ac11cf355929
+jw,jw-order,لمّة: رتّبها (مشتقة),js/rattebha-data.js,JW_BANK.order = RT_QUESTIONS بعناصر 4–6 (jw-host),446,446,446,,,446,0,0,0,0,39069f47be3b
+jw,jw-hl,لمّة: فوق ولا تحت,js/jw-hl-data.js,"JW_BANK.hl = JW_HL.bankOf(HL_DATA, سنة) مع حذف المنتهي",1751,1751,1013,,,1751,0,0,742,4,789923afc12b
+jw,jw-price,لمّة: الأسعار,js/jw-data.js,JW_PRICES بعد استبعاد المنتهي JW_PRICE_STALE (playable),53,53,53,,,53,0,0,2,2,bef1ac5bf3ee
+jw,jw-year,لمّة: سنة الصورة,js/jw-years.js,JW_YEARS,51,51,51,,,51,0,0,0,0,86b15e2b5265
+jw,jw-wh,لمّة: وين حنا,js/wh-clips.js,WH_CLIPS (+FD_COUNTRIES/WH_BORDERS دعم),74,74,74,,,74,0,0,0,0,d54f44d0a103
+jw,jw-fd,لمّة: سفرة حول العالم fd1/fd2,js/fd-dishes.js,FD_DISHES (نمطان على بنك واحد),172,172,172,,,172,0,0,0,0,eeb6f2f74f36
+jw,jw-games,لمّة: قائمة الألعاب الداخلية,js/jw-data.js,JW_GAMES (14؛ quick إجرائية بلا بنك),14,14,14,,,14,0,0,0,0,40a498735d89
+maf,maf,المافيا: أدوار وبطاقات,js/mafia-engine.js,MAFIA.ROLES/EXTRAS/TALK_CARDS/DAWN_LINES/PRESETS,122,122,122,,,122,0,0,0,0,2038afb165c1
+mk-full/who,mk-people,مباراة: من هو (فئات أشخاص),js/makrak-match-data.js,MK_MATCH.people,16,16,16,,,16,0,0,0,0,12987a17b5c8
+mk-reveal,mk-reveal,اكشف واخسر,js/makrak-match-data.js,MK_MATCH.reveal,106,106,106,,,106,0,0,0,0,e24f8ddc59f9
+mk-warret,mk-lists,ورّط خويك: قوائم,js/makrak-match-data.js,MK_MATCH.lists,63,63,63,,,63,0,0,0,0,6fef0ab66406
+mk-shafra,mk-codeWords,مباراة: كلمات الشفرة,js/makrak-match-data.js,dedupeWords(MK_MATCH.codeWords),240,240,240,,,240,0,0,0,0,8689ebb42a41
+mk-oskari,mk-mime,الأوسكاري: تمثيل,js/makrak-match-data.js,MK_MATCH.mime,97,97,97,,,97,0,0,0,0,e56693c39bf4
+mk-silent,mk-mimeHard,بدون كلام: تمثيل صعب,js/makrak-match-data.js,MK_MATCH.mimeHard,104,104,104,,,104,0,0,0,0,ffa314b09fe9
+mk-impossible,mk-riddles,الجواب المستحيل: ألغاز,js/makrak-match-data.js,MK_MATCH.riddles,95,95,95,,,95,0,2,0,0,cf0baf873f77
+mk-telepathy,mk-telepathy,التخاطر: مواضيع,js/makrak-match-data.js,MK_MATCH.telepathy,72,72,72,,,72,0,0,0,0,317b74275e3c
+mk-distribute,mk-distribute,وزّع يا الحبيب: مواضيع,js/makrak-match-data.js,MK_MATCH.distribute,85,85,85,,,85,0,0,0,0,0f8fac82c687
+mk-trust,mk-trust,عون ولا فرعون: سيناريوهات,js/makrak-match-data.js,MK_MATCH.trust (الأخير مثبت جولة أخيرة),77,77,77,,,77,0,0,0,0,cf004cf5d5e0
+mk-izhalni,mk-prefs,ازهلني: تفضيلات,js/makrak-match-data.js,MK_PERSONAL ++ MK_MATCH.prefs,155,155,155,,,155,0,0,0,0,7c8769622e0a
+mk-full,mk-games,مباراة: قائمة الألعاب الداخلية,js/makrak-match.js,MakrakMatch.GAMES (11),11,11,11,,,11,0,0,0,0,6658418adff5
+mk-legacy,mk-legacy-facts,مكرك قديم: حقائق,js/makrak-data.js,MK_FACTS محمّلة في makrak.html بلا مستهلك (ميتة),87,87,87,,,87,0,0,0,0,48f6374c58dd
+mk-legacy,mk-legacy-odd,مكرك قديم: الغريب,js/makrak-data.js,MK_ODD محمّلة في makrak.html بلا مستهلك (ميتة),37,37,37,,,37,0,0,0,0,47787febd6ce
+mk-legacy,mk-legacy-emoji,مكرك قديم: إيموجي,js/makrak-data.js,MK_EMOJI محمّلة في makrak.html بلا مستهلك (ميتة),40,40,40,,,40,0,0,0,0,8c66de4e1d74
+cp,cp-data,Couples: data,js/couples-data.js,CMS apply(cp) على أقسام النطاق,423,423,344,0,0,423,0,0,79,0,1dece9a77ae0
+cp,cp-romantic,Couples: romantic,js/couples-levels.js,CMS apply(cp) على أقسام النطاق,241,241,194,0,0,241,0,0,47,0,44887a8bfe8c
+cp,cp-bold,Couples: bold,js/couples-levels.js,CMS apply(cp) على أقسام النطاق,243,243,189,0,0,243,0,0,54,0,562075c00b54
+rt,rt,رتّبها,js/rattebha-data.js,CMS apply(rt) على RT_QUESTIONS,457,457,457,457,457,457,0,0,0,0,b37dfc0c49bf
+wv,wv,على نفس الموجة,js/wave-data.js,WAVE_BANK,243,243,243,,,243,0,0,0,0,20e4e0d11a1a
+aq,aq,عقلية المجلس,js/aql-data.js,AQL_BANK,322,322,322,,,322,0,0,0,0,2df3c0e40fcb
+hn,hn,تلميح ما يتكرر,js/hint1-data.js,HINT1_BANK,804,804,804,,,804,0,0,0,0,9624e65fdf48
+dc,dc,رسمة تتناقل,js/drawchain-data.js,DRAWCHAIN_BANK,351,351,351,,,351,0,0,0,0,524c51c88c7c
+bm,bm-goods,السوق الأسود: بضائع,js/souq-data.js,filterBank(bm) داخل souq.js,36,36,36,36,36,36,0,0,0,0,5833c229112a
+bm,bm-events,السوق الأسود: أحداث,js/souq-data.js,SOUQ_BANK.events (بلا CMS),16,16,16,,,16,0,0,0,0,7b73d2d368dc
+nh,nh,النصف الآخر,js/nisf-data.js,filterBank(nh) داخل nisf.js,106,106,106,106,106,106,0,0,0,0,8674565d0866
+gs,gs,غرفة الأسرار,js/secrets-data.js,SECRETS_ROOMS,12,12,12,,,12,0,0,0,0,18f618753e3c
+ct,ct,تعليمات متضاربة,js/conflict-data.js,CONFLICT_BANK,20,20,20,,,20,0,0,0,0,44018f6c6177
+mm,mm,ذاكرة المجلس,js/memory-data.js,MEMORY_TILES+MEMORY_SCENES,42,42,42,,,42,0,0,0,0,ac2658951bbd
+dr,dr,المخرج: مشاهد,js/director-data.js,DIRECTOR_SCENES (+DIRECTOR_ART ملخص),24,24,24,,,24,0,0,0,0,aac9ba532d12
+mz(non-catalog),mz,المزاد (صفحة مستقلة خارج الكتالوج),js/mzad-data.js,filterBank(mz) داخل mzad.js,64,64,64,64,64,64,0,0,0,0,9b28dfed8722
+-,organizer,منظّم الجلسة: أسئلة الإعداد,js/session-organizer.js,ALAAB_ORGANIZER.QUESTIONS,6,6,6,,,6,0,0,0,0,a727eeeca8ea
