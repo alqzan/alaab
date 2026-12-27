@@ -45,9 +45,9 @@
     ["hf", "فكّ الحروف", "huruf.html", 1, 12, 1, 6, "s", 8, "word", "cf", "opener", 1, "👥 ١–١٢", "📺 شاشة وحدة"],
     ["hu", "حروف وألوف", "hurouf.html", 2, 16, 4, 8, "b", 20, "word", "cf", "core", 3, "👥 فريقان · ٢–١٦", "📺+📱 شاشة وجرس جوال"],
     ["sw", "تحدي الصور", "suwar.html", 2, 16, 4, 10, "bs", 15, "trivia", "cf", "core", 2, "👥 فريقان · ٢–١٦", "📺+📱 شاشة وجوالات"],
-    ["sj", "سين جيم", "seenjeem.html", 2, 16, 4, 12, "bs", 25, "trivia", "cf", "core", 3, "👥 ٢–٤ فرق · شخصان فأكثر", "📺+📱 شاشة وجوالات"],
+    ["sj", "سين جيم", "seenjeem.html", 2, 16, 4, 12, "bs", 25, "trivia", "cf", "core", 3, "👥 ٢–١٦ · ٢–٤ فرق", "📺+📱 شاشة وجوالات"],
     ["cn", "الشفرة", "codenames.html", 2, 16, 4, 8, "bsp", 15, "word", "chf", "core", 2, "👥 ٢ ثنائي / ٤–١٦ فريقان", "📺+📱 جوالات أو شاشة"],
-    ["wsh", "وش الصح؟", "wsh.html", 2, 16, 3, 10, "b", 15, "bluff", "lf", "core", 2, "👥 اثنان فأكثر", "📺+📱 تلفزيون وجوالات"],
+    ["wsh", "وش الصح؟", "wsh.html", 2, 16, 3, 10, "b", 15, "bluff", "lf", "core", 2, "👥 ٢–١٦", "📺+📱 تلفزيون وجوالات"],
     ["br", "برا السالفة", "bara.html", 3, 10, 4, 8, "p", 12, "deduction", "lf", "core", 2, "👥 ٣–١٠", "📱 جهاز واحد يتنقّل"],
     ["jw", "لمّة", "jawlat.html", 2, 24, 4, 12, "b", 30, "mixed", "lfc", "core", 2, "👥 ٢–٢٤", "📺+📱 شاشة وجوالات"],
     ["maf", "المافيا", "mafia.html", 5, 16, 7, 12, "bp", 25, "deduction", "ch", "finisher", 3, "👥 ٥–١٦", "📱 جوالات + شاشة اختيارية"],
@@ -255,6 +255,6 @@
     all: all, get: get, byHref: byHref, playable: playable, peopleOk: peopleOk,
     deviceFit: deviceFit, categories: categories, cardMeta: cardMeta,
     catalogMeta: catalogMeta, suitable: suitable, validate: validate,
-    MOOD_LABEL: MOOD_LABEL, DEV_LABEL: DEV_LABEL, version: "2.11"
+    MOOD_LABEL: MOOD_LABEL, DEV_LABEL: DEV_LABEL, version: "2.12"
   };
 });

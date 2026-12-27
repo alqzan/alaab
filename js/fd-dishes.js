@@ -82,3 +82,14 @@ window.FD_DISHES = [{"id":"kabsa","ar":"كبسة","orig":"","c":"SA","also":["AE
     t.near = out;
   });
 })();
+
+/* مراجعة لمّة والمباراة 2.12: تنقيح وصف/مكونات ثلاثة أطباق. */
+(function () {
+  var patch = {
+    satay: { desc: 'أسياخ صغيرة مشوية تُقدَّم مع صلصة فول سوداني.' },
+    hamburger: { ing: ['لحم مفروم', 'خبز برجر طري', 'جبنة', 'خس وطماطم'] },
+    greeksalad: { desc: 'سلطة يونانية تقليدية بخضار وجبن فيتا وزيتون وأوريغانو.' }
+  };
+  (window.FD_DISHES || []).forEach(function (x) { if (patch[x.id]) Object.assign(x, patch[x.id]); });
+})();
+

@@ -728,3 +728,22 @@ html body :is(.reveal,.reveal-box,.award,.pod,.srow,.winner,.crown,.trophy,
 @media (prefers-reduced-motion:no-preference){
   html body{animation-duration:.12s}
 }
+
+/* ===== 21b: بطاقة «ابدأوا» لا تحجب الإعداد على الجوال =====
+   الشريط الثابت/اللاصق كان يغطي مراكز خيارات الإعداد عند الفتح
+   (aql/mzad/souq/wave/nisf/drawchain/hint1 عند 390×844): المستخدم
+   يرى «ابدأوا» قبل أن يرى إعداداته. على الجوال يصير الشريط داخل
+   التدفق بنهاية بطاقة الإعداد — تمرير الإعداد أولًا ثم البدء —
+   ويبقى منفذ .ng-wrap محجوزًا فوق رصيف الصوت كما هو، فلا يغطي
+   الرصيفُ زرَّ البدء عند آخر التمرير. الشاشات الأكبر/TV كما هي. */
+@media (max-width:760px){
+  html body.g-ng .ng-row[class*="-cta"]{
+    position:static!important;inset:auto!important;
+    width:auto!important;max-width:none!important;margin:0!important;
+    padding:0!important;background:none!important;box-shadow:none!important;
+    border-radius:0!important;flex-wrap:wrap!important}
+  html body.g-ng .ng-card:has(> .ng-row[class*="-cta"]){padding-bottom:20px!important}
+  /* المزاد: صف البدء لاصق داخل البطاقة بلا صنف -cta */
+  html body.g-mz .ng-home .ng-card .ng-row{
+    position:static!important;background:none!important;box-shadow:none!important;padding:0!important}
+}

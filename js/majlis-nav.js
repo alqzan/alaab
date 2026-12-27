@@ -258,9 +258,12 @@
        لأول عنصر بالصفحة — كان يقع على رابط «🎮 ألعاب» وEnter يخرج للرئيسية */
     if (lastOutside) {
       var la = lastOutside.getAttribute("data-a"), lact = lastOutside.getAttribute("data-act"), lid = lastOutside.id;
+      /* data-act قد يحمل JSON بعلامات اقتباس: بلا هروب يرمي querySelector
+         خطأ صفحة (تكامل 2.12/20، جناح doubleclick-general) */
+      var esc = function (s) { return String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"'); };
       var twin = (lid && document.getElementById(lid)) ||
-        (la && document.querySelector('[data-a="' + la + '"]')) ||
-        (lact && document.querySelector('[data-act="' + lact + '"]'));
+        (la && document.querySelector('[data-a="' + esc(la) + '"]')) ||
+        (lact && document.querySelector('[data-act="' + esc(lact) + '"]'));
       if (twin && twin !== lastOutside && !twin.disabled && focusTo(twin)) return;
     }
     var marked = document.querySelector("[data-remote-first],[data-nav-first]");

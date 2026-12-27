@@ -36,7 +36,8 @@
     if (changed) { typed = ""; if (m.phase === "open" && navigator.vibrate) navigator.vibrate(30); }
     render();
   }
-  function connect() {
+  var needKey = !roomKey && qs.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة
+  function connect() { if (needKey) return;
     if (!code) return;
     net = Net.join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; var el = $(".pnet"); if (el) el.textContent = netText(); } });
     hello();
@@ -77,7 +78,7 @@
     return h + '<button class="btn sm ghost" data-a="leave">تغيير</button></section>';
   }
   function render() {
-    if (!code) { app.innerHTML = '<section class="pbuzz"><h1 style="font-weight:900;font-size:2em;margin:0">حروف وألوف</h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=812345#k=…" autocomplete="off" style="display:block;margin:8px auto;padding:10px;width:92%"></label><button class="btn go big">دخول</button></form><p class="pstat">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
+    if (!code || needKey) { app.innerHTML = '<section class="pbuzz"><h1 style="font-weight:900;font-size:2em;margin:0">حروف وألوف</h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=812345#k=…" autocomplete="off" style="display:block;margin:8px auto;padding:10px;width:92%"></label><button class="btn go big">دخول</button></form><p class="pstat">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
     if (!joined) { app.innerHTML = vJoin() + '<div class="pnet">' + netText() + "</div>"; return; }
     var focus = document.activeElement && document.activeElement.id, val = focus ? document.activeElement.value : "";
     app.innerHTML = (me.role === "host" ? vHost() : vPlayer()) + '<div class="pnet">' + netText() + "</div>";

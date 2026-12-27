@@ -227,7 +227,11 @@
       setTimeout(function () { el.classList.remove("ng-guard-flash"); }, 480);
     } catch (err) {}
   }
+  var guardByApp = typeof WeakMap !== "undefined" ? new WeakMap() : null;
   function transitionGuard(app, ms) {
+    /* (2.12/14) حارس ثانٍ لنفس التطبيق كان يكدّس مستمعي document
+       فيتضاعف الرفض/الوميض؛ وحارس تطبيق انفصل عن DOM يبقى مسلحًا */
+    if (app && guardByApp && guardByApp.has(app)) return guardByApp.get(app);
     ms = ms || 300;
     var last = 0, lastKey = "", arm = null, lastClick = null;
     /* تتبّع آخر نقرة موضعية حتى يعرف shield() موضع الإصبع ولو نادته
@@ -240,7 +244,9 @@
     document.addEventListener("click", function (e) {
       if (!arm || e.timeStamp - arm.t > ms) return;
       var el = e.target && e.target.closest && e.target.closest("[data-a],button,a[href]");
+      if (app && !app.isConnected) return;
       if (!el || (app && !app.contains(el))) return;
+      if (el.closest && el.closest(".ahop-btn,.ahop-panel,#alaab-audio-ui")) return;
       var a = el.getAttribute("data-a") || "";
       if (GUARD_SAFE[a] || el.hasAttribute("data-remote-safe")) return;
       var hasPos = e.detail > 0 || e.clientX || e.clientY;
@@ -260,13 +266,15 @@
       try { document.documentElement.dataset.ngGuardReject =
         a + ":" + reason + ":" + Math.round(e.timeStamp - arm.t); } catch (err) {}
     }, true);
-    return {
+    var guard = {
       /* قبل تنفيذ إجراء تقدّم: detail=0 مكرر بنفس الإجراء، أو سلسلة
          خصوصية سريعة (تمرير جهاز ثم كشف بلا فاصل)، يُرفض؛ غيره يمرّ */
       tryAdvance: function (e, key) {
         var now = Date.now(), k = String(key || "");
+        /* المفتاح «action|value»: فحص الخصوصية بالمفتاح الكامل لم يطابق أبدًا */
+        var ka = k.split("|")[0], la = lastKey.split("|")[0];
         if (e && e.detail === 0 && now - last < ms &&
-            (k === lastKey || GUARD_PRIVACY[k] || GUARD_PRIVACY[lastKey]))
+            (k === lastKey || GUARD_PRIVACY[ka] || GUARD_PRIVACY[la]))
           return false;
         last = now; lastKey = k; return true;
       },
@@ -287,6 +295,8 @@
       },
       flash: guardFlash
     };
+    if (app && guardByApp) guardByApp.set(app, guard);
+    return guard;
   }
 
   /* بث انتهاء فعلي مستقل عن تسجيل الشرف: نهاية صفر/تعادل الكل لعبة

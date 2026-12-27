@@ -80,14 +80,13 @@
   function freshStats() { return { correct: [0, 0], wrong: [0, 0], clean: [0, 0], steals: [0, 0], hints: [0, 0], skipped: 0, fast: {}, right: {} }; }
   function save() { Store.set(KEY, S); }
 
-  var net = null, netStatus = "connecting", hosts = {}, lastSeen = {}, rejectNote = "", hostFails = [];
+  var net = null, netStatus = "closed", hosts = {}, lastSeen = {}, rejectNote = "", hostFails = [], netOpen = false; // 21b: لا غرفة عند مجرد الفتح
   /* E2EE: مفتاح الغرفة على التلفزيون وفي fragment QR/رابط المقدّم فقط؛ غرفة قديمة فيها لاعبون تبقى غير مشفرة حتى غرفة جديدة */
   function ensureRoomKey(force) {
     if (window.WshNet.localOnly) { S.roomKey = null; return; }
     var expired = S.roomKeyAt && Date.now() - S.roomKeyAt > window.WshNet.keyTtlMs;
     if (!force && !expired && window.WshNet.validKey(S.roomKey)) { if (!S.roomKeyAt) S.roomKeyAt = Date.now(); return; }
-    if (force || expired || !S.players.length) { S.roomKey = window.WshNet.newKey(); S.roomKeyAt = Date.now(); }
-    else if (!window.WshNet.validKey(S.roomKey)) S.roomKey = null;
+    S.roomKey = window.WshNet.newKey(); S.roomKeyAt = Date.now(); // 21b: لا غرفة مكشوفة
   }
   /* تدوير بعد طرد: مفتاح غرفة وسر مقدم جديدان يُسلَّمان للباقين والمقدم الحالي
      عبر القناة القديمة ثم تُعاد الغرفة بهما — المطرود لا يعود بمفتاحه. */
@@ -100,7 +99,17 @@
   }
   ensureRoomKey(params.get("newroom") === "1");
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function () { try { render(); } catch (e) {} }); // QR يحمل بصمة المضيف متى جهزت الهوية
+  function openRoom() {
+    if (netOpen) { render(); return; }
+    netOpen = true; ensureRoomKey(false); save(); startNet(); render();
+  }
   function startNet() {
+    if (!netOpen) return;
+    if (!window.WshNet.localOnly && !window.WshNet.validKey(S.roomKey)) {
+      if (net) net.close(); net = null; netStatus = "error";
+      rejectNote = "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — جرّبوا متصفحًا حديثًا.";
+      renderStatus(); return;
+    }
     if (net) net.close();
     net = window.WshNet.host("sw" + S.code, { key: S.roomKey, onMsg: onMsg, onLeave: onLeave, onStatus: function (st) { netStatus = st; renderStatus(); },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — صاحبها على رابط غرفة ثانية؛ يمسح QR الحالي."; renderStatus(); },
@@ -182,7 +191,7 @@
   function hostView() {
     var v = baseView(), pz = curPz(); v.t = "hstate"; v.hints = S.hints || 0; v.maxHints = hintsMax(); v.picsShown = S.picsShown || 0; v.tbr = S.tbr || 0;
     v.pts = { first: ptsNow("first"), steal: ptsNow("steal") };
-    if (pz) v.pz = { pics: pz.pics, dbl: pz.dbl || null, a: pz.a, alt: pz.alt, r: pz.r, x: pz.x, h: pz.h, cat: catOf(pz.c).icon + " " + catOf(pz.c).name, l: pz.l };
+    if (pz) v.pz = { pics: pz.pics, dbl: pz.dbl || null, a: pz.a, alt: pz.alt, r: pz.r, x: pz.x, h: pz.h, cat: catOf(pz.c).icon + " " + catOf(pz.c).name, l: pz.l, pat: pz.pat || "", combo: pz.combo || [] };
     v.members = [teamMembers(0).length, teamMembers(1).length];
     return v;
   }
@@ -440,17 +449,26 @@
   function hostUrl() { var u = window.WshNet.invite(joinBase() + "?room=" + S.code + extra(), S.roomKey); return u + (u.indexOf("#") >= 0 ? "&" : "#") + "host=" + S.hostKey; } // سر المقدّم في الـfragment أيضاً لا query
   function qrSvg(text) { return AU.qrSvg(text, 6, 24); }
   function statusText() {
-    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة" }[netStatus] || "";
-    return t ? t + " · " + window.WshNet.encLabel(S.roomKey, undefined, true) + (rejectNote ? " " + rejectNote : "") : "";
+    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "⚪ الغرفة مغلقة — افتحوها متى ما بغيتوا الجوالات تدخل" }[netStatus] || "";
+    return t ? (netOpen ? t + " · " + window.WshNet.encLabel(S.roomKey, undefined, true) : t) + (rejectNote ? " " + rejectNote : "") : "";
   }
   function renderStatus() { var el = $("#net"); if (el) el.textContent = statusText(); }
-  function picHtml(p, i, cap, hidden) {
+  /* 2.12: رسم أصلي (SW_ART) بدل الإيموجي متى وُجد، وشارة موضع الجزء
+     (بداية/وسط/نهاية) فوق كل صورة — قاعدة التركيب معلنة لا تخمين. */
+  function picHtml(p, i, cap, hidden, pos) {
     if (hidden) return '<div class="sw-pic hid" style="--i:' + i + '"><span class="e">❔</span></div>';
-    var inner = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.d || "") + '">' : '<span class="e">' + esc(p.e) + "</span>";
-    return '<div class="sw-pic" style="--i:' + i + '">' + inner + (cap && p.d ? "<small>" + esc(p.d) + "</small>" : "") + "</div>";
+    var art = p.art && window.SW_ART && window.SW_ART[p.art];
+    var inner = p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.d || "") + '">'
+      : art ? '<span class="e" style="display:block;width:84%;height:84%">' + art.replace("<svg ", '<svg width="100%" height="100%" ') + "</span>"
+      : '<span class="e">' + esc(p.e) + "</span>";
+    var badge = pos && !cap ? '<span style="position:absolute;top:.35em;inset-inline-start:.35em;font-size:clamp(10px,calc(var(--s,12vw)*.1),18px);font-weight:900;background:rgba(17,24,39,.78);color:#fff;border-radius:999px;padding:.12em .6em;line-height:1.3">' + esc(pos) + "</span>" : "";
+    return '<div class="sw-pic" style="--i:' + i + '">' + inner + badge + (cap && p.d ? "<small>" + esc(p.d) + "</small>" : "") + "</div>";
   }
   function rowHtml(pics, shown, cap, mark) {
-    var h = pics.map(function (p, i) { return (i ? '<span class="sw-op">+</span>' : "") + picHtml(p, i, cap, i >= shown); }).join("");
+    var h = pics.map(function (p, i) {
+      var pos = i === 0 ? "بداية" : i === pics.length - 1 ? "نهاية" : "وسط";
+      return (i ? '<span class="sw-op">+</span>' : "") + picHtml(p, i, cap, i >= shown, pos);
+    }).join("");
     return '<div class="sw-row n' + (pics.length + 1) + '">' + h + '<span class="sw-op eq">=</span><div class="sw-pic q' + (mark ? " ok" : "") + '"><span class="e">' + (mark ? "✔" : "؟") + "</span></div></div>";
   }
   function medals(i) {
@@ -481,7 +499,9 @@
     }).join("");
     var st = S.settings, cats = st.cats.length ? st.cats.length + " مجالات" : "كل المجالات";
     return '<section class="lobby sw-lobby"><div class="join"><h1 class="title">تحدي <em>الصور</em></h1><p class="sub">اربطوا بين الصور… واحجزوا الإجابة قبل الفريق الثاني!</p>' +
-      '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال (فيه مفتاح التشفير) — الرقم تحت للتعريف فقط، ما يدخّل وحده</p><div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + '</p><p class="net" id="net">' + statusText() + "</p></div>" +
+      (netOpen ? '<div class="qr">' + qrSvg(url) + '</div><p class="howjoin">امسح الرمز بكاميرا الجوال (فيه مفتاح التشفير) — الرقم تحت للتعريف فقط، ما يدخّل وحده</p><div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="url" dir="ltr">' + esc(url) + "</p>"
+        : '<p class="howjoin">الغرفة ما انفتحت بعد — ما نتصل بأي خادم قبل ما تطلبون.</p><button class="btn go big" data-a="openroom">📱 افتحوا غرفة الجوالات</button>') +
+      '<p class="net" id="net">' + statusText() + "</p></div>" +
       '<div class="side"><div class="lhead"><button class="btn" data-a="ui-setup">→ رجوع للإعدادات</button></div>' +
       '<div class="sw-teams2">' + pl + "</div>" +
       '<div class="lfoot"><span class="summary">' + MODES[st.mode].name + " · " + st.n + " ألغاز · " + (st.level ? lvlName(st.level) : "صعوبة تدريجية") + " · " + cats + " · " + st.sec + " ث · تلميحات " + (st.mode === "speed" || st.mode === "nohints" ? "٠" : st.hints) + "</span>" +
@@ -494,6 +514,16 @@
     if (pz.dbl) puz = '<div class="sw-dbl">' + pz.dbl.map(function (g, gi) { return '<div class="sw-g">' + rowHtml(g.pics, shown, rev, rev) + (rev ? '<div class="sw-gans">' + esc(g.a) + "</div>" : "") + "</div>"; }).join("") + "</div>";
     else puz = rowHtml(pz.pics, shown, rev, rev);
     var info = "";
+    /* 2.12: المجال والنمط وعدد الحروف معلومات معلنة من البداية (لا تُشترى بتلميح) */
+    var patLabel = (window.SW_PATTERNS && pz.pat && window.SW_PATTERNS[pz.pat]) || "بداية الأولى + نهاية الأخيرة";
+    var ansLen = pz.len || String(pz.a || "").replace(/\s+/g, "").length;
+    var blanks = String(pz.a || "").trim().split(/\s+/).map(function (w) { return new Array(w.length + 1).join("▢"); }).join(" ");
+    var chip = "display:inline-flex;align-items:center;gap:.35em;font-weight:900;font-size:clamp(12px,1.5vw,20px);background:rgba(17,24,39,.82);color:#fff;border-radius:999px;padding:.28em .85em;line-height:1.35";
+    var chips = rev ? "" : '<div style="display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;padding:.2em 0" aria-label="معلومات اللغز">' +
+      '<span style="' + chip + '">' + esc(catOf(pz.c).icon + " " + catOf(pz.c).name) + "</span>" +
+      '<span style="' + chip + '">🧩 ' + esc(patLabel) + "</span>" +
+      '<span style="' + chip + '" dir="rtl">' + blanks + " · " + ansLen + " حروف</span>" +
+      '<span style="' + chip + '">' + esc(lvlName(pz.l)) + "</span></div>";
     if (S.cdEnd && !rev) { var cn = Math.max(1, Math.ceil(cdLeft() / 1000)); puz = '<div class="sw-cd" role="timer" aria-live="assertive"><span class="cd-n" key="' + cn + '">' + cn + "</span></div>"; }
     if (rev) {
       var r = S.result, who = r && r.ok ? "🎉 " + esc(S.teams[r.team].name) + " +" + r.pts + (r.conf ? " (حجز واثق ×١٫٥ 🔥)" : r.how === "steal" ? " (بونص)" : "") : "ما أحد جاوب 🤷";
@@ -510,7 +540,7 @@
       info = '<div class="sw-info"><div class="sw-mid">' + ring + mid + "</div>" + (hintsMax() > 0 ? note : "") + "</div>";
     }
     var seg = ""; for (var i = 0; i < S.queue.length; i++) seg += '<i class="' + (i < S.idx || (i === S.idx && rev) ? "done" : i === S.idx ? "cur" : "") + '"></i>';
-    return '<section class="sw-play"><div class="sw-grid">' + teamCard(0) + '<div class="sw-center">' + puz + info + "</div>" + teamCard(1) + '</div><div class="sw-prog" aria-label="تقدم الجولة">' + seg + "</div></section>";
+    return '<section class="sw-play"><div class="sw-grid">' + teamCard(0) + '<div class="sw-center">' + chips + puz + info + "</div>" + teamCard(1) + '</div><div class="sw-prog" aria-label="تقدم الجولة">' + seg + "</div></section>";
   }
   /* ---------- الرئيسية وصفحة الإعداد (نفس تدفّق «حروف وألوف») ---------- */
   function vHome() {
@@ -530,7 +560,7 @@
       return [
         { t: "كل صورة = كلمة 🖼️", p: "تطلع صور، وكل صورة تدل على كلمة. فكّروا مع فريقكم: وش الكلمة ورا كل صورة؟",
           art: h.r(h.v(h.e("🪡", "xl pop", 0) + h.p("ابرة", "", 0.7)) + h.e("➕", "sm", 1.2) + h.v(h.e("👥", "xl pop", 1.6) + h.p("فريق", "", 2.3)), "nw wide") },
-        { t: "بداية الأولى + نهاية الأخيرة 🧩", p: "خذوا <b>بداية</b> كلمة الصورة الأولى و<b>نهاية</b> كلمة الأخيرة (وجزء من اللي بينهم لو فيه)، وركّبوا الجواب.",
+        { t: "بداية الأولى + نهاية الأخيرة 🧩", p: "خذوا <b>بداية</b> كلمة الصورة الأولى و<b>نهاية</b> كلمة الأخيرة (وجزء من اللي بينهم لو فيه)، وركّبوا الجواب. فوق الصور شارات تقول المجال والنمط وعدد الحروف، وفوق كل صورة موضع الجزء: بداية/وسط/نهاية.",
           tip: "ما وضحت الصورة؟ افتحوا التلميحات — بس كل تلميح ينقص من النقاط.",
           art: h.v(h.r(h.c('ابر<span data-m="strike">ة</span>', "", 0) + h.e("➕", "xs", 0.4) + h.c('<span data-m="strike">فر</span>يق', "", 0.8), "nw") + h.x("⬇", "arrow", 1.4) + h.r(h.t("ا", "g pop", 1.9) + h.t("ب", "g pop", 2.05) + h.t("ر", "g pop", 2.2) + h.t("ي", "g pop", 2.35) + h.t("ق", "g pop", 2.5) + h.e("🫖", "pop", 3.1), "nw tight")) },
         { t: "احجزوا الإجابة 🔔", p: "أول لاعب يضغط <b>«احجز الإجابة»</b> من جواله يحجز لفريقه وتتوقف أزرار الكل، ويقولها بصوت والمقدّم يحكم.",
@@ -740,14 +770,15 @@
       case "howto": MAJLIS_HOWTO.open("sw"); return;
       case "showpres": showPres = true; render(); return;
       case "hidepres": showPres = false; render(); return;
-      case "settings": case "pts": case "hostlink": modal = a; showPres = false; render(); return;
+      case "openroom": openRoom(); return;
+      case "settings": case "pts": case "hostlink": if (a === "hostlink") openRoom(); modal = a; showPres = false; render(); return;
       case "end": modal = "end"; render(); return;
       case "end-yes": modal = null; finish(); return;
       case "mode": st.mode = v; save(); render(); return;
       case "cat": var i = st.cats.indexOf(v); if (i >= 0) st.cats.splice(i, 1); else st.cats.push(v); save(); render(); return;
       case "cats-none": st.cats = []; save(); render(); return;
       case "playmode": st.play = v === "phones" ? "phones" : "device"; save(); render(); return;
-      case "go": modal = null; ui = null; if (st.play === "phones") { S.phase = "lobby"; S.timer = null; S.pz = null; S.homePause = false; S.paused = false; save(); render(); broadcast(); } else { S.homePause = false; startGame(true); } return;
+      case "go": modal = null; ui = null; if (st.play === "phones") { S.phase = "lobby"; S.timer = null; S.pz = null; S.homePause = false; S.paused = false; save(); openRoom(); broadcast(); } else { S.homePause = false; startGame(true); } return;
       case "n": case "sec": case "hints": case "rounds": st[a] = +v; save(); render(); return;
       case "level": st.level = +v; save(); render(); return;
       case "p-first": st.pts.first = +v; save(); render(); return;
@@ -761,7 +792,7 @@
       case "kick": kickPlayer(b.dataset.id); return;
       case "lobby": S.phase = "lobby"; S.timer = null; S.pz = null; ui = null; save(); render(); broadcast(); return;
       case "ui-home": goHome(); return;
-      case "resume": resumeGame(); return;
+      case "resume": openRoom(); resumeGame(); return;
       case "ui-setup": ui = "setup"; render(); return;
       case "ui-lobby": ui = null; render(); return;
       case "bank": bankFrom = modal === "settings" ? "settings" : null; modal = "bank"; render(); return;
@@ -856,14 +887,14 @@
       close: function () {
         S.code = newCode(); S.players = []; S.phase = "lobby"; S.timer = null; S.pz = null;
         S.hostKey = newKey(); S.hostKeyAt = Date.now(); hosts = {};
-        ensureRoomKey(true); save(); startNet(); modal = null; ui = null; render();
+        ensureRoomKey(true); netOpen = true; save(); startNet(); modal = null; ui = null; render();
         toast("غرفة جديدة — امسحوا الرمز من جديد");
       } });
   }
   /* ---------------- start ---------------- */
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && S.phase === "play" && (S.st === "think" || S.st === "steal" || S.st === "buzzed")) S.timer.endsAt = Date.now() + 10000;
   S.players.forEach(function (p) { p.online = false; });
-  startNet(); render(); mountHostOps();
+  render(); mountHostOps();
   if (S.phase === "play" && !S.paused) { S.homePause = true; togglePause(); }   // فتح اللعبة: الرئيسية أولاً مع «كمّل المباراة» واللغز موقوف
   setInterval(tick, 250);
   window.SW_HOST = { state: function () { return S; }, exec: exec, render: render, bank: bank };

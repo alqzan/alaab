@@ -20,17 +20,18 @@
   var hs = Net.hsFromHash();
   function hello() { if (net) net.send({ t: "hello", hs: hs }); }
   var roomKey = Net.keyFromHash();
-  net = code ? Net.join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { up = s; var el = document.getElementById("s2-net"); if (el) el.textContent = nt(); } }) : null;
+  var needKey = !roomKey && qs.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة
+  net = code && !needKey ? Net.join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { up = s; var el = document.getElementById("s2-net"); if (el) el.textContent = nt(); } }) : null;
   hello(); setInterval(function () { if (net) net.send({ t: V ? "ping" : "hello", hs: hs }); }, 3000);
   function nt() { return { online: "🟢 متصل · " + Net.encLabel(roomKey), connecting: "🟡 جاري الاتصال بالشاشة…", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال تلقائياً…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، بنعيد المحاولة أول ما يرجع" }[up] || "🟡 نحاول نتصل…"; }
-  function cmd(c, v) { var s = V.k + c + v; if (sent === s) return; sent = s; setTimeout(function () { if (sent === s) sent = ""; }, 1500); net.send({ t: "cmd", c: c, v: v, k: V.k }); if (navigator.vibrate) navigator.vibrate(20); }
+  function cmd(c, v) { if (!net || !V) return; var s = V.k + c + v; if (sent === s) return; sent = s; setTimeout(function () { if (sent === s) sent = ""; }, 1500); net.send({ t: "cmd", c: c, v: v, k: V.k }); if (navigator.vibrate) navigator.vibrate(20); }
   function col(t) { return "--c:" + V.teams[t].c; }
   function face(t) { return '<i class="s2-face"><img src="img/av/' + esc(V.teams[t].f) + '.svg" alt=""></i>'; }
   function secs() { return Math.max(0, Math.ceil((V.cur.left - (V.cur.run ? Date.now() - at : 0)) / 1000)); }
   function b(cls, c, v, t, off, st) { return '<button type="button" class="' + cls + '" data-c="' + c + '" data-v="' + v + '"' + (off ? " disabled" : "") + (st ? ' style="' + st + '"' : "") + ">" + t + "</button>"; }
   function paint() {
     var h, y = root.querySelector(".s2-pb"), top = y ? y.scrollTop : 0;
-    if (!code) h = '<div class="s2-wait"><h2>سين جيم — جوال المقدم</h2><form id="cf"><label>الصق رابط دعوة المقدم كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=912345&v=2#k=…&hs=…" autocomplete="off" style="display:block;margin:8px auto;padding:10px;width:92%"></label><button class="s2-cta" type="submit">دخول</button></form><p>التحكم يحتاج سر المقدم في رابط الدعوة — امسح QR من الشاشة أو الصق الرابط؛ الرقم وحده ما يكفي.</p></div>';
+    if (!code || needKey) h = '<div class="s2-wait"><h2>سين جيم — جوال المقدم</h2><form id="cf"><label>الصق رابط دعوة المقدم كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=912345&v=2#k=…&hs=…" autocomplete="off" style="display:block;margin:8px auto;padding:10px;width:92%"></label><button class="s2-cta" type="submit">دخول</button></form><p>التحكم يحتاج سر المقدم في رابط الدعوة — امسح QR من الشاشة أو الصق الرابط؛ الرقم وحده ما يكفي.</p></div>';
     else if (!V || V.phase === "idle") h = '<div class="s2-wait"><h2>سين جيم</h2><p>' + (taken ? "🔒 " + esc(taken) : "غرفة <b dir=\"ltr\">" + esc(code) + "</b><br>" + (V ? "ابدؤوا اللعبة من الشاشة، والتحكم يطلع هنا" : "نتصل بالشاشة…")) + "</p></div>";
     else {
       h = '<div class="s2-teams" data-n="' + V.teams.length + '">' + V.teams.map(function (t, i) { return '<div class="s2-tm' + (V.turn === i && /^(board|q|a)$/.test(V.phase) ? " on" : "") + '" style="' + col(i) + '">' + face(i) + '<div class="s2-nm"><b>' + esc(t.n) + '</b></div><div class="s2-sc">' + t.s + "</div></div>"; }).join("") + "</div>";

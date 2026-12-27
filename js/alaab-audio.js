@@ -467,7 +467,20 @@
     if (uiQuiet) uiQuiet.checked = prefs.quiet;
   }
   function buildUI(container) {
-    if (ui) return ui;
+    if (ui) {
+      /* (2.12/14) تكرار تحكم: mountControl بعد الحقن التلقائي كان
+         يرجّع الرصيف العائم ويتجاهل الحاوية، والعكس يبقيه داخليًا.
+         الآن يُنقل التحكم الوحيد نفسه للمكان المطلوب. */
+      var want = container || document.body;
+      if (want && ui.parentNode !== want) {
+        want.appendChild(ui);
+        ui.className = container ? "inline" : "aa-lb";
+        ui.style.left = ui.style.top = ui.style.right = ui.style.bottom = ui.style.transform = "";
+        dockPos = container ? "inline" : "aa-lb";
+        if (!container) watchDock();
+      }
+      return ui;
+    }
     if (!document.getElementById("alaab-audio-css")) {
       var st = document.createElement("style");
       st.id = "alaab-audio-css";
@@ -579,20 +592,25 @@
      الشاشة كلها. يعيد القياس عند تغيّر الشاشة/التمرير/الحجم/التركيز،
      ويختفي أثناء لوحة مفاتيح افتراضية تغطي أسفل الشاشة. لا يتحرك
      واللوحة مفتوحة، ولا يترك موضعًا خاليًا (هستيريسيس ضد القفز). */
-  var dockPos = "aa-lb", dockOverlap = 0, dockTimer = null;
+  var dockPos = "aa-lb", dockOverlap = 0, dockTimer = null, dockWatching = false;
   function dockRects() {
     var out = [], els = document.querySelectorAll(
-      "button,a[href],input,select,textarea,[data-a],[role='button'],summary");
-    for (var i = 0; i < els.length && out.length < 400; i++) {
+      "button,a[href],input,select,textarea,[data-a],[role='button'],summary,label[for]");
+    for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (ui.contains(el) || el.disabled) continue;
+      /* زر إدارة الغرفة يتنازل للرصيف (يتجنّبه هو) حتى لا يطاردا بعضهما */
+      if (ui.contains(el) || el.disabled || el.classList.contains("ahop-btn")) continue;
       if (el.checkVisibility && !el.checkVisibility()) continue;
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight ||
           r.right < 0 || r.left > innerWidth) continue;
-      out.push({ r: r, focus: el === document.activeElement });
+      /* أولوية الأقرب للحافة: سقف ٤٠٠ كان يقطع عناصر كتالوج كثيف
+         بترتيب DOM فيفوت ما عند مواضع الرصيف فعلًا */
+      var edge = Math.min(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom);
+      out.push({ r: r, focus: el === document.activeElement, edge: edge });
     }
-    return out;
+    out.sort(function (a, b) { return a.edge - b.edge; });
+    return out.slice(0, 400);
   }
   function overlapArea(cand, rects) {
     var total = 0;
@@ -600,41 +618,80 @@
       var r = rects[i].r;
       var ix = Math.min(r.right, cand.right) - Math.max(r.left, cand.left);
       var iy = Math.min(r.bottom, cand.bottom) - Math.max(r.top, cand.top);
-      if (ix > 0 && iy > 0) total += ix * iy * (rects[i].focus ? 10 : 1);
-      /* حجب مركز العنصر = حجب نقرته (elementFromPoint) ولو صغُر
-         التقاطع: عقوبة قاطعة تجعل أي موضع بمراكز حرة يفوز دائمًا */
+      /* (2.12/14) أي تقاطع ولو طرفًا («المزيد» بالكتالوج ٢٨×٤٢)
+         عقوبته ثابتة كبيرة فوق المساحة: موضع بلا أي لمس يفوز دائمًا،
+         وبين المتقاطعة يُفضَّل الأقل عناصر ثم الأصغر مساحة */
+      if (ix > 0 && iy > 0) total += 4000 + ix * iy * (rects[i].focus ? 10 : 1);
       var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
       if (cx >= cand.left && cx <= cand.right && cy >= cand.top && cy <= cand.bottom)
         total += 1000000;
     }
     return total;
   }
+  /* تكرار تحكم: صفحة فيها زر صوت/كتم ظاهر خاص بها لا تحتاج زر الكتم
+     السريع فوقه؛ يبقى ⚙️ للمستوى/الهادئ وتصغر بصمة الرصيف للنصف */
+  function syncQuick() {
+    if (!uiQuick) return false;
+    var own = document.querySelector("[data-a='sound'],[data-a='mute']");
+    var hide = !!(own && !ui.contains(own) &&
+      (!own.checkVisibility || own.checkVisibility()));
+    uiQuick.style.display = hide ? "none" : "";
+    return hide;
+  }
   function avoidDock() {
     if (!ui || ui.className.indexOf("inline") >= 0) return;
     if (uiPanel && !uiPanel.hidden) return;
+    var single = syncQuick();
     var s = document.documentElement.getAttribute("data-tv") === "1" ? 60 : 44;
     var m = 12, W = innerWidth, H = innerHeight;
     var vv = root.visualViewport;
     var vh = vv ? Math.min(H, vv.height + (vv.offsetTop || 0)) : H;
-    var shapes = [
-      ["aa-lb", 2 * s + 8, s, m, vh - m - s], ["aa-rb", 2 * s + 8, s, W - m - 2 * s - 8, vh - m - s],
-      ["aa-lt", 2 * s + 8, s, m, m], ["aa-rt", 2 * s + 8, s, W - m - 2 * s - 8, m],
-      ["aa-lm aa-col", s, 2 * s + 8, m, vh / 2 - s - 4], ["aa-rm aa-col", s, 2 * s + 8, W - m - s, vh / 2 - s - 4],
-      ["aa-lb aa-col", s, 2 * s + 8, m, vh - m - 2 * s - 8], ["aa-rb aa-col", s, 2 * s + 8, W - m - s, vh - m - 2 * s - 8],
-      ["aa-lt aa-col", s, 2 * s + 8, m, m], ["aa-rt aa-col", s, 2 * s + 8, W - m - s, m]
-    ];
-    var rects = dockRects(), best = null, bestScore = Infinity, curScore = Infinity;
-    shapes.forEach(function (sh, i) {
-      var cand = { left: sh[3], top: sh[4], right: sh[3] + sh[1], bottom: sh[4] + sh[2] };
-      var score = overlapArea(cand, rects) + i; /* تفضيل بسيط للترتيب */
-      if (sh[0] === dockPos) curScore = score;
-      if (score < bestScore) { bestScore = score; best = sh[0]; }
-    });
-    dockOverlap = Math.round(bestScore);
-    if (curScore <= 10) return; /* موضعنا خالٍ: لا قفز */
-    if (best && best !== dockPos) {
-      dockPos = best;
-      ui.className = best + (ui.className.indexOf("aa-kb-hide") >= 0 ? " aa-kb-hide" : "");
+    var rects = dockRects();
+    function search(one) {
+      var rw = one ? s : 2 * s + 8, rh = s, cw = s, ch = one ? s : 2 * s + 8;
+      var fracs = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], shapes = [];
+      fracs.forEach(function (f) {
+        var x = m + f * Math.max(0, W - 2 * m - rw);
+        shapes.push([(x + rw / 2 < W / 2 ? "aa-lb" : "aa-rb"), rw, rh, x, vh - m - rh]);
+      });
+      fracs.forEach(function (f) {
+        var y = m + f * Math.max(0, vh - 2 * m - ch);
+        shapes.push(["aa-lm aa-col", cw, ch, m, y]);
+        shapes.push(["aa-rm aa-col", cw, ch, W - m - cw, y]);
+      });
+      fracs.forEach(function (f) {
+        var x = m + f * Math.max(0, W - 2 * m - rw);
+        shapes.push([(x + rw / 2 < W / 2 ? "aa-lt" : "aa-rt"), rw, rh, x, m]);
+      });
+      var best = null, bestScore = Infinity;
+      shapes.forEach(function (sh, i) {
+        var cand = { left: sh[3], top: sh[4], right: sh[3] + sh[1], bottom: sh[4] + sh[2] };
+        var score = overlapArea(cand, rects) + i;
+        if (score < bestScore) { bestScore = score; best = sh; }
+      });
+      return { best: best, score: bestScore, one: one };
+    }
+    var found = search(single);
+    /* بصمة كاملة بلا فجوة (كتالوج كثيف): زر ⚙️ وحده (الكتم داخل
+       لوحته) بموضع خالٍ خير من زرين فوق «المزيد» */
+    if (!single && found.score >= 4000) {
+      var oneFound = search(true);
+      if (oneFound.score < found.score) found = oneFound;
+    }
+    if (uiQuick) uiQuick.style.display = (single || found.one) ? "none" : "";
+    var ur = ui.getBoundingClientRect();
+    var curScore = overlapArea(
+      { left: ur.left, top: ur.top, right: ur.right, bottom: ur.bottom }, rects);
+    dockOverlap = Math.round(Math.min(found.score, curScore));
+    if (curScore < 4000 && (single || !found.one || uiQuick.style.display === "none"))
+      return; /* موضعنا بلا أي لمس: لا قفز */
+    if (found.best && (found.score < curScore || curScore >= 4000)) {
+      var best = found.best;
+      dockPos = best[0] + "@" + Math.round(best[3]) + "," + Math.round(best[4]) +
+        (found.one && !single ? ":single" : "");
+      ui.className = best[0] + (ui.className.indexOf("aa-kb-hide") >= 0 ? " aa-kb-hide" : "");
+      ui.style.left = best[3] + "px"; ui.style.top = best[4] + "px";
+      ui.style.right = "auto"; ui.style.bottom = "auto"; ui.style.transform = "none";
     }
   }
   function queueDock() {
@@ -655,6 +712,7 @@
   }
   function watchDock() {
     queueDock();
+    if (dockWatching) return; dockWatching = true;
     try {
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++)

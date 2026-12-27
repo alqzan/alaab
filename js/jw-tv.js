@@ -50,11 +50,11 @@
   function hostbar() {
     var s = S(); if (s.phase === "lobby" || s.phase === "final" || homeNow()) return "";
     /* (1.53) تحت: الإيقاف والتالي بس — باقي أدوات المقدّم (النقاط، إعادة الجولة، إنهاء، الباركود، الفرق) بزر ⚙️ فوق يسار */
-    return '<footer class="hostbar">' + vpDock() + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button></footer>';
+    return '<footer class="hostbar">' + vpDock() + (C.netOpen() ? "" : '<button class="btn sm go" data-a="openroom">📱 افتحوا غرفة الجوالات</button>') + '<button class="btn sm" data-a="pause">' + (s.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button></footer>';
   }
   function statusText() {
-    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[C.netStatus()] || "";
-    return t ? t + " · " + window.WshNet.encLabel(S().roomKey, undefined, true) + (C.rejectNote() ? " " + C.rejectNote() : "") : "";
+    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "⚪ الغرفة مغلقة — افتحوها متى ما بغيتوا الجوالات تدخل" }[C.netStatus()] || "";
+    return t ? (C.netOpen() ? t + " · " + window.WshNet.encLabel(S().roomKey, undefined, true) : t) + (C.rejectNote() ? " " + C.rejectNote() : "") : "";
   }
   function joinUrl() {
     var s = S(), base = window.WshNet.validJoinBase(s.settings.joinBase) || (location.origin + location.pathname), local = qs0.get("local");
@@ -226,8 +226,10 @@
     var on = C.plan();
     return '<section class="lobby jw-lobby jw-3c jw-2r' + (so ? " jw-solo" : "") + '" data-mjhome="jw" data-mjback>' +
       '<div class="join jw-join"><h2 class="jw-jh">📱 ادخلوا بجوالاتكم</h2>' +
-        '<div class="qr">' + qrSvg(url) + '</div>' +
-        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="howjoin">الدخول بمسح QR (فيه مفتاح التشفير) — الرقم للتعريف فقط</p><p class="net" id="net">' + statusText() + '</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button></div>' +
+        (C.netOpen() ? '<div class="qr">' + qrSvg(url) + '</div>' +
+        '<div class="codebig">' + s.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="howjoin">الدخول بمسح QR (فيه مفتاح التشفير) — الرقم للتعريف فقط</p><button class="btn sm jw-newroom" data-a="newcode">🔑 غرفة جديدة</button>'
+        : '<p class="howjoin">الغرفة ما انفتحت بعد — ما نتصل بأي خادم قبل ما تطلبون.</p><button class="btn go big" data-a="openroom">📱 افتحوا غرفة الجوالات</button>') +
+        '<p class="net" id="net">' + statusText() + '</p></div>' +
       '<div class="plist jw-tl"><h2>' + (so ? "اللاعبين" : "الفرق") + ' <span>' + n + "</span>" + (n > 1 && !so ? '<button class="btn sm" data-a="shuffle">🔀 خلط</button>' : "") + "</h2>" + modeRow() +
         (C.names() && (!so || C.locked() || (C.outside() && C.outside().solo)) ? '<p class="jw-fam">' + (so ? "🏆 أسماء اللاعبين من «ألعاب»" : "🏆 أسماء الفرق من «ألعاب»") + "</p>" : "") + '<div class="jw-teams c' + Math.min(N, 3) + '">' + teams + "</div>" +
         '<div class="jw-tvadd"><div class="row"><input id="jw-tvname" maxlength="16" autocomplete="off" aria-label="لاعب بدون جوال: اكتب اسمه" placeholder="📺 لاعب بدون جوال — اكتب اسمه"><button class="btn sm" data-a="tvadd">➕ أضف</button></div></div>' +
@@ -682,9 +684,10 @@
           if (Date.now() - sureNew > 4000) { sureNew = Date.now(); toast("اضغطوا مرة ثانية: اللعبة الموقّفة تنتهي وتبدأ جديدة"); break; }
           sureNew = 0; held = false; s.paused = false; s.phase = "lobby"; s.timer = null; C.save(); C.broadcast();
         }
-        atHome = false; render(); break;
+        atHome = false; C.openRoom(); render(); break;
+      case "openroom": C.openRoom(); render(); break;
       case "tohome": toHome(); break;
-      case "resume": held = false; C.hold(false); break;
+      case "resume": held = false; C.openRoom(); C.hold(false); render(); break;
       case "settings": modal = "settings"; errMsg = ""; render(); break;
       case "gamesset": if (window.MAJLIS_TABS) MAJLIS_TABS.set("jw", "games"); modal = "settings"; errMsg = ""; render(); break;
       case "solo": if (!C.setSolo(v === "1")) toast(C.locked() ? "🏆 الطريقة من بطولة ألعاب" : "تتغير قبل البداية بس"); render(); C.broadcast(); break;
@@ -722,7 +725,7 @@
       case "revenge": C.revenge(); break;
       case "pack": st.pack = v || ""; C.save(); render(); break;
       case "teamsN": st.teamsN = +v; C.ensureTeams(); s.players.forEach(function (p, i) { p.team = i % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
-      case "newcode": s.code = C.newRoomCode(); s.players = []; C.ensureRoomKey(true); s.teams.forEach(function (t) { t.lead = ""; }); C.save(); C.startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
+      case "newcode": s.code = C.newRoomCode(); s.players = []; C.ensureRoomKey(true); s.teams.forEach(function (t) { t.lead = ""; }); C.save(); C.openRoom(); C.startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
       case "shuffle": var ps = s.players.slice(); for (var i = ps.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = ps[i]; ps[i] = ps[j]; ps[j] = tmp; } ps.forEach(function (p, i2) { p.team = i2 % st.teamsN; }); s.teams.forEach(function (t) { t.lead = ""; }); C.ensureTeams(); C.save(); render(); C.broadcast(); break;
       case "kick": kickPlayer(id); break;
       case "team": var tp = C.player(id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; C.ensureTeams(); if (!s.teams[tp.team].lead) s.teams[tp.team].lead = tp.id; C.save(); render(); C.broadcast(); } break;
@@ -947,7 +950,7 @@
       close: function () {
         var s = S(); s.code = C.newRoomCode(); s.players = []; s.phase = "lobby";
         C.ensureRoomKey(true); s.teams.forEach(function (t) { t.lead = ""; });
-        C.save(); C.startNet(); modal = null; render();
+        C.save(); C.openRoom(); C.startNet(); modal = null; render();
         toast("غرفة جديدة — امسحوا الرمز من جديد");
       } });
   }

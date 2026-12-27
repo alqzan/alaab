@@ -483,6 +483,7 @@
     if (prefs.level === "bold") { prefs.level = "romantic"; store("couples_prefs", prefs); }
     var level0 = LEVELS[presetLevel] && presetLevel !== "bold" ? presetLevel
                : (LEVELS[prefs.level] && prefs.level !== "bold" ? prefs.level : "light");
+    var noHearts0 = !!prefs.noHearts; /* قبل الرسم: aria-pressed الابتدائي يعكس التفضيل المحفوظ فعلاً */
     var modes = Object.keys(MODES).map(function (k) {
       var m = MODES[k];
       return '<button type="button" class="cp-mode' + (k === "mix" ? " mix" : "") + '" data-mode="' + k + '">' +
@@ -514,8 +515,8 @@
       }).join("") + "</div>" +
       '<p class="cp-sub" id="cpLevelNote"></p>' +
       '<div class="cp-len" role="group" aria-label="القلوب"><span>القلوب:</span>' +
-      '<button type="button" id="cpHeartsOn" aria-pressed="' + !noHearts + '">💗 بقلوب</button>' +
-      '<button type="button" id="cpHeartsOff" aria-pressed="' + noHearts + '">🤝 بلا قلوب</button></div>' +
+      '<button type="button" id="cpHeartsOn" aria-pressed="' + !noHearts0 + '">💗 بقلوب</button>' +
+      '<button type="button" id="cpHeartsOff" aria-pressed="' + noHearts0 + '">🤝 بلا قلوب</button></div>' +
       '<div class="cp-modes">' + modes + "</div>" +
       '<div class="cp-row"><a class="cp-btn gold" style="text-decoration:none" href="couples-online.html">📱 كل واحد من جهازه — غرفة برمز</a></div>' +
       (seen ? '<p class="cp-sub">🃏 ذاكرة البطاقات: ' + seen + ' بطاقة شفتوها قبل — ما تتكرر لين يخلص البنك. ' +
@@ -527,7 +528,7 @@
       '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="cpClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
       '<p class="cp-sub">المسح يشيل الأسماء والتفضيلات وبصمات البطاقات، واستكمال/مقعد غرفة الأونلاين بهذا التبويب. ' +
       'ما يمسح جهاز الشريك ولا سجل المتصفح ولا لقطات الشاشة، ولا يبطل دعوة سبق شاركتوها — الإبطال من «إنهاء للجميع» داخل الغرفة.</p></div>';
-    var len = len0, level = level0, noHearts = !!prefs.noHearts;
+    var len = len0, level = level0, noHearts = noHearts0;
     function levelNote() {
       document.getElementById("cpLevelNote").textContent =
         (level === "bold" ? "🔥 المستوى الجريء: أسئلة وتحديات قرب للبالغين بتلميح ذكي وذوق راقٍ. قبل البدء بنطلب موافقة كل طرف لوحده (شاشة لكل واحد مع تمرير الجهاز)، وما ينحفظ الجريء كمستوى افتراضي للجلسة الجاية. تقدرون تتخطون أي بطاقة، وحدودكم دايمًا محترمة." :
@@ -653,21 +654,40 @@
   /* تركيبة المستويات موحّدة مع couples-online.js حرفياً (نفس البنوك لكل نوع):
      خفيف = الأساسي فقط، رومانسي = الأساسي + الرومانسي، جريء = الجريء + الرومانسي بلا أساسي. */
   var BANK_KINDS = ["guess", "either", "talk", "challenge", "scenario", "draw", "coop", "fast"];
+  /* بطاقة مشوّهة الشكل (تحرير لوحة محتوى لا يعرف أنماط 2.10 فيحوّلها
+     نصاً، أو بيانات تالفة) تُستبعد قبل اللعب بدل كسر الجولة منتصفها. */
+  function validCard(kind, x) {
+    var str = function (v) { return typeof v === "string" && !!v.trim(); };
+    if (kind === "guess" || kind === "scenario")
+      return Array.isArray(x) && str(x[0]) && Array.isArray(x[1]) && x[1].length === 4 &&
+        x[1].every(str) && new Set(x[1]).size === 4;
+    if (kind === "either" || kind === "fast")
+      return Array.isArray(x) && x.length === 2 && str(x[0]) && str(x[1]) && x[0] !== x[1];
+    if (kind === "talk") return Array.isArray(x) && str(x[0]) && str(x[1]);
+    if (kind === "challenge" || kind === "coop")
+      return Array.isArray(x) && str(x[0]) && x[1] >= 15 && x[1] <= 180;
+    if (kind === "draw")
+      return Array.isArray(x) && str(x[0]) && Array.isArray(x[1]) && x[1].length === 3 &&
+        x[1].every(str) && x[1].indexOf(x[0]) < 0 && new Set(x[1]).size === 3;
+    return str(x); /* more */
+  }
   function banks(level) {
     var L = window.COUPLES_LEVELS || {}, b = {};
     BANK_KINDS.forEach(function (k) {
       b[k] = (D[k] || []).slice();
       if (level === "romantic" && L.romantic) b[k] = b[k].concat(L.romantic[k] || []);
       else if (level === "bold" && L.bold && L.romantic) b[k] = (L.bold[k] || []).concat(L.romantic[k] || []);
+      b[k] = b[k].filter(function (x) { return validCard(k, x); });
     });
     return b;
   }
   /* «مين أكثر؟» جهاز واحد فقط — نفس تركيبة المستويات، خارج banks() الموحّدة مع الأونلاين */
   function moreBank(level) {
-    var L = window.COUPLES_LEVELS || {};
-    if (level === "romantic" && L.romantic) return (D.more || []).concat(L.romantic.more || []);
-    if (level === "bold" && L.bold && L.romantic) return (L.bold.more || []).concat(L.romantic.more || []);
-    return (D.more || []).slice();
+    var L = window.COUPLES_LEVELS || {}, out;
+    if (level === "romantic" && L.romantic) out = (D.more || []).concat(L.romantic.more || []);
+    else if (level === "bold" && L.bold && L.romantic) out = (L.bold.more || []).concat(L.romantic.more || []);
+    else out = (D.more || []).slice();
+    return out.filter(function (x) { return validCard("more", x); });
   }
   function toRound(kind, x) {
     if (kind === "guess") return { kind: kind, q: x[0], opts: shuffle(x[1]) };

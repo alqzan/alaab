@@ -530,6 +530,6 @@
     saveNames: saveNames, loadNames: loadNames,
     recordPlay: recordPlay, historyWeights: historyWeights,
     loadHistory: loadHistory, saveHistory: saveHistory,
-    SESSION_KEY: SESSION_KEY, HISTORY_KEY: HISTORY_KEY, version: "2.10"
+    SESSION_KEY: SESSION_KEY, HISTORY_KEY: HISTORY_KEY, version: "2.12"
   };
 });

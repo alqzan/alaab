@@ -835,6 +835,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.12:</b> تحسينات محتوى واختبار أعمى أوسع، تحدي صور أوضح ببدائل مقبولة، Couples بلا تكرار سطحي وبطاقات تكفي ماراثون ٢٤، اكتشاف أقسام أبكر وبحث «سن جيم»، إصلاح حجب الصوت وإدارة الغرفة والنقر المبتلع، وعدالة وغرف أأمن (لا تسرب لقطة المضيف) وأداء أخف.</li>
     <li><b>نسخة 2.11:</b> نقر وصوت لا يحجبان اللعب، منظّم جلسة ملتزم بالمجموع، واجهة أخف برفّ متنوع، وتعميق الألعاب الـ٣٣ ومحتواها وعدالتها، وإصلاح إبلاغ رفض استعادة مقعد الغرفة.</li>
     <li><b>نسخة 2.10:</b> أربع ألعاب جديدة («غرفة الأسرار» و«تعليمات متضاربة» و«ذاكرة المجلس» و«المخرج») والكتالوج صار ٣٣ لعبة، مع منظّم جلسة ومصدر بيانات موحّد للألعاب وتحسينات واجهة ومحتوى وعدالة عبر الألعاب.</li>
     <li><b>نسخة 2.09:</b> دخول أسرع («ابدأ سهرة» بضغطة وشريط كمّلوا/مفضلة/آخر ألعاب)، «عقارات الرياض» بأربعة لاعبين وقرعة ترتيب وتوزيع أراضٍ وتبادل مركزي واقتصاد معاير بمحاكاة، لا تتويج لمن لم يلعب، وحفظ نقر Couples والحكم والمنظّم، وتصحيح محتوى وأسعار وحقوق مشاهد.</li>
@@ -876,7 +877,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
           </button>
           <button type="button" class="home-act" data-home="join" aria-expanded="false" aria-controls="joinpanel">
             <span class="home-act-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg></span>
-            <b>انضمّوا برمز</b><small>عندكم رمز غرفة من شاشة المضيف؟</small>
+            <b>انضمّوا لغرفة</b><small>QR أو رابط دعوة أو رمز + سرّ دخول</small>
           </button>
         </nav>
         <div class="home-links">
@@ -970,7 +971,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
 
       <section class="w-sec w-faq" aria-label="أسئلة سريعة">
         <h3 class="w-sec-title">أسئلة سريعة</h3>
-        <details><summary>يحتاج تحميل أو تسجيل؟</summary><p>لا. تفتحون الرابط وتلعبون من المتصفح مباشرة، والجوالات تدخل بمسح QR أو رمز الغرفة.</p></details>
+        <details><summary>يحتاج تحميل أو تسجيل؟</summary><p>لا. تفتحون الرابط وتلعبون من المتصفح مباشرة، والجوالات تدخل بمسح QR أو رابط الدعوة الكامل — رمز الغرفة وحده للتعريف وما يدخّل غرفة مشفّرة (المافيا والشفرة: رمز + سرّ دخول من الشاشة).</p></details>
         <details><summary>عندنا جوال واحد بس، ينفع؟</summary><p>ينفع وبقوة: ألعاب كثيرة مصممة لجهاز واحد يتنقّل بين اللاعبين، وأغلب الألعاب مصممة له وبرا السالفة والمافيا.</p></details>
         <details><summary>كيف نلعب على التلفزيون؟</summary><p>افتحوا الموقع على التلفزيون وفعّلوا «وضع التلفزيون» لخط وبطاقات أكبر، وتنقّلوا بالريموت بالأسهم — والجوالات تدخل بـQR.</p></details>
         <details><summary>أدوّر على لعبة بعينها؟</summary><p>في الكتالوج بحث بالاسم فوق الألعاب — اكتبوا اسمها أو جزءًا منه وتطلع، والهمزات ما تفرق لكم فورًا، والقلب ❤️ يحفظ مفضلتكم.</p></details>
@@ -1031,9 +1032,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     </div>
   </section>
 <section id="returnstrip" hidden aria-label="كمّلوا من وين وقفتوا"></section>
-    <section id="joinpanel" hidden aria-label="الانضمام برمز غرفة">
+    <section id="joinpanel" hidden aria-label="الانضمام لغرفة جارية">
     <h2>انضمّوا لغرفة جارية</h2>
-    <p>اختاروا اللعبة اللي على شاشة المضيف واكتبوا رمز الغرفة الظاهر عنده. إذا عندكم رمز QR فمسحه أسرع.</p>
+    <p>الأسرع مسح QR من شاشة المضيف. أو الصقوا رابط الدعوة كاملًا هنا. الغرف مشفّرة، فرمز الغرفة وحده للتعريف وما يدخّل أحدًا — إلا المافيا والشفرة: رمز + سرّ الدخول (١٠ خانات) الظاهر على الشاشة.</p>
+    <div class="join-row">
+      <label>رابط الدعوة الكامل
+        <input id="joinlink" dir="ltr" autocomplete="off" placeholder="https://…?room=12345#k=…" enterkeyhint="go">
+      </label>
+    </div>
+    <p class="join-or">أو يدويًا (المافيا والشفرة فقط):</p>
     <div class="join-row">
       <label>اللعبة
         <select id="joingame">
@@ -1050,7 +1057,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         </select>
       </label>
       <label>رمز الغرفة
-        <input id="joincode" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="مثال: ٤٨٢١" enterkeyhint="go">
+        <input id="joincode" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="مثال: K7WD" enterkeyhint="go">
+      </label>
+      <label id="joinsecretwrap">سرّ الدخول (١٠ خانات)
+        <input id="joinsecret" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="K7WD3F9H2M" enterkeyhint="go">
       </label>
       <button type="button" class="cat-btn join-go" id="joingo">انضمّوا</button>
       <button type="button" class="cat-btn" id="joinclose">إغلاق</button>
@@ -1073,15 +1083,26 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <input type="search" id="gamesearch" placeholder="دوّروا بالاسم أو الجو…" autocomplete="off" enterkeyhint="search">
       <button type="button" class="cat-btn" id="clearsearch" hidden>مسح البحث</button>
       <button type="button" class="cat-btn cat-tool" id="suggestbtn">اقترحوا علينا</button>
-      <button type="button" class="cat-btn cat-tool" id="morefilters" aria-expanded="false" aria-controls="stagefilters">فلاتر أكثر</button>
+      <button type="button" class="cat-btn cat-tool" id="morefilters" aria-expanded="false" aria-controls="stagefilters">الأجهزة؟</button>
     </div>
-    <div class="cat-row cat-filters">
+    <div class="cat-row cat-filters cat-people">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
       <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">واحد</button>
       <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">اثنان</button>
       <button type="button" class="cat-btn" data-filter="many" aria-pressed="false" aria-label="جماعية، ثلاثة فأكثر">جماعية ٣+</button>
       <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false" aria-label="المفضلة">♥ المفضلة</button>
+    </div>
+    <div class="cat-row cat-filters cat-moods" aria-label="فلترة حسب جو اللعبة">
+      <span class="cat-lab">الجو؟</span>
+      <button type="button" class="cat-btn" id="clearfilters" hidden>مسح كل الفلاتر</button>
+      <button type="button" class="cat-btn" data-typefilter="all" aria-pressed="true">كل الأجواء</button>
+      <button type="button" class="cat-btn" data-typefilter="bluff" aria-pressed="false">خداع وتمثيل</button>
+      <button type="button" class="cat-btn" data-typefilter="party" aria-pressed="false">جمعة وضحك</button>
+      <button type="button" class="cat-btn" data-typefilter="q" aria-pressed="false">أسئلة ومعرفة</button>
+      <button type="button" class="cat-btn" data-typefilter="words" aria-pressed="false">حروف وكلمات</button>
+      <button type="button" class="cat-btn" data-typefilter="board" aria-pressed="false">لوحية واستراتيجية</button>
+      <button type="button" class="cat-btn" data-typefilter="couple" aria-pressed="false">أزواج وشخصان</button>
     </div>
     <div id="stagefilters" hidden>
       <div class="cat-row cat-filters">
@@ -1092,24 +1113,13 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         <button type="button" class="cat-btn" data-devfilter="p" aria-pressed="false">جوال يتنقّل</button>
         <button type="button" class="cat-btn" data-devfilter="t" aria-pressed="false">جهازان</button>
       </div>
-      <div class="cat-row cat-filters">
-        <span class="cat-lab">الجو؟</span>
-        <button type="button" class="cat-btn" data-typefilter="all" aria-pressed="true">كل الأجواء</button>
-        <button type="button" class="cat-btn" data-typefilter="q" aria-pressed="false">أسئلة ومعرفة</button>
-        <button type="button" class="cat-btn" data-typefilter="bluff" aria-pressed="false">خداع وتمثيل</button>
-        <button type="button" class="cat-btn" data-typefilter="words" aria-pressed="false">حروف وكلمات</button>
-        <button type="button" class="cat-btn" data-typefilter="board" aria-pressed="false">لوحية واستراتيجية</button>
-        <button type="button" class="cat-btn" data-typefilter="party" aria-pressed="false">جمعة وضحك</button>
-        <button type="button" class="cat-btn" data-typefilter="couple" aria-pressed="false">أزواج وشخصان</button>
-        <button type="button" class="cat-btn" id="clearfilters" hidden>مسح كل الفلاتر</button>
-      </div>
     </div>
     </div>
     <div class="cat-row cat-actions">
       <button type="button" class="cat-btn mode session-cta" id="sessionbtn" aria-expanded="false" aria-controls="sessionbox"><b>رتّبوا جلسة</b><small>نقترح ترتيب ألعاب على وقتكم</small></button>
       <button type="button" class="cat-btn mode" id="fambtn"><b>بطولة</b><small>عدة ألعاب وبطل بالنهاية</small></button>
       <button type="button" class="cat-btn mode" id="queuebtn" aria-pressed="false"><b>قائمة ألعاب</b><small>تبنون قائمتكم ونمشي عليها</small></button>
-      <button type="button" class="cat-btn mode" data-home="join" aria-expanded="false" aria-controls="joinpanel"><b>انضمّوا برمز</b><small>رمز غرفة من شاشة المضيف</small></button>
+      <button type="button" class="cat-btn mode" data-home="join" aria-expanded="false" aria-controls="joinpanel"><b>انضمّوا لغرفة</b><small>QR أو رابط دعوة أو رمز + سرّ دخول</small></button>
       <details class="more-menu" id="moremenu">
         <summary class="cat-btn mode">المزيد ▾</summary>
         <div class="more-panel">

@@ -24,7 +24,7 @@
  * تستبدل المزود (غرفة جديدة) بلا زر مكرر. */
 (function () {
   "use strict";
-  var mounts = {}, openId = null, confirmState = null, resultMsg = "", busy = false;
+  var mounts = {}, openId = null, confirmState = null, resultMsg = "", busy = false, lastOpEvent = "";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -35,7 +35,7 @@
     if (document.getElementById("alaab-hostops-css")) return;
     var st = document.createElement("style"); st.id = "alaab-hostops-css";
     st.textContent =
-      ".ahop-btn{position:fixed;inset-inline-end:10px;bottom:76px;z-index:2147482000;" +
+      ".ahop-btn{position:fixed;inset-inline-end:10px;bottom:76px;z-index:9980;" +
       "font:800 15px/1.4 Thmanyah Sans,Tahoma,sans-serif;padding:10px 16px;border-radius:999px;" +
       "border:2px solid #17323a;background:#fff6e9;color:#17323a;cursor:pointer;" +
       "box-shadow:0 6px 24px rgba(0,0,0,.35)}" +
@@ -71,9 +71,98 @@
     b.type = "button"; b.id = "ahop-btn-" + m.id; b.className = "ahop-btn";
     b.textContent = "🛡️ إدارة الغرفة";
     b.setAttribute("aria-haspopup", "dialog");
+    /* تأكيد بخطوتين + قفل busy حماية الإجراء نفسه؛ بوابة النقر العامة
+       كانت تبتلع «نعم، أبطلها» السريعة بنفس موضع «إبطال» (2.12/14) */
+    b.setAttribute("data-remote-safe", "");
     b.onclick = function () { open(m.id); };
     document.body.appendChild(b);
+    queuePlace();
     return b;
+  }
+
+  /* (2.12/14) زر إدارة الغرفة كان ثابتًا أسفل-يسار بلا تجنّب فيغطي
+     زر اللعبة تحته («اكشف»)، وتركيبان بمعرفين يتكدسان بنفس المستطيل
+     فيختفي أحدهما. الآن كل زر يقيس تقاطعه مع العناصر التفاعلية
+     (مركز محجوب = عقوبة قاطعة، أي لمس عقوبة كبيرة) وينتقل لأقرب
+     موضع حافة خالٍ؛ الأزرار الأخرى عوائق فلا تكدّس. رصيف الصوت
+     عائق هنا وهو يستثني هذا الزر، فلا مطاردة متبادلة. */
+  var placeTimer = null, placeWatching = false;
+  function placeRects(selfBtn) {
+    var out = [], els = document.querySelectorAll(
+      "button,a[href],input,select,textarea,[data-a],[role='button'],summary");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el === selfBtn || el.disabled) continue;
+      if (el.closest && el.closest(".ahop-panel")) continue;
+      if (el.checkVisibility && !el.checkVisibility()) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight ||
+          r.right < 0 || r.left > innerWidth) continue;
+      out.push(r);
+      if (out.length >= 400) break;
+    }
+    return out;
+  }
+  function placeScore(cand, rects) {
+    var total = 0;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      var ix = Math.min(r.right, cand.right) - Math.max(r.left, cand.left);
+      var iy = Math.min(r.bottom, cand.bottom) - Math.max(r.top, cand.top);
+      if (ix > 0 && iy > 0) total += 4000 + ix * iy;
+      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      if (cx >= cand.left && cx <= cand.right && cy >= cand.top && cy <= cand.bottom)
+        total += 1000000;
+    }
+    return total;
+  }
+  function placeButtons() {
+    if (openId) return; /* اللوحة مفتوحة: لا قفز تحتها */
+    Object.keys(mounts).forEach(function (id) {
+      var b = document.getElementById("ahop-btn-" + id);
+      if (!b || !b.offsetWidth) return;
+      var w = b.offsetWidth, h = b.offsetHeight, m = 10;
+      var W = innerWidth, H = innerHeight, fracs = [0, 0.25, 0.5, 0.75, 1], cands = [];
+      fracs.forEach(function (f) { cands.push([m + f * Math.max(0, W - 2 * m - w), H - 76 - h]); });
+      fracs.forEach(function (f) {
+        var y = m + f * Math.max(0, H - 2 * m - h);
+        cands.push([m, y]); cands.push([W - m - w, y]);
+      });
+      fracs.forEach(function (f) { cands.push([m + f * Math.max(0, W - 2 * m - w), m]); });
+      var rects = placeRects(b), br = b.getBoundingClientRect();
+      var cur = placeScore(br, rects);
+      if (cur < 4000) return;
+      if (document.activeElement === b && cur < 1000000) return;
+      var best = null, bestScore = Infinity;
+      cands.forEach(function (c, i) {
+        var score = placeScore({ left: c[0], top: c[1], right: c[0] + w, bottom: c[1] + h }, rects) + i;
+        if (score < bestScore) { bestScore = score; best = c; }
+      });
+      if (best && bestScore < cur) {
+        b.style.left = best[0] + "px"; b.style.top = best[1] + "px";
+        b.style.right = "auto"; b.style.bottom = "auto";
+        b.setAttribute("data-ahop-pos", Math.round(best[0]) + "," + Math.round(best[1]));
+      }
+    });
+  }
+  function queuePlace() {
+    watchPlace();
+    if (placeTimer) return;
+    placeTimer = setTimeout(function () { placeTimer = null; placeButtons(); }, 150);
+  }
+  function watchPlace() {
+    if (placeWatching || !document.body) return; placeWatching = true;
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var t = muts[i].target;
+          if (t && t.closest && t.closest("#ahop-back")) continue;
+          queuePlace(); return;
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    window.addEventListener("resize", queuePlace);
+    document.addEventListener("scroll", queuePlace, { capture: true, passive: true });
   }
   function open(id) {
     openId = id; confirmState = null; resultMsg = "";
@@ -86,6 +175,7 @@
     if (back) back.remove();
     var b = was && document.getElementById("ahop-btn-" + was);
     if (b) b.focus();
+    queuePlace();
   }
   function playersOf(m) {
     try { return (m.players && m.players()) || []; } catch (e) { return []; }
@@ -106,9 +196,9 @@
       var c = confirmState;
       html += '<h2 id="ahop-h">' + esc(c.title) + "</h2><ul>" +
         c.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" +
-        '<div class="ahop-actions"><button type="button" class="danger" id="ahop-yes"' +
+        '<div class="ahop-actions"><button type="button" class="danger" id="ahop-yes" data-remote-safe' +
         (busy ? " disabled" : "") + ">" + esc(c.yes) + '</button>' +
-        '<button type="button" id="ahop-no"' + (busy ? " disabled" : "") + ">إلغاء، ما صار شيء</button></div>";
+        '<button type="button" id="ahop-no" data-remote-safe' + (busy ? " disabled" : "") + ">إلغاء، ما صار شيء</button></div>";
     } else {
       html += '<h2 id="ahop-h">🛡️ إدارة الغرفة</h2>' +
         '<p class="ahop-status' + (isReady ? "" : " off") + '" role="status">' +
@@ -232,6 +322,9 @@
     var label = { "host:kick": "إلغاء مقعد الخادم", "host:transfer": "نقل مضيف الخادم",
       "host:rotate-secret": "إبطال سر دعوة الخادم", "host:close": "إغلاق غرفة الخادم",
       "host:op": "عملية مضيف الخادم" }[d.type] || "عملية الخادم";
+    var evKey = d.type + "|" + !!d.ok + "|" + (d.error || "");
+    if (evKey === lastOpEvent && resultMsg.indexOf(label) >= 0) return;
+    lastOpEvent = evKey;
     resultMsg = (resultMsg ? resultMsg + " " : "") +
       (d.ok ? "✅ الخادم أكّد: " + label + " تم."
             : "⚠️ الخادم رفض: " + label + " (" + (d.error || "خطأ") + ") — فعل اللعبة وحده هو اللي صار.");
@@ -250,8 +343,10 @@
       mounts[opts.id] = opts;
       ensureButton(opts);
       if (openId === opts.id) render();
-      return { refresh: function () { if (openId === opts.id) render(); },
+      return { refresh: function () {
+          if (mounts[opts.id] === opts && openId === opts.id) render(); },
         destroy: function () {
+          if (mounts[opts.id] !== opts) return; /* يد قديمة، التركيب أُبدل */
           delete mounts[opts.id];
           var b = document.getElementById("ahop-btn-" + opts.id);
           if (b) b.remove();
@@ -272,6 +367,11 @@
     },
     /* للاختبارات/التشخيص: هل اللوحة مفتوحة وما آخر نتيجة معروضة */
     _state: function () { return { open: openId, busy: busy, result: resultMsg,
-      confirming: confirmState && confirmState.op }; }
+      confirming: confirmState && confirmState.op,
+      buttons: Object.keys(mounts).map(function (id) {
+        var b = document.getElementById("ahop-btn-" + id);
+        if (!b) return null; var r = b.getBoundingClientRect();
+        return { id: id, rect: [r.left, r.top, r.width, r.height].map(Math.round) };
+      }) }; }
   };
 })();

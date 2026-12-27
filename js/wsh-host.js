@@ -167,15 +167,16 @@
   if (params.get("newroom") === "1") { S.code = newRoomCode(); }
   function save() { Store.set(KEY, S); }
 
-  var net = null, netStatus = "connecting", rejectNote = "";
+  var net = null, netStatus = "closed", rejectNote = "", netOpen = false; // 21b: لا غرفة/اتصال عند مجرد الفتح
   /* E2EE: مفتاح الغرفة عشوائي 256-bit، يبقى على التلفزيون (localStorage مع حالة الغرفة)
      وينتقل للجوالات في fragment رابط QR فقط. غرفة قديمة فيها لاعبون وبلا مفتاح تبقى
      غير مشفرة كما هي (مع تحذير) حتى تُنشأ غرفة جديدة، فلا ينقطع أحد بنص اللعبة. */
   function ensureRoomKey(force) {
     var TTL = window.WshNet.keyTtlMs, expired = S.roomKeyAt && Date.now() - S.roomKeyAt > TTL;
     if (!force && !expired && window.WshNet.validKey(S.roomKey)) { if (!S.roomKeyAt) S.roomKeyAt = Date.now(); return; }
-    if (force || expired || !S.players.length) { S.roomKey = window.WshNet.newKey(); S.roomKeyAt = Date.now(); }
-    else if (!window.WshNet.validKey(S.roomKey)) S.roomKey = null;
+    // 21b: مفتاح دائمًا عند غيابه/انتهائه — لا غرفة مكشوفة أبدًا؛
+    // جوال قديم بلا مفتاح يمسح QR الحالي من جديد.
+    S.roomKey = window.WshNet.newKey(); S.roomKeyAt = Date.now();
   }
   /* تدوير بعد طرد/انتهاء: مفتاح جديد يُسلَّم للباقين عبر القناة القديمة ثم
      تُعاد الغرفة به — المطرود بمفتاحه القديم (حتى بمعرّف جديد) لا يعود. */
@@ -195,7 +196,17 @@
     else { ensureRoomKey(false); save(); startNet(); render(); }
   }, 60000);
   if (window.WshNet.identityReady) window.WshNet.identityReady.then(function () { try { render(); } catch (e) {} }); // QR يحمل بصمة المضيف متى جهزت الهوية
+  function openRoom() { // فتح صريح بنقرة المضيف فقط
+    if (netOpen) { render(); return; }
+    netOpen = true; ensureRoomKey(false); save(); startNet(); render();
+  }
   function startNet() {
+    if (!netOpen) return;
+    if (!window.WshNet.localOnly && !window.WshNet.validKey(S.roomKey)) {
+      if (net) net.close(); net = null; netStatus = "error";
+      rejectNote = "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — المتصفح ما يدعم التشفير؟ جرّبوا متصفحًا حديثًا.";
+      renderStatus(); return;
+    }
     if (net) net.close();
     net = window.WshNet.host(S.code, { key: S.roomKey, onMsg: onMsg, onLeave: onLeave, onStatus: function (st) { netStatus = st; renderStatus(); },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ وصلت رسالة غير مشفرة وتم تجاهلها — صاحبها دخل بالرمز فقط؛ خلوه يمسح QR من جديد." : "⚠️ وصلت رسالة بمفتاح خاطئ وتم تجاهلها — صاحبها يستخدم رابط غرفة ثانية؛ خلوه يمسح QR الحالي."; renderStatus(); },
@@ -239,7 +250,7 @@
       },
       close: function () {
         S.code = newRoomCode(); S.players = []; S.phase = "lobby"; S.timer = null;
-        ensureRoomKey(true); rejectNote = ""; save(); startNet(); modal = null; render();
+        ensureRoomKey(true); rejectNote = ""; netOpen = true; save(); startNet(); modal = null; render();
         toast("غرفة جديدة — امسحوا الرمز من جديد");
       } });
   }
@@ -868,11 +879,11 @@
   /* أزرار المقدّم تحت مثل باقي الألعاب، والشريط اللي فوق للمعلومات بس */
   function hostbar() {
     if (S.phase === "lobby" || S.phase === "final") return "";
-    return '<footer class="hostbar"><button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
+    return '<footer class="hostbar">' + (netOpen ? "" : '<button class="btn sm go" data-a="openroom">📱 افتحوا غرفة الجوالات</button>') + '<button class="btn sm" data-a="pause">' + (S.paused ? "▶ استئناف" : "⏸ إيقاف") + '</button><button class="btn sm" data-a="skip">⏭ التالي</button><button class="btn sm" data-a="redo">🔁 إعادة الجولة</button><button class="btn sm" data-a="end">✕ إنهاء</button></footer>';
   }
   function statusText() {
-    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "" }[netStatus] || "";
-    if (t) t += S.roomKey ? " · 🔒 مشفّرة طرف-لطرف (الدخول بمسح QR؛ الوسيط يشوف توقيت/حجم الرسائل ومعرّفات عشوائية وIP)" : " · ⚠️ غير مشفرة (غرفة قديمة أو متصفح بلا تشفير) — أنشئ غرفة جديدة للتشفير";
+    var t = { online: "🟢 الغرفة جاهزة", connecting: "🟡 جاري تجهيز الغرفة… (تأكد أن التلفزيون متصل بالإنترنت)", reconnecting: "🟡 انقطع الاتصال — جاري إعادة الاتصال…", offline: "🔴 لا يوجد إنترنت — انقطع الاتصال، جاري المحاولة", taken: "🟡 الرمز مستخدم، جاري المحاولة…", local: "🟢 وضع النوافذ المحلية", unsupported: "🔴 المتصفح لا يدعم الاتصال", error: "🔴 تعذّر تجهيز الغرفة", closed: "⚪ الغرفة مغلقة — افتحوها متى ما بغيتوا الجوالات تدخل" }[netStatus] || "";
+    if (t && netOpen) t += S.roomKey ? " · 🔒 مشفّرة طرف-لطرف (الدخول بمسح QR؛ الوسيط يشوف توقيت/حجم الرسائل ومعرّفات عشوائية وIP)" : " · ⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة";
     if (rejectNote) t += " " + rejectNote;
     return t;
   }
@@ -903,9 +914,11 @@
       '<div class="join">' +
         '<h1 class="title">وش <em>الصح؟</em></h1>' +
         '<p class="sub">اكتبوا كذبة مقنعة… واكتشفوا الحقيقة بين إجابات العائلة!</p>' +
-        '<div class="qr">' + qrSvg(url) + "</div>" +
+        (netOpen ? '<div class="qr">' + qrSvg(url) + "</div>" +
         '<div class="codebig">' + S.code.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("") + '</div><p class="howjoin">📱 الدخول بمسح QR (فيه مفتاح التشفير) — الرقم للتعريف فقط، ما يدخّل وحده</p>' +
-        '' + (held ? "" : '<button class="btn sm wsh-newroom" data-a="newcode">🔑 غرفة جديدة</button>') + '<p class="net" id="net">' + statusText() + "</p>" +
+        '' + (held ? "" : '<button class="btn sm wsh-newroom" data-a="newcode">🔑 غرفة جديدة</button>')
+        : '<p class="howjoin">الغرفة ما انفتحت بعد — ما نتصل بأي خادم قبل ما تطلبون.</p><button class="btn go big" data-a="openroom" data-nav-first>📱 افتحوا غرفة الجوالات</button>') +
+        '<p class="net" id="net">' + statusText() + "</p>" +
       "</div>" +
       '<div class="side">' +
         '<div class="plist"><h2>اللاعبون <span>' + n + "</span></h2><div class=\"pgrid\">" + playersHtml + "</div>" + tip + "</div>" +
@@ -1145,7 +1158,8 @@
       case "level": st.level = +v; save(); render(); break;
       case "rounds": case "writeSec": case "voteSec": st[a] = +v; save(); render(); break;
       case "teamsN": st.teamsN = +v; S.players.forEach(function (p, idx) { p.team = idx % st.teamsN; }); save(); render(); break;
-      case "newcode": S.code = newRoomCode(); S.players = []; ensureRoomKey(true); rejectNote = ""; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
+      case "openroom": openRoom(); break;
+      case "newcode": S.code = newRoomCode(); S.players = []; ensureRoomKey(true); rejectNote = ""; netOpen = true; save(); startNet(); modal = null; render(); toast("غرفة جديدة — امسحوا الرمز من جديد"); break;
       case "kick": kickPlayer(b.dataset.id); break;
 
       case "team": var tp = player(b.dataset.id); if (tp) { tp.team = (tp.team + 1) % st.teamsN; save(); render(); sendTo(tp); } break;
@@ -1227,7 +1241,7 @@
   // resuming after a reload: give a running timer its remaining time back
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && ["write", "vote", "catpick"].indexOf(S.phase) >= 0) S.timer.endsAt = Date.now() + (S.phase === "catpick" ? 20000 : 10000);
   S.players.forEach(function (p) { p.online = false; });
-  startNet(); render(); mountHostOps();
+  render(); mountHostOps();
   tickT = setInterval(tick, 250);
   window.WSH_HOST = { state: function () { return S; }, advance: advance, render: render };
 })();

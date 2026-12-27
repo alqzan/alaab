@@ -934,6 +934,8 @@ html[data-tv="1"] #returnstrip .rs-alt{font-size:22px}
   font:800 clamp(16px,2.2vh,20px)/1.3 var(--body);width:100%}
 #joincode{text-align:center;letter-spacing:.18em}
 .join-go{background:var(--al-palm);color:#fff;border-color:var(--al-palm);min-height:56px}
+.join-or{margin:14px 0 8px!important;font-weight:900;color:#ffe1a8!important}
+#joinsecretwrap[hidden]{display:none}
 .join-err{color:#ffe1a8!important;font-weight:900;min-height:1.4em;margin-top:10px!important}
 /* فلاتر مرحلية */
 #stagefilters{display:grid;gap:8px}
@@ -1165,3 +1167,80 @@ html[data-tv="1"] .cat-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* دخول بلا تأخير متسلسل: الكل يظهر معًا */
 .w-hero-txt>*,.w-hero .w-cta{animation-delay:0s!important}
+
+/* ===== v212 رئيسية/كتالوج: اكتشاف بالأقسام، نص أولًا، لا سيطرة مصغرات =====
+   نظام التصميم لهذا المسار (مشتق من توكنات alaab-theme، لا ألوان جديدة):
+   - ترتيب الاكتشاف: إجراء رئيس ← بحث ← عدد ← جو (ظاهر مبكرًا) ← أجهزة
+     (عند الطلب) ← أوضاع جلسة/بطولة/قائمة ← أرفف أقسام بترتيب المجلس.
+   - الغلاف عنصر تعرّف لا بطل البطاقة: جانبي على الواسع ورفّ الليلة،
+     و16/9 على الجوال/التابلت/TV؛ الاسم والوصف والبيانات هي القراءة.
+   - أهداف لمس ≥44px (TV ≥60px)، تركيز ذهبي كما هو، بلا حركة جديدة. */
+:root{--cat-cover-ratio:16/9;--cat-thumb:104px;--cat-card-gap:clamp(12px,1.6vw,20px)}
+/* فلاتر مبكرة: شرائح الجو ظاهرة دائمًا بسطر واحد قابل للتمرير، لا مخفية
+   خلف «فلاتر أكثر»؛ العدد والجو صفّان على الجوال وصفّ واحد على الواسع. */
+.cat-moods,.cat-people{flex-wrap:nowrap!important;overflow-x:auto!important;
+  scrollbar-width:none;padding-bottom:2px}
+.cat-moods::-webkit-scrollbar,.cat-people::-webkit-scrollbar{display:none}
+.cat-moods .cat-btn,.cat-people .cat-btn,.cat-moods .cat-lab,.cat-people .cat-lab{flex:none}
+#clearfilters{border-color:#ff6b4a;color:#ffd9cf}
+@media (min-width:641px){
+  .cat-sticky{grid-template-columns:minmax(0,auto) minmax(0,1fr);
+    grid-template-areas:"search search" "people moods" "devices devices"}
+  .cat-search{grid-area:search}.cat-people{grid-area:people}
+  .cat-moods{grid-area:moods}#stagefilters{grid-area:devices}
+}
+/* TV/ريموت: صفّا العدد والجو كاملان بلا تمرير مخفي — الاكتشاف بالريموت
+   أهم من تقديم أول بطاقة، وكل شريحة مرئية وقابلة للتركيز مباشرة. */
+html[data-tv="1"] .cat-sticky{grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"search" "people" "moods" "devices"}
+html[data-tv="1"] .cat-moods,html[data-tv="1"] .cat-people{
+  overflow:visible!important;justify-content:center}
+/* بطاقة: غلاف أصغر حصةً وبيانات بسطر ملتف واحد بدل عمود محجوز الارتفاع */
+.card-wrap .art{aspect-ratio:var(--cat-cover-ratio)!important}
+.card-meta{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+  min-height:0;margin-top:2px;gap:4px 8px}
+.play-pill{padding:.38em 1.4em}
+/* واسع (لا TV): بطاقة أفقية نصّية — غلاف جانبي ثابت، والقراءة بجانبه.
+   صفّان كاملان يظهران بدل صفّ ونصف، والاسم/الوصف/البيانات بمحاذاة بداية. */
+@media (min-width:1100px){
+  html:not([data-tv="1"]) .games{
+    grid-template-columns:repeat(auto-fill,minmax(405px,1fr))!important;
+    gap:var(--cat-card-gap)!important}
+  html:not([data-tv="1"]) .card-wrap .game{display:grid!important;
+    grid-template-columns:152px minmax(0,1fr);
+    grid-template-areas:"art title" "art desc" "art meta" "art play";
+    column-gap:16px;row-gap:6px;align-content:center;text-align:start}
+  html:not([data-tv="1"]) .card-wrap .art{grid-area:art;height:100%!important;
+    aspect-ratio:auto!important;min-height:156px}
+  html:not([data-tv="1"]) .card-wrap .game h2{grid-area:title;min-height:0;
+    justify-content:flex-start;text-align:start}
+  html:not([data-tv="1"]) .card-wrap .game p{grid-area:desc;min-height:0;text-align:start}
+  html:not([data-tv="1"]) .card-meta{grid-area:meta;justify-content:flex-start}
+  html:not([data-tv="1"]) .play-pill{grid-area:play;justify-self:start}
+  html:not([data-tv="1"]) .game .rec-pick{left:auto;inset-inline-start:12px}
+  html:not([data-tv="1"]) .game:has(.live:not([hidden])) .rec-pick{top:12px}
+}
+/* رفّ الليلة وأقسام الشرح: مصغرة جانبية صغيرة، الاسم والسبب هما البطل */
+.tonight-card{grid-template-columns:var(--cat-thumb) minmax(0,1fr);
+  grid-template-rows:auto auto auto;column-gap:12px;row-gap:4px;
+  padding:10px;align-content:center}
+.tonight-card img{grid-row:1/4;width:var(--cat-thumb);height:100%;min-height:86px;
+  aspect-ratio:auto;border-radius:12px}
+.tonight-card b,.tonight-card small{padding-inline:0}
+.tonight-why{margin:0;justify-self:start}
+.tonight-row{grid-auto-columns:minmax(280px,84%)}
+.w-cat{grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto auto;
+  column-gap:12px;padding:10px;align-content:center}
+.w-cat img{grid-row:1/3;width:120px;height:100%;min-height:76px;
+  aspect-ratio:auto;border-radius:12px}
+.w-cat b,.w-cat span{padding-inline:0}
+@media (max-width:640px){
+  .w-cats{grid-template-columns:1fr}
+  .card-wrap .game p{min-height:2.9em}
+  .cat-sticky{gap:6px}
+}
+/* عنوان قسم: عدّاد حبة رمليّة، ومسافة اكتشاف أوضح بين الأرفف */
+.shelf-head{margin-top:22px;scroll-margin-top:190px}
+.shelf-head small{background:var(--al-sand,#e8cf9f);color:#4a3203;border-radius:999px;
+  padding:.08em .7em;vertical-align:middle}
+html[data-tv="1"] .shelf-head{scroll-margin-top:300px}

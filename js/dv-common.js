@@ -1,4 +1,4 @@
-/* «ألعاب» 2.10 — أساس مشترك لألعاب التنوع الأربع فقط (غرفة الأسرار،
+/* «ألعاب» — أساس مشترك لألعاب التنوع الأربع فقط (غرفة الأسرار،
    تعليمات متضاربة، ذاكرة المجلس، المخرج): شاشة بداية موحدة الشكل، عدّاد
    بموعد نهائي لا يتصفّر بإعادة الرسم، ونهاية بإعادة لعب. يعتمد NG من
    ng-common.js (أسماء، شرائح، تمرير جهاز، صوت، ترتيب، تسجيل شيخ الجلسة). */
@@ -64,6 +64,8 @@
      تنقّل آمن (how/home) لا يُدرَّع بعده فلا تُبتلع «فهمت» بعد «كيف
      نلعب؟»؛ ونفس الإجراء بجولة/شاشة جديدة ليس مكررًا؛ والرفض مرئي. */
   function bind(app, advanceActions, handler) {
+    /* (2.12/14) ربط ثانٍ لنفس التطبيق كان يضاعف تنفيذ كل نقرة */
+    if (app.__dvBound) return app.__dvBound;
     var guard = NG.transitionGuard(app);
     var lastKey = "", lastAt = 0, lastScreen = "";
     function screenSig() {
@@ -75,6 +77,7 @@
     app.addEventListener("click", function (e) {
       var el = e.target.closest ? e.target.closest("[data-a]") : null;
       if (!el || el.disabled) return;
+      if (el.closest && el.closest(".ahop-btn,.ahop-panel,#alaab-audio-ui")) return;
       var a = el.getAttribute("data-a"), v = el.getAttribute("data-v");
       var safe = a === "how" || a === "home" || el.hasAttribute("data-remote-safe");
       /* نقرة مزدوجة على نفس الزر بنفس الشاشة خلال ٤٠٠ms لا تكرر الأثر:
@@ -87,14 +90,15 @@
         try { document.documentElement.dataset.ngGuardReject = a + ":same-screen:" + (now - lastAt); } catch (err) {}
         return;
       }
-      lastKey = key; lastAt = now; lastScreen = scr;
       if (!safe && advanceActions.indexOf(a) >= 0 && !guard.tryAdvance(e, key)) {
-        guard.flash(el); return;
+        guard.flash(el); return; /* المرفوضة لا تمدّد قفل نفس الإجراء */
       }
+      lastKey = key; lastAt = now; lastScreen = scr;
       handler(a, v, el, e);
       if (!safe && advanceActions.indexOf(a) >= 0)
         guard.shield({ action: a, x: e.clientX, y: e.clientY, timer: e.detail === 0 });
     });
+    app.__dvBound = guard;
     return guard;
   }
   /* قراءة الأسماء من الشاشة والتحقق؛ يرجّع null ويعرض الخطأ عند الفشل */
