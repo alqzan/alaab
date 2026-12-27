@@ -1,0 +1,19 @@
+تشغيل تسلسلي: 14 جناحًا
+▶ node jerboa/suites/catalog-accept.js … exit:0 (0.2ث)
+▶ node tools/home-v208-test.js … exit:0 (19.2ث)
+▶ node tools/catalog-ui-test.js … exit:0 (20.6ث)
+▶ node docs/v208/24-approved-decisions-test.js … exit:0 (51.9ث)
+▶ python3 tools/check-innerhtml.py … exit:0 (1.4ث)
+▶ node jerboa/suites/wsh-security.js … exit:0 (10.0ث)
+▶ node jerboa/suites/wsh-e2ee.js … exit:0 (4.4ث)
+▶ node jerboa/suites/sj-core.js … exit:0 (19.7ث)
+▶ node jerboa/suites/monopoly-engine.js … exit:0 (1.3ث)
+▶ node jerboa/suites/v205-flow.js … exit:0 (146.0ث)
+▶ node jerboa/suites/v208-couples-privacy.js … exit:0 (54.0ث)
+▶ node jerboa/suites/v208-doubleclick-general.js … exit:1 (126.2ث)
+     gate Enter ريموت حساس->leave: 1/1 | أخطاء صفحة: pageerror: Failed to execute 'querySelector' on 'Document': '[data-act="{"t":"adjust","team":0,"delta":1,"adjId":"ui25"}"]' is not a valid selector. @ at restoreFocus (ma
+▶ node jerboa/suites/v208-rooms.js … exit:0 (84.5ث)
+▶ node jerboa/suites/v208-rooms.js parallel10 … exit:0 (30.3ث) — عزل 10 غرف متوازية داخل الجناح نفسه
+
+الخلاصة: ناجح 13 · تغطية ناقصة 0 · فاشل 1 من 14
+  FAIL exit:1 node jerboa/suites/v208-doubleclick-general.js

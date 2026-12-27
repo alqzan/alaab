@@ -1,0 +1,243 @@
+{
+ "phase": "screens",
+ "date": "2026-12-27T08:42:29.638Z",
+ "loadavg": [
+  0.48,
+  1.3,
+  2.4
+ ],
+ "games": {},
+ "extra": {
+  "screens": {
+   "viewports": 20,
+   "pages": {
+    "index": {
+     "overflow": [],
+     "overlap": [
+      "320×568:2 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡)",
+      "360×640:2 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡)",
+      "390×844:4 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "430×932:4 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "768×1024:4 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1024×768:3 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "820×1180:9 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1180×820:4 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1024×768:3 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "768×1024:4 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1366×768:6 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "768×1366:6 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1920×1080:10 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "1080×1920:10 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "3840×2160:27 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)",
+      "2160×3840:33 (وش الصح؟ اكتب كذبة مقنعة×♡،برا السالفة واحد منكم ما×♡،المافيا واحد بينكم يتخفّ×♡)"
+     ],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mono": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mak": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "kh": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "hf": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "hu": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "sw": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "sj": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "cn": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "wsh": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "br": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "jw": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "maf": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-reveal": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-warret": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-impossible": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-telepathy": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-distribute": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-trust": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-izhalni": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-silent": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mk-full": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "cp": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "rt": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "wv": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "aq": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "hn": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "dc": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "bm": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "nh": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "gs": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "ct": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "mm": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    },
+    "dr": {
+     "overflow": [],
+     "overlap": [],
+     "smallTargets": [],
+     "errors": []
+    }
+   }
+  }
+ },
+ "loadEnd": [
+  1.88,
+  1.71,
+  2.41
+ ]
+}

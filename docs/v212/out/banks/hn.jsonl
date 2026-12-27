@@ -1,0 +1,804 @@
+{"_bank":"hn","_game":"hn","_id":"hn1","id":"hn1","w":"جمل","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn2","id":"hn2","w":"حصان","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn3","id":"hn3","w":"خروف","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn4","id":"hn4","w":"ماعز","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn5","id":"hn5","w":"بقرة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn6","id":"hn6","w":"دجاجة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn7","id":"hn7","w":"بطة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn8","id":"hn8","w":"حمامة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn9","id":"hn9","w":"صقر","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn10","id":"hn10","w":"نسر","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn11","id":"hn11","w":"بومة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn12","id":"hn12","w":"غراب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn13","id":"hn13","w":"عصفور","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn14","id":"hn14","w":"سمكة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn15","id":"hn15","w":"قرش","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn16","id":"hn16","w":"حوت","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn17","id":"hn17","w":"أخطبوط","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn18","id":"hn18","w":"سلطعون","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn19","id":"hn19","w":"نحلة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn20","id":"hn20","w":"فراشة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn21","id":"hn21","w":"نملة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn22","id":"hn22","w":"عنكبوت","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn23","id":"hn23","w":"عقرب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn24","id":"hn24","w":"ثعبان","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn25","id":"hn25","w":"سحلية","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn26","id":"hn26","w":"ضفدع","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn27","id":"hn27","w":"سلحفاة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn28","id":"hn28","w":"أرنب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn29","id":"hn29","w":"قطة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn30","id":"hn30","w":"كلب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn31","id":"hn31","w":"ذئب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn32","id":"hn32","w":"ثعلب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn33","id":"hn33","w":"أسد","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn34","id":"hn34","w":"نمر","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn35","id":"hn35","w":"فيل","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn36","id":"hn36","w":"زرافة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn37","id":"hn37","w":"قرد","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn38","id":"hn38","w":"غزال","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn39","id":"hn39","w":"ضب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn40","id":"hn40","w":"ضبع","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn41","id":"hn41","w":"قنفذ","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn42","id":"hn42","w":"خفاش","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn43","id":"hn43","w":"ببغاء","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn44","id":"hn44","w":"طاووس","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn45","id":"hn45","w":"نعامة","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn46","id":"hn46","w":"بطريق","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn47","id":"hn47","w":"دب","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn48","id":"hn48","w":"دلفين","cat":"حيوانات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn49","id":"hn49","w":"قهوة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn50","id":"hn50","w":"شاي","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn51","id":"hn51","w":"تمر","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn52","id":"hn52","w":"رز","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn53","id":"hn53","w":"خبز","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn54","id":"hn54","w":"جبن","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn55","id":"hn55","w":"بيض","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn56","id":"hn56","w":"حليب","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn57","id":"hn57","w":"لبن","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn58","id":"hn58","w":"زبدة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn59","id":"hn59","w":"عسل","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn60","id":"hn60","w":"سكر","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn61","id":"hn61","w":"ملح","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn62","id":"hn62","w":"فلفل","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn63","id":"hn63","w":"بصل","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn64","id":"hn64","w":"ثوم","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn65","id":"hn65","w":"طماطم","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn66","id":"hn66","w":"خيار","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn67","id":"hn67","w":"بطاطس","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn68","id":"hn68","w":"جزر","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn69","id":"hn69","w":"تفاح","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn70","id":"hn70","w":"موز","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn71","id":"hn71","w":"برتقال","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn72","id":"hn72","w":"عنب","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn73","id":"hn73","w":"بطيخ","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn74","id":"hn74","w":"مانجو","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn75","id":"hn75","w":"ليمون","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn76","id":"hn76","w":"فراولة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn77","id":"hn77","w":"خوخ","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn78","id":"hn78","w":"مشمش","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn79","id":"hn79","w":"تين","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn80","id":"hn80","w":"زيتون","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn81","id":"hn81","w":"سمبوسة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn82","id":"hn82","w":"كبسة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn83","id":"hn83","w":"مندي","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn84","id":"hn84","w":"حنيذ","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn85","id":"hn85","w":"جريش","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn86","id":"hn86","w":"مرقوق","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn87","id":"hn87","w":"قرصان","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn88","id":"hn88","w":"مطازيز","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn89","id":"hn89","w":"سليق","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn90","id":"hn90","w":"حنيني","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn91","id":"hn91","w":"لقيمات","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn92","id":"hn92","w":"كنافة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn93","id":"hn93","w":"بقلاوة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn94","id":"hn94","w":"مهلبية","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn95","id":"hn95","w":"شوربة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn96","id":"hn96","w":"سلطة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn97","id":"hn97","w":"برجر","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn98","id":"hn98","w":"بيتزا","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn99","id":"hn99","w":"باستا","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn100","id":"hn100","w":"سوشي","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn101","id":"hn101","w":"آيسكريم","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn102","id":"hn102","w":"شوكولاتة","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn103","id":"hn103","w":"بسكويت","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn104","id":"hn104","w":"كيك","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn105","id":"hn105","w":"عصير","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn106","id":"hn106","w":"فول","cat":"أكل وشرب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn107","id":"hn107","w":"باب","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn108","id":"hn108","w":"نافذة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn109","id":"hn109","w":"مفتاح","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn110","id":"hn110","w":"قفل","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn111","id":"hn111","w":"كرسي","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn112","id":"hn112","w":"طاولة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn113","id":"hn113","w":"سرير","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn114","id":"hn114","w":"وسادة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn115","id":"hn115","w":"بطانية","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn116","id":"hn116","w":"مرآة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn117","id":"hn117","w":"مصباح","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn118","id":"hn118","w":"سجادة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn119","id":"hn119","w":"ستارة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn120","id":"hn120","w":"ثلاجة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn121","id":"hn121","w":"فرن","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn122","id":"hn122","w":"غسالة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn123","id":"hn123","w":"مكنسة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn124","id":"hn124","w":"مكيف","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn125","id":"hn125","w":"مروحة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn126","id":"hn126","w":"تلفزيون","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn127","id":"hn127","w":"جوال","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn128","id":"hn128","w":"حاسوب","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn129","id":"hn129","w":"ساعة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn130","id":"hn130","w":"نظارة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn131","id":"hn131","w":"محفظة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn132","id":"hn132","w":"حقيبة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn133","id":"hn133","w":"حذاء","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn134","id":"hn134","w":"قبعة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn135","id":"hn135","w":"كنبة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn136","id":"hn136","w":"خزانة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn137","id":"hn137","w":"مكتب","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn138","id":"hn138","w":"مغسلة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn139","id":"hn139","w":"ميزان","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn140","id":"hn140","w":"شمعة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn141","id":"hn141","w":"بطارية","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn142","id":"hn142","w":"ملعقة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn143","id":"hn143","w":"شوكة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn144","id":"hn144","w":"سكين","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn145","id":"hn145","w":"صحن","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn146","id":"hn146","w":"كوب","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn147","id":"hn147","w":"إبريق","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn148","id":"hn148","w":"قدر","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn149","id":"hn149","w":"مقلاة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn150","id":"hn150","w":"تبسي","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn151","id":"hn151","w":"منشفة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn152","id":"hn152","w":"صابون","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn153","id":"hn153","w":"شامبو","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn154","id":"hn154","w":"فرشاة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn155","id":"hn155","w":"مشط","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn156","id":"hn156","w":"مقص","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn157","id":"hn157","w":"إبرة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn158","id":"hn158","w":"خيط","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn159","id":"hn159","w":"زر","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn160","id":"hn160","w":"حبل","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn161","id":"hn161","w":"سلم","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn162","id":"hn162","w":"مطرقة","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn163","id":"hn163","w":"مسمار","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn164","id":"hn164","w":"منشار","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn165","id":"hn165","w":"مفك","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn166","id":"hn166","w":"برغي","cat":"بيت وأدوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn167","id":"hn167","w":"شمس","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn168","id":"hn168","w":"قمر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn169","id":"hn169","w":"نجم","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn170","id":"hn170","w":"سحابة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn171","id":"hn171","w":"مطر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn172","id":"hn172","w":"ثلج","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn173","id":"hn173","w":"برق","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn174","id":"hn174","w":"رعد","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn175","id":"hn175","w":"رياح","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn176","id":"hn176","w":"عاصفة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn177","id":"hn177","w":"بحر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn178","id":"hn178","w":"نهر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn179","id":"hn179","w":"بحيرة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn180","id":"hn180","w":"شلال","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn181","id":"hn181","w":"جبل","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn182","id":"hn182","w":"وادي","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn183","id":"hn183","w":"صحراء","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn184","id":"hn184","w":"واحة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn185","id":"hn185","w":"نخلة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn186","id":"hn186","w":"شجرة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn187","id":"hn187","w":"وردة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn188","id":"hn188","w":"عشب","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn189","id":"hn189","w":"رمل","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn190","id":"hn190","w":"صخر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn191","id":"hn191","w":"كهف","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn192","id":"hn192","w":"جزيرة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn193","id":"hn193","w":"شاطئ","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn194","id":"hn194","w":"ميناء","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn195","id":"hn195","w":"جسر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn196","id":"hn196","w":"نفق","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn197","id":"hn197","w":"شارع","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn198","id":"hn198","w":"سوق","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn199","id":"hn199","w":"مسجد","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn200","id":"hn200","w":"مدرسة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn201","id":"hn201","w":"مستشفى","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn202","id":"hn202","w":"مطار","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn203","id":"hn203","w":"محطة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn204","id":"hn204","w":"مكتبة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn205","id":"hn205","w":"متحف","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn206","id":"hn206","w":"حديقة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn207","id":"hn207","w":"ملعب","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn208","id":"hn208","w":"مزرعة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn209","id":"hn209","w":"بئر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn210","id":"hn210","w":"سد","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn211","id":"hn211","w":"قلعة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn212","id":"hn212","w":"برج","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn213","id":"hn213","w":"خيمة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn214","id":"hn214","w":"مجلس","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn215","id":"hn215","w":"هضبة","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn216","id":"hn216","w":"مقهى","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn217","id":"hn217","w":"مطعم","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn218","id":"hn218","w":"فندق","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn219","id":"hn219","w":"قصر","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn220","id":"hn220","w":"كوخ","cat":"طبيعة وأماكن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn221","id":"hn221","w":"سيارة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn222","id":"hn222","w":"شاحنة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn223","id":"hn223","w":"حافلة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn224","id":"hn224","w":"قطار","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn225","id":"hn225","w":"طائرة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn226","id":"hn226","w":"سفينة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn227","id":"hn227","w":"قارب","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn228","id":"hn228","w":"دراجة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn229","id":"hn229","w":"دباب","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn230","id":"hn230","w":"خوذة","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn231","id":"hn231","w":"تقاطع","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn232","id":"hn232","w":"محرك","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn233","id":"hn233","w":"مقود","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn234","id":"hn234","w":"فرامل","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn235","id":"hn235","w":"كفر","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn236","id":"hn236","w":"بنزين","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn237","id":"hn237","w":"طبيب","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn238","id":"hn238","w":"معلم","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn239","id":"hn239","w":"مهندس","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn240","id":"hn240","w":"طباخ","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn241","id":"hn241","w":"خباز","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn242","id":"hn242","w":"حلاق","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn243","id":"hn243","w":"نجار","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn244","id":"hn244","w":"حداد","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn245","id":"hn245","w":"كهربائي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn246","id":"hn246","w":"سباك","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn247","id":"hn247","w":"رسام","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn248","id":"hn248","w":"مغني","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn249","id":"hn249","w":"ممثل","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn250","id":"hn250","w":"كاتب","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn251","id":"hn251","w":"شاعر","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn252","id":"hn252","w":"قاضي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn253","id":"hn253","w":"محامي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn254","id":"hn254","w":"شرطي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn255","id":"hn255","w":"إطفائي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn256","id":"hn256","w":"مزارع","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn257","id":"hn257","w":"صياد","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn258","id":"hn258","w":"راعي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn259","id":"hn259","w":"سائق","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn260","id":"hn260","w":"طيار","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn261","id":"hn261","w":"بحار","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn262","id":"hn262","w":"جندي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn263","id":"hn263","w":"حارس","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn264","id":"hn264","w":"بائع","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn265","id":"hn265","w":"خياط","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn266","id":"hn266","w":"مصور","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn267","id":"hn267","w":"صحفي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn268","id":"hn268","w":"مذيع","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn269","id":"hn269","w":"محاسب","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn270","id":"hn270","w":"ممرض","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn271","id":"hn271","w":"صيدلي","cat":"مواصلات ومهن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn272","id":"hn272","w":"كرة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn273","id":"hn273","w":"مضمار","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn274","id":"hn274","w":"تسديدة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn275","id":"hn275","w":"مرمى","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn276","id":"hn276","w":"مهاجم","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn277","id":"hn277","w":"مدافع","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn278","id":"hn278","w":"حكم","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn279","id":"hn279","w":"صافرة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn280","id":"hn280","w":"راية","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn281","id":"hn281","w":"بلنتي","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn282","id":"hn282","w":"ركنية","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn283","id":"hn283","w":"تسلل","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn284","id":"hn284","w":"جمهور","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn285","id":"hn285","w":"مدرجات","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn286","id":"hn286","w":"كأس","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn287","id":"hn287","w":"ميدالية","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn288","id":"hn288","w":"سباق","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn289","id":"hn289","w":"ماراثون","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn290","id":"hn290","w":"سباحة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn291","id":"hn291","w":"غوص","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn292","id":"hn292","w":"ركض","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn293","id":"hn293","w":"قفز","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn294","id":"hn294","w":"ملاكمة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn295","id":"hn295","w":"مصارعة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn296","id":"hn296","w":"جودو","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn297","id":"hn297","w":"كاراتيه","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn298","id":"hn298","w":"تنس","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn299","id":"hn299","w":"مضرب","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn300","id":"hn300","w":"شطرنج","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn301","id":"hn301","w":"بلوت","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn302","id":"hn302","w":"نرد","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn303","id":"hn303","w":"دومينو","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn304","id":"hn304","w":"بازل","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn305","id":"hn305","w":"دمية","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn306","id":"hn306","w":"أرجوحة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn307","id":"hn307","w":"زحليقة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn308","id":"hn308","w":"دوارة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn309","id":"hn309","w":"نطيطة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn310","id":"hn310","w":"منطاد","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn311","id":"hn311","w":"بالون","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn312","id":"hn312","w":"فقاعة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn313","id":"hn313","w":"مسبح","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn314","id":"hn314","w":"مكعبات","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn315","id":"hn315","w":"طين","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn316","id":"hn316","w":"صلصال","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn317","id":"hn317","w":"خربشة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn318","id":"hn318","w":"ريشة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn319","id":"hn319","w":"لوحة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn320","id":"hn320","w":"تمثال","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn321","id":"hn321","w":"معرض","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn322","id":"hn322","w":"مسرح","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn323","id":"hn323","w":"سينما","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn324","id":"hn324","w":"فيلم","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn325","id":"hn325","w":"كاميرا","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn326","id":"hn326","w":"عدسة","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn327","id":"hn327","w":"فلاش","cat":"رياضة ولعب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn328","id":"hn328","w":"قلم","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn329","id":"hn329","w":"حبر","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn330","id":"hn330","w":"ممحاة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn331","id":"hn331","w":"مسطرة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn332","id":"hn332","w":"دفتر","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn333","id":"hn333","w":"كتاب","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn334","id":"hn334","w":"قصة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn335","id":"hn335","w":"رواية","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn336","id":"hn336","w":"قصيدة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn337","id":"hn337","w":"مجلة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn338","id":"hn338","w":"جريدة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn339","id":"hn339","w":"خريطة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn340","id":"hn340","w":"سبورة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn341","id":"hn341","w":"طباشير","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn342","id":"hn342","w":"مقلمة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn343","id":"hn343","w":"براية","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn344","id":"hn344","w":"مقصف","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn345","id":"hn345","w":"فسحة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn346","id":"hn346","w":"جرس","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn347","id":"hn347","w":"امتحان","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn348","id":"hn348","w":"واجب","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn349","id":"hn349","w":"درس","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn350","id":"hn350","w":"طابور","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn351","id":"hn351","w":"طالب","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn352","id":"hn352","w":"مدير","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn353","id":"hn353","w":"مختبر","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn354","id":"hn354","w":"إذاعة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn355","id":"hn355","w":"مؤلف","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn356","id":"hn356","w":"صفحة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn357","id":"hn357","w":"جدول","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn358","id":"hn358","w":"إهداء","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn359","id":"hn359","w":"مترجم","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn360","id":"hn360","w":"رسمة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn361","id":"hn361","w":"تلوين","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn362","id":"hn362","w":"معادلة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn363","id":"hn363","w":"هندسة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn364","id":"hn364","w":"جغرافيا","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn365","id":"hn365","w":"تاريخ","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn366","id":"hn366","w":"علوم","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn367","id":"hn367","w":"لهجة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn368","id":"hn368","w":"نحو","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn369","id":"hn369","w":"إملاء","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn370","id":"hn370","w":"قراءة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn371","id":"hn371","w":"حكاية","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn372","id":"hn372","w":"تلخيص","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn373","id":"hn373","w":"تسميع","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn374","id":"hn374","w":"شهادة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn375","id":"hn375","w":"تكريم","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn376","id":"hn376","w":"جائزة","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn377","id":"hn377","w":"ملصق","cat":"مدرسة وكتب","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn378","id":"hn378","w":"قميص","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn379","id":"hn379","w":"بنطلون","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn380","id":"hn380","w":"فستان","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn381","id":"hn381","w":"تنورة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn382","id":"hn382","w":"جاكيت","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn383","id":"hn383","w":"معطف","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn384","id":"hn384","w":"وشاح","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn385","id":"hn385","w":"قفاز","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn386","id":"hn386","w":"جوارب","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn387","id":"hn387","w":"بشت","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn388","id":"hn388","w":"سديري","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn389","id":"hn389","w":"صندل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn390","id":"hn390","w":"شبشب","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn391","id":"hn391","w":"غترة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn392","id":"hn392","w":"مسبحة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn393","id":"hn393","w":"خلخال","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn394","id":"hn394","w":"ثوب","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn395","id":"hn395","w":"سوار","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn396","id":"hn396","w":"قلادة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn397","id":"hn397","w":"أقراط","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn398","id":"hn398","w":"تاج","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn399","id":"hn399","w":"عمامة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn400","id":"hn400","w":"فروة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn401","id":"hn401","w":"طاقية","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn402","id":"hn402","w":"حزام","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn403","id":"hn403","w":"منديل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn404","id":"hn404","w":"بدلة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn405","id":"hn405","w":"عباءة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn406","id":"hn406","w":"شماغ","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn407","id":"hn407","w":"جيب","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn408","id":"hn408","w":"ياقة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn409","id":"hn409","w":"قماش","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn410","id":"hn410","w":"حرير","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn411","id":"hn411","w":"قطن","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn412","id":"hn412","w":"صوف","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn413","id":"hn413","w":"كتان","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn414","id":"hn414","w":"مخمل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn415","id":"hn415","w":"دانتيل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn416","id":"hn416","w":"تطريز","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn417","id":"hn417","w":"عطر","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn418","id":"hn418","w":"بخور","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn419","id":"hn419","w":"مبخرة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn420","id":"hn420","w":"مسك","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn421","id":"hn421","w":"كحل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn422","id":"hn422","w":"حناء","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn423","id":"hn423","w":"بكلة","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn424","id":"hn424","w":"إكليل","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn425","id":"hn425","w":"مشبك","cat":"لبس وزينة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn426","id":"hn426","w":"ربابة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn427","id":"hn427","w":"أكورديون","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn428","id":"hn428","w":"ناي","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn429","id":"hn429","w":"دف","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn430","id":"hn430","w":"طبلة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn431","id":"hn431","w":"مزمار","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn432","id":"hn432","w":"كمان","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn433","id":"hn433","w":"بيانو","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn434","id":"hn434","w":"جيتار","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn435","id":"hn435","w":"بوق","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn436","id":"hn436","w":"أورغ","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn437","id":"hn437","w":"ميكروفون","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn438","id":"hn438","w":"منبه","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn439","id":"hn439","w":"رنين","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn440","id":"hn440","w":"نداء","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn441","id":"hn441","w":"هدير","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn442","id":"hn442","w":"صياح","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn443","id":"hn443","w":"حفيف","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn444","id":"hn444","w":"زقزقة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn445","id":"hn445","w":"نعيق","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn446","id":"hn446","w":"صهيل","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn447","id":"hn447","w":"نباح","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn448","id":"hn448","w":"مواء","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn449","id":"hn449","w":"زئير","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn450","id":"hn450","w":"عواء","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn451","id":"hn451","w":"صفير","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn452","id":"hn452","w":"خشخشة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn453","id":"hn453","w":"طقطقة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn454","id":"hn454","w":"دندنة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn455","id":"hn455","w":"تصفيق","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn456","id":"hn456","w":"هتاف","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn457","id":"hn457","w":"غناء","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn458","id":"hn458","w":"لحن","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn459","id":"hn459","w":"إيقاع","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn460","id":"hn460","w":"نغمة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn461","id":"hn461","w":"وتر","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn462","id":"hn462","w":"كورال","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn463","id":"hn463","w":"طرب","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn464","id":"hn464","w":"موال","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn465","id":"hn465","w":"سامري","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn466","id":"hn466","w":"زفة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn467","id":"hn467","w":"عرس","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn468","id":"hn468","w":"احتفال","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn469","id":"hn469","w":"مهرجان","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn470","id":"hn470","w":"زينة","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn471","id":"hn471","w":"مفرقعات","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn472","id":"hn472","w":"رقص","cat":"موسيقى وأصوات","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn473","id":"hn473","w":"ربيع","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn474","id":"hn474","w":"صيف","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn475","id":"hn475","w":"خريف","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn476","id":"hn476","w":"شتاء","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn477","id":"hn477","w":"فجر","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn478","id":"hn478","w":"ظهيرة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn479","id":"hn479","w":"عصر","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn480","id":"hn480","w":"مغرب","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn481","id":"hn481","w":"عشاء","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn482","id":"hn482","w":"ليل","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn483","id":"hn483","w":"سحور","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn484","id":"hn484","w":"شروق","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn485","id":"hn485","w":"غروب","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn486","id":"hn486","w":"هلال","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn487","id":"hn487","w":"بدر","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn488","id":"hn488","w":"خسوف","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn489","id":"hn489","w":"كسوف","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn490","id":"hn490","w":"ضباب","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn491","id":"hn491","w":"ندى","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn492","id":"hn492","w":"صقيع","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn493","id":"hn493","w":"جليد","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn494","id":"hn494","w":"فيضان","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn495","id":"hn495","w":"جفاف","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn496","id":"hn496","w":"قيظ","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn497","id":"hn497","w":"رطوبة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn498","id":"hn498","w":"نسيم","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn499","id":"hn499","w":"هواء","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn500","id":"hn500","w":"غبار","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn501","id":"hn501","w":"هجير","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn502","id":"hn502","w":"أتربة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn503","id":"hn503","w":"إعصار","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn504","id":"hn504","w":"زلزال","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn505","id":"hn505","w":"بركان","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn506","id":"hn506","w":"حمم","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn507","id":"hn507","w":"رماد","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn508","id":"hn508","w":"دخان","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn509","id":"hn509","w":"لهب","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn510","id":"hn510","w":"شرارة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn511","id":"hn511","w":"جمرة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn512","id":"hn512","w":"حطب","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn513","id":"hn513","w":"فحم","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn514","id":"hn514","w":"موقد","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn515","id":"hn515","w":"مدفأة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn516","id":"hn516","w":"شفق","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn517","id":"hn517","w":"مدخنة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn518","id":"hn518","w":"مظلة","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn519","id":"hn519","w":"رذاذ","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn520","id":"hn520","w":"بخار","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn521","id":"hn521","w":"قطرات","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn522","id":"hn522","w":"سيول","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn523","id":"hn523","w":"مستنقع","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn524","id":"hn524","w":"وحل","cat":"طقس وفصول","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn525","id":"hn525","w":"جواز","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn526","id":"hn526","w":"تذكرة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn527","id":"hn527","w":"تأشيرة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn528","id":"hn528","w":"تفتيش","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn529","id":"hn529","w":"بوابة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn530","id":"hn530","w":"مقعد","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn531","id":"hn531","w":"ميدان","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn532","id":"hn532","w":"قمرة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn533","id":"hn533","w":"إقلاع","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn534","id":"hn534","w":"هبوط","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn535","id":"hn535","w":"أمتعة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn536","id":"hn536","w":"حجز","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn537","id":"hn537","w":"وجهة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn538","id":"hn538","w":"منتجع","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn539","id":"hn539","w":"غرفة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn540","id":"hn540","w":"شرفة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn541","id":"hn541","w":"بانوراما","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn542","id":"hn542","w":"مصعد","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn543","id":"hn543","w":"درج","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn544","id":"hn544","w":"لوبي","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn545","id":"hn545","w":"استقبال","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn546","id":"hn546","w":"موقع","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn547","id":"hn547","w":"مدينة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn548","id":"hn548","w":"قرية","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn549","id":"hn549","w":"حارة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn550","id":"hn550","w":"رصيف","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn551","id":"hn551","w":"زقاق","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn552","id":"hn552","w":"ساحة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn553","id":"hn553","w":"نافورة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn554","id":"hn554","w":"جدارية","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn555","id":"hn555","w":"نزهة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn556","id":"hn556","w":"ظلال","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn557","id":"hn557","w":"كورنيش","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn558","id":"hn558","w":"ممشى","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn559","id":"hn559","w":"سائح","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn560","id":"hn560","w":"مرشد","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn561","id":"hn561","w":"دكان","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn562","id":"hn562","w":"بسطة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn563","id":"hn563","w":"منتزه","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn564","id":"hn564","w":"شاليه","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn565","id":"hn565","w":"مخيم","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn566","id":"hn566","w":"كشتة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn567","id":"hn567","w":"رحلة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn568","id":"hn568","w":"استراحة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn569","id":"hn569","w":"منظار","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn570","id":"hn570","w":"تلسكوب","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn571","id":"hn571","w":"شواء","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn572","id":"hn572","w":"بوفيه","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn573","id":"hn573","w":"وناسة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn574","id":"hn574","w":"شقة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn575","id":"hn575","w":"وصول","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn576","id":"hn576","w":"مغادرة","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn577","id":"hn577","w":"وداع","cat":"سفر ومدن","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn578","id":"hn578","w":"قلب","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn579","id":"hn579","w":"عين","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn580","id":"hn580","w":"أذن","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn581","id":"hn581","w":"أنف","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn582","id":"hn582","w":"فم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn583","id":"hn583","w":"يد","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn584","id":"hn584","w":"قدم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn585","id":"hn585","w":"رأس","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn586","id":"hn586","w":"شعر","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn587","id":"hn587","w":"لحية","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn588","id":"hn588","w":"شارب","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn589","id":"hn589","w":"حاجب","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn590","id":"hn590","w":"رمش","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn591","id":"hn591","w":"خد","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn592","id":"hn592","w":"جبين","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn593","id":"hn593","w":"رقبة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn594","id":"hn594","w":"كتف","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn595","id":"hn595","w":"ذراع","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn596","id":"hn596","w":"إصبع","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn597","id":"hn597","w":"ظفر","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn598","id":"hn598","w":"ركبة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn599","id":"hn599","w":"كعب","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn600","id":"hn600","w":"خصر","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn601","id":"hn601","w":"بطن","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn602","id":"hn602","w":"صدر","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn603","id":"hn603","w":"دم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn604","id":"hn604","w":"عظم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn605","id":"hn605","w":"عضلة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn606","id":"hn606","w":"جلد","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn607","id":"hn607","w":"دمعة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn608","id":"hn608","w":"ابتسامة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn609","id":"hn609","w":"ضحكة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn610","id":"hn610","w":"صوت","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn611","id":"hn611","w":"همس","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn612","id":"hn612","w":"صرخة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn613","id":"hn613","w":"نوم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn614","id":"hn614","w":"حلم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn615","id":"hn615","w":"يقظة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn616","id":"hn616","w":"جوع","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn617","id":"hn617","w":"عطش","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn618","id":"hn618","w":"تعب","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn619","id":"hn619","w":"ألم","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn620","id":"hn620","w":"دواء","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn621","id":"hn621","w":"لقاح","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn622","id":"hn622","w":"جرح","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn623","id":"hn623","w":"ندبة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn624","id":"hn624","w":"حرارة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn625","id":"hn625","w":"برد","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hn626","id":"hn626","w":"رعشة","cat":"جسم ومشاعر ملموسة","level":"easy"}
+{"_bank":"hn","_game":"hn","_id":"hh1","id":"hh1","w":"فرح","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh2","id":"hh2","w":"حزن","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh3","id":"hh3","w":"غضب","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh4","id":"hh4","w":"خوف","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh5","id":"hh5","w":"خجل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh6","id":"hh6","w":"فخر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh7","id":"hh7","w":"حب","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh8","id":"hh8","w":"بغض","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh9","id":"hh9","w":"شوق","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh10","id":"hh10","w":"حنين","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh11","id":"hh11","w":"أمل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh12","id":"hh12","w":"يأس","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh13","id":"hh13","w":"صبر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh14","id":"hh14","w":"عجلة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh15","id":"hh15","w":"كرم","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh16","id":"hh16","w":"بخل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh17","id":"hh17","w":"شجاعة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh18","id":"hh18","w":"تردد","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh19","id":"hh19","w":"صدق","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh20","id":"hh20","w":"كذب","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh21","id":"hh21","w":"وفاء","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh22","id":"hh22","w":"غدر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh23","id":"hh23","w":"عدل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh24","id":"hh24","w":"ظلم","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh25","id":"hh25","w":"حرية","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh26","id":"hh26","w":"قيد","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh27","id":"hh27","w":"سلام","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh28","id":"hh28","w":"حرب","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh29","id":"hh29","w":"نصر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh30","id":"hh30","w":"هزيمة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh31","id":"hh31","w":"نجاح","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh32","id":"hh32","w":"فشل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh33","id":"hh33","w":"حظ","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh34","id":"hh34","w":"صدفة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh35","id":"hh35","w":"مصير","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh36","id":"hh36","w":"ذكرى","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh37","id":"hh37","w":"نسيان","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh38","id":"hh38","w":"إصرار","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh39","id":"hh39","w":"طموح","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh40","id":"hh40","w":"ثقة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh41","id":"hh41","w":"شك","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh42","id":"hh42","w":"يقين","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh43","id":"hh43","w":"فضول","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh44","id":"hh44","w":"ملل","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh45","id":"hh45","w":"حماس","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh46","id":"hh46","w":"هدوء","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh47","id":"hh47","w":"ضجيج","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh48","id":"hh48","w":"وحدة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh49","id":"hh49","w":"زحمة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh50","id":"hh50","w":"غربة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh51","id":"hh51","w":"وطن","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh52","id":"hh52","w":"سفر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh53","id":"hh53","w":"عودة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh54","id":"hh54","w":"غياب","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh55","id":"hh55","w":"لقاء","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh56","id":"hh56","w":"انتظار","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh57","id":"hh57","w":"مفاجأة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh58","id":"hh58","w":"سر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh59","id":"hh59","w":"خبر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh60","id":"hh60","w":"إشاعة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh61","id":"hh61","w":"وعد","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh62","id":"hh62","w":"أمانة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh63","id":"hh63","w":"قسم","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh64","id":"hh64","w":"اعتذار","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh65","id":"hh65","w":"شكر","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh66","id":"hh66","w":"مدح","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh67","id":"hh67","w":"ذم","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh68","id":"hh68","w":"نصيحة","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh69","id":"hh69","w":"تحذير","cat":"مشاعر وصفات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh70","id":"hh70","w":"وقت","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh71","id":"hh71","w":"عمر","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh72","id":"hh72","w":"ماضي","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh73","id":"hh73","w":"مستقبل","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh74","id":"hh74","w":"بداية","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh75","id":"hh75","w":"نهاية","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh76","id":"hh76","w":"سبب","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh77","id":"hh77","w":"نتيجة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh78","id":"hh78","w":"سؤال","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh79","id":"hh79","w":"جواب","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh80","id":"hh80","w":"فكرة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh81","id":"hh81","w":"خيال","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh82","id":"hh82","w":"حقيقة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh83","id":"hh83","w":"وهم","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh84","id":"hh84","w":"ظل","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh85","id":"hh85","w":"نور","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh86","id":"hh86","w":"ظلام","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh87","id":"hh87","w":"صدى","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh88","id":"hh88","w":"انعكاس","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh89","id":"hh89","w":"وزن","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh90","id":"hh90","w":"مقياس","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh91","id":"hh91","w":"اتجاه","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh92","id":"hh92","w":"بوصلة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh93","id":"hh93","w":"مسار","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh94","id":"hh94","w":"اختصار","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh95","id":"hh95","w":"متاهة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh96","id":"hh96","w":"لغز","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh97","id":"hh97","w":"أفق","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh98","id":"hh98","w":"عتبة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh99","id":"hh99","w":"حصار","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh100","id":"hh100","w":"منعطف","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh101","id":"hh101","w":"عبور","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh102","id":"hh102","w":"حاجز","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh103","id":"hh103","w":"مسافة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh104","id":"hh104","w":"خطوة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh105","id":"hh105","w":"انطلاق","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh106","id":"hh106","w":"سقوط","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh107","id":"hh107","w":"صعود","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh108","id":"hh108","w":"نزول","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh109","id":"hh109","w":"دوران","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh110","id":"hh110","w":"تكرار","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh111","id":"hh111","w":"عادة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh112","id":"hh112","w":"تقليد","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh113","id":"hh113","w":"رمز","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh114","id":"hh114","w":"دستور","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh115","id":"hh115","w":"قاعدة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh116","id":"hh116","w":"استثناء","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh117","id":"hh117","w":"مثال","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh118","id":"hh118","w":"قالب","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh119","id":"hh119","w":"نسخة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh120","id":"hh120","w":"أصل","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh121","id":"hh121","w":"سراب","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh122","id":"hh122","w":"صورة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh123","id":"hh123","w":"مشهد","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh124","id":"hh124","w":"مخرج","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh125","id":"hh125","w":"ذروة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh126","id":"hh126","w":"بصمة","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh127","id":"hh127","w":"فراغ","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh128","id":"hh128","w":"إعجاب","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh129","id":"hh129","w":"غموض","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh130","id":"hh130","w":"بريق","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh131","id":"hh131","w":"انطباع","cat":"أفكار وأشياء مجردة","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh132","id":"hh132","w":"قلق","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh133","id":"hh133","w":"توتر","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh134","id":"hh134","w":"ارتياح","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh135","id":"hh135","w":"إحراج","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh136","id":"hh136","w":"امتنان","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh137","id":"hh137","w":"غيرة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh138","id":"hh138","w":"حسد","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh139","id":"hh139","w":"ندم","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh140","id":"hh140","w":"رضا","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh141","id":"hh141","w":"طمأنينة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh142","id":"hh142","w":"وحشة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh143","id":"hh143","w":"هيبة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh144","id":"hh144","w":"اتزان","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh145","id":"hh145","w":"لطف","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh146","id":"hh146","w":"قسوة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh147","id":"hh147","w":"ذاكرة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh148","id":"hh148","w":"انتباه","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh149","id":"hh149","w":"استيعاب","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh150","id":"hh150","w":"قرار","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh151","id":"hh151","w":"حسم","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh152","id":"hh152","w":"فرصة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh153","id":"hh153","w":"مخاطرة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh154","id":"hh154","w":"تحدي","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh155","id":"hh155","w":"إنجاز","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh156","id":"hh156","w":"تجربة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh157","id":"hh157","w":"مبدأ","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh158","id":"hh158","w":"قصد","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh159","id":"hh159","w":"ثمن","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh160","id":"hh160","w":"دهشة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh161","id":"hh161","w":"حيرة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh162","id":"hh162","w":"إحباط","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh163","id":"hh163","w":"نشوة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh164","id":"hh164","w":"أنس","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh165","id":"hh165","w":"تعاطف","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh166","id":"hh166","w":"نفور","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh167","id":"hh167","w":"انتماء","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh168","id":"hh168","w":"سهو","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh169","id":"hh169","w":"حذر","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh170","id":"hh170","w":"فراسة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh171","id":"hh171","w":"تخطيط","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh172","id":"hh172","w":"رغبة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh173","id":"hh173","w":"مبادرة","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh174","id":"hh174","w":"انضباط","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh175","id":"hh175","w":"مسؤولية","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh176","id":"hh176","w":"سبق","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh177","id":"hh177","w":"عوض","cat":"أحاسيس وقرارات","level":"hard"}
+{"_bank":"hn","_game":"hn","_id":"hh178","id":"hh178","w":"تأجيل","cat":"أحاسيس وقرارات","level":"hard"}

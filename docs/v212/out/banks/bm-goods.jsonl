@@ -1,0 +1,36 @@
+{"_bank":"bm-goods","_game":"bm","_id":"bm1","id":"bm1","name":"تمر سكري فاخر","cat":"أكل","base":40,"desc":"صندوق تمر من القصيم"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm2","id":"bm2","name":"قهوة عربية","cat":"أكل","base":35,"desc":"كيلو بن محمص بالهيل"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm3","id":"bm3","name":"عسل سدر","cat":"أكل","base":55,"desc":"برطمان عسل طبيعي"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm4","id":"bm4","name":"بهارات مشكلة","cat":"أكل","base":25,"desc":"خلطة سرية من السوق القديم"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm5","id":"bm5","name":"زيت زيتون","cat":"أكل","base":30,"desc":"قارورة زيت بكر"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm6","id":"bm6","name":"مكسرات محمصة","cat":"أكل","base":28,"desc":"علبة مكسرات فاخرة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm7","id":"bm7","name":"سجاد يدوي","cat":"حرف","base":70,"desc":"سجادة صوف منسوجة يدويًا"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm8","id":"bm8","name":"فخار مزخرف","cat":"حرف","base":32,"desc":"جرة فخارية ملونة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm9","id":"bm9","name":"نحاسيات قديمة","cat":"حرف","base":48,"desc":"دلة نحاسية عتيقة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm10","id":"bm10","name":"خوص منسوج","cat":"حرف","base":22,"desc":"سلة خوص تقليدية"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm11","id":"bm11","name":"عباية مطرزة","cat":"حرف","base":60,"desc":"عباية بتطريز يدوي"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm12","id":"bm12","name":"عود معتق","cat":"عطور","base":80,"desc":"قطعة عود فاخرة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm13","id":"bm13","name":"بخور ملكي","cat":"عطور","base":45,"desc":"علبة بخور معطر"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm14","id":"bm14","name":"مسك أبيض","cat":"عطور","base":38,"desc":"قارورة مسك صغيرة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm15","id":"bm15","name":"عنبر نادر","cat":"عطور","base":75,"desc":"قطعة عنبر صغيرة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm16","id":"bm16","name":"لؤلؤ طبيعي","cat":"كنوز","base":90,"desc":"حبة لؤلؤ من الخليج"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm17","id":"bm17","name":"مرجان أحمر","cat":"كنوز","base":65,"desc":"قطعة مرجان مصقولة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm18","id":"bm18","name":"عملة قديمة","cat":"كنوز","base":58,"desc":"عملة أثرية للهواة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm19","id":"bm19","name":"خريطة كنز","cat":"كنوز","base":50,"desc":"خريطة قديمة مرسومة باليد"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm20","id":"bm20","name":"مخطوطة نادرة","cat":"كنوز","base":85,"desc":"صفحة مخطوطة قديمة"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm21","id":"bm21","name":"صقر مدرب","cat":"حيوانات","base":95,"desc":"صقر صيد مميز"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm22","id":"bm22","name":"حصان عربي","cat":"حيوانات","base":100,"desc":"حصان أصيل للسباق"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm23","id":"bm23","name":"جمل سباق","cat":"حيوانات","base":88,"desc":"جمل سريع للهجن"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm24","id":"bm24","name":"ببغاء متكلم","cat":"حيوانات","base":52,"desc":"ببغاء يحفظ كلمات"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm25","id":"bm25","name":"سمك هامور","cat":"أكل","base":42,"desc":"هامور طازج من البحر"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm26","id":"bm26","name":"روبيان جامبو","cat":"أكل","base":46,"desc":"كيلو روبيان كبير"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm27","id":"bm27","name":"أقمشة حرير","cat":"حرف","base":62,"desc":"لفة حرير طبيعي"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm28","id":"bm28","name":"جلد طبيعي","cat":"حرف","base":44,"desc":"قطعة جلد مدبوغ"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm29","id":"bm29","name":"فضة مشغولة","cat":"كنوز","base":68,"desc":"خنجر فضي مزخرف"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm30","id":"bm30","name":"ذهب مصوغ","cat":"كنوز","base":98,"desc":"سوار ذهبي تقليدي"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm31","id":"bm31","name":"زعفران أصلي","cat":"أكل","base":72,"desc":"علبة صغيرة من خيوط الزعفران"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm32","id":"bm32","name":"هيل أخضر","cat":"أكل","base":36,"desc":"علبة هيل فاخر"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm33","id":"bm33","name":"ماء ورد","cat":"عطور","base":20,"desc":"قارورة ماء ورد طائفي"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm34","id":"bm34","name":"دهن عود","cat":"عطور","base":66,"desc":"تولة دهن عود"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm35","id":"bm35","name":"ساعة رملية","cat":"كنوز","base":34,"desc":"ساعة رملية نحاسية"}
+{"_bank":"bm-goods","_game":"bm","_id":"bm36","id":"bm36","name":"بوصلة بحرية","cat":"كنوز","base":40,"desc":"بوصلة قبطان قديمة"}

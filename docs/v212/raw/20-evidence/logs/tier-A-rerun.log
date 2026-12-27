@@ -1,0 +1,17 @@
+تشغيل تسلسلي: 14 جناحًا
+▶ node jerboa/suites/catalog-accept.js … exit:0 (0.5ث)
+▶ node tools/home-v208-test.js … exit:0 (37.3ث)
+▶ node tools/catalog-ui-test.js … exit:0 (37.4ث)
+▶ node docs/v208/24-approved-decisions-test.js … exit:0 (51.0ث)
+▶ python3 tools/check-innerhtml.py … exit:0 (1.2ث)
+▶ node jerboa/suites/wsh-security.js … exit:0 (9.3ث)
+▶ node jerboa/suites/wsh-e2ee.js … exit:0 (3.2ث)
+▶ node jerboa/suites/sj-core.js … exit:0 (7.9ث)
+▶ node jerboa/suites/monopoly-engine.js … exit:0 (0.4ث)
+▶ node jerboa/suites/v205-flow.js … exit:0 (91.0ث)
+▶ node jerboa/suites/v208-couples-privacy.js … exit:0 (22.7ث)
+▶ node jerboa/suites/v208-doubleclick-general.js … exit:0 (124.0ث)
+▶ node jerboa/suites/v208-rooms.js … exit:0 (101.5ث)
+▶ node jerboa/suites/v208-rooms.js parallel10 … exit:0 (37.1ث) — عزل 10 غرف متوازية داخل الجناح نفسه
+
+الخلاصة: ناجح 14 · تغطية ناقصة 0 · فاشل 0 من 14

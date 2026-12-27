@@ -1,0 +1,64 @@
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz1","id":"mz1","cat":"حيوانات","prompt":"حيوانات تعيش في البر أو البحر","examples":["جمل","أسد"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz2","id":"mz2","cat":"طيور","prompt":"طيور معروفة","examples":["حمامة","صقر"],"cap":20,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz3","id":"mz3","cat":"فواكه","prompt":"فواكه تؤكل","examples":["تفاح","موز"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz4","id":"mz4","cat":"خضروات","prompt":"خضروات تطبخ أو تؤكل نيئة","examples":["خيار","بطاطس"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz5","id":"mz5","cat":"أكلات سعودية","prompt":"أطباق شعبية سعودية","examples":["كبسة","جريش"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz6","id":"mz6","cat":"حلويات","prompt":"حلويات شرقية وغربية","examples":["كنافة","كيك"],"cap":20,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz7","id":"mz7","cat":"مشروبات","prompt":"مشروبات ساخنة وباردة","examples":["قهوة","عصير برتقال"],"cap":18,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz8","id":"mz8","cat":"مدن سعودية","prompt":"مدن داخل المملكة","examples":["الرياض","جدة"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz9","id":"mz9","cat":"دول عربية","prompt":"دول عربية","examples":["مصر","الأردن"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz10","id":"mz10","cat":"عواصم عالمية","prompt":"عواصم دول حول العالم","examples":["لندن","طوكيو"],"cap":25,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz11","id":"mz11","cat":"أنهار وبحار","prompt":"أنهار وبحار ومحيطات","examples":["النيل","البحر الأحمر"],"cap":18,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz12","id":"mz12","cat":"مهن","prompt":"مهن ووظائف","examples":["طبيب","معلم"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz13","id":"mz13","cat":"أدوات مطبخ","prompt":"أدوات تستعمل في المطبخ","examples":["قدر","ملعقة"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz14","id":"mz14","cat":"أثاث البيت","prompt":"قطع أثاث منزلية","examples":["كرسي","سرير"],"cap":20,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz15","id":"mz15","cat":"ملابس","prompt":"قطع ملابس","examples":["ثوب","قميص"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz16","id":"mz16","cat":"ألوان","prompt":"ألوان ودرجاتها","examples":["أحمر","فيروزي"],"cap":20,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz17","id":"mz17","cat":"رياضات","prompt":"رياضات وألعاب رياضية","examples":["كرة قدم","سباحة"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz18","id":"mz18","cat":"أندية كرة","prompt":"أندية كرة قدم عالمية وعربية","examples":["الهلال","ريال مدريد"],"cap":20,"level":"خبير"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz19","id":"mz19","cat":"آلات موسيقية","prompt":"آلات موسيقية","examples":["عود","بيانو"],"cap":18,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz20","id":"mz20","cat":"أجزاء الجسم","prompt":"أعضاء وأجزاء من جسم الإنسان","examples":["قلب","يد"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz21","id":"mz21","cat":"وسائل نقل","prompt":"وسائل مواصلات","examples":["سيارة","قطار"],"cap":18,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz22","id":"mz22","cat":"أشياء في المدرسة","prompt":"أدوات وأماكن مدرسية","examples":["قلم","سبورة"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz23","id":"mz23","cat":"أشياء في السوق","prompt":"أشياء تراها في سوق شعبي","examples":["تمر","بخور"],"cap":22,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz24","id":"mz24","cat":"أشياء في الصحراء","prompt":"أشياء تراها في البر","examples":["نخلة","رمل"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz25","id":"mz25","cat":"أشياء في البحر","prompt":"أشياء تراها على الشاطئ أو في البحر","examples":["موج","صدف"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz26","id":"mz26","cat":"أفلام كرتون","prompt":"أفلام رسوم متحركة مشهورة","examples":["الأسد الملك","علاء الدين"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz27","id":"mz27","cat":"شخصيات كرتونية","prompt":"شخصيات رسوم متحركة","examples":["ميكي ماوس","توم"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz28","id":"mz28","cat":"ألعاب أطفال","prompt":"ألعاب يلعبها الأطفال","examples":["كرة","أرجوحة"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz29","id":"mz29","cat":"ألعاب فيديو","prompt":"ألعاب إلكترونية مشهورة","examples":["ماينكرافت","فيفا"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz30","id":"mz30","cat":"تطبيقات جوال","prompt":"تطبيقات مشهورة على الجوال","examples":["واتساب","خرائط"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz31","id":"mz31","cat":"ماركات سيارات","prompt":"شركات تصنع سيارات","examples":["تويوتا","هيونداي"],"cap":22,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz32","id":"mz32","cat":"أشجار ونباتات","prompt":"أشجار ونباتات معروفة","examples":["نخلة","وردة"],"cap":22,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz33","id":"mz33","cat":"معادن وأحجار","prompt":"معادن وأحجار كريمة","examples":["ذهب","ألماس"],"cap":18,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz34","id":"mz34","cat":"أشياء دائرية","prompt":"أشياء شكلها دائري","examples":["عجلة","صحن"],"cap":20,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz35","id":"mz35","cat":"أشياء حمراء","prompt":"أشياء لونها أحمر عادة","examples":["طماطم","وردة حمراء"],"cap":18,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz36","id":"mz36","cat":"أشياء تطير","prompt":"أشياء تطير فعلًا","examples":["طائرة","عصفور"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz37","id":"mz37","cat":"أشياء تصدر صوتًا","prompt":"أشياء لها صوت مميز","examples":["جرس","منبه"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz38","id":"mz38","cat":"كلمات تبدأ بحرف الميم","prompt":"كلمات عربية تبدأ بالميم","examples":["مدرسة","مفتاح"],"cap":25,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz39","id":"mz39","cat":"كلمات تنتهي بتاء مربوطة","prompt":"كلمات تنتهي بـ«ة»","examples":["مدرسة","سيارة"],"cap":25,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz40","id":"mz40","cat":"أسماء أولاد","prompt":"أسماء ذكور عربية","examples":["محمد","خالد"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz41","id":"mz41","cat":"أسماء بنات","prompt":"أسماء إناث عربية","examples":["سارة","نورة"],"cap":25,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz42","id":"mz42","cat":"صفات إيجابية","prompt":"صفات حسنة في الإنسان","examples":["كريم","صادق"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz43","id":"mz43","cat":"مشاعر","prompt":"مشاعر إنسانية","examples":["فرح","خوف"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz44","id":"mz44","cat":"أماكن في المدينة","prompt":"أماكن عامة في أي مدينة","examples":["حديقة","مستشفى"],"cap":22,"level":"سهل"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz45","id":"mz45","cat":"أشياء في الحقيبة","prompt":"أشياء تحملها في حقيبة سفر","examples":["ملابس","شاحن"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz46","id":"mz46","cat":"أشياء في الثلاجة","prompt":"أطعمة تحفظ في الثلاجة","examples":["حليب","جبن"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz47","id":"mz47","cat":"توابل وبهارات","prompt":"بهارات وتوابل مطبخ","examples":["كمون","هيل"],"cap":18,"level":"خبير"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz48","id":"mz48","cat":"مكسرات وبذور","prompt":"مكسرات تؤكل","examples":["لوز","فستق"],"cap":12,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz49","id":"mz49","cat":"أسماك ومأكولات بحرية","prompt":"أسماك وكائنات بحرية تؤكل","examples":["هامور","روبيان"],"cap":16,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz50","id":"mz50","cat":"حشرات","prompt":"حشرات معروفة","examples":["نحلة","نملة"],"cap":16,"level":"خبير"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz51","id":"mz51","cat":"زواحف وبرمائيات","prompt":"زواحف وبرمائيات","examples":["ثعبان","ضفدع"],"cap":14,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz52","id":"mz52","cat":"كواكب وفضاء","prompt":"أجرام وأشياء في الفضاء","examples":["قمر","مريخ"],"cap":16,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz53","id":"mz53","cat":"طقس وفصول","prompt":"ظواهر جوية وفصول","examples":["مطر","صيف"],"cap":14,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz54","id":"mz54","cat":"أدوات قياس","prompt":"أدوات تقيس شيئًا","examples":["مسطرة","ميزان"],"cap":16,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz55","id":"mz55","cat":"أشياء في المكتب","prompt":"أدوات مكتبية","examples":["طابعة","ملف"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz56","id":"mz56","cat":"هدايا","prompt":"أشياء تهدى في المناسبات","examples":["ورد","عطر"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz57","id":"mz57","cat":"أشياء في حفل زواج","prompt":"أشياء تراها في زواج","examples":["كوشة","زفة"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz58","id":"mz58","cat":"أشياء رمضانية","prompt":"أشياء ترتبط برمضان","examples":["فانوس","تمر"],"cap":18,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz59","id":"mz59","cat":"أشياء في المطار","prompt":"أشياء وأماكن في المطار","examples":["بوابة","جواز"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz60","id":"mz60","cat":"أشياء في المستشفى","prompt":"أدوات وأماكن طبية","examples":["سرير","سماعة"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz61","id":"mz61","cat":"أشياء قديمة","prompt":"أشياء من زمن الأجداد","examples":["سراج","مهباش"],"cap":16,"level":"صعب"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz62","id":"mz62","cat":"أشياء تعمل بالكهرباء","prompt":"أجهزة كهربائية","examples":["ثلاجة","مكيف"],"cap":22,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz63","id":"mz63","cat":"أشياء من خشب","prompt":"أشياء تصنع من الخشب","examples":["باب","طاولة"],"cap":20,"level":"متوسط"}
+{"_bank":"mz","_game":"mz(non-catalog)","_id":"mz64","id":"mz64","cat":"أشياء من زجاج","prompt":"أشياء تصنع من الزجاج","examples":["كوب","نافذة"],"cap":16,"level":"متوسط"}

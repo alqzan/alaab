@@ -1,0 +1,17 @@
+ok home title
+ok 5 default players
+ok merge auto-skipped round 1
+ok normalization groups majority [{"s":2,"odd":false},{"s":2,"odd":false},{"s":2,"odd":false},{"s":0,"odd":false},{"s":0,"odd":false}]
+ok merge auto-skipped round 2
+ok lone player gets odd mark
+ok merge auto-skipped round 3
+ok matching majority clears odd mark
+ok merge auto-skipped round 4
+ok merge screen only when ambiguous
+FAIL manual merge works
+ok merge auto-skipped round 6
+ok game over after 6 rounds [11,11,9,7,2]
+ok honor recorded
+ok winner announced
+ok no page errors 
+FAILS 1

@@ -1,0 +1,21 @@
+ok   khammen: reached a turn with «تخمين»
+ok   khammen: OK on «تخمين» puts focus in the guess field (INPUT)
+ok   khammen: ▼ leaves the guess field to «تحقق» (تحقق ✅)
+ok   khammen: «قلتها بصوت» reachable by arrows
+ok   khammen: arrows never leave the guess window ()
+ok   codenames: reached the clue form
+ok   codenames: ▼ from the clue field reaches the numbers on the same row (1)
+ok   codenames: arrows stay inside «سجل التلميحات» ()
+ok   codenames: OK in the log window does not reveal a hidden word
+ok   rattebha: reached the arrange screen
+ok   rattebha: ▼ walks the cards and focus follows the cursor (1 2 3 4 اعتماد الترتيب ✅ اعتماد الترتيب ✅)
+ok   rattebha: ▼ after the last card reaches «اعتماد الترتيب» (اعتماد الترتيب ✅)
+ok   rattebha: ▲ from «اعتماد» returns to the last card
+ok   rattebha: OK + ▲ + OK moves a card with the remote
+ok   rattebha: ▲ above the first card reaches the top bar (± النقاط)
+ok   rattebha: ▼ from the top bar returns to the cards
+ok   rattebha: focus survives the timer redraw
+ok   rattebha: a grabbed card at the bottom drops and ▼ reaches «اعتماد» (1 2 3 4 اعتماد الترتيب ✅ اعتماد الترتيب ✅)
+ok   rattebha: OK on «اعتماد» submits the order
+ok   no page errors 
+ALL OK

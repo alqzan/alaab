@@ -1,0 +1,20 @@
+{"_bank":"mono-events","_game":"mono","_id":"ev-season","id":"ev-season","text":"موسم الرياض ازدحم: إيجاراتك ترتفع هذا الدور.","effect":{"kind":"money","amount":90}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-metro","id":"ev-metro","text":"افتتاح خط مترو جديد رفع قيمة الأحياء القريبة: اقبض ٤٠ عن كل حي تملكه.","effect":{"kind":"perAsset","amount":40}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-maint","id":"ev-maint","text":"صيانة طارئة في مبانيك: ادفع ٣٠ عن كل مستوى تطوير.","effect":{"kind":"perLevel","amount":-30}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-grant","id":"ev-grant","text":"منحة تطوير من المجلس: خصم ٣٠٪ على تطويرك القادم.","effect":{"kind":"discount","rate":0.3}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-offer","id":"ev-offer","text":"مستثمر يعرض شراء أغلى أصولك نقدًا فورًا بسعر السوق.","effect":{"kind":"choice","a":{"label":"بع أغلى أصل بسعر السوق","kind":"sellBest"},"b":{"label":"ارفض واقبض ٥٠ تعويض تفاوض","kind":"money","amount":50}}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-loan","id":"ev-loan","text":"عرض تمويل سريع بلا فائدة هذه الجولة.","effect":{"kind":"choice","a":{"label":"خذ ٢٥٠ تمويلًا بلا فائدة","kind":"freeLoan","amount":250},"b":{"label":"لا أحتاجه: اقبض ٤٠","kind":"money","amount":40}}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-festival","id":"ev-festival","text":"مهرجان في حيّك الأغلى: اقبض إيجارًا مضاعفًا عنه فورًا.","effect":{"kind":"bestRent"}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-fees","id":"ev-fees","text":"رسوم تسجيل وتوثيق مستحقة: ادفع ٧٠.","effect":{"kind":"money","amount":-70}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-partner","id":"ev-partner","text":"شريك يدخل معك في صفقة: اقبض ١٢٠ ألف دفعة شراكة فورية.","effect":{"kind":"money","amount":120}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-move","id":"ev-move","text":"صفقة تناديك شمالًا: تقدّم إلى الملقا وادفع أو اقبض كالمعتاد.","effect":{"kind":"moveTo","tile":30}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-home","id":"ev-home","text":"ارجع إلى باب الرياض واقبض راتبك وعوائدك.","effect":{"kind":"moveTo","tile":0}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-inspect","id":"ev-inspect","text":"تفتيش سلامة: ادفع ٢٥ عن كل حي مطوّر، أو جمّد تطويرك دورًا.","effect":{"kind":"choice","a":{"label":"ادفع رسوم التفتيش","kind":"perLevel","amount":-25},"b":{"label":"جمّد التطوير دورًا وادفع ٢٠","kind":"freeze","amount":-20}}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-auction","id":"ev-auction","text":"حراج خاص: السوق يعرض أصلًا غير مملوك للمزاد الآن.","effect":{"kind":"auctionRandom"}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-refund","id":"ev-refund","text":"استرداد رسوم دفعتها مرتين: اقبض ٨٠.","effect":{"kind":"money","amount":80}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-tenant","id":"ev-tenant","text":"مستأجر كبير وقّع عقدًا طويلًا: اقبض ١٥٠.","effect":{"kind":"money","amount":150}}
+{"_bank":"mono-events","_game":"mono","_id":"ev-costs","id":"ev-costs","text":"ارتفعت كلفة مواد البناء: تطويرك القادم أغلى ٢٥٪.","effect":{"kind":"discount","rate":-0.25}}
+{"_bank":"mono-events","_game":"mono","_id":"market-slump","id":"slump","name":"ركود","rentMult":0.75,"priceMult":0.85,"icon":"▼"}
+{"_bank":"mono-events","_game":"mono","_id":"market-calm","id":"calm","name":"استقرار","rentMult":1,"priceMult":1,"icon":"●"}
+{"_bank":"mono-events","_game":"mono","_id":"market-growth","id":"growth","name":"نمو","rentMult":1.15,"priceMult":1.1,"icon":"▲"}
+{"_bank":"mono-events","_game":"mono","_id":"market-boom","id":"boom","name":"ازدهار","rentMult":1.35,"priceMult":1.25,"icon":"★"}
