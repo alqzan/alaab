@@ -1,0 +1,1210 @@
+{"_bank":"cn-words","_game":"cn","_id":"cn-0","w":"باب","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1","w":"نافذة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-2","w":"سلم","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-3","w":"جدار","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-4","w":"سقف","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-5","w":"مرآة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-6","w":"ساعة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-7","w":"مفتاح","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-8","w":"خريطة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-9","w":"جسر","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-10","w":"نفق","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-11","w":"ظل","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-12","w":"صدى","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-13","w":"سر","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-14","w":"حلم","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-15","w":"سلسلة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-16","w":"قفل","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-17","w":"حبل","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-18","w":"ريشة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-19","w":"شمعة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-20","w":"فانوس","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-21","w":"بطارية","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-22","w":"مظلة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-23","w":"حقيبة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-24","w":"قلم","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-25","w":"دفتر","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-26","w":"ورقة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-27","w":"عين","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-28","w":"قلب","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-29","w":"رأس","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-30","w":"يد","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-31","w":"ضوء","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-32","w":"ليل","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-33","w":"فجر","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-34","w":"عاصفة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-35","w":"ميزان","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-36","w":"تاج","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-37","w":"سيف","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-38","w":"درع","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-39","w":"قناع","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-40","w":"حلقة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-41","w":"شفرة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-42","w":"مقص","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-43","w":"إبرة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-44","w":"نظارة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-45","w":"كتاب","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-46","w":"صقر","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-47","w":"جمل","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-48","w":"حصان","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-49","w":"ذئب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-50","w":"أسد","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-51","w":"نمر","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-52","w":"فيل","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-53","w":"زرافة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-54","w":"ثعلب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-55","w":"غزال","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-56","w":"أرنب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-57","w":"قرد","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-58","w":"دب","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-59","w":"تمساح","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-60","w":"ثعبان","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-61","w":"عقرب","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-62","w":"نحلة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-63","w":"نملة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-64","w":"فراشة","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-65","w":"دجاجة","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-66","w":"بقرة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-67","w":"خروف","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-68","w":"حمامة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-69","w":"بومة","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-70","w":"نسر","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-71","w":"دلفين","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-72","w":"حوت","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-73","w":"قرش","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-74","w":"سلحفاة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-75","w":"ضفدع","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-76","w":"ببغاء","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-77","w":"طاووس","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-78","w":"خفاش","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-79","w":"هدهد","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-80","w":"ناقة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-81","w":"ظبي","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-82","w":"وعل","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-83","w":"قط","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-84","w":"كلب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-85","w":"سمكة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-86","w":"عنكبوت","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-87","w":"بطريق","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-88","w":"قهوة","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-89","w":"تمر","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-90","w":"كبسة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-91","w":"مندي","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-92","w":"خبز","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-93","w":"لحم","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-94","w":"رز","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-95","w":"حليب","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-96","w":"عسل","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-97","w":"شاي","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-98","w":"ملح","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-99","w":"سكر","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-100","w":"زيت","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-101","w":"بيض","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-102","w":"جبن","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-103","w":"تفاح","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-104","w":"موز","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-105","w":"برتقال","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-106","w":"عنب","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-107","w":"بطيخ","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-108","w":"رمان","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-109","w":"ليمون","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-110","w":"طماطم","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-111","w":"بصل","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-112","w":"ثوم","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-113","w":"فلفل","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-114","w":"حلوى","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-115","w":"كنافة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-116","w":"سمبوسة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-117","w":"شوربة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-118","w":"هريس","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-119","w":"جريش","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-120","w":"مطبق","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-121","w":"لقيمات","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-122","w":"دبس","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-123","w":"سمن","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-124","w":"هيل","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-125","w":"زعفران","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-126","w":"قرفة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-127","w":"قشطة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-128","w":"بسبوسة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-129","w":"شواية","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-130","w":"الرياض","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-131","w":"جدة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-132","w":"مكة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-133","w":"المدينة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-134","w":"الدمام","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-135","w":"أبها","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-136","w":"تبوك","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-137","w":"حائل","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-138","w":"العلا","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-139","w":"الطائف","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-140","w":"مصر","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-141","w":"تركيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-142","w":"اليابان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-143","w":"البحرين","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-144","w":"قطر","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-145","w":"عمان","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-146","w":"باريس","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-147","w":"لندن","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-148","w":"القاهرة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-149","w":"دمشق","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-150","w":"بغداد","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-151","w":"الكويت","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-152","w":"نيويورك","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-153","w":"الهند","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-154","w":"الصين","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-155","w":"البرازيل","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-156","w":"سويسرا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-157","w":"إيطاليا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-158","w":"المغرب","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-159","w":"الأردن","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-160","w":"فلسطين","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-161","w":"أمريكا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-162","w":"إسبانيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-163","w":"ألمانيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-164","w":"روسيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-165","w":"كندا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-166","w":"أستراليا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-167","w":"اليمن","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-168","w":"السودان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-169","w":"تونس","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-170","w":"لبنان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-171","w":"مسجد","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-172","w":"مستشفى","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-173","w":"مدرسة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-174","w":"مطار","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-175","w":"محطة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-176","w":"سوق","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-177","w":"حديقة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-178","w":"فندق","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-179","w":"مطعم","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-180","w":"مصنع","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-181","w":"سجن","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-182","w":"بنك","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-183","w":"مكتبة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-184","w":"متحف","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-185","w":"جامعة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-186","w":"ملعب","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-187","w":"مزرعة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-188","w":"مخبز","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-189","w":"صيدلية","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-190","w":"قصر","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-191","w":"برج","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-192","w":"ميناء","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-193","w":"سينما","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-194","w":"مقهى","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-195","w":"استراحة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-196","w":"كرة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-197","w":"هدف","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-198","w":"حارس","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-199","w":"مرمى","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-200","w":"حكم","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-201","w":"بطولة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-202","w":"كأس","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-203","w":"سباحة","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-204","w":"جري","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-205","w":"تنس","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-206","w":"ملاكمة","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-207","w":"مصارعة","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-208","w":"فروسية","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-209","w":"رماية","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-210","w":"سلة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-211","w":"طائرة","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-212","w":"شبكة","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-213","w":"ركلة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-214","w":"ميدالية","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-215","w":"مدرب","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-216","w":"جمهور","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-217","w":"صافرة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-218","w":"سباق","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-219","w":"دراجة","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-220","w":"غولف","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-221","w":"سنوكر","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-222","w":"شطرنج","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-223","w":"بولينج","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-224","w":"مضرب","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-225","w":"قفاز","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-226","w":"رمح","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-227","w":"قوس","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-228","w":"نادي","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-229","w":"ذرة","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-230","w":"خلية","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-231","w":"مجهر","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-232","w":"تلسكوب","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-233","w":"صاروخ","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-234","w":"كوكب","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-235","w":"مدار","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-236","w":"جاذبية","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-237","w":"كهرباء","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-238","w":"مغناطيس","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-239","w":"حاسوب","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-240","w":"روبوت","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-241","w":"ليزر","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-242","w":"مختبر","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-243","w":"معادلة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-244","w":"دواء","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-245","w":"لقاح","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-246","w":"جينات","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-247","w":"طاقة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-248","w":"ضغط","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-249","w":"موجة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-250","w":"فيروس","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-251","w":"ثقب","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-252","w":"جمهورية","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-253","w":"مصباح","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-254","w":"محرك","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-255","w":"بوصلة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-256","w":"هاتف","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-257","w":"طابعة","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-258","w":"رادار","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-259","w":"إنترنت","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-260","w":"حضارة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-261","w":"فرعون","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-262","w":"هرم","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-263","w":"قلعة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-264","w":"فارس","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-265","w":"سلطان","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-266","w":"خليفة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-267","w":"معركة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-268","w":"إمبراطورية","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-269","w":"قافلة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-270","w":"حصن","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-271","w":"آثار","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-272","w":"نقش","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-273","w":"مخطوطة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-274","w":"ملك","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-275","w":"جيش","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-276","w":"الدرعية","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-277","w":"نبطي","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-278","w":"رومان","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-279","w":"فتح","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-280","w":"عرش","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-281","w":"مملكة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-282","w":"جزيرة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-283","w":"مومياء","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-284","w":"عملة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-285","w":"ختم","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-286","w":"غزوة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-287","w":"المتنبي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-288","w":"نيوتن","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-289","w":"أينشتاين","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-290","w":"ميسي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-291","w":"رونالدو","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-292","w":"بيكاسو","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-293","w":"موزارت","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-294","w":"سندباد","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-295","w":"جحا","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-296","w":"شهرزاد","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-297","w":"عنترة","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-298","w":"الخوارزمي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-299","w":"كولومبس","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-300","w":"نابليون","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-301","w":"شكسبير","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-302","w":"مانديلا","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-303","w":"غاندي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-304","w":"ديزني","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-305","w":"مارادونا","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-306","w":"أميرة","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-307","w":"هارون الرشيد","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-308","w":"ابن بطوطة","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-309","w":"زرقاء اليمامة","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-310","w":"أبو نواس","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-311","w":"كليوباترا","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-312","w":"مايكل جاكسون","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-313","w":"سوبرمان","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-314","w":"علاء الدين","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-315","w":"كرسي","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-316","w":"طاولة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-317","w":"سرير","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-318","w":"وسادة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-319","w":"بطانية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-320","w":"ثلاجة","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-321","w":"فرن","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-322","w":"مكنسة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-323","w":"صابون","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-324","w":"فرشاة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-325","w":"مشط","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-326","w":"منشفة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-327","w":"حذاء","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-328","w":"شنطة","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-329","w":"جوال","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-330","w":"شاحن","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-331","w":"سيارة","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-332","w":"مصعد","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-333","w":"مروحة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-334","w":"مكيف","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-335","w":"تلفاز","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-336","w":"ريموت","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-337","w":"سكين","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-338","w":"ملعقة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-339","w":"صحن","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-340","w":"كوب","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-341","w":"إبريق","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-342","w":"فنجان","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-343","w":"دلة","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-344","w":"مبخرة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-345","w":"غسالة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-346","w":"سجادة","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-347","w":"مزهرية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-348","w":"ساعة يد","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-349","w":"حقل","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-350","w":"طبيب","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-351","w":"معلم","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-352","w":"مهندس","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-353","w":"طيار","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-354","w":"شرطي","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-355","w":"جندي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-356","w":"طباخ","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-357","w":"نجار","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-358","w":"حداد","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-359","w":"خياط","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-360","w":"سائق","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-361","w":"محامي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-362","w":"قاضي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-363","w":"صحفي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-364","w":"رسام","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-365","w":"مزارع","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-366","w":"بحار","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-367","w":"ممرض","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-368","w":"صيدلي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-369","w":"مبرمج","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-370","w":"حلاق","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-371","w":"تاجر","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-372","w":"راعي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-373","w":"غواص","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-374","w":"رائد فضاء","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-375","w":"إطفائي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-376","w":"ساعي","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-377","w":"محاسب","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-378","w":"مذيع","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-379","w":"مصور","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-380","w":"مدير","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-381","w":"سفير","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-382","w":"عميل","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-383","w":"ضابط","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-384","w":"صحراء","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-385","w":"بحر","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-386","w":"جبل","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-387","w":"نهر","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-388","w":"واحة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-389","w":"كثيب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-390","w":"وادي","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-391","w":"غابة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-392","w":"شلال","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-393","w":"مطر","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-394","w":"رعد","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-395","w":"برق","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-396","w":"ثلج","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-397","w":"رياح","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-398","w":"سحاب","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-399","w":"شمس","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-400","w":"قمر","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-401","w":"نجم","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-402","w":"سماء","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-403","w":"فضاء","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-404","w":"كويكب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-405","w":"مذنب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-406","w":"شفق","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-407","w":"سراب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-408","w":"ضباب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-409","w":"زلزال","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-410","w":"بركان","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-411","w":"شاطئ","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-412","w":"صخرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-413","w":"رمل","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-414","w":"ورد","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-415","w":"شجرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-416","w":"نخلة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-417","w":"غيمة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-418","w":"مجرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-419","w":"جليد","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-420","w":"كهف","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-421","w":"ينبوع","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-422","w":"عشب","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-423","w":"خيمة","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-424","w":"بشت","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-425","w":"شماغ","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-426","w":"عقال","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-427","w":"مجلس","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-428","w":"سدو","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-429","w":"عرضة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-430","w":"ربابة","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-431","w":"صقارة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-432","w":"بخور","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-433","w":"عود","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-434","w":"حناء","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-435","w":"ثوب","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-436","w":"مشلح","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-437","w":"وسم","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-438","w":"محزم","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-439","w":"مشبك","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-440","w":"فوانيس","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-441","w":"مندوس","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-442","w":"الجنادرية","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-443","w":"سيف عرضة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-444","w":"رحلة صيد","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-445","w":"جمل سباق","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-446","w":"قهوة عربية","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-447","w":"دلال","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-448","w":"مزمار","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-449","w":"طلعة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-450","w":"سهرة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-451","w":"كشتة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-452","w":"دوام","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-453","w":"إجازة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-454","w":"مشوار","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-455","w":"ضيافة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-456","w":"عزيمة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-457","w":"قهوجي","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-458","w":"فزعة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-459","w":"شلة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-460","w":"دوار","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-461","w":"زحمة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-462","w":"ساهر","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-463","w":"ترند","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-464","w":"ستوري","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-465","w":"وناسة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-466","w":"طفشان","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-467","w":"مشكلة","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-468","w":"استعجال","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-469","w":"سنعة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-470","w":"نشبة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-471","w":"خلوة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-472","w":"جمعة","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-473","w":"قهوة الصباح","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-474","w":"صالون","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-475","w":"كاشير","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-476","w":"توصيل","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-477","w":"قطار","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-478","w":"بيت","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-479","w":"عصير","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-480","w":"ماء","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-481","w":"كنز","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-482","w":"خاتم","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-483","w":"ذهب","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-484","w":"مكتب","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-485","w":"نيل","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-486","w":"لؤلؤ","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-487","w":"خيال","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-488","w":"سفينة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-489","w":"ناطحة سحاب","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-490","w":"نجمة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-491","w":"فهد","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-492","w":"حديد","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-493","w":"شمال","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-494","w":"مهرج","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-495","w":"بطاقة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-496","w":"سور","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-497","w":"قبة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-498","w":"عمود","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-499","w":"ستارة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-500","w":"صندوق","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-501","w":"جرس","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-502","w":"طبل","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-503","w":"بوق","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-504","w":"علم","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-505","w":"هلال","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-506","w":"دائرة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-507","w":"مثلث","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-508","w":"مربع","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-509","w":"سهم","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-510","w":"رقم","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-511","w":"حرف","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-512","w":"لغز","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-513","w":"لعبة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-514","w":"دمية","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-515","w":"بالون","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-516","w":"فقاعة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-517","w":"مرساة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-518","w":"شراع","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-519","w":"جناح","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-520","w":"ذيل","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-521","w":"قرن","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-522","w":"ناب","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-523","w":"مخلب","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-524","w":"عش","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-525","w":"حجر","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-526","w":"ظرف","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-527","w":"طابع","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-528","w":"رسالة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-529","w":"هدية","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-530","w":"صورة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-531","w":"إطار","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-532","w":"لوحة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-533","w":"قناة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-534","w":"زر","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-535","w":"عجلة","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-536","w":"برميل","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-537","w":"خزنة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-538","w":"عصا","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-539","w":"مسمار","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-540","w":"خيط","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-541","w":"زجاجة","c":"gen","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-542","w":"ضب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-543","w":"حرباء","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-544","w":"جرادة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-545","w":"ذبابة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-546","w":"بعوضة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-547","w":"خنفساء","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-548","w":"دودة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-549","w":"حلزون","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-550","w":"أخطبوط","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-551","w":"قنديل البحر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-552","w":"سلطعون","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-553","w":"جمبري","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-554","w":"هامور","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-555","w":"نعامة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-556","w":"بطة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-557","w":"ديك","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-558","w":"عصفور","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-559","w":"غراب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-560","w":"بلبل","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-561","w":"نورس","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-562","w":"فلامنغو","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-563","w":"كنغر","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-564","w":"باندا","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-565","w":"كوالا","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-566","w":"غوريلا","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-567","w":"حمار","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-568","w":"ماعز","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-569","w":"جاموس","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-570","w":"وحيد القرن","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-571","w":"فرس النهر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-572","w":"ضبع","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-573","w":"سنجاب","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-574","w":"قنفذ","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-575","w":"فأر","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-576","w":"حبارى","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-577","w":"فقمة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-578","w":"حصان البحر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-579","w":"يمامة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-580","w":"ثور","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-581","w":"إوزة","c":"anim","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-582","w":"لاما","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-583","w":"دعسوقة","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-584","w":"مضغوط","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-585","w":"مرقوق","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-586","w":"قرصان","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-587","w":"معصوب","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-588","w":"مطازيز","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-589","w":"حنيني","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-590","w":"كليجا","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-591","w":"معمول","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-592","w":"قطايف","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-593","w":"فول","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-594","w":"فلافل","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-595","w":"حمص","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-596","w":"عدس","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-597","w":"شاورما","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-598","w":"بيتزا","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-599","w":"برجر","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-600","w":"مكرونة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-601","w":"سلطة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-602","w":"تبولة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-603","w":"كيك","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-604","w":"بسكويت","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-605","w":"شوكولاتة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-606","w":"آيس كريم","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-607","w":"فشار","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-608","w":"مانجو","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-609","w":"فراولة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-610","w":"أناناس","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-611","w":"مشمش","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-612","w":"تين","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-613","w":"جزر","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-614","w":"خيار","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-615","w":"بطاطس","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-616","w":"باذنجان","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-617","w":"كوسا","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-618","w":"ملوخية","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-619","w":"بامية","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-620","w":"لبن","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-621","w":"زبدة","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-622","w":"زعتر","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-623","w":"نعناع","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-624","w":"كمون","c":"food","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-625","w":"حنيذ","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-626","w":"الخبر","c":"place","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-627","w":"القصيم","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-628","w":"بريدة","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-629","w":"عنيزة","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-630","w":"نجران","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-631","w":"جازان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-632","w":"الباحة","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-633","w":"الجوف","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-634","w":"ينبع","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-635","w":"الأحساء","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-636","w":"القطيف","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-637","w":"الخرج","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-638","w":"نيوم","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-639","w":"الإمارات","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-640","w":"دبي","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-641","w":"العراق","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-642","w":"ليبيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-643","w":"الجزائر","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-644","w":"موريتانيا","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-645","w":"الصومال","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-646","w":"باكستان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-647","w":"إندونيسيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-648","w":"ماليزيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-649","w":"كوريا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-650","w":"فرنسا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-651","w":"بريطانيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-652","w":"هولندا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-653","w":"اليونان","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-654","w":"المكسيك","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-655","w":"الأرجنتين","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-656","w":"جنوب أفريقيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-657","w":"كينيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-658","w":"إثيوبيا","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-659","w":"إسطنبول","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-660","w":"روما","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-661","w":"مدريد","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-662","w":"طوكيو","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-663","w":"موسكو","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-664","w":"القدس","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-665","w":"مراكش","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-666","w":"الإسكندرية","c":"place","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-667","w":"بقالة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-668","w":"ورشة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-669","w":"حظيرة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-670","w":"إسطبل","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-671","w":"مستودع","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-672","w":"عمارة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-673","w":"فيلا","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-674","w":"شقة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-675","w":"روضة","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-676","w":"ملاهي","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-677","w":"منتزه","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-678","w":"نافورة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-679","w":"كورنيش","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-680","w":"ممشى","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-681","w":"مول","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-682","w":"محكمة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-683","w":"بلدية","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-684","w":"سفارة","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-685","w":"بريد","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-686","w":"مطافئ","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-687","w":"مرصد","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-688","w":"مسرح","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-689","w":"مطبعة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-690","w":"منجم","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-691","w":"سد","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-692","w":"ميدان","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-693","w":"مسبح","c":"bld","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-694","w":"تسلل","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-695","w":"ركنية","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-696","w":"ضربة جزاء","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-697","w":"تسديدة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-698","w":"تمريرة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-699","w":"مدافع","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-700","w":"مهاجم","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-701","w":"كابتن","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-702","w":"احتياط","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-703","w":"شوط","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-704","w":"تعادل","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-705","w":"دوري","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-706","w":"نهائي","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-707","w":"منتخب","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-708","w":"تزلج","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-709","w":"تجديف","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-710","w":"قفز","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-711","w":"رفع أثقال","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-712","w":"جمباز","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-713","w":"كاراتيه","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-714","w":"جودو","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-715","w":"هوكي","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-716","w":"كريكت","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-717","w":"بادل","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-718","w":"كرة يد","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-719","w":"ماراثون","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-720","w":"تتابع","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-721","w":"حلبة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-722","w":"مشجع","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-723","w":"لياقة","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-724","w":"تمرين","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-725","w":"إحماء","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-726","w":"بطاقة حمراء","c":"sport","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-727","w":"بكتيريا","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-728","w":"أكسجين","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-729","w":"هيدروجين","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-730","w":"كربون","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-731","w":"حرارة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-732","w":"صوت","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-733","w":"عدسة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-734","w":"منشور","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-735","w":"قمر صناعي","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-736","w":"تجربة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-737","w":"نظرية","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-738","w":"أشعة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-739","w":"خوارزمية","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-740","w":"برمجة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-741","w":"ذكاء اصطناعي","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-742","w":"شريحة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-743","w":"معالج","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-744","w":"ذاكرة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-745","w":"شاشة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-746","w":"كاميرا","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-747","w":"درون","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-748","w":"واي فاي","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-749","w":"عنصر","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-750","w":"حمض","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-751","w":"معدن","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-752","w":"بلورة","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-753","w":"مضاد حيوي","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-754","w":"دماغ","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-755","w":"عضلة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-756","w":"رئة","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-757","w":"كلية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-758","w":"عظم","c":"sci","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-759","w":"الأندلس","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-760","w":"الأمويون","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-761","w":"العباسيون","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-762","w":"العثمانيون","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-763","w":"المماليك","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-764","w":"الإغريق","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-765","w":"الفايكنغ","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-766","w":"الساموراي","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-767","w":"بيزنطة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-768","w":"خلافة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-769","w":"المصمك","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-770","w":"الحجاز","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-771","w":"نجد","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-772","w":"تيماء","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-773","w":"دومة الجندل","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-774","w":"سوق عكاظ","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-775","w":"طريق البخور","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-776","w":"طريق الحرير","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-777","w":"بردي","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-778","w":"مسلة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-779","w":"منجنيق","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-780","w":"خندق","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-781","w":"سور الصين","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-782","w":"رحالة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-783","w":"وثيقة","c":"hist","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-784","w":"معاهدة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-785","w":"هجرة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-786","w":"ديوان","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-787","w":"ابن سينا","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-788","w":"ابن خلدون","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-789","w":"ابن الهيثم","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-790","w":"الفارابي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-791","w":"الإدريسي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-792","w":"حاتم الطائي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-793","w":"امرؤ القيس","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-794","w":"صلاح الدين","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-795","w":"طارق بن زياد","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-796","w":"أديسون","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-797","w":"غاليليو","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-798","w":"دافنشي","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-799","w":"ماري كوري","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-800","w":"بيتهوفن","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-801","w":"شارلي شابلن","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-802","w":"بيليه","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-803","w":"زيدان","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-804","w":"محمد علي كلاي","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-805","w":"ماجد عبدالله","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-806","w":"سامي الجابر","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-807","w":"نجيب محفوظ","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-808","w":"جبران","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-809","w":"شيرلوك هولمز","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-810","w":"روبن هود","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-811","w":"طرزان","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-812","w":"بينوكيو","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-813","w":"هرقل","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-814","w":"علي بابا","c":"pers","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-815","w":"كنبة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-816","w":"خزانة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-817","w":"رف","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-818","w":"شماعة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-819","w":"مكواة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-820","w":"مقلاة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-821","w":"قدر","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-822","w":"خلاط","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-823","w":"محمصة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-824","w":"ميكروويف","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-825","w":"غلاية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-826","w":"ترمس","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-827","w":"صينية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-828","w":"شوكة","c":"daily","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-829","w":"مناديل","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-830","w":"معجون أسنان","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-831","w":"شامبو","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-832","w":"دبوس","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-833","w":"أباجورة","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-834","w":"زولية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-835","w":"لحاف","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-836","w":"ممسحة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-837","w":"دلو","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-838","w":"كيس","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-839","w":"محفظة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-840","w":"كبريت","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-841","w":"منبه","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-842","w":"سماعة","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-843","w":"لابتوب","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-844","w":"مسواك","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-845","w":"عطر","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-846","w":"سخان","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-847","w":"دفاية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-848","w":"مفرش","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-849","w":"بخاخ","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-850","w":"فيش","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-851","w":"طفاية","c":"daily","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-852","w":"خباز","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-853","w":"جزار","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-854","w":"سباك","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-855","w":"كهربائي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-856","w":"ميكانيكي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-857","w":"صياد","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-858","w":"بائع","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-859","w":"نادل","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-860","w":"مضيف","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-861","w":"مرشد سياحي","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-862","w":"مترجم","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-863","w":"كاتب","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-864","w":"شاعر","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-865","w":"مخرج","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-866","w":"معلق","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-867","w":"لاعب","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-868","w":"عالم","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-869","w":"باحث","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-870","w":"جراح","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-871","w":"طبيب أسنان","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-872","w":"بيطري","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-873","w":"مسعف","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-874","w":"معماري","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-875","w":"مصمم","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-876","w":"خطاط","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-877","w":"إمام","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-878","w":"مؤذن","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-879","w":"مراسل","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-880","w":"دهان","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-881","w":"عطار","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-882","w":"صائغ","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-883","w":"محقق","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-884","w":"قبطان","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-885","w":"موظف","c":"jobs","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-886","w":"بحيرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-887","w":"محيط","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-888","w":"مضيق","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-889","w":"مستنقع","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-890","w":"مرجان","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-891","w":"هضبة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-892","w":"سهل","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-893","w":"تل","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-894","w":"نفود","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-895","w":"حرة","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-896","w":"سبخة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-897","w":"قوس قزح","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-898","w":"كسوف","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-899","w":"خسوف","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-900","w":"نيزك","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-901","w":"درب التبانة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-902","w":"زحل","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-903","w":"المريخ","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-904","w":"الأرض","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-905","w":"شروق","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-906","w":"غروب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-907","w":"ندى","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-908","w":"صقيع","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-909","w":"برد","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-910","w":"إعصار","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-911","w":"غبار","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-912","w":"سيل","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-913","w":"طين","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-914","w":"نفط","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-915","w":"زهرة","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-916","w":"شوك","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-917","w":"صبار","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-918","w":"سدر","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-919","w":"خزامى","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-920","w":"طحلب","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-921","w":"جذر","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-922","w":"غصن","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-923","w":"بذرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-924","w":"ثمرة","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-925","w":"عاصفة رملية","c":"nat","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-926","w":"مهباش","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-927","w":"نجر","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-928","w":"محماس","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-929","w":"بيت شعر","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-930","w":"روشان","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-931","w":"القط العسيري","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-932","w":"بيرق","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-933","w":"جنبية","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-934","w":"مسبحة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-935","w":"غترة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-936","w":"طاقية","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-937","w":"خوص","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-938","w":"سعف","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-939","w":"مزاين","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-940","w":"نوخذة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-941","w":"سنبوك","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-942","w":"خطوة","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-943","w":"شعر نبطي","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-944","w":"محاورة","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-945","w":"معاميل","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-946","w":"فروة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-947","w":"مسند","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-948","w":"قرقيعان","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-949","w":"عيدية","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-950","w":"حق الليلة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-951","w":"مسحراتي","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-952","w":"سراج","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-953","w":"قربة","c":"heri","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-954","w":"غداء","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-955","w":"فطور","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-956","w":"سحور","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-957","w":"سلطانة","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-958","w":"حفلة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-959","w":"تخرج","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-960","w":"اختبارات","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-961","w":"واجب","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-962","w":"قروب","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-963","w":"سيلفي","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-964","w":"بث مباشر","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-965","w":"اشتراك","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-966","w":"تخفيضات","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-967","w":"موعد","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-968","w":"زيارة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-969","w":"جيران","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-970","w":"سوالف","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-971","w":"دورية","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-972","w":"بر","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-973","w":"حجز","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-974","w":"طابور","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-975","w":"ويكند","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-976","w":"راتب","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-977","w":"فاتورة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-978","w":"مطب","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-979","w":"إشارة","c":"life","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-980","w":"مقلب","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-981","w":"نكتة","c":"life","l":0}
+{"_bank":"cn-words","_game":"cn","_id":"cn-982","w":"مفتاح ربط","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-983","w":"مصباح يدوي","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-984","w":"حقيبة سفر","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-985","w":"ساعة رملية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-986","w":"مرآة مكبرة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-987","w":"قفل رقمي","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-988","w":"سلسلة مفاتيح","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-989","w":"مظلة شمسية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-990","w":"كرسي قابل للطي","c":"gen","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-991","w":"طاولة مكتب","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-992","w":"رف كتب","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-993","w":"صندوق بريد","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-994","w":"جرس باب","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-995","w":"مقبض باب","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-996","w":"نافذة زجاجية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-997","w":"ستارة مخملية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-998","w":"سجادة فارسية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-999","w":"مزهرية خزفية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1000","w":"لوحة فنية","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1001","w":"إطار صورة","c":"gen","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1002","w":"ثعلب قطبي","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1003","w":"دب بني","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1004","w":"نمر سيبيري","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1005","w":"أسد البحر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1006","w":"فرس النهر القزم","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1007","w":"زرافة شبكية","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1008","w":"حمار وحشي","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1009","w":"كنغر أحمر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1010","w":"بومة ثلجية","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1011","w":"نسر ذهبي","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1012","w":"صقر حر","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1013","w":"ببغاء مكاو","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1014","w":"طاووس أزرق","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1015","w":"بطريق إمبراطور","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1016","w":"سلحفاة عملاقة","c":"anim","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1017","w":"تمساح أمريكي","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1018","w":"قرش أبيض","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1019","w":"حوت أحدب","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1020","w":"أخطبوط عملاق","c":"anim","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1021","w":"قهوة مختصة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1022","w":"شاي أخضر","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1023","w":"عصير برتقال","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1024","w":"حليب لوز","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1025","w":"خبز ساوردو","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1026","w":"جبن بارميزان","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1027","w":"زيت زيتون","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1028","w":"عسل سدر","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1029","w":"تمر مجدول","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1030","w":"مكسرات مشكلة","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1031","w":"شوكولاتة داكنة","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1032","w":"آيس كريم فانيليا","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1033","w":"كعكة تمر","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1034","w":"فطيرة تفاح","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1035","w":"سلطة سيزر","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1036","w":"شوربة طماطم","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1037","w":"معكرونة بالصلصة","c":"food","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1038","w":"أرز بسمتي","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1039","w":"سمك سلمون","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1040","w":"دجاج مشوي","c":"food","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1041","w":"وادي رم","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1042","w":"جزيرة فرسان","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1043","w":"جبال فيفا","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1044","w":"رمال الربع الخالي","c":"place","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1045","w":"ساحل البحر الأحمر","c":"place","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1046","w":"واحة الأحساء","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1047","w":"مدينة العلا","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1048","w":"حي الطريف","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1049","w":"جبل السودة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1050","w":"شلالات الحبلة","c":"place","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1051","w":"كهف الشويمس","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1052","w":"بحيرة الأصفر","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1053","w":"رأس تنورة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1054","w":"خليج العقبة","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1055","w":"مضيق هرمز","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1056","w":"قناة السويس","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1057","w":"نهر النيل","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1058","w":"جبال الأطلس","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1059","w":"صحراء ناميب","c":"place","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1060","w":"برج المملكة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1061","w":"برج الفيصلية","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1062","w":"أبراج البيت","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1063","w":"برج خليفة","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1064","w":"برج إيفل","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1065","w":"برج بيزا","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1066","w":"تاج محل","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1067","w":"الكولوسيوم","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1068","w":"قصر الحمراء","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1069","w":"كاتدرائية نوتردام","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1070","w":"أوبرا سيدني","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1071","w":"تمثال الحرية","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1072","w":"جسر البوسفور","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1073","w":"نفق المانش","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1074","w":"سد هوفر","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1075","w":"مطار هيثرو","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1076","w":"محطة قطار طوكيو","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1077","w":"متحف اللوفر","c":"bld","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1078","w":"مكتبة الإسكندرية","c":"bld","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1079","w":"كأس العالم","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1080","w":"دوري أبطال أوروبا","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1081","w":"الألعاب الأولمبية","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1082","w":"ماراثون الرياض","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1083","w":"سباق الخيل","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1084","w":"بطولة التنس","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1085","w":"كأس آسيا","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1086","w":"دوري روشن","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1087","w":"كأس الملك","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1088","w":"بطولة الجولف","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1089","w":"سباق الدراجات","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1090","w":"تسلق الصخور","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1091","w":"الغوص الحر","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1092","w":"ركوب الأمواج","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1093","w":"التزلج على الجليد","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1094","w":"القفز بالمظلة","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1095","w":"الرماية بالسهم","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1096","w":"المبارزة","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1097","w":"كرة طائرة","c":"sport","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1098","w":"الجمباز الإيقاعي","c":"sport","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1099","w":"الحوسبة الكمية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1100","w":"الطاقة الشمسية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1101","w":"طاقة الرياح","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1102","w":"الهيدروجين الأخضر","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1103","w":"الخلايا الجذعية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1104","w":"الحمض النووي","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1105","w":"الثقب الأسود","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1106","w":"المادة المظلمة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1107","w":"الاندماج النووي","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1108","w":"الروبوتات","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1109","w":"الطباعة ثلاثية الأبعاد","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1110","w":"الواقع المعزز","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1111","w":"الأقمار الصناعية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1112","w":"التلسكوب الفضائي","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1113","w":"المجهر الإلكتروني","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1114","w":"الليزر الطبي","c":"sci","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1115","w":"البطارية الصلبة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1116","w":"السيارة الكهربائية","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1117","w":"الطائرة المسيرة","c":"sci","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1118","w":"الدولة السعودية الأولى","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1119","w":"معركة الدرعية","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1120","w":"خلافة المملكة","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1121","w":"اكتشاف النفط","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1122","w":"افتتاح قناة السويس","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1123","w":"سقوط غرناطة","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1124","w":"فتح القسطنطينية","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1125","w":"معركة حطين","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1126","w":"بناء الأهرامات","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1127","w":"حضارة سومر","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1128","w":"الإمبراطورية الرومانية","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1129","w":"مكتبة بغداد","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1130","w":"الحضارة النبطية","c":"hist","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1131","w":"مدائن صالح","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1132","w":"قلعة مارد","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1133","w":"سد مأرب","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1134","w":"معبد الكرنك","c":"hist","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1135","w":"الرازي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1136","w":"جابر بن حيان","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1137","w":"أحمد شوقي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1138","w":"طه حسين","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1139","w":"أم كلثوم","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1140","w":"فيروز","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1141","w":"محمد عبده","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1142","w":"طلال مداح","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1143","w":"ناصر القصبي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1144","w":"عبدالله السدحان","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1145","w":"ياسر القحطاني","c":"pers","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1146","w":"محمد صلاح","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1147","w":"ليونيل ميسي","c":"pers","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1148","w":"صورة سيلفي","c":"daily","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1149","w":"مهندس برمجيات","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1150","w":"محلل بيانات","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1151","w":"مدير منتج","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1152","w":"مصمم تجربة مستخدم","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1153","w":"طبيب طوارئ","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1154","w":"جراح قلب","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1155","w":"أخصائي تغذية","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1156","w":"معالج طبيعي","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1157","w":"محامي شركات","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1158","w":"مستشار مالي","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1159","w":"مدير تسويق","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1160","w":"صحفي رياضي","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1161","w":"مصور فوتوغرافي","c":"jobs","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1162","w":"مهندس معماري","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1163","w":"مشرف سلامة","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1164","w":"فني صيانة","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1165","w":"مراقب جودة","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1166","w":"أمين مكتبة","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1167","w":"مدرب لياقة","c":"jobs","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1168","w":"غابة مطيرة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1169","w":"شعاب مرجانية","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1170","w":"بركان خامد","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1171","w":"نهر جليدي","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1172","w":"شلال موسمي","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1173","w":"بحيرة مالحة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1174","w":"رمال متحركة","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1175","w":"واحة خضراء","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1176","w":"جبل بركاني","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1177","w":"كهف جيري","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1178","w":"ساحل صخري","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1179","w":"جزيرة بركانية","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1180","w":"سهل فيضي","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1181","w":"دلتا نهر","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1182","w":"مصب نهر","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1183","w":"قمة جليدية","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1184","w":"وادي ضيق","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1185","w":"هضبة صخرية","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1186","w":"كثبان رملية","c":"nat","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1187","w":"غابات المانغروف","c":"nat","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1188","w":"القهوة السعودية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1189","w":"رقصة العرضة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1190","w":"فن السدو","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1191","w":"الخط العربي","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1192","w":"المشربية","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1193","w":"الرواشين","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1194","w":"البيوت الطينية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1195","w":"الأبواب النجدية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1196","w":"الحرف اليدوية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1197","w":"صناعة الفخار","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1198","w":"النقش على النحاس","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1199","w":"التطريز التراثي","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1200","w":"الزي الشعبي","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1201","w":"المجلس العربي","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1202","w":"الضيافة العربية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1203","w":"حكايات الجدة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1204","w":"الأمثال الشعبية","c":"heri","l":2}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1205","w":"مركى","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1206","w":"السامري","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1207","w":"الدحة","c":"heri","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1208","w":"تخرج جامعي","c":"life","l":1}
+{"_bank":"cn-words","_game":"cn","_id":"cn-1209","w":"رحلة عائلية","c":"life","l":1}

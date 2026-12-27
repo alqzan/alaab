@@ -1,0 +1,29 @@
+ok secrets logic: 500 puzzles unique-solution, clues true, >=8 clues (bad=0)
+ok secrets bank: 12 rooms x 6 symbols, avg clues 12.0
+ok secrets no page errors 
+ok secrets home no h-overflow 390 sw=390 iw=390
+ok conflict logic: 500 rounds, unique+satisfiable constraints (bad=0)
+ok conflict: deliberate in/out conflict in 427/500 rounds
+ok conflict bank: 20 scenarios x 8 items pick 4
+ok conflict home no h-overflow 390 sw=390 iw=390
+ok memory lengths escalate 5,7,9,11
+ok memory scoring prefix+perfect bonus 0,3,7
+ok memory bank: 36 unique tiles
+ok memory home no h-overflow 390 sw=390 iw=390
+ok director scoring exact=6 adjacent=3 far=0
+ok director bank: 24 scenes x 8 pieces
+ok director home no h-overflow 390 sw=390 iw=390
+ok secrets lock 1: hints reveal all positions
+ok secrets lock 1 opened
+ok secrets lock 2: hints reveal all positions
+ok secrets lock 2 opened
+ok secrets lock 3: hints reveal all positions
+ok secrets lock 3 opened
+ok secrets full playthrough reaches win ending
+ok secrets playthrough no errors 
+FAIL exception page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-a="clue-ok"]')
+
+    at clickA (/home/hatch/workspace/projects/alaab/docs/v210/06-diversity.test.js:29:11)
+    at /home/hatch/workspace/projects/alaab/docs/v210/06-diversity.test.js:178:71

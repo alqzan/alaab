@@ -1,0 +1,6 @@
+تشغيل تسلسلي: 3 جناحًا
+▶ node tools/alaab-util-test.js … exit:0 (0.8ث)
+▶ node tools/games-list.js … exit:0 (0.8ث)
+▶ node tools/alaab-util-smoke.js … exit:0 (166.6ث)
+
+الخلاصة: ناجح 3 · تغطية ناقصة 0 · فاشل 0 من 3

@@ -1,0 +1,12 @@
+ok typed team name survives a settings tap
+ok setup still on screen
+ok partial update equals a full render after 40 random taps
+ok OK keeps focus on the very same chip, now pressed
+ok arrow with lost focus returns to the last chip (not «→ رجوع»)
+ok fast OK+arrow / OK+OK on a slow TV never loses focus or jumps to «→ رجوع» 
+ok no grow-back retries on repeated taps (zoom stays 0.85, writes 0)
+ok smaller content (same elements) grows back after 4s idle (0.85 → 1)
+ok (0.85 → 1) content got shorter → box grows back to full size
+ok three-sides setup: partial update equals a full render
+ok no page errors 
+ALL OK

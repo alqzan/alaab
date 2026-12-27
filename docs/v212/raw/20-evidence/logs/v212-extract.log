@@ -1,0 +1,63 @@
+catalog            raw    33 ext    33 uniq    33  err 0 warn 0 info 0 20ms
+mono-tiles         raw    32 ext    32 uniq    30  err 0 warn 2 info 0 15ms
+mono-events        raw    20 ext    20 uniq    20  err 0 warn 0 info 0 1ms
+mak-questions      raw   384 ext   384 uniq   384  err 0 warn 0 info 0 61ms
+mak-quality        raw   144 ext   144 uniq   144  err 0 warn 0 info 0 5ms
+kh                 raw  1444 ext  1444 uniq  1444 fam 1444 safe 1444 err 0 warn 0 info 0 371ms
+kh-photos          raw    40 ext    40 uniq    40  err 0 warn 0 info 0 3ms
+hf                 raw  1291 ext  1291 uniq  1291  err 0 warn 0 info 0 51ms
+hu                 raw  1905 ext  1905 uniq  1905 fam 1905 safe 1905 err 0 warn 6 info 100 443ms
+sw                 raw   285 ext   285 uniq   285 fam 285 safe 285 err 0 warn 0 info 0 255ms
+sj                 raw  1095 ext  1095 uniq  1095 fam 1095 safe 1095 err 0 warn 1 info 1 190ms
+cn-words           raw  1210 ext  1210 uniq  1210  err 0 warn 0 info 0 90ms
+cn-clusters        raw   587 ext   587 uniq   464  err 0 warn 0 info 123 16ms
+shafra-words       raw  1610 ext  1610 uniq  1574  err 0 warn 0 info 36 281ms
+wsh                raw   826 ext   826 uniq   826 fam 826 safe 0 err 0 warn 0 info 6 325ms
+br                 raw   772 ext   772 uniq   772 fam 772 safe 772 err 0 warn 0 info 0 79ms
+jw-quiz            raw   330 ext   330 uniq   330  err 0 warn 0 info 0 717ms
+jw-num             raw   139 ext   139 uniq   139  err 0 warn 0 info 0 5ms
+jw-snap            raw   196 ext   196 uniq   183  err 0 warn 13 info 0 43ms
+jw-pin             raw   142 ext   142 uniq   142  err 0 warn 0 info 0 4ms
+jw-draw            raw   153 ext   153 uniq   153  err 0 warn 0 info 0 5ms
+jw-desc            raw    80 ext    80 uniq    80  err 0 warn 0 info 0 9ms
+jw-order           raw   448 ext   448 uniq   448  err 0 warn 0 info 0 31ms
+jw-hl              raw  1751 ext  1751 uniq  1013  err 0 warn 0 info 742 276ms
+jw-price           raw    53 ext    53 uniq    53  err 0 warn 0 info 2 9ms
+jw-year            raw    51 ext    51 uniq    51  err 0 warn 0 info 0 8ms
+jw-wh              raw    74 ext    74 uniq    74  err 0 warn 0 info 0 52ms
+jw-fd              raw   172 ext   172 uniq   172  err 0 warn 0 info 0 13ms
+jw-games           raw    14 ext    14 uniq    14  err 0 warn 0 info 0 2ms
+maf                raw   122 ext   122 uniq   122  err 0 warn 0 info 0 13ms
+mk-people          raw    16 ext    16 uniq    16  err 0 warn 0 info 0 22ms
+mk-reveal          raw   106 ext   106 uniq   106  err 0 warn 0 info 0 51ms
+mk-lists           raw    63 ext    63 uniq    63  err 0 warn 0 info 0 7ms
+mk-codeWords       raw   240 ext   240 uniq   240  err 0 warn 0 info 0 11ms
+mk-mime            raw    97 ext    97 uniq    97  err 0 warn 0 info 0 6ms
+mk-mimeHard        raw   104 ext   104 uniq   104  err 0 warn 0 info 0 7ms
+mk-riddles         raw    95 ext    95 uniq    95  err 0 warn 2 info 0 7ms
+mk-telepathy       raw    72 ext    72 uniq    72  err 0 warn 0 info 0 3ms
+mk-distribute      raw    85 ext    85 uniq    85  err 0 warn 0 info 0 5ms
+mk-trust           raw    77 ext    77 uniq    77  err 0 warn 0 info 0 4ms
+mk-prefs           raw   155 ext   155 uniq   155  err 0 warn 0 info 0 10ms
+mk-games           raw    11 ext    11 uniq    11  err 0 warn 0 info 0 33ms
+mk-legacy-facts    raw    87 ext    87 uniq    87  err 0 warn 0 info 0 6ms
+mk-legacy-odd      raw    37 ext    37 uniq    37  err 0 warn 0 info 0 3ms
+mk-legacy-emoji    raw    40 ext    40 uniq    40  err 0 warn 0 info 0 1ms
+cp-data            raw   423 ext   423 uniq   342 fam 0 safe 0 err 0 warn 0 info 81 102ms
+cp-romantic        raw   241 ext   241 uniq   193 fam 0 safe 0 err 0 warn 0 info 48 17ms
+cp-bold            raw   243 ext   243 uniq   189 fam 0 safe 0 err 0 warn 0 info 54 11ms
+rt                 raw   457 ext   457 uniq   457 fam 457 safe 457 err 0 warn 0 info 0 99ms
+wv                 raw   243 ext   243 uniq   243  err 0 warn 0 info 0 17ms
+aq                 raw   322 ext   322 uniq   322  err 0 warn 0 info 0 43ms
+hn                 raw   804 ext   804 uniq   804  err 0 warn 0 info 0 28ms
+dc                 raw   351 ext   351 uniq   351  err 0 warn 0 info 0 15ms
+bm-goods           raw    36 ext    36 uniq    36 fam 36 safe 36 err 0 warn 0 info 0 61ms
+bm-events          raw    16 ext    16 uniq    16  err 0 warn 0 info 0 1ms
+nh                 raw   106 ext   106 uniq   106 fam 106 safe 106 err 0 warn 0 info 0 15ms
+gs                 raw    12 ext    12 uniq    12  err 0 warn 0 info 0 8ms
+ct                 raw    20 ext    20 uniq    20  err 0 warn 0 info 0 12ms
+mm                 raw    42 ext    42 uniq    42  err 0 warn 0 info 0 3ms
+dr                 raw    24 ext    24 uniq    24  err 0 warn 0 info 0 8ms
+mz                 raw    64 ext    64 uniq    64 fam 64 safe 64 err 0 warn 0 info 0 16ms
+organizer          raw     6 ext     6 uniq     6  err 0 warn 0 info 0 35ms
+TOTAL banks 62 raw 20098 extracted 20098 checked 20098 issues 1217 

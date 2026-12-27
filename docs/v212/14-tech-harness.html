@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>14-tech harness</title>
+<style>body{font-family:sans-serif;margin:0}#app button{position:fixed;width:200px;height:64px;font-size:18px}
+#a{left:95px;top:200px}#b{left:95px;top:200px}#own{left:95px;top:400px}</style>
+<script src="../../js/majlis.js"></script>
+</head><body>
+<main id="app"></main>
+<script src="../../js/ng-common.js"></script>
+<script src="../../js/dv-common.js"></script>
+<script src="../../js/host-ops-ui.js"></script>
+<script>
+window.__hits = {};
+var app = document.getElementById('app');
+function scr(html) { app.innerHTML = html; }
+window.__show = function (name) {
+  if (name === 'submit') scr('<h1>أجب</h1><button id="a" data-a="submit">أرسل</button>');
+  if (name === 'next') scr('<h1>النتيجة</h1><button id="b" data-a="next">التالي</button>');
+  if (name === 'pass') scr('<h1>مرّروا</h1><button id="a" data-a="pass-ok">أنا صاحب الدور</button>');
+  if (name === 'reveal') scr('<h1>السر</h1><button id="b" data-a="reveal">اكشف</button>');
+  if (name === 'score') scr('<h1>نقاط</h1><button id="a" data-a="award">+١ نقطة</button>');
+  if (name === 'how') scr('<h1>الرئيسية</h1><button id="a" data-a="how">كيف نلعب؟</button>');
+  if (name === 'home') scr('<h1>كيف نلعب؟</h1><button id="b" data-a="home" data-remote-safe>فهمت — يلا</button>');
+  if (name === 'own') scr('<h1>صوت خاص</h1><button id="own" data-a="sound">🔊 الصوت</button>');
+};
+function handler(a) {
+  window.__hits[a] = (window.__hits[a] || 0) + 1;
+  if (a === 'submit') __show('next');
+  else if (a === 'pass-ok') __show('reveal');
+  else if (a === 'how') __show('home');
+}
+window.__bind = function () {
+  DV.bind(app, ['submit', 'next', 'pass-ok', 'reveal', 'award', 'how', 'home'], handler);
+};
+__bind(); __bind(); /* ربط مكرر مقصود: يجب ألا يضاعف التنفيذ */
+__show('submit');
+</script>
+<script src="../../js/alaab-audio.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+✔ second host and full room are rejected (7.68704ms)
+✔ server stamps seq/seat; duplicate actionId counted once (0.786229ms)
+✔ guest cannot forge host events; host snapshot is stored (1.246139ms)
+✔ private events are visible only to sender and recipient (0.495664ms)
+✔ rate limit, payload cap, unknown seat (2.888503ms)
+✔ expiry by age and idleness (0.311217ms)
+✔ stats are aggregate-only (0.752629ms)
+✔ duplicate names are uniquified, rejoin keeps its name (0.455823ms)
+✔ kick, transfer and close are host-only and revoke seats (0.940571ms)
+✔ private message to unknown seat rejected; payload cap is bytes (0.896976ms)
+✔ stats days are pruned to 90 days (0.263966ms)
+✔ snapshot never reaches guests: pinned to host, filtered in eventsSince (0.309745ms)
+✔ kick revokes the seat identity: same seatId cannot rejoin (0.372498ms)
+✔ health, create room, stats auth (72.212298ms)
+✔ guest refresh reclaims same seat; wrong token gets fresh seat (8.585358ms)
+✔ snapshot is host-only in welcome; host ops close/kick/rotate/transfer (15.416174ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 407.873177

@@ -1,0 +1,46 @@
+ok   light/guess = 69
+ok   light/either = 69
+ok   light/talk = 83
+ok   light/challenge = 70
+ok   light/more = 36
+ok   light/scenario = 24
+ok   light/draw = 24
+ok   light/coop = 24
+ok   light/fast = 24
+ok   romantic/guess = 39
+ok   romantic/either = 36
+ok   romantic/talk = 48
+ok   romantic/challenge = 46
+ok   romantic/more = 20
+ok   romantic/scenario = 12
+ok   romantic/draw = 12
+ok   romantic/coop = 12
+ok   romantic/fast = 16
+ok   bold/guess = 35
+ok   bold/either = 34
+ok   bold/talk = 56
+ok   bold/challenge = 46
+ok   bold/more = 20
+ok   bold/scenario = 12
+ok   bold/draw = 12
+ok   bold/coop = 12
+ok   bold/fast = 16
+ok   المجموع 907 بطاقات (423 خفيف + 241 رومانسي + 243 جريء)
+ok   تجميعات لعب: خفيف 423 / رومانسي 664 / جريء 484 (مع مين أكثر)
+ok   ماراثون 24: كل نمط في كل تجميعة لعب ≥24 بطاقة
+ok   صفر تكرار حرفي بعد التطبيع داخل/عبر المستويات
+ok   أزواج قريبة دلاليًا (Jaccard≥0.62) = 9 (كانت 17 قبل مسار 23؛ الباقي سياقات مختلفة محرريًا)
+ok   خيارات: guess/scenario دائمًا 4 مختلفة، either/fast قطبان مختلفان، draw كلمة+3 مشتتات لا تشملها، صفر احتواء/تكرار خيار
+ok   أزمنة التحديات والتعاون كلها 30/45/60 ثانية
+ok   لا بطاقة فارغة/قصيرة جدًا
+ok   موافقة جريء جهاز واحد: إقرار بلوغ صريح لكل طرف
+ok   الطرفان يُسألان دائمًا والبدء بموافقتهما معًا (لا كشف للرافض)
+ok   الجريء لا يُحفظ افتراضيًا للجلسة التالية
+ok   تخطي قبل الحسم يخرج من المقام ولا يكسر السلسلة (بلا عقوبة)
+ok   كشف إجابتي الحوار يحسم الجولة: تخطي التقييم بعد الكشف لا يرفع النسبة
+ok   غطاء خصوصية: inert + blur/إخفاء تبويب/bfcache
+ok   كيبورد خلف الغطاء محصور بزر الكشف (أرقام/أسهم/Tab/Escape)
+ok   مسح جهاز واحد يشيل الدائم + استكمال/مقعد الجلسة + مقاعد WshNet القديمة
+ok   أونلاين (قراءة فقط): بصمات seen ومقعد جلسة موجودان بمسار المسح/التنظيف
+
+ALL OK

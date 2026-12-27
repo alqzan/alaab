@@ -1,0 +1,22 @@
+ok home title
+ok 4 players
+ok guess shows drawing turn 4
+ok guess shows drawing turn 5
+ok guess shows drawing turn 6
+ok guess shows drawing turn 7
+ok chains alternate text/draw: text,draw,text,draw
+ok reveal-all jumps to chain end
+ok reveal leads to voting
+ok vote options (not own) 0/0
+ok vote options (not own) 0/1
+ok vote options (not own) 1/0
+ok vote options (not own) 1/1
+ok vote options (not own) 2/0
+ok vote options (not own) 2/1
+ok vote options (not own) 3/0
+ok vote options (not own) 3/1
+ok game over [6,5,0,1]
+ok vote points total = funny×2 + accurate×1
+ok honor recorded
+ok no page errors 
+ALL OK

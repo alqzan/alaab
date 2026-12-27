@@ -1,0 +1,440 @@
+{
+ "meta": {
+  "date": "2026-12-27",
+  "seeds": "212160+",
+  "note": "abstract models + actual pure logic (conflict/memory/director/room-core); not human play; monopoly frozen, excluded"
+ },
+ "fair": {
+  "conflict.random": {
+   "n": 8000,
+   "seatWinPct": [
+    19.35,
+    19.77,
+    20.71,
+    20.6,
+    19.57
+   ],
+   "tieTopPct": 33.58,
+   "allZeroPct": 0,
+   "seat0OkPct": 40.61,
+   "othersOkPct": 44.02
+  },
+  "conflict.selfishVeto": {
+   "n": 8000,
+   "seatWinPct": [
+    100,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tieTopPct": 0,
+   "allZeroPct": 0,
+   "seat0OkPct": 100,
+   "othersOkPct": 15.58
+  },
+  "conflict.groupMax": {
+   "n": 8000,
+   "seatWinPct": [
+    33.67,
+    22.04,
+    16.84,
+    14.86,
+    12.59
+   ],
+   "tieTopPct": 44.38,
+   "allZeroPct": 0,
+   "seat0OkPct": 78.38,
+   "othersOkPct": 76.88
+  },
+  "memory.p4.fixed": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    17.02,
+    21.66,
+    26.97,
+    34.34
+   ],
+   "tieTopPct": 9.38,
+   "allZeroPct": 0
+  },
+  "memory.p4.rotateStart": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    26.36,
+    22.23,
+    22.96,
+    28.44
+   ],
+   "tieTopPct": 9.45,
+   "allZeroPct": 0
+  },
+  "memory.p4.randomOrder": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    25.2,
+    24.89,
+    24.9,
+    25.01
+   ],
+   "tieTopPct": 9.55,
+   "allZeroPct": 0
+  },
+  "memory.p8.fixed": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    3.73,
+    5.14,
+    6.33,
+    9.21,
+    12.01,
+    15.3,
+    20.44,
+    27.85
+   ],
+   "tieTopPct": 12.11,
+   "allZeroPct": 0
+  },
+  "memory.p8.rotateStart": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    16.03,
+    8.75,
+    5.04,
+    7.15,
+    9.84,
+    12.95,
+    17.4,
+    22.84
+   ],
+   "tieTopPct": 12.96,
+   "allZeroPct": 0
+  },
+  "memory.p8.randomOrder": {
+   "n": 10000,
+   "learnPerView": 0.02,
+   "seatWinPct": [
+    11.7,
+    12.63,
+    12.65,
+    12.81,
+    12.51,
+    12.71,
+    12.79,
+    12.19
+   ],
+   "tieTopPct": 12.65,
+   "allZeroPct": 0
+  },
+  "director.current3v2": {
+   "n": 20000,
+   "seatWinPct": [
+    62.88,
+    37.12
+   ],
+   "tieTopPct": 7.52,
+   "allZeroPct": 0
+  },
+  "director.freeBuilder": {
+   "n": 20000,
+   "seatWinPct": [
+    50.34,
+    49.66
+   ],
+   "tieTopPct": 8.49,
+   "allZeroPct": 0
+  },
+  "director.extraRoundSmall": {
+   "n": 20000,
+   "seatWinPct": [
+    21.32,
+    78.67
+   ],
+   "tieTopPct": 6.08,
+   "allZeroPct": 0
+  },
+  "director.pointsComp+1": {
+   "n": 20000,
+   "seatWinPct": [
+    53.6,
+    46.4
+   ],
+   "tieTopPct": 8.3,
+   "allZeroPct": 0
+  },
+  "director.pointsComp+2": {
+   "n": 20000,
+   "seatWinPct": [
+    45.34,
+    54.66
+   ],
+   "tieTopPct": 8.22,
+   "allZeroPct": 0
+  },
+  "vote.lastSeat.p5": {
+   "n": 40000,
+   "lastPrefWinPct": 69.13,
+   "lastPivotalPct": 37.71,
+   "tiePct": 0,
+   "note": "simultaneous secret vote gives same tally; sequential public adds information/kingmaker leverage = pivotal%"
+  },
+  "vote.lastSeat.p6": {
+   "n": 40000,
+   "lastPrefWinPct": 50.01,
+   "lastPivotalPct": 63.03,
+   "tiePct": 31.59,
+   "note": "simultaneous secret vote gives same tally; sequential public adds information/kingmaker leverage = pivotal%"
+  },
+  "vote.lastSeat.p7": {
+   "n": 40000,
+   "lastPrefWinPct": 65.93,
+   "lastPivotalPct": 31.21,
+   "tiePct": 0,
+   "note": "simultaneous secret vote gives same tally; sequential public adds information/kingmaker leverage = pivotal%"
+  },
+  "vote.lastSeat.p8": {
+   "n": 40000,
+   "lastPrefWinPct": 50.08,
+   "lastPivotalPct": 54.58,
+   "tiePct": 27.1,
+   "note": "simultaneous secret vote gives same tally; sequential public adds information/kingmaker leverage = pivotal%"
+  },
+  "seenjeem.dblFirst": {
+   "n": 20000,
+   "note": "both seats same strategy in this run; compare mean via ev table",
+   "seatWinPct": [
+    49.76,
+    50.24
+   ],
+   "tieTopPct": 5.75,
+   "allZeroPct": 0,
+   "meanScore": 3529.8
+  },
+  "seenjeem.dblOn600": {
+   "n": 20000,
+   "note": "both seats same strategy in this run; compare mean via ev table",
+   "seatWinPct": [
+    49.65,
+    50.35
+   ],
+   "tieTopPct": 5.63,
+   "allZeroPct": 0,
+   "meanScore": 3571.2
+  },
+  "seenjeem.dblNever": {
+   "n": 20000,
+   "note": "both seats same strategy in this run; compare mean via ev table",
+   "seatWinPct": [
+    49.76,
+    50.24
+   ],
+   "tieTopPct": 6.57,
+   "allZeroPct": 0,
+   "meanScore": 3343
+  },
+  "seenjeem.lifelineEV": {
+   "dblEV@200": 130,
+   "dblEV@400": 200,
+   "dblEV@600": 228,
+   "swapHard600toFresh600": 0,
+   "swapKnown0toFresh600": 228,
+   "cancelHard600keepTurn": 228
+  },
+  "speed.msForgeryWindow": {
+   "ref15s_true5s": {
+    "honest": 0.935,
+    "forgedMinus2500ms": 0.994,
+    "gainPctOfRound": 5.88
+   },
+   "ref15s_true10s": {
+    "honest": 0.818,
+    "forgedMinus2500ms": 0.876,
+    "gainPctOfRound": 5.88
+   },
+   "ref15s_true15s": {
+    "honest": 0.7,
+    "forgedMinus2500ms": 0.759,
+    "gainPctOfRound": 5.88
+   },
+   "ref20s_true5s": {
+    "honest": 0.965,
+    "forgedMinus2500ms": 1,
+    "gainPctOfRound": 3.53
+   },
+   "ref20s_true10s": {
+    "honest": 0.876,
+    "forgedMinus2500ms": 0.921,
+    "gainPctOfRound": 4.41
+   },
+   "ref20s_true15s": {
+    "honest": 0.788,
+    "forgedMinus2500ms": 0.832,
+    "gainPctOfRound": 4.41
+   },
+   "ref30s_true5s": {
+    "honest": 0.994,
+    "forgedMinus2500ms": 1,
+    "gainPctOfRound": 0.59
+   },
+   "ref30s_true10s": {
+    "honest": 0.935,
+    "forgedMinus2500ms": 0.965,
+    "gainPctOfRound": 2.94
+   },
+   "ref30s_true15s": {
+    "honest": 0.876,
+    "forgedMinus2500ms": 0.906,
+    "gainPctOfRound": 2.94
+   },
+   "ref60s_true5s": {
+    "honest": 1,
+    "forgedMinus2500ms": 1,
+    "gainPctOfRound": 0
+   },
+   "ref60s_true10s": {
+    "honest": 0.994,
+    "forgedMinus2500ms": 1,
+    "gainPctOfRound": 0.59
+   },
+   "ref60s_true15s": {
+    "honest": 0.965,
+    "forgedMinus2500ms": 0.979,
+    "gainPctOfRound": 1.47
+   }
+  },
+  "fun.rounds3.lastx1": {
+   "n": 20000,
+   "deadFinalePct": 0,
+   "closeFinishPct": 82.57,
+   "tiePct": 17.23,
+   "lastAtHalfWinsPct": 5.42
+  },
+  "fun.rounds3.lastx2": {
+   "n": 20000,
+   "deadFinalePct": 0,
+   "closeFinishPct": 67.94,
+   "tiePct": 12.48,
+   "lastAtHalfWinsPct": 9.96
+  },
+  "fun.rounds6.lastx1": {
+   "n": 20000,
+   "deadFinalePct": 0.35,
+   "closeFinishPct": 91.95,
+   "tiePct": 12.69,
+   "lastAtHalfWinsPct": 3.48
+  },
+  "fun.rounds6.lastx2": {
+   "n": 20000,
+   "deadFinalePct": 0,
+   "closeFinishPct": 85.41,
+   "tiePct": 10.77,
+   "lastAtHalfWinsPct": 6.29
+  },
+  "fun.rounds11.lastx1": {
+   "n": 20000,
+   "deadFinalePct": 3.33,
+   "closeFinishPct": 97.25,
+   "tiePct": 9.43,
+   "lastAtHalfWinsPct": 4.16
+  },
+  "fun.rounds11.lastx2": {
+   "n": 20000,
+   "deadFinalePct": 0,
+   "closeFinishPct": 95.39,
+   "tiePct": 8.28,
+   "lastAtHalfWinsPct": 6.12
+  },
+  "vote.bloc0of6": {
+   "n": 40000,
+   "victimOutPct": 16.57,
+   "blocMemberOutPct": 0
+  },
+  "vote.bloc2of6": {
+   "n": 40000,
+   "victimOutPct": 74.85,
+   "blocMemberOutPct": 14.01
+  },
+  "vote.bloc3of6": {
+   "n": 40000,
+   "victimOutPct": 98.86,
+   "blocMemberOutPct": 1.14
+  }
+ },
+ "rooms": {
+  "privateIsolation": {
+   "recipientSees": 1,
+   "thirdPartySees": 0,
+   "senderSees": 1
+  },
+  "snapshotBroadcast": {
+   "eventTo": null,
+   "guestEventsSinceSeesSnapshot": true,
+   "note": "client currently sends only type=env (wsh-net.js); latent API trap for any future snapshot user"
+  },
+  "kickThenRejoinCore": {
+   "kickOk": true,
+   "rejoinWithSameSecretOk": true,
+   "note": "game layer must rotate invite (mafia/shafra rotateInv; host-ops-ui pairs kick+rotate) — core alone is not revocation"
+  },
+  "hostOpsAuthz": {
+   "guestKick": "host_only",
+   "guestClose": "host_only",
+   "guestTransfer": "host_only",
+   "kickHost": "cannot_kick_host",
+   "transferOk": true,
+   "oldHostNowPlayer": "player",
+   "newHostRole": "host"
+  },
+  "forgery": {
+   "guestHostTypes": {
+    "host:close": "host_only",
+    "state:x": "host_only",
+    "score:x": "host_only",
+    "result:x": "host_only",
+    "snapshot": "host_only"
+   },
+   "forgedSeatFieldStampedAs": "p-a"
+  },
+  "idempotencyWindow": {
+   "duplicateBeforeFlood": true,
+   "replayAfter2100AcceptedAsNew": true,
+   "seenKeysKept": 2000,
+   "note": "client deduper (600 mids) + game seq are second line; server idempotency is a 2000-key window"
+  },
+  "recoveryGap": {
+   "sent": 600,
+   "keptEvents": 500,
+   "guestSince0Gets": 500,
+   "firstSeqGot": 101,
+   "roomSeq": 600,
+   "gapSignalledByCore": false,
+   "note": "welcome carries seq+events; client can detect firstSeq>since+1 but wsh-net does not check"
+  },
+  "limits": {
+   "payloadTooLarge": "payload_too_large",
+   "rateLimitedAtMsg": 120,
+   "duplicateAcksUnlimited500": 500,
+   "maxPlayersEnforced": 32,
+   "expiredIdle1h": true,
+   "expiredAge6h": true,
+   "bidiNameKept": "أحمد‮evil",
+   "zeroWidthKept": 5
+  },
+  "statsGrowth": {
+   "gameKeysAfter5000Rooms": 5000,
+   "note": "days pruned to 90, games dict never pruned; room creation unauthenticated"
+  },
+  "longNameCollision": {
+   "namesIdentical": true,
+   "len": [
+    40,
+    40
+   ]
+  }
+ }
+}
