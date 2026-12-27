@@ -448,12 +448,25 @@
   /* draw/fast جهاز واحد فقط عمداً: الرسمة لا تُرسل عبر وسيط/خادم أبداً،
      وسبع ثوانٍ عبر الشبكة ظلم بتأخر الاتصال. scenario/coop يعملان هنا. */
   var BANK_KINDS = ["guess", "either", "talk", "challenge", "scenario", "coop"];
+  /* بطاقة مشوّهة الشكل (تحرير لوحة محتوى لا يعرف scenario/coop فيحوّلها
+     نصاً) تُستبعد قبل اللعب بدل كسر الجولة عند الطرفين. نظير couples.js. */
+  function validCard(kind, x) {
+    var str = function (v) { return typeof v === "string" && !!v.trim(); };
+    if (kind === "guess" || kind === "scenario")
+      return Array.isArray(x) && str(x[0]) && Array.isArray(x[1]) && x[1].length === 4 &&
+        x[1].every(str) && new Set(x[1]).size === 4;
+    if (kind === "either")
+      return Array.isArray(x) && x.length === 2 && str(x[0]) && str(x[1]) && x[0] !== x[1];
+    if (kind === "talk") return Array.isArray(x) && str(x[0]) && str(x[1]);
+    return Array.isArray(x) && str(x[0]) && x[1] >= 15 && x[1] <= 180; /* challenge/coop */
+  }
   function banks(level) {
     var b = {};
     BANK_KINDS.forEach(function (k) {
       b[k] = (D[k] || []).slice();
       if (level === "romantic" && LV.romantic) b[k] = b[k].concat(LV.romantic[k] || []);
       else if (LV.bold && LV.romantic && level === "bold") b[k] = (LV.bold[k] || []).concat(LV.romantic[k] || []);
+      b[k] = b[k].filter(function (x) { return validCard(k, x); });
     });
     return b;
   }
@@ -477,12 +490,62 @@
     if (kind === "talk") return { kind: kind, tag: x[0], q: x[1], ref: ref };
     return { kind: kind, q: x[0], secs: x[1], ref: ref }; // challenge/coop
   }
+  /* ذاكرة «شوهدت» عند المضيف (2.12): نفس بصمات couples_seen_v2 وخوارزمية
+     couples.js حرفياً، فبطاقات سهرة أونلاين لا تتكرر بالسهرة التالية ولا
+     بسهرة جهاز واحد على الجهاز نفسه لين يخلص البنك. المختار فقط يُختم،
+     لا البنك كله. صدقاً كجهاز واحد: بصمة تمنع قراءة عابرة، ليست تشفيراً. */
+  function seenHash(kind, key) {
+    var s = "alaab-couples-seen-v2\0" + kind + "\0" + String(key);
+    function cyrb(seed) {
+      var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+    }
+    return cyrb(0x9e3779b9) + cyrb(0x85ebca6b);
+  }
+  function seenMap() {
+    try {
+      var m = JSON.parse(localStorage.getItem("couples_seen_v2") || "null"), out = {};
+      if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+      Object.keys(m).forEach(function (kind) {
+        if (!Array.isArray(m[kind])) return;
+        var have = {}, list = [];
+        m[kind].forEach(function (v) {
+          if (typeof v === "string" && /^[0-9a-f]{32}$/.test(v) && !have[v]) { have[v] = 1; list.push(v); }
+        });
+        if (list.length) out[kind] = list;
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+  function cardKey(kind, x) {
+    if (kind === "talk") return x[1];
+    if (kind === "either") return x.slice().sort().join("|");
+    return x[0];
+  }
   function buildRounds(mode, len, level) {
-    var b = banks(level);
+    var b = banks(level), seen = seenMap();
+    var order = ["guess", "either", "scenario", "talk", "challenge", "coop"], counts = {}, i;
+    if (mode !== "mix") counts[mode] = len;
+    else for (i = 0; i < len; i++) counts[order[i % order.length]] = (counts[order[i % order.length]] || 0) + 1;
     function pool(kind) {
-      // خيارات guess/either مخلوطة مثل جهاز واحد: ترتيب البنك ما يفضح شيئاً،
-      // والطرفان يشوفان نفس الترتيب المخلوط، والإجابة السرية ما تُرسل قبل الكشف.
-      return shuffledIdx(b[kind].length).map(function (i) {
+      // غير المشاهدة أولاً؛ إذا خلصت قبل العدد المطلوب تُصفَّر ذاكرة النوع
+      // وتبدأ دورة جديدة (نظير pick في couples.js). خيارات guess/either
+      // مخلوطة: ترتيب البنك ما يفضح شيئاً، والطرفان بنفس الترتيب.
+      var used = {};
+      (seen[kind] || []).forEach(function (h) { used[h] = 1; });
+      var isSeen = function (idx) { return !!used[seenHash(kind, cardKey(kind, b[kind][idx]))]; };
+      var all = shuffledIdx(b[kind].length);
+      var fresh = all.filter(function (idx) { return !isSeen(idx); });
+      var old = all.filter(isSeen);
+      if (fresh.length < (counts[kind] || 0)) { seen[kind] = []; fresh = fresh.concat(old); }
+      return fresh.map(function (i) {
         var x = b[kind][i];
         var ref = (kind === "guess" || kind === "scenario") ? [i, shuffledIdx(x[1].length)]
                 : kind === "either" ? [i, shuffledIdx(x.length)] : [i];
@@ -490,9 +553,20 @@
       });
     }
     var pools = {}; BANK_KINDS.forEach(function (k) { pools[k] = pool(k); });
-    if (mode !== "mix") return (pools[mode] || pools.guess).slice(0, len);
-    var order = ["guess", "either", "scenario", "talk", "challenge", "coop"], out = [], i = 0;
-    while (out.length < len && i < len * 6) { var k = order[i % order.length]; if (pools[k].length) out.push(pools[k].shift()); i++; }
+    var out;
+    if (mode !== "mix") out = (pools[mode] || pools.guess).slice(0, len);
+    else {
+      out = []; i = 0;
+      while (out.length < len && i < len * 6) { var k = order[i % order.length]; if (pools[k].length) out.push(pools[k].shift()); i++; }
+    }
+    out.forEach(function (r) {
+      var key = r.kind === "either" ? r.opts.slice().sort().join("|") : r.q;
+      var h = seenHash(r.kind, key), have = {};
+      (seen[r.kind] || []).forEach(function (x) { have[x] = 1; });
+      if (!have[h]) seen[r.kind] = (seen[r.kind] || []).concat(h);
+      if (seen[r.kind].length > b[r.kind].length) seen[r.kind] = seen[r.kind].slice(-b[r.kind].length);
+    });
+    try { localStorage.setItem("couples_seen_v2", JSON.stringify(seen)); } catch (e) {}
     return out;
   }
 
@@ -770,12 +844,12 @@
           '<input id="coLink" dir="ltr" placeholder="https://…?room=123456#k=…" autocomplete="off"></div></div>') +
       '<div class="cp-row"><button type="button" class="cp-btn gold" id="coJoin">ادخل الغرفة ←</button>' +
       '<a class="cp-btn ghost" style="text-decoration:none" href="couples.html">جهاز واحد بدلًا من ذلك</a></div>' +
-      '<p class="cp-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط — ومن يملك الرابط يقدر يدخل الغرفة، فلا تشاركه إلا مع شريكك. الوسيط يشوف توقيت/حجم الرسائل ومعرّفاً عشوائياً وIP، ما يقرأ محتواها." : room ? "⚠️ هذا الرابط بلا مفتاح تشفير (رمز فقط): الغرفة بتكون غير مشفرة، وإذا أنشأ شريكك غرفة مشفّرة فلن تصله رسائلك — اطلب رابط الدعوة كاملاً أو QR." : "🔒 الغرفة الجديدة مشفّرة طرف-لطرف افتراضياً: المفتاح في رابط الدعوة/QR فقط ولا يصل الوسيط أبداً، ومن يملك الرابط يقدر يدخل — شاركه مع شريكك بس. الوسيط يشوف توقيت/حجم الرسائل ومعرّف جهاز مؤقت، ما يقرأ المحتوى. الدخول بالرمز وحده بلا رابط يعني غرفة غير مشفرة (للغرف القديمة فقط).") + "</p></div>" +
+      '<p class="cp-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط — ومن يملك الرابط يقدر يدخل الغرفة، فلا تشاركه إلا مع شريكك. الوسيط يشوف توقيت/حجم الرسائل ومعرّفاً عشوائياً وIP، ما يقرأ محتواها." : room ? "⛔ هذا الرابط بلا مفتاح تشفير (رمز فقط): الرمز وحده ما يدخّلك غرفة مشفّرة، وبلا مفتاح ما نفتح قناة مكشوفة — اطلب رابط الدعوة كاملاً أو امسح QR من جهاز شريكك." : "🔒 الغرفة الجديدة مشفّرة طرف-لطرف افتراضياً: المفتاح في رابط الدعوة/QR فقط ولا يصل الوسيط أبداً، ومن يملك الرابط يقدر يدخل — شاركه مع شريكك بس. الوسيط يشوف توقيت/حجم الرسائل ومعرّف جهاز مؤقت، ما يقرأ المحتوى. الدخول بالرمز وحده بلا رابط ما يشتغل: بلا مفتاح ما نفتح قناة مكشوفة.") + "</p></div>" +
       '<div class="cp-card"><h2>🔒 الخصوصية بصراحة</h2>' +
       '<p class="cp-sub"><b>المضيف:</b> جهازه هو مرجع اللعبة، فإجابات الشريك السرية توصله وتقعد بذاكرة جهازه قبل الكشف (ما تظهر بواجهته قبل وقتها، لكنها عنده). التشفير يحميكم من الوسيط والغرباء، لا من الشريك المضيف نفسه.</p>' +
       '<p class="cp-sub"><b>الوسيط/الخادم:</b> رسائلكم تمر مشفّرة عبر خادم غرف «ألعاب» (Cloudflare) أولاً، وعند تعذّره عبر وسطاء MQTT عامين (HiveMQ/EMQX) وربما اتصال مباشر WebRTC (PeerJS/STUN). خادم الغرف يرى المغلفات المشفّرة وأسماء مقاعد عامة («المضيف»/«لاعب») لا أسماءكم الحقيقية، ويحذف الغرفة بعد ٦ ساعات من إنشائها أو ساعة خمول، وإحصائياته مجمعة (أعداد غرف/انضمامات) بلا أسماء ولا إجابات. ما يقدرون يقرأون المحتوى، لكنهم يشوفون عنوان IP، وقناة مشتقة من مفتاح الغرفة (مو رمزها)، ومعرّفاً عشوائياً للضيف، وتوقيت وحجم وتكرار الرسائل — يعني يقدرون يعرفون أن جلسة صارت ومتى وكم طولت، لا وش انقال فيها.</p>' +
       '<p class="cp-sub"><b>الرابط:</b> رابط الدعوة/QR هو العضوية نفسها. المفتاح في جزء الرابط اللي ما يُرسل لأي خادم، لكن الرابط يبقى بسجل المتصفح والحافظة ولقطات الشاشة؛ من يوصله يقدر يدخل أو يطلب المقعد، لكنه ما يقدر يقرأ رسائل مقعد شريكك ولا سرّ مقعده ولا إجاباته: كل مقعد له قناة مشفّرة خاصة بجهازه فوق مفتاح الغرفة، وقفل المقعد يمنع اللعب والاستبدال بلا موافقة المضيف. استبدال الشريك يدوّر مفتاح الغرفة ويسلّم الجديد للشريك الجديد بقناة مقعده الخاصة، فحامل دعوة قديمة يتنصّت لحظة التدوير لا يلتقطه؛ و«إنهاء للجميع» يبطل الدعوة والمقعد معاً.</p>' +
-      '<p class="cp-sub"><b>المحفوظ على الجهاز:</b> عند المضيف لقطة استكمال بهذا التبويب فقط (sessionStorage، تنتهي بعد ٦ ساعات أو بإغلاق التبويب) فيها الأسماء ورمز الغرفة ومفتاحها وسرّ المقعد ومعرّف الضيف والإعدادات والقلوب ومراجع البطاقات — بلا إجابات/اختيارات، وبلا نص أسئلة إلا بطاقة قديمة ما عادت تطابق البنك الحالي فتبقى بنصها بهذا التبويب حتى تنتهي اللقطة أو تُمسح. وعند الضيف سرّ مقعده بهذا التبويب فقط. ولو لعبتوا على جهاز واحد، الاسمين والتفضيلات وبصمات البطاقات تنحفظ دائماً لين تمسحونها. هوية جهاز «ألعاب» المشتركة لكل الألعاب (مفتاح توقيع غير قابل للاستخراج بـIndexedDB) ما يمسحها زر Couples.</p>' +
+      '<p class="cp-sub"><b>المحفوظ على الجهاز:</b> عند المضيف لقطة استكمال بهذا التبويب فقط (sessionStorage، تنتهي بعد ٦ ساعات أو بإغلاق التبويب) فيها الأسماء ورمز الغرفة ومفتاحها وسرّ المقعد ومعرّف الضيف والإعدادات والقلوب ومراجع البطاقات — بلا إجابات/اختيارات، وبلا نص أسئلة إلا بطاقة قديمة ما عادت تطابق البنك الحالي فتبقى بنصها بهذا التبويب حتى تنتهي اللقطة أو تُمسح. وعند الضيف سرّ مقعده بهذا التبويب فقط. وبصمات رقمية للبطاقات المشاهدة تنحفظ دائماً على جهاز المضيف (مو نصها ولا إجاباتكم) حتى ما تتكرر بين السهرات، لين تمسحونها؛ ولو لعبتوا على جهاز واحد تنحفظ الاسمين والتفضيلات أيضاً. هوية جهاز «ألعاب» المشتركة لكل الألعاب (مفتاح توقيع غير قابل للاستخراج بـIndexedDB) ما يمسحها زر Couples.</p>' +
       '<div class="cp-row"><button type="button" class="cp-btn ghost sm" id="coClearData">🧹 مسح بيانات Couples من هذا الجهاز</button></div>' +
       '<p class="cp-sub">المسح يشيل بيانات Couples من هذا المتصفح واستكمال/مقعد هذا التبويب ورابط الدعوة من شريط العنوان. ما يمسح جهاز الشريك، ولا غرفة مفتوحة بتبويب ثانٍ، ولا سجل المتصفح/الحافظة/اللقطات، ولا سجلات الوسيط، ولا يبطل دعوة سبق وصلت شريكك.</p></div>';
     homeNote = "";

@@ -1207,7 +1207,7 @@
        (leave/حذف) فيبقى بفحص الارتداد الموسّع أدناه */
     if (el.hasAttribute("data-remote-safe") &&
         !/^(leave|name-del|local-del|tdel)$/.test(name)) return true;
-    if (el.closest && el.closest("#alaab-audio-ui,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev")) return true;
+    if (el.closest && el.closest("#alaab-audio-ui,.ahop-btn,.ahop-panel,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev")) return true;
     /* رقائق إعدادات تحمل صفة اختيار صريحة */
     var chip = ["data-format", "data-level", "data-timer", "data-cat", "data-tab",
                 "data-dice", "data-set", "data-filter", "data-mode"];
@@ -1299,7 +1299,15 @@
            ضغطة بدأت قبل) فيبقى محجوبًا حمايةً للخصوصية والنقاط. */
         var clearIntent = bothPos && dist2 > 72 * 72 && !nearPos &&
           idn.id !== last.id && !(lastDown && lastDown.t < last.t);
-        if (e.detail > 1) reason = "detail";
+        /* (2.12/20 تكامل) استثناء «قصد مختلف بعد ٦٥٠ms» من 14 أُلغي:
+           كسر عقد حماية النقر المزدوج الحاسمة (tier A): مزايدة→مزايدة
+           وتحكيم→فتح وتخطي→فتح بنفس الموضع عند ~٨٠٠ms صارت تنفّذ
+           الثانية. ضغطة الارتداد الحقيقية تبدأ أيضًا بعد السابق فلا
+           تمييز موثوقًا. الحماية الكاملة ١١٠٠ms بنفس الموضع بعد إجراء
+           حساس باقية؛ القصد بموضع مختلف بوضوح يمر (clearIntent)،
+           وبنفس الموضع يمر بعد النافذة، وإدارة الغرفة/الصوت معفاة. */
+        var deliberate = false;
+        if (e.detail > 1 && !deliberate) reason = "detail";
         else if (el === last.el && !clearIntent) reason = "same-el";
         /* (P2-12) مجهول الهوية ولو تطابقت هويته النصية/السياقية: نقرة
            لمس بعيدة عن موضع الأولى قصدٌ لا ارتداد (الارتداد يقع بنفس
@@ -1312,7 +1320,7 @@
         else if (rebound) reason = "rebound-destructive";
         /* موضع الإصبع نفسه يحجب فقط بعد إجراء حساس؛ بعد تنقّل آمن
            مسجَّل (إعدادات/إغلاق) النقرة التالية قصد لا ارتداد سر */
-        else if (nearPos && last.sensitive) reason = "same-pos";
+        else if (nearPos && last.sensitive && !deliberate) reason = "same-pos";
         else if (bothPos && last.sensitive && lastDown && lastDown.t < last.t && e.timeStamp - lastDown.t <= WIN)
           reason = "down-before";
         else if (keySrc && last.key && !nav && dt <= KEYWIN) reason = "key-chain";
@@ -1328,7 +1336,7 @@
       }
     }
     if (ex && (NORECORD[idn.name] ||
-        (el.closest && el.closest("#alaab-audio-ui,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev"))))
+        (el.closest && el.closest("#alaab-audio-ui,.ahop-btn,.ahop-panel,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev"))))
       return;
     last = { t: e.timeStamp, x: e.clientX, y: e.clientY, hasPos: hasPos,
              el: el, id: idn.id, name: idn.name, anon: !!idn.anon,

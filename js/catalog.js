@@ -165,11 +165,14 @@
   })();
   /* صفوف موقفية بعناوين وعدّاد عند غياب بحث/فلتر: كل لعبة مرة واحدة
      في أول صف يناسبها، شبكة لا تمرير أفقي (ريموت TV) */
+  /* ترتيب اكتشاف الأقسام (v212): قلب المجلس أولًا (خداع)، ثم الخفيف
+     (جمعة وضحك)، ثم الذهني، ثم اللوحي الطويل، والأزواج أخيرًا قسمًا
+     مخصصًا لا يزاحم اكتشاف الجمعات — وشرائح «الجو؟» بنفس الترتيب. */
   var GROUPS = [
     { key: "bluff", title: "خداع وضحك", types: ["bluff"] },
+    { key: "party", title: "جمعة وضحك", types: ["party"] },
     { key: "mind", title: "أسئلة وحروف", types: ["q", "words"] },
     { key: "board", title: "لوحية واستراتيجية", types: ["board"] },
-    { key: "party", title: "جمعة وضحك", types: ["party"] },
     { key: "couple", title: "أزواج وشخصان", types: ["couple"] }
   ];
   var groupHeads = [];
@@ -180,6 +183,7 @@
       if (!members.length) return;
       var h = document.createElement("h3");
       h.className = "shelf-head"; h.setAttribute("data-group", g.key);
+      h.id = "shelf-" + g.key;
       h.innerHTML = esc(g.title) + ' <small>(' + arNum(members.length) + " لعبة)</small>";
       groupHeads.push(h); frag.appendChild(h);
       members.forEach(function (a) { frag.appendChild(a.parentNode); });
@@ -218,8 +222,7 @@
       b.setAttribute("aria-pressed", String(b.getAttribute("data-typefilter") === typeFilter)); });
     var n = (devFilter !== "all") + (typeFilter !== "all") + (filter !== "all") + !!query;
     var mf = document.getElementById("morefilters");
-    if (mf) mf.textContent = "فلاتر أكثر" + (devFilter !== "all" || typeFilter !== "all"
-      ? " (" + arNum((devFilter !== "all") + (typeFilter !== "all")) + " مفعّلة)" : "");
+    if (mf) mf.textContent = "الأجهزة؟" + (devFilter !== "all" ? " (مفعّل)" : "");
     var cf = document.getElementById("clearfilters");
     if (cf) cf.hidden = !n;
   }
@@ -251,7 +254,7 @@
   /* أسماء بديلة للبحث: من يكتب monopoly بالإنجليزية أو «أحياء/لوحية» يلقى
      مونوبولي الرياض (قبل كانت صفر نتيجة بالإنجليزية) */
   var ALIAS = { mono: "monopoly riyadh عقارات الرياض مونوبولي الرياض عقار احياء لوحية بنك مزاد رهن فنادق سوق تطوير",
-    sj: "سينجيم مسابقة اسئلة", maf: "مافيا ذئب مستذئب", br: "برا السالفه كذاب",
+    sj: "سينجيم سن جيم سنجيم مسابقة اسئلة", maf: "مافيا ذئب مستذئب", br: "برا السالفه كذاب",
     cp: "ازواج زوجين كابلز couples", cn: "شفرة كلمات سرية codenames",
     hu: "حروف الوف جرس", hf: "فك الحروف كلمات", jw: "لمه جلسة العاب" };
   function searchOk(a) {
@@ -797,44 +800,112 @@
       }
     }, true);
   }
-  /* انضمّوا برمز (v210): اختيار لعبة الغرفة + رمز المضيف → صفحة اللعبة
-     بـ?room= كما تفهمه كل لعبة. الرمز أرقام غالبًا وحروف للمافيا؛
-     نحوّل الأرقام العربية ونرفع الحروف ونرفض القصير برسالة واضحة. */
+  /* انضمّوا لغرفة (21b): الغرف مشفّرة ورمز الغرفة وحده للتعريف —
+     لا يدخّل أحدًا ولا نفتح بسببه قناة مكشوفة. الطرق الصادقة:
+     (١) لصق رابط الدعوة الكامل (فيه مفتاح/سرّ في الـfragment)،
+     (٢) المافيا/الشفرة يدويًا: رمز + سرّ دخول ١٠ خانات من الشاشة.
+     غير ذلك رسالة صريحة بلا تنقّل. */
   var joinPanel = document.getElementById("joinpanel");
-  function setJoin(open, focusCode) {
+  var JOIN_PAGES = ["seenjeem.html", "codenames.html", "hurouf.html",
+    "suwar.html", "wsh.html", "jawlat.html", "mafia.html", "makrak.html",
+    "couples-online.html", "monopoly.html"];
+  function joinErr(msg, focusId) {
+    var err = document.getElementById("joinerr");
+    if (err) err.textContent = msg;
+    var f = focusId && document.getElementById(focusId);
+    if (f) f.focus();
+  }
+  function normJoinCode(raw) {
+    return String(raw || "")
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+      .toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  /* رابط دعوة ملصوق → وجهة محلية آمنة أو null. لا نثق بالمضيف/المسار:
+     الصفحة من قائمة بيضاء، والرمز والـfragment بمحارف صارمة فقط. */
+  function parseJoinLink(text) {
+    var t = String(text || "").trim();
+    if (!t) return null;
+    var page = null;
+    for (var i = 0; i < JOIN_PAGES.length; i++) {
+      if (t.indexOf(JOIN_PAGES[i]) >= 0) { page = JOIN_PAGES[i]; break; }
+    }
+    if (!page) return null;
+    var code = normJoinCode((t.match(/[?&]room=([A-Za-z0-9]+)/) || [])[1] || "");
+    if (code.length < 3 || code.length > 8) return null;
+    var frag = t.indexOf("#") >= 0 ? t.slice(t.indexOf("#") + 1) : "";
+    if (!/^[A-Za-z0-9_=&-]+$/.test(frag)) return null;
+    var hasKey = /(^|&)k=[A-Za-z0-9_-]{43}(&|$)/.test(frag);
+    var hasSecret = /(^|&)i=[A-Z0-9]{10}(&|$)/.test(frag);
+    if (!hasKey && !hasSecret) return null;
+    var v2 = /[?&]v=2(&|#|$)/.test(t) && page === "seenjeem.html" ? "&v=2" : "";
+    return page + "?room=" + encodeURIComponent(code) + v2 + "#" + frag;
+  }
+  function setJoin(open) {
     if (!joinPanel) return;
     joinPanel.hidden = !open;
     [].forEach.call(document.querySelectorAll('[data-home="join"]'), function (b) {
       b.setAttribute("aria-expanded", String(open)); });
     if (open) {
       joinPanel.scrollIntoView({ block: "center" });
-      var inp = document.getElementById(focusCode ? "joincode" : "joingame");
+      var inp = document.getElementById("joinlink");
       if (inp) inp.focus({ preventScroll: true });
     }
   }
+  function syncJoinSecret() {
+    var game = document.getElementById("joingame");
+    var wrap = document.getElementById("joinsecretwrap");
+    if (game && wrap) wrap.hidden =
+      !(game.value === "mafia.html" || game.value === "codenames.html");
+  }
+  var joinGameSel = document.getElementById("joingame");
+  if (joinGameSel) {
+    joinGameSel.addEventListener("change", syncJoinSecret);
+    syncJoinSecret();
+  }
   document.addEventListener("click", function (e) {
     if (e.target.closest('[data-home="join"]')) {
-      setJoin(joinPanel && joinPanel.hidden, false);
+      setJoin(joinPanel && joinPanel.hidden);
     } else if (e.target.closest("#joinclose")) setJoin(false);
     else if (e.target.closest("#joingo")) {
-      var game = document.getElementById("joingame").value;
-      var raw = document.getElementById("joincode").value || "";
-      var code = raw.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
-        .toUpperCase().replace(/[^A-Z0-9]/g, "");
-      var err = document.getElementById("joinerr");
-      if (code.length < 3) {
-        if (err) err.textContent = "الرمز قصير — اكتبوه كاملًا مثل ما يظهر على شاشة المضيف.";
-        document.getElementById("joincode").focus();
+      var link = (document.getElementById("joinlink") || {}).value || "";
+      if (link.trim()) {
+        var dest = parseJoinLink(link);
+        if (!dest) {
+          joinErr("الرابط ناقص — الصقوه كاملًا مثل ما وصلكم (فيه رمز الغرفة ومفتاحها بعد #)، أو امسحوا QR من شاشة المضيف.", "joinlink");
+          return;
+        }
+        joinErr("");
+        location.href = dest;
         return;
       }
-      if (err) err.textContent = "";
-      location.href = game + "?room=" + encodeURIComponent(code);
+      var game = document.getElementById("joingame").value;
+      var code = normJoinCode(document.getElementById("joincode").value);
+      if (game === "mafia.html" || game === "codenames.html") {
+        var secret = normJoinCode(
+          (document.getElementById("joinsecret") || {}).value);
+        if (code.length !== 4) {
+          joinErr("رمز الغرفة ٤ خانات — اكتبوه مثل ما يظهر على شاشة المضيف.", "joincode");
+          return;
+        }
+        if (secret.length !== 10) {
+          joinErr("سرّ الدخول ١٠ خانات، ظاهر على شاشة المضيف جنب الرمز — بدونه ما أحد يدخل الغرفة.", "joinsecret");
+          return;
+        }
+        joinErr("");
+        location.href = game + "?room=" + encodeURIComponent(code) +
+          "#i=" + encodeURIComponent(secret);
+        return;
+      }
+      joinErr("هذه اللعبة غرفتها مشفّرة: الرمز وحده ما يدخّلكم. امسحوا QR من شاشة المضيف أو الصقوا رابط الدعوة كاملًا فوق.", "joinlink");
     }
   });
-  var joinCodeIn = document.getElementById("joincode");
-  if (joinCodeIn) joinCodeIn.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); document.getElementById("joingo").click(); }
-    if (e.key === "Escape") { e.preventDefault(); setJoin(false); }
+  ["joinlink", "joincode", "joinsecret"].forEach(function (id) {
+    var inp = document.getElementById(id);
+    if (inp) inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("joingo").click(); }
+      if (e.key === "Escape") { e.preventDefault(); setJoin(false); }
+    });
   });
   /* رفّ الليلة: ستّ بطاقات بداية سريعة — مفضلة/أخيرة أولًا ثم مرشّحة
      من المصدر الموحّد، بلا أولوية دائمة لأي لعبة */

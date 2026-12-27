@@ -2384,7 +2384,17 @@
     var room = params.get("room");
     if (room && NET && NET.available) {
       joinForm.name = cleanName(params.get("name") || "", "لاعب");
-      joinRoom(room, NET.keyFromHash(), NET.fpFromHash());
+      var hashKey = NET.keyFromHash(), storedRk = null;
+      try { storedRk = sessionStorage.getItem("mono_roomkey_" + room); } catch (e) {}
+      if (!hashKey && !(NET.validKey && NET.validKey(storedRk)) &&
+          params.get("local") !== "1") {
+        // 21b: رمز بلا مفتاح لا يفتح قناة مكشوفة ولا يصل لمضيف مشفّر
+        screen = "join";
+        ui.err = "الرمز وحده ما يدخّلك غرفة مشفّرة (غرفة " + room + ") — امسح QR من الشاشة أو الصق رابط الدعوة كاملًا هنا.";
+        render();
+        return;
+      }
+      joinRoom(room, hashKey, NET.fpFromHash());
       return;
     }
     render();

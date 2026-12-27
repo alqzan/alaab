@@ -35,6 +35,7 @@
       askIdx: game.askIdx, changedCell: game.changedCell,
       replacement: game.replacement || null, missingPos: game.missingPos,
       choices: game.choices, pIdx: game.pIdx, attempt: game.attempt,
+      order: game.order || null, orderAttempt: game.orderAttempt || 0,
       lastResult: game.lastResult || null,
       phase: game.phase === "result" ? "result" : "ready"
     });
@@ -74,8 +75,20 @@
       Math.abs(Math.floor(cell / 3) - Math.floor(answer / 3));
     return d === 1 ? 2 : 0;
   }
+  /* ترتيب لعب عشوائي جديد كل محاولة (إصلاح 2.12/16): الترتيب الثابت
+     كان يعطي المتأخرين تعلّمًا بالمشاهدة (3.7% للأول مقابل 27.9%
+     للأخير عند 8 بمحاكاة +2%/مشاهدة)؛ العشوائي كل محاولة ~12.5% للكل. */
+  function orderForAttempt(n, rnd) {
+    rnd = rnd || Math.random;
+    var a = []; for (var i = 0; i < n; i++) a.push(i);
+    for (var j = a.length - 1; j > 0; j--) {
+      var k = Math.floor(rnd() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t;
+    }
+    return a;
+  }
   window.MEMORY_LOGIC = { seqLength: seqLength, scoreAttempt: scoreAttempt,
-    modeFor: modeFor, tileMark: tileMark, scoreScenePick: scoreScenePick, MODES: MODES };
+    modeFor: modeFor, tileMark: tileMark, scoreScenePick: scoreScenePick,
+    orderForAttempt: orderForAttempt, MODES: MODES };
   function tileInner(tile) {
     var mark = tileMark(tile[1]);
     return '<span class="ic">' + tile[0] + "</span><span>" + NG.esc(tile[1]) + "</span>" +
@@ -109,21 +122,32 @@
       "<b>غلطة واحدة</b> تنهي المحاولة — بس تحتفظ بنقاط ما أصبت قبل الغلطة.",
       "في <b>التنوع</b> تدور الأنماط: سلسلة، <b>وش ناقص؟</b> (شيء يختفي من مجموعة)، <b>وين كانت؟</b> (مكان بلاطة في مشهد محلي)، <b>وش تغيّر؟</b> (بلاطة تبدّلت). وبمحاولتين: الثانية <b>مقلوبة</b>.",
       "كل بلاطة لها <b>اسم وشكل ونمط حدود</b>، فلا تعتمد اللعبة على اللون وحده.",
-      "الكل ياخذ نفس عدد المحاولات، والأعلى نقاطًا يفوز."
+      "الكل ياخذ نفس عدد المحاولات، و<b>ترتيب اللعب عشوائي جديد كل محاولة</b> فلا يستفيد المتأخر من مشاهدة اللي قبله، والأعلى نقاطًا يفوز."
     ]);
   }
   function startGame() {
     game = { players: names.map(function (n) {
         return { name: n, score: 0, perfect: 0, best: 0 };
       }),
-      tries: +settings.tries, turn: 0, uid: NG.uid("mm") };
+      tries: +settings.tries, turn: 0, uid: NG.uid("mm"),
+      order: null, orderAttempt: 0 };
     nextTurn();
   }
   function totalTurns() { return game.players.length * game.tries; }
   function nextTurn() {
     if (game.turn >= totalTurns()) return endGame();
-    var pIdx = game.turn % game.players.length;
     var attempt = Math.floor(game.turn / game.players.length) + 1;
+    var orderOk = Array.isArray(game.order) &&
+      game.order.length === game.players.length &&
+      game.order.slice().sort(function (x, y) { return x - y; })
+        .every(function (v, i) { return v === i; });
+    if (!orderOk || game.orderAttempt !== attempt) {
+      /* استئناف قديم بلا order منتصف محاولة: ترتيب عشوائي لبقية
+         المحاولة (قد يتكرر من لعب قبل الحفظ — لقطات ما قبل الإصلاح فقط) */
+      game.order = orderForAttempt(game.players.length);
+      game.orderAttempt = attempt;
+    }
+    var pIdx = game.order[game.turn % game.players.length];
     var len = seqLength(attempt, settings.level);
     game.mode = modeFor(attempt, game.tries, settings.mode);
     game.reversed = game.mode === "rev";

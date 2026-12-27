@@ -68,8 +68,9 @@
     net = window.WshNet.ns("jw").join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
     hello();
   }
+  var needKey = !roomKey && !tvp && params.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة
   function connect() {
-    if (!code) return;
+    if (!code || needKey) return;
     if (tvp) {
       var lastH = 0; tstat = "online";
       net = { send: function (o) { try { parent.postMessage({ jwtv: 1, pid: pid, m: o }, "*"); } catch (e) {} }, lastHostMsg: function () { return lastH; } };
@@ -274,7 +275,7 @@
   function sigOf() { return JSON.stringify([V && V.phase, V && V.paused, V && V.key, V && V.p, V && V.me, V && V.mates, V && V.board, V && V.drawer, V && V.canPick, V && V.rest, V && V.win, V && V.tied, V && V.end, V && V.counted, status, kicked, closedRoom, joined, verBad]); }
   function paint(force) {
     var app = $("#app"); if (!app) return;
-    if (!code) { app.innerHTML = '<section class="pjoin"><h1 class="title sm"><em>لمّة</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
+    if (!code || needKey) { app.innerHTML = '<section class="pjoin"><h1 class="title sm"><em>لمّة</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>'; return; }
     if (closedRoom) { app.innerHTML = '<div class="msg big">🚪 انقفلت الغرفة<br><small>المضيف أنهى الجلسة للكل — امسح QR الغرفة الجديدة من الشاشة</small></div>'; return; }
     if (kicked) { app.innerHTML = '<div class="msg big">انشلت من الغرفة 👋<br><small>اسأل المقدّم يرجعك</small></div>'; return; }
     if (full) { app.innerHTML = '<div class="msg big">الغرفة ممتلئة 🙏<br><small>اكتمل عدد اللاعبين — جرّب بعد ما يطلع أحد</small></div>'; return; }

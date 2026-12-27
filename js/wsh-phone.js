@@ -27,7 +27,8 @@
   var roomKey = window.WshNet.keyFromHash(); // مفتاح الغرفة من fragment رابط QR (#k=…) — بلا رابط = بلا مفتاح
   /* مفتاح مدوَّر بعد طرد غيرنا: يُحفظ بجلسة التبويب حتى تحديث الصفحة ما يقفلنا برا بالرابط القديم */
   try { var rk0 = sessionStorage.getItem("wsh_roomkey_" + code); if (window.WshNet.validKey(rk0)) roomKey = rk0; } catch (e) {}
-  function encWarn() { return roomKey ? "🔒 غرفة مشفّرة طرف-لطرف" : "⚠️ غير مشفرة: دخلت بالرمز فقط بلا رابط QR، فالوسيط يقدر يشوف الرسائل — وإذا كانت غرفة التلفزيون مشفّرة فلن تصله رسائلك: امسح QR الظاهر على التلفزيون."; }
+  var needKey = !roomKey && params.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة ولا اتصال خارجي
+  function encWarn() { return roomKey ? "🔒 غرفة مشفّرة طرف-لطرف" : "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — امسح QR من التلفزيون أو الصق رابط الدعوة كاملًا."; }
   var pick = "", draft = "", endsAt = 0, sending = false, kicked = false, full = false, closedRoom = false;
 
   function hello() { if (me.name && joined) net.send({ t: "hello", name: me.name, av: me.av || AVATARS[0] }); }
@@ -58,7 +59,7 @@
     hello();
   }
   function connect() {
-    if (!code) return;
+    if (!code || needKey) return;
     joinNet();
     // until the TV answers, keep saying hello; after that, a light ping keeps us listed as online
     setInterval(function () { if (joined) net.send(V ? { t: "ping" } : { t: "hello", name: me.name, av: me.av || AVATARS[0] }); refreshStatus(); }, 3000);
@@ -203,7 +204,7 @@
   }
   function render() {
     var html;
-    if (!code) html = '<section class="pjoin"><h1 class="title sm">وش <em>الصح؟</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
+    if (!code || needKey) html = '<section class="pjoin"><h1 class="title sm">وش <em>الصح؟</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
     else if (closedRoom) html = '<div class="msg big">🚪 انقفلت الغرفة<br><small>المضيف أنهى الجلسة للكل — امسح QR الغرفة الجديدة من الشاشة</small></div>';
     else if (kicked) html = '<div class="msg big">أُزلت من الغرفة 🙏<br><small>اطلب من صاحب التلفزيون إضافتك من جديد</small></div><button class="btn big" id="rejoin">دخول من جديد</button>';
     else if (full) html = '<div class="msg big">الغرفة ممتلئة 🙏<br><small>اكتمل عدد اللاعبين — جرّب بعد ما يطلع أحد أو اطلب غرفة جديدة</small></div><button class="btn big" id="rejoin">حاول من جديد</button>';

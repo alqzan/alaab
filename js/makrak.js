@@ -212,7 +212,7 @@
       (roomKey ? '<p class="mk-sub">غرفة <b dir="ltr">' + esc(room) + '</b> من رابط الدعوة المشفّر — الرقم للتعريف فقط، والدخول بالمفتاح اللي في الرابط.</p>'
         : '<label class="mk-lab" for="mkLink">الصق رابط الدعوة كاملاً (أو امسح QR من شاشة المضيف)</label><input class="mk-in" id="mkLink" dir="ltr" placeholder="https://…?room=123456#k=…" autocomplete="off">') +
       '<div class="mk-row"><button type="button" class="mk-btn teal" id="mkJoin">ادخل المباراة ←</button></div>' +
-      '<p class="mk-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط." : "الرمز الرقمي وحده ما يدخّلك غرفة مشفّرة أبداً (ما يحمل مفتاحاً) — الدخول اليدوي بلصق رابط الدعوة كاملاً هنا، أو مسح QR.") + "</p></div></div>" +
+      '<p class="mk-sub">' + (roomKey ? "🔒 رابط دعوة مشفّر: مفتاح الغرفة في الرابط نفسه ولا يصل أي وسيط." : (room ? "⛔ وصلنا رمز الغرفة " + esc(room) + " وحده، وهو ما يدخّلك غرفة مشفّرة (ما يحمل مفتاحاً) وبلا مفتاح ما نفتح قناة مكشوفة — الصق رابط الدعوة كاملاً هنا أو امسح QR من شاشة المضيف." : "الرمز الرقمي وحده ما يدخّلك غرفة مشفّرة أبداً (ما يحمل مفتاحاً) — الدخول اليدوي بلصق رابط الدعوة كاملاً هنا، أو مسح QR.")) + "</p></div></div>" +
       '<p class="mk-sub"><a class="mk-home" href="index.html">← رجوع لألعاب</a></p>';
     var savedResume = loadResume();
     if (savedResume && savedResume.snap && savedResume.snap.state && savedResume.snap.state.phase !== "end")

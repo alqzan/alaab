@@ -55,7 +55,11 @@
   function pickItem(type, level) {
     var all = playable(type), used = S.used[type] || (S.used[type] = []), pk = S.settings.pack;
     var inPack = function (x) { return !pk || String(x.tags || "").indexOf(pk) >= 0; };
-    var fresh = function (x) { return used.indexOf(x.id) < 0; };
+    /* (2.12/08) snap: نفس الجواب بصور/أنواع مختلفة (١٣ جوابًا مكررًا) — داخل
+       الجلسة الواحدة ما يرجع الجواب نفسه بشكل ثانٍ فيتسرّب من الجولة السابقة */
+    var usedAns = {};
+    if (type === "snap") all.forEach(function (x) { if (used.indexOf(x.id) >= 0) usedAns[String(x.a)] = 1; });
+    var fresh = function (x) { return used.indexOf(x.id) < 0 && !usedAns[String(x.a)]; };
     var tries = [function (x) { return inPack(x) && fresh(x) && (!level || x.l === level); }, function (x) { return inPack(x) && fresh(x); }, function (x) { return fresh(x) && (!level || x.l === level); }, fresh];
     var pool = [];
     for (var i = 0; i < tries.length && !pool.length; i++) pool = all.filter(tries[i]);
@@ -66,7 +70,15 @@
     var seenKeys = function (x) {
       var ks = [window.ALAAB_SEEN.idKey("jw:" + type, x.id)];
       if (type === "order" && /^o/.test(x.id)) ks.push(window.ALAAB_SEEN.idKey("rt", x.id.slice(1)));
-      return ks;
+      /* (2.12/08، توصية محتوى 2.11 الأولى) مفاتيح سؤال/جواب عابرة للألعاب:
+         quiz/num تتقاطع حقائقها مع وش الصح/سين جيم (٥٨+) وكانت تُسجَّل
+         بالمعرّف فقط فلا ترى ما ظهر هناك. الجواب الرقمي لا يُسجَّل (يصطدم). */
+      var N = window.ALAAB_SEEN.norm;
+      if (type === "quiz" && x.q) { ks.push("q:" + N(x.q)); if (x.o && x.o[0]) ks.push(N(x.o[0])); }
+      else if (type === "num" && x.q) ks.push("q:" + N(x.q));
+      else if (type === "snap" && x.a) ks.push(N(x.a));
+      else if (type === "draw" && x.w) ks.push(N(x.w));
+      return ks.filter(Boolean);
     };
     if (window.ALAAB_SEEN) pool = ALAAB_SEEN.preferKeys(pool, seenKeys, 3);
     var it = pickOne(pool); used.push(it.id);
@@ -179,14 +191,13 @@
   function tLabel(i) { var t = tInfo(i); return t.icon + " " + t.name; }
 
   /* ================= الاتصال ================= */
-  var NET = window.WshNet.ns("jw"), net = null, netStatus = "connecting", rejectNote = "";
+  var NET = window.WshNet.ns("jw"), net = null, netStatus = "closed", rejectNote = "", netOpen = false; // 21b: لا غرفة عند مجرد الفتح
   /* E2EE: مفتاح الغرفة على التلفزيون وفي fragment QR فقط؛ غرفة قديمة فيها لاعبون تبقى غير مشفرة حتى غرفة جديدة */
   function ensureRoomKey(force) {
     if (NET.localOnly) { S.roomKey = null; return; }
     var expired = S.roomKeyAt && Date.now() - S.roomKeyAt > NET.keyTtlMs;
     if (!force && !expired && NET.validKey(S.roomKey)) { if (!S.roomKeyAt) S.roomKeyAt = Date.now(); return; }
-    if (force || expired || !S.players.length) { S.roomKey = NET.newKey(); S.roomKeyAt = Date.now(); }
-    else if (!NET.validKey(S.roomKey)) S.roomKey = null;
+    S.roomKey = NET.newKey(); S.roomKeyAt = Date.now(); // 21b: لا غرفة مكشوفة
   }
   /* تدوير بعد طرد: مفتاح جديد للباقين عبر القناة القديمة ثم إعادة الغرفة به */
   function rotateRoomKey() {
@@ -196,7 +207,17 @@
     setTimeout(function () { S.roomKey = nk; S.roomKeyAt = Date.now(); save(); startNet(); render(); broadcast(); }, 900);
   }
   ensureRoomKey(qs0.get("newroom") === "1");
+  function openRoom() {
+    if (netOpen) return;
+    netOpen = true; ensureRoomKey(false); save(); startNet();
+  }
   function startNet() {
+    if (!netOpen) return;
+    if (!NET.localOnly && !NET.validKey(S.roomKey)) {
+      if (net) net.close(); net = null; netStatus = "error";
+      rejectNote = "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — جرّبوا متصفحًا حديثًا.";
+      renderStatus(); return;
+    }
     if (net) net.close();
     net = NET.host(S.code, { key: S.roomKey, onMsg: onMsg, onLeave: onLeave, onStatus: function (st) { netStatus = st; renderStatus(); },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — صاحبها على رابط غرفة ثانية؛ يمسح QR الحالي."; renderStatus(); },
@@ -231,6 +252,10 @@
   function liveTeams() { var out = [], n = nT(); for (var i = 0; i < n; i++) if (members(i).length) out.push(i); return out; }
 
   var lastSeen = {};
+  /* (2.12/08، توصية عدالة 2.11) من ينضم منتصف جولة يدخل مقام المتوسط
+     (S.part) من لحظة انضمامه: كان غيابه عن اللقطة يرفع متوسط فريقه إن لم
+     يجب، وانقطاعه بعدها لا يفلت من المقام. */
+  function joinPart(p) { if (p && S.phase === "play" && S.part) S.part[p.id] = 1; }
   function onMsg(pid, m) {
     if (!m || typeof m !== "object") return;
     lastSeen[pid] = Date.now();
@@ -244,12 +269,12 @@
         if (solo() && S.players.length >= SOLO_MAX) { net.send(pid, { t: "full", n: SOLO_MAX }); return; }
         if (!solo() && S.players.length >= 24) { net.send(pid, { t: "full", n: 24 }); return; } // سقف أمان للفرق (v208)
         var tvp = S.players.filter(function (x) { return x.tv && x.name === name; })[0];
-        if (tvp && S.kicked.indexOf(pid) < 0) { S.teams.forEach(function (t) { if (t.lead === tvp.id) t.lead = pid; }); tvp.id = pid; delete tvp.tv; tvp.av = av; tvp.online = true; ensureTeams(); sfx.join(); save(); render(); broadcast(); sendTo(tvp); return; }
+        if (tvp && S.kicked.indexOf(pid) < 0) { S.teams.forEach(function (t) { if (t.lead === tvp.id) t.lead = pid; }); tvp.id = pid; delete tvp.tv; tvp.av = av; tvp.online = true; ensureTeams(); joinPart(tvp); sfx.join(); save(); render(); broadcast(); sendTo(tvp); return; }
         if (S.players.some(function (x) { return x.name === name; })) { var k = 2; while (S.players.some(function (x) { return x.name === name + " " + k; })) k++; name = name + " " + k; }
         var team = solo() ? -1 : NAMES_IN ? NAMES_IN.indexOf(name) : -1; // فرق المجلس: اللي اسمه اسم فريق يدخله
         if (!solo() && !(team >= 0 && team < S.settings.teamsN)) team = smallestTeam();
         p = { id: pid, name: name, av: av, color: COLORS[S.players.length % COLORS.length], team: team, online: true, at: Date.now() };
-        S.players.push(p); ensureTeams();
+        S.players.push(p); ensureTeams(); joinPart(p);
         if (!S.teams[p.team].lead) S.teams[p.team].lead = pid;
         sfx.join(); save(); render(); broadcast();
       } else { var was = p.online; p.online = true; if (!p.tv) p.av = av || p.av; if (!was) { render(); broadcast(); } }
@@ -336,7 +361,7 @@
     if (S.players.some(function (x) { return x.name === name; })) return null;
     if (solo() && S.players.length >= SOLO_MAX) return null;
     var p = { id: "tv" + Date.now().toString(36) + rnd(1000), name: name, av: TV_AV[S.players.length % TV_AV.length], color: COLORS[S.players.length % COLORS.length], team: team >= 0 && team < S.settings.teamsN && !solo() ? team : solo() ? -1 : smallestTeam(), online: true, tv: 1, at: Date.now() };
-    S.players.push(p); ensureTeams(); return p;
+    S.players.push(p); ensureTeams(); joinPart(p); return p;
   }
   var TV_AV = ["🦅", "🐪", "🌴", "🐎", "🌙", "🔥", "🦁", "🐬", "🌵", "⭐", "🍉", "🎯"]; // صور مميزة عشان تنفرق على خط السنين
   function canStart() { var pl = plan(); return liveTeams().length >= 2 || pl.indexOf("year") >= 0; }
@@ -1492,7 +1517,7 @@
     bank: bank, playable: playable, custom: custom, saveCustom: saveCustom, stale: stale, packs: packs, TYPES: TYPES,
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
     cur: cur, plan: plan, planAll: planAll, clinched: clinched, rotateLeads: rotateLeads, teamLockLeft: teamLockLeft, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
-    snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; }, rejectNote: function () { return rejectNote; }, ensureRoomKey: ensureRoomKey, rotateRoomKey: rotateRoomKey,
+    snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, openRoom: openRoom, netOpen: function () { return netOpen; }, newRoomCode: newRoomCode, netStatus: function () { return netStatus; }, rejectNote: function () { return rejectNote; }, ensureRoomKey: ensureRoomKey, rotateRoomKey: rotateRoomKey,
     whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup, fdOpts: fdOpts, fdBad: fdBad, fdOk: fdOk, whOpts: whOpts, whSetup: whSetup, whView: whView,
     hlTitles: hlTitles, viewFor: viewFor, hlReport: hlReport, hlReps: hlReps, hlRepDone: hlRepDone, hlCount: hlCount, hlSureLeft: hlSureLeft, hlIn: hlIn, HL_T: HL_T,
     yrF: yrF, yrPts: yrPts, yrOpts: yrOpts, yrOk: yrOk, yrFail: yrFail, yrItem: yrItem, yrRec: yrRec, yrEnts: yrEnts, yrTurnKey: yrTurnKey, yrTvEnt: yrTvEnt, playOn: playOn, setTvSink: function (f) { tvSink = f; }, yrLib: yrLib, addTv: addTv, canStart: canStart, roundsOf: roundsOf, phoneOn: phoneOn, YR_CURVE: YR_CURVE,
@@ -1513,5 +1538,5 @@
   if (S.phase === "rate" || (S.phase === "play" && ((cur() === "draw" && !(S.item && S.item.boards)) || (cur() === "desc" && !(S.item && S.item.st))))) { S.phase = "ready"; setupRound(); setTimer(4); }
   if (S.timer && !S.paused && S.timer.endsAt < Date.now() && S.phase === "play") S.timer.endsAt = Date.now() + 10000;
   if (S.phase !== "lobby" && S.phase !== "final" && (!S.plan || !S.plan.length)) S.phase = "lobby";
-  window.addEventListener("load", function () { startNet(); render(); setInterval(tick, 250); });
+  window.addEventListener("load", function () { render(); setInterval(tick, 250); });
 })();

@@ -34,6 +34,7 @@
       target: game.target, pieces: game.pieces, placed: game.placed,
       deadlineAt: game.deadlineAt || 0, rechecks: game.rechecks || 0,
       pieceCount: game.pieceCount || game.pieces.length, startTeam: game.startTeam || 0,
+      free: game.free || null,
       lastScore: game.lastScore || null,
       phase: game.phase === "view" ? "pass" : game.phase
     });
@@ -87,7 +88,7 @@
       resumeHTML: saved ? NG.resumeHTML("جولة " + NG.arNum(saved.round) + "/" + NG.arNum(saved.total) +
         " · " + saved.teams.map(function (t) { return t.name + " " + NG.arNum(t.score); }).join(" · ")) : "",
       fieldsHTML:
-        '<p class="ng-hint">ينقسم اللاعبون فريقين بالتناوب حسب ترتيب الأسماء: الأول والثالث والخامس فريق، والثاني والرابع والسادس فريق.</p>' +
+        '<p class="ng-hint">ينقسم اللاعبون فريقين بالتناوب حسب ترتيب الأسماء. العدد فردي؟ آخر اسم «مخرج حر» ينضم بنّاءً للفريق صاحب الدور كل جولة، فلا يلعب فريق ببنّاء زائد طوال المباراة.</p>' +
         NG.chipsHTML("جولات لكل فريق", "rounds", [[2, "جولتان"], [3, "٣ جولات"], [4, "٤ جولات"]], settings.rounds) +
         NG.chipsHTML("الصعوبة (عدد القطع)", "pieces", [[4, "سهلة ٤"], [5, "عادية ٥"], [6, "صعبة ٦"]], settings.pieces) +
         NG.chipsHTML("وقت البناء", "timer", [[0, "بدون وقت"], [120, "دقيقتان"], [75, "٧٥ ثانية"]], settings.timer) +
@@ -102,7 +103,8 @@
       "الجهاز يروح <b>للبنّائين</b>: شبكة فارغة والقطع تحتها. المخرج يوجّه <b>بالكلام فقط</b> — ممنوع يلمس الجهاز أو يشير للشاشة.",
       "المخرج يقدر يطلب الجهاز ويرجع يشوف المشهد، بس <b>الوقت يمشي</b> أثناء ما يشوف.",
       "قطعة في مكانها المضبوط = <b>نقطتان</b>، ومجاورة لمكانها = <b>نقطة</b>، وبعد الجولة تشوفون <b>المشهدين جنبًا لجنب</b> مع اتجاه كل غلطة.",
-      "الصعوبة (٤/٥/٦ قطع) واحدة للفريقين، والمشاهد لا تتكرر، والمخرج يدور داخل فريقه، والفريق البادئ عشوائي. إعادة رؤية المشهد مرتين كحد أقصى والوقت يمشي."
+      "الصعوبة (٤/٥/٦ قطع) واحدة للفريقين، والمشاهد لا تتكرر، والمخرج يدور داخل فريقه، والفريق البادئ عشوائي. إعادة رؤية المشهد مرتين كحد أقصى والوقت يمشي.",
+      "العدد فردي؟ آخر لاعب <b>مخرج حر</b>: يبني مع الفريق صاحب الدور في كل جولة، فيتساوى الفريقان في عدد البنّائين دائمًا."
     ]);
   }
   function startGame() {
@@ -110,8 +112,12 @@
       { name: "فريق الشمس", members: [], score: 0, directed: 0 },
       { name: "فريق القمر", members: [], score: 0, directed: 0 }
     ];
-    names.forEach(function (n, i) { teams[i % 2].members.push(n); });
-    game = { teams: teams, round: 0, total: +settings.rounds * 2,
+    /* (2.12/08 عدالة) العدد الفردي: آخر اسم «مخرج حر» يبني مع صاحب الدور
+       كل جولة بدل فريق أكبر بلاعب طوال المباراة (كان يفوز ٦٢–٦٤٪ بمحاكاة
+       عدالة 2.11، والفريق الأول هو الأكبر دائمًا بالتناوب). */
+    var free = names.length % 2 ? names[names.length - 1] : null;
+    (free ? names.slice(0, -1) : names).forEach(function (n, i) { teams[i % 2].members.push(n); });
+    game = { teams: teams, free: free, round: 0, total: +settings.rounds * 2,
       startTeam: Math.floor(Math.random() * 2), pieceCount: +settings.pieces,
       deck: NG.deck("dr_used_v1", SCENES, function (x) { return x.id; }),
       uid: NG.uid("dr") };
@@ -183,7 +189,8 @@
     if (game.phase === "pass") {
       app.innerHTML = '<div class="ng-wrap">' +
         NG.passHTML("🎬", game.director,
-          "أنت مخرج " + team.name + " — مشهد «" + game.scene.name + "» لك وحدك",
+          "أنت مخرج " + team.name + " — مشهد «" + game.scene.name + "» لك وحدك" +
+          (game.free ? " · " + game.free + " المخرج الحر يبني مع فريقك هالجولة" : ""),
           "أنا " + game.director + " — ورّني المشهد") + "</div>";
       NG.focusFirst(app); return;
     }
@@ -196,7 +203,9 @@
     } else if (game.phase === "build") {
       var placedCount = Object.keys(game.placed).length;
       h += '<p class="ng-sub">🏗️ بنّاؤو ' + NG.esc(team.name) + ": اسمعوا المخرج " +
-        NG.esc(game.director) + " ورتّبوا القطع. اختر قطعة ثم خانة (ولمس قطعة محطوطة يرجعها).</p>" +
+        NG.esc(game.director) + " ورتّبوا القطع" +
+        (game.free ? " — و" + NG.esc(game.free) + " المخرج الحر معكم هالجولة" : "") +
+        ". اختر قطعة ثم خانة (ولمس قطعة محطوطة يرجعها).</p>" +
         gridHTML("build") +
         '<div class="dv-tray" role="group" aria-label="القطع">' +
         game.pieces.map(function (p) {
@@ -275,7 +284,9 @@
       '<div class="ng-card"><p class="ng-sub" style="color:#17323a">' +
       game.teams.map(function (t) {
         return NG.esc(t.name) + ": " + t.members.map(NG.esc).join("، ");
-      }).join("<br>") + "</p></div>" +
+      }).join("<br>") +
+      (game.free ? "<br>🎬 المخرج الحر: " + NG.esc(game.free) + " (بنى مع الفريقين)" : "") +
+      "</p></div>" +
       NG.standingsHTML(rows, "نقطة") + honor, "🔁 لعبة جديدة");
     NG.focusFirst(app);
   }
@@ -299,6 +310,7 @@
         game.teams.forEach(function (t, ti) {
           t.members.forEach(function (m, mi) { names[mi * 2 + ti] = m; });
         });
+        if (game.free) names.push(game.free);
         render();
       } else if (a === "discard") { NG.clearState(STATE_KEY); saved = null; renderHome(); }
       else if (a === "pass-ok") { game.phase = "view"; render(); }

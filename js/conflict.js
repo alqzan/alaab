@@ -134,11 +134,20 @@
       seen[key(c)] = 1; out.push(c);
     }
     if (offered && offered.length === nPlayers) {
+      /* كسر التعادل عشوائي في الفرزين: الفرز الثابت كان يعطي المقاعد
+         الأولى التعليمات الأصعب/الأعلى نقاطًا أكثر (انحياز مقعد مثبت
+         بمحاكاة 2.12/16). مفاتيح عشوائية تُسحب مرة لكل عنصر. */
+      var tieP = out.map(function () { return rnd(); });
       var order = out.map(function (_, i) { return i; })
-        .sort(function (a, b) { return offered[a] - offered[b]; });
-      var sorted = out.slice().sort(function (a, b) {
-        return constraintPoints(b) - constraintPoints(a);
-      });
+        .sort(function (a, b) {
+          return (offered[a] - offered[b]) || (tieP[a] - tieP[b]);
+        });
+      var tieC = out.map(function () { return rnd(); });
+      var sorted = out.map(function (c, i) { return i; })
+        .sort(function (a, b) {
+          return (constraintPoints(out[b]) - constraintPoints(out[a])) ||
+            (tieC[a] - tieC[b]);
+        }).map(function (i) { return out[i]; });
       var assigned = new Array(nPlayers);
       order.forEach(function (playerIdx, rank) { assigned[playerIdx] = sorted[rank]; });
       return assigned;

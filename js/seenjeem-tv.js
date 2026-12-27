@@ -426,6 +426,7 @@
     if (net || !Net) return;
     if (!room) { room = Store.get(K.room, null) || newCode(); Store.set(K.room, room); }
     if (!roomKey) roomKey = Net.storedKey("sj_roomkey_v1"); // E2EE: مشترك مع نسخة v2، على التلفزيون وفي fragment QR فقط
+    if (!Net.localOnly && !Net.validKey(roomKey)) { netStatus = "error"; rejectNote = "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — جرّبوا متصفحًا حديثًا."; return; }
     net = Net.host(room, { key: roomKey, onMsg: onPhone, onStatus: function (st) { netStatus = st; var el = $("#net"); if (el) el.textContent = netText() + " · الجوالات المتصلة: " + Object.keys(roster).length; },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — يمسح QR الحالي."; var el = $("#net"); if (el) el.textContent = netText(); },
       onConflict: function () { if (Object.keys(roster).length) { rejectNote = "⚠️ شاشة ثانية تستعمل نفس الغرفة — تأكدوا أن المضيف واحد."; render(); return; } room = newCode(); Store.set(K.room, room); roomKey = Net.storedKey("sj_roomkey_v1", true); roster = {}; try { net.close(); } catch (e) {} net = null; startNet(); render(); } });
@@ -585,8 +586,8 @@
   document.addEventListener("click", function () { if (settings.music) { A.unlock(); if (!A._m) { A._m = 1; A.music(true); } } }, { once: true });
 
   // اختبار/تشغيل مباشر: ?demo=1 يبدأ مباراة بإعدادات افتراضية
-  // لو سبق ربط جوال بهذه الغرفة، نعيد فتح الغرفة تلقائياً بعد تحديث الصفحة عشان يرجع التحكم من الجوال
-  try { if (Store.get(K.room, null) && Net) startNet(); } catch (e) {}
+  // 21b: لا إعادة فتح تلقائية عند مجرد فتح الصفحة — زر QR/بدء المباراة
+  // بوضع الجوالات هو الفتح الصريح.
   // فتح رابط حزمة أسئلة: نعرض نافذة الإضافة مباشرة
   if (/^#pack=/.test(location.hash)) { pendingPack = location.hash; packMsg = ""; view = "editor"; modal = "import"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   if (window.MAJLIS_PASS && window.MAJLIS_PASS.sets) try { var sjTotal = MAJLIS_PASS.bankTotal ? MAJLIS_PASS.bankTotal("sj") : 0; if (sjTotal) MAJLIS_PASS.sets("sj", sjTotal, sjTotal); } catch (e) {}

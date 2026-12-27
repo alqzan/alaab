@@ -28,14 +28,16 @@
     if (m.t !== "state") return;
     taken = ""; V = m; at = Date.now(); render();
   }
-  net = Net.join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; var el = $(".pnet"); if (el) el.textContent = netText(); } });
-  hello(); setInterval(function () { net.send({ t: V ? "ping" : "hello", hs: hs }); }, 3000);
-  function cmd(c, extra) { var m = { t: "cmd", c: c }; if (extra) for (var k in extra) m[k] = extra[k]; net.send(m); if (navigator.vibrate) navigator.vibrate(25); }
+  var needKey = !roomKey && qs.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة
+  net = needKey ? null : Net.join(code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; var el = $(".pnet"); if (el) el.textContent = netText(); } });
+  hello(); setInterval(function () { if (net) net.send({ t: V ? "ping" : "hello", hs: hs }); }, 3000);
+  function cmd(c, extra) { if (!net) return; var m = { t: "cmd", c: c }; if (extra) for (var k in extra) m[k] = extra[k]; net.send(m); if (navigator.vibrate) navigator.vibrate(25); }
 
   function secs() { if (!V || !V.cur) return 0; var l = V.cur.left; if (V.cur.running || V.cur.call) l -= Date.now() - at; return Math.max(0, Math.ceil(l / 1000)); }
   function render() {
     var h;
-    if (taken && !V) h = '<div class="panel pc"><h2 class="sj-logo" style="font-size:3em">سين جيم</h2><p>🔒 ' + esc(taken) + "</p></div>";
+    if (needKey) h = '<div class="panel pc"><h2 class="sj-logo" style="font-size:3em">سين جيم</h2><p>⛔ الرمز وحده ما يدخّلك غرفة مشفّرة، وبلا مفتاح ما نفتح قناة مكشوفة.</p><form id="cf"><label>الصق رابط دعوة المقدم كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=912345#k=…&hs=…" autocomplete="off" style="display:block;margin:8px auto;padding:10px;width:92%"></label><button class="btn go big" type="submit">دخول</button></form><p>أو امسح QR من الشاشة.</p></div>';
+    else if (taken && !V) h = '<div class="panel pc"><h2 class="sj-logo" style="font-size:3em">سين جيم</h2><p>🔒 ' + esc(taken) + "</p></div>";
     else if (!V || V.phase === "idle") h = '<div class="panel pc"><h2 class="sj-logo" style="font-size:3em">سين جيم</h2><p>غرفة <b dir="ltr">' + esc(code) + "</b></p><p>بانتظار بدء المباراة على التلفزيون…</p></div>";
     else {
       var N = V.names, teams = '<div class="pteams" style="grid-template-columns:repeat(' + N.length + ',1fr)">' + N.map(function (x, t) { return '<div class="pt' + (V.turn === t && V.phase !== "end" ? " on" : "") + '" style="border-color:' + TCOL[t] + '">' + esc(N[t]) + "<b>" + (V.scores ? V.scores[t] : 0) + "</b></div>"; }).join("") + "</div>";
@@ -63,6 +65,14 @@
     else if (b.dataset.c) cmd(b.dataset.c);
     else if (b.dataset.life) cmd("life", { v: b.dataset.life });
     else if (b.dataset.award != null) cmd("award", { v: +b.dataset.award });
+  });
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "cf") return; e.preventDefault();
+    var inv = Net.parseInvite(document.getElementById("cc").value);
+    if (inv) location.href = location.pathname + "?room=" + inv.code +
+      (qs.get("local") ? "&local=1" : "") + "#k=" + inv.key +
+      (inv.fp ? "&f=" + inv.fp : "") + (inv.hs ? "&hs=" + inv.hs : "");
+    else alert("الصق رابط الدعوة كاملاً مثل ما وصلك (فيه #k=…) — الرمز وحده ما يكفي لغرفة مشفّرة");
   });
   render();
 })();

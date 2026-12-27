@@ -98,6 +98,7 @@
     if (settings.mode !== "phones" || !Net) return;
     if (!room) { room = Store.get("hu_room_v1", null) || newCode(); Store.set("hu_room_v1", room); }
     if (!roomKey) roomKey = Net.storedKey("hu_roomkey_v1"); // E2EE: على التلفزيون وفي fragment QR فقط
+    if (!Net.localOnly && !Net.validKey(roomKey)) { netStatus = "error"; rejectNote = "⛔ بلا مفتاح تشفير ما نفتح قناة مكشوفة — جرّبوا متصفحًا حديثًا."; return; }
     net = Net.host(room, { key: roomKey, onMsg: onPhone, onStatus: function (st) { netStatus = st; var el = $("#net"); if (el) el.textContent = netText(); },
       onReject: function (r) { rejectNote = r.reason === "plain" ? "⚠️ رسالة غير مشفرة انرفضت — صاحبها دخل بالرمز فقط؛ يمسح QR." : "⚠️ رسالة بمفتاح خاطئ انرفضت — يمسح QR الحالي."; var el = $("#net"); if (el) el.textContent = netText(); },
       onConflict: function () { if (Object.keys(roster).length) { rejectNote = "⚠️ شاشة ثانية تستعمل نفس الغرفة — تأكدوا أن المضيف واحد، واللاعبون الحاليون ما انقطعوا."; render(); return; } room = newCode(); Store.set("hu_room_v1", room); roomKey = Net.storedKey("hu_roomkey_v1", true); roster = {}; startNet(); render(); } });

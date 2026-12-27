@@ -41,7 +41,8 @@
     net = window.WshNet.join("sw" + code, pid, { key: roomKey, onMsg: onMsg, onOpen: hello, onStatus: function (s) { tstat = s; refreshStatus(); } });
     hello();
   }
-  function connect() {
+  var needKey = !roomKey && params.get("local") !== "1"; // 21b: بلا مفتاح لا قناة مكشوفة
+  function connect() { if (needKey) return;
     if (!code) return;
     joinNet();
     setInterval(function () { if (hostKey || joined) net.send(V ? { t: "ping" } : (hostKey ? { t: "hello", host: hostKey } : { t: "hello", name: me.name, av: me.av || AVS[0], team: me.team })); refreshStatus(); }, 3000);
@@ -104,7 +105,20 @@
     if (V.phase === "roundend") return '<div class="msg big">🏁 انتهت الجولة ' + V.round + "</div>" + sc + btn("nextround", "الجولة التالية ▶", "go big") + status();
     if (V.phase === "final") { var F = V.fin || {}; return '<div class="msg big">🏁 انتهت اللعبة</div>' + (F.wins ? finHtml() : finHtml(true) + sc) + (F.tied ? (F.canRound ? btn("tie-round", "⚡ لغز حسم", "go big") : "") + btn("tie-stat", "🏅 بالإحصاء") + btn("tie-share", "🤝 نخليها تعادل") : "") + btn("again", "🔁 لعبة جديدة", "big") + status(); }
     var pz = V.pz, st = V.st, left = Math.max(0, endsAt ? endsAt - Date.now() : V.left || 0);
-    var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(function (p) { return p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>"; }).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return (p.img ? '<img src="' + esc(p.img) + '" alt="">' : "<span>" + esc(p.e) + "</span>") + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
+    /* 2.12: رسم أصلي إن وُجد + قراءات بديلة لكل صورة (✔ تركّب / ✘ لا تركّب)
+       عشان المقدّم يحكم على شرح الفريق لا على الكلمة المقصودة وحدها. */
+    var picFace = function (p) {
+      var art = p.art && window.SW_ART && window.SW_ART[p.art];
+      return p.img ? '<img src="' + esc(p.img) + '" alt="">'
+        : art ? '<span style="display:inline-block;width:44px;height:44px;vertical-align:middle">' + art.replace("<svg ", '<svg width="100%" height="100%" ') + "</span>"
+        : "<span>" + esc(p.e) + "</span>";
+    };
+    var synLine = pz && !pz.dbl ? pz.pics.map(function (p, i) {
+      var syn = (p.syn || []).map(function (x) { return (x.ok ? "✔ " : "✘ ") + esc(x.w); }).join(" · ");
+      return syn ? "<p class=\"hx\">صورة " + (i + 1) + " تُقرأ أيضاً: " + syn + "</p>" : "";
+    }).join("") : "";
+    var comboLine = pz && pz.combo && pz.combo.length ? '<p class="hx">تركيبة بديلة تُقبل: ' + pz.combo.map(function (c) { return esc(c.a) + " (" + esc(c.note) + ")"; }).join("، ") + "</p>" : "";
+    var pics = pz ? (pz.dbl ? pz.dbl.map(function (g) { return '<div class="hp">' + g.pics.map(picFace).join("") + "<small>→ " + esc(g.a) + "</small></div>"; }).join("") : '<div class="hp">' + pz.pics.map(function (p) { return picFace(p) + "<small>" + esc(p.d) + "</small>"; }).join("") + "</div>") : "";
     var stLabel = { think: "⏳ يفكرون", buzzed: V.buzz ? "🔔 " + esc(V.buzz.name) + " — " + esc(T[V.buzz.team].name) + " حجز" : "", steal: "🎯 دور " + (V.steal >= 0 ? esc(T[V.steal].name) : ""), reveal: "✔ انكشفت" }[st] || "";
     var hints = pz ? pz.h.map(function (h, i) { return '<li class="' + (i < V.hints ? "on" : "") + '">' + (i < V.hints ? "💡" : "🔒") + " " + esc(h) + "</li>"; }).join("") : "";
     var ctl = [], mo = [], hb = function (full) { if (V.maxHints > 0) ctl.push(btn("hint", "💡 تلميح" + (full ? " (" + V.hints + "/" + V.maxHints + ")" : ""), "", null, V.hints >= V.maxHints || V.cd > 0 || !!V.buzz || V.steal >= 0)); };
@@ -125,14 +139,14 @@
     }
     mo.push(btn("pause", V.paused ? "▶ استئناف" : "⏸ إيقاف مؤقت"), btn("end", "✕ إنهاء اللعبة", "bad sm"));
     ctl.push('<button class="btn ghost" data-more="1">' + (moreOpen ? "✕ إغلاق" : "⋯ المزيد") + "</button>");
-    var card = pz ? '<div class="sw-hp">' + pics + '<div class="ha"><small>الإجابة</small><b>' + esc(pz.a) + "</b>" + (pz.alt.length ? "<small>تُقبل أيضاً: " + esc(pz.alt.join("، ")) + "</small>" : "") + "</div><p class=\"hr\">🔗 " + esc(pz.r || "") + "</p><p class=\"hx\">" + esc(pz.x || "") + "</p></div>" : "";
+    var card = pz ? '<div class="sw-hp">' + pics + '<div class="ha"><small>الإجابة</small><b>' + esc(pz.a) + "</b>" + (pz.alt.length ? "<small>تُقبل أيضاً: " + esc(pz.alt.join("، ")) + "</small>" : "") + "</div><p class=\"hr\">🔗 " + esc(pz.r || "") + "</p><p class=\"hx\">" + esc(pz.x || "") + "</p>" + synLine + comboLine + "</div>" : "";
     return '<div class="sw-hh"><span>اللغز <b>' + (V.idx + 1) + "/" + V.total + "</b></span><span>" + stLabel + '</span><span class="ptimer-s" id="hts">' + Math.ceil(left / 1000) + "s</span></div>" + card + '<div class="sw-hctl">' + ctl.join("") + "</div>" + (moreOpen ? '<div class="sw-hctl more">' + mo.join("") + "</div>" + sc : "") + (pz ? '<ol class="sw-hl">' + hints + "</ol>" : "") + status();
   }
 
   var moreOpen = false;
   function render() {
     var app = $("#app"), f = document.activeElement, id = f && f.id, h;
-    if (!code) h = '<section class="pjoin"><h1 class="title sm">تحدي <em>الصور</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
+    if (!code || needKey) h = '<section class="pjoin"><h1 class="title sm">تحدي <em>الصور</em></h1><form id="cf"><label>الصق رابط الدعوة كاملاً<input id="cc" dir="ltr" placeholder="https://…?room=12345#k=…" autocomplete="off"></label><button class="btn go big">دخول</button></form><p class="pnet">الدخول بمسح QR من التلفزيون أو لصق رابط الدعوة — الرقم وحده ما يدخّلك غرفة مشفّرة.</p></section>';
     else if (closedRoom) h = '<section class="pjoin"><div class="msg big">🚪 انقفلت الغرفة<br><small>المضيف أنهى الجلسة للكل — امسح QR الغرفة الجديدة من الشاشة</small></div></section>';
     else if (hostKey) h = vHost(); else h = (joined && !kicked) ? vPlayer() : vJoin();
     app.innerHTML = h;
