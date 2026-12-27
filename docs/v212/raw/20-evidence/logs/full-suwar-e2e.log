@@ -1,0 +1,73 @@
+ok   non-subscriber sees no subscription gate
+ok   non-subscriber reaches the game home (all games open)
+ok   room code + host key
+ok   start disabled with no players
+ok   four players in two teams
+ok   wrong host key gets no answer
+ok   start enabled with 4 players
+ok   game started, 10 puzzles
+ok   mixed levels get harder; last is the hardest: 1122223334
+ok   no repeats in the queue
+ok   player phone does not show the answer
+ok   TV does not show the explanation before reveal
+ok   one buzz wins: فهد
+ok   the other phone is locked
+ok   TV shows who buzzed
+ok   accept: 100 points to the buzzing team [[100,0],{"ok":true,"team":0,"pts":100,"how":"first","conf":false}]
+ok   answer revealed on TV after accept
+ok   next puzzle resets hints/buzz
+ok   two hints revealed
+ok   two hint chips on TV
+ok   two hints cost 30: 70
+ok   reject gives the other team a steal chance
+ok   failed team cannot buzz during steal
+ok   stealing team can buzz
+ok   steal accepted = base + bonus
+ok   both teams wrong -> reveal, no points
+ok   wrong answers counted
+ok   manual award after reveal
+ok   redo reverts the award and reloads the puzzle
+ok   reopen buzz unlocks everyone
+ok   paused: buzz ignored
+ok   manual score adjust
+ok   skip counted and moves on
+ok   state survives TV reload
+ok   after reload: home with «كمّل المباراة», game paused
+ok   resume → puzzle rendered, unpaused
+ok   timeout reveals the answer without points
+ok   game ended
+ok   final shows both teams
+ok   honor board entry recorded الصقور
+ok   tie panel when scores equal
+ok   tie broken by clean answers
+ok   tie-break puzzle started
+ok   tie-break pill shown
+ok   after the tie-break the winner is clear
+ok   speed mode: short timer
+ok   speed mode: no hints
+ok   no-hints mode: hint button does nothing
+ok   progressive: one picture at the start
+ok   progressive: other pictures hidden
+ok   progressive: host reveals next picture
+ok   progressive: fewer points when more pictures shown: 50
+ok   double mode: two picture groups
+ok   double mode: both answers revealed
+ok   classic with 5 puzzles
+ok   final round on
+ok   final round pill
+ok   final round ×1.5 points: 150
+ok   bank button no longer in the lobby row (1.00)
+ok   bank list shows puzzles (opened from settings → puzzles)
+ok   wrong fragment rejected: الصورة 2: «ان» لازم تكون من نهاية كلمة «حمامة».
+ok   new puzzle saved to the bank
+ok   custom puzzle: 5 auto hints + explanation + alternatives
+ok   editor validates the answer
+ok   bank search works
+ok   custom puzzle deleted
+ok   built-in puzzle can be hidden
+ok   …and shown again
+ok   closing the bank returns to settings
+ok   settings chips change the settings
+ok   category/level filters apply (food/expert): 5
+ok   no JS errors 
+ALL OK

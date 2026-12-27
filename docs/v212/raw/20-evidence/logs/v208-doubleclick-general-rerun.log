@@ -1,0 +1,96 @@
+ok   makrak حكم +١ gap=336 {"t":"adjust","team":0,"delta":1,"adjId":"ui9"} -> mk-sub sig 0/0 | 1/0 | 1/0
+ok   makrak حكم +١ gap=503 {"t":"adjust","team":0,"delta":1,"adjId":"ui13"} -> mk-timer sig 1/0 | 2/0 | 2/0
+ok   makrak حكم +١ gap=803 {"t":"adjust","team":0,"delta":1,"adjId":"ui17"} -> mk-timer sig 2/0 | 3/0 | 3/0
+ok   makrak حكم +١ فريق ثانٍ (مقصودة موضع مختلف) gap=500 {"t":"adjust","team":1,"delta":1,"adjId":"ui23"} sig 3/0 -> 3/1
+ok   makrak حكم +١ (Enter/ريموت) gap=515 Enter x2 clicks=2 sig 3/1 -> 4/1 reject=_acting:key-chain:515:|
+ok   makrak إيقاف مؤقت gap=334 {"t":"pause"} -> mkApp sig false | true | true reject=_acting:key-chain:515:|
+ok   makrak إيقاف مؤقت gap=502 {"t":"pause"} -> mkApp sig false | true | true reject=_acting:key-chain:515:|
+ok   makrak إيقاف مؤقت gap=803 {"t":"pause"} -> mkApp sig false | true | true reject=_acting:key-chain:515:|
+ok   mzad مزايدة gap=340 bid -> ng-screen sig ["bid",1,null,-1,2,[0,1,2,3]] | ["bid",1,{"count":3,"sec":90},2,3,[0,1,2,3]] | ["bid",1,{"count":3,"sec":90},2,3,[0,1,2,3]]
+ok   mzad مزايدة gap=505 bid -> ng-bid sig ["bid",1,{"count":3,"sec":90},2,3,[0,1,2,3]] | ["bid",1,{"count":4,"sec":90},3,0,[0,1,2,3]] | ["bid",1,{"count":4,"sec":90},3,0,[0,1,2,3]]
+ok   mzad مزايدة gap=805 bid -> ng-bid sig ["bid",1,{"count":4,"sec":90},3,0,[0,1,2,3]] | ["bid",1,{"count":5,"sec":90},0,1,[0,1,2,3]] | ["bid",1,{"count":5,"sec":90},0,1,[0,1,2,3]]
+ok   mzad انسحاب (مقصودة موضع مختلف) gap=500 pass sig ["bid",1,{"count":5,"sec":90},0,1,[0,1,2,3]] -> ["bid",1,{"count":5,"sec":90},0,2,[0,2,3]]
+ok   mzad تخطي فئة gap=335 skip-round -> ng-row sig ["bid",1,"mz11",0] | ["bid",1,"mz57",1] | ["bid",1,"mz57",1]
+ok   mzad تخطي فئة gap=804 skip-round -> ng-row sig ["bid",1,"mz38",0] | ["bid",1,"mz7",1] | ["bid",1,"mz7",1]
+ok   mzad اعتماد الحكم gap=514 confirm -> ng-screen sig سارة ٠|false|⚖️ تحكيم الحكّام — ما انحسم شيء بعد | سارة ٠|false| | سارة ٠|false|
+ok   mzad التالي gap=505 next -> al-hud sig سارة ٠|false| | سارة ٠|true|افتحوا المزاد! | سارة ٠|true|افتحوا المزاد!
+ok   mzad مزايدة بعد التالي (مقصودة موضع مختلف) gap=500 bid sig ["bid",2,null,-1,1,[0,1,2,3]] -> ["bid",2,{"count":3,"sec":90},1,2,[0,1,2,3]]
+ok   souq جاهز/سر gap=342 pass-ok -> secret-ok sig pass:undefined | secret | secret reject=secret-ok:same-pos:342:|
+ok   souq جاهز/سر gap=503 pass-ok -> secret-ok sig pass:undefined | secret | secret reject=secret-ok:same-pos:503:|
+ok   souq جاهز/سر gap=803 pass-ok -> secret-ok sig pass:undefined | secret | secret reject=secret-ok:same-pos:803:|
+ok   souq صفقة شراء gap=341 trade -> ng-good sig سارة 🪙١٢٠|محمد 🪙١٢٠|نورة 🪙١٢٠|خالد 🪙١٢٠#0 | سارة 🪙٢٠٥|محمد 🪙٣٥|نورة 🪙١٢٠|خالد 🪙١٢٠#54 | سارة 🪙٢٠٥|محمد 🪙٣٥|نورة 🪙١٢٠|خالد 🪙١٢٠#54 reject=secret-ok:same-pos:803:|
+ok   souq صفقة شراء gap=517 trade -> bm-stock sig سارة 🪙٢٠٥|محمد 🪙٣٥|نورة 🪙١٢٠|خالد 🪙١٢٠#54 | سارة 🪙٢٥١|محمد 🪙٣٥|نورة 🪙٧٤|خالد 🪙١٢٠#98 | سارة 🪙٢٥١|محمد 🪙٣٥|نورة 🪙٧٤|خالد 🪙١٢٠#98 reject=secret-ok:same-pos:803:|
+ok   souq صفقة شراء gap=811 trade -> bm-stock sig سارة 🪙٢٥١|محمد 🪙٣٥|نورة 🪙٧٤|خالد 🪙١٢٠#98 | سارة 🪙١٧٦|محمد 🪙١١٠|نورة 🪙٧٤|خالد 🪙١٢٠#139 | سارة 🪙١٧٦|محمد 🪙١١٠|نورة 🪙٧٤|خالد 🪙١٢٠#139 reject=secret-ok:same-pos:803:|
+ok   bara اكشف لي gap=332 show -> hide sig ["pass",0,false,null,null] | ["pass",0,true,null,null] | ["pass",0,true,null,null] reject=hide:same-pos:332:|
+ok   bara اكشف لي gap=502 show -> hide sig ["pass",1,false,null,null] | ["pass",1,true,null,null] | ["pass",1,true,null,null] reject=hide:same-pos:502:|
+ok   bara اكشف لي gap=801 show -> hide sig ["pass",2,false,null,null] | ["pass",2,true,null,null] | ["pass",2,true,null,null] reject=hide:same-pos:801:|
+ok   bara إيقاف مؤقت gap=333 pause -> pause sig false | true | true reject=pause:same-action:333:|
+ok   bara إيقاف مؤقت gap=802 pause -> pause sig false | true | true reject=pause:same-action:802:|
+ok   bara تصويت gap=332 vote -> card panel sig ["vote",4,false,0,true] | ["vote",4,false,1,false] | ["vote",4,false,1,false] reject=pause:same-action:802:|
+ok   bara تصويت gap=502 vote -> card panel sig ["vote",4,false,1,true] | ["vote",4,false,2,false] | ["vote",4,false,2,false] reject=pause:same-action:802:|
+ok   bara تصويت gap=802 vote -> card panel sig ["vote",4,false,2,true] | ["vote",4,false,3,false] | ["vote",4,false,3,false] reject=pause:same-action:802:|
+ok   bara أصوّت التالي (مقصودة موضع مختلف) gap=500 vshow sig ["vote",4,false,3,false] -> ["vote",4,false,3,true]
+ok   mono شراء عقار gap=541 act -> card manage sig ["pending",0,["buy",null,null,""],9,[5000,5000,5000]] | ["awaitEnd",0,null,10,[4900,5000,5000]] | ["awaitEnd",0,null,10,[4900,5000,5000]]
+ok   mono إنهاء الدور (مقصودة موضع مختلف) gap=500 act sig ["awaitEnd",0,null,10,[4900,5000,5000]] -> ["awaitRoll",2,null,10,[4900,5000,5000]]
+ok   mono مزايدة عقار gap=351 bid -> bid sig ["pending",0,["auction",50,null,""],9,[5000,5000,5000]] | ["pending",0,["auction",50,"p1",""],9,[5000,5000,5000]] | ["pending",0,["auction",50,"p1",""],9,[5000,5000,5000]] reject=bid:same-pos:351:عقارات الرياض|
+ok   mono مزايدة عقار gap=520 bid -> bid sig ["pending",0,["auction",50,"p1",""],9,[5000,5000,5000]] | ["pending",0,["auction",60,"p2",""],9,[5000,5000,5000]] | ["pending",0,["auction",60,"p2",""],9,[5000,5000,5000]] reject=bid:same-pos:520:عقارات الرياض|
+ok   mono مزايدة عقار gap=817 bid -> bid sig ["pending",0,["auction",60,"p2",""],9,[5000,5000,5000]] | ["pending",0,["auction",70,"p1",""],9,[5000,5000,5000]] | ["pending",0,["auction",70,"p1",""],9,[5000,5000,5000]] reject=bid:same-pos:817:عقارات الرياض|
+ok   mono انسحاب مزاد (مقصودة موضع مختلف) gap=500 act sig ["pending",0,["auction",70,"p1",""],9,[5000,5000,5000]] -> ["pending",0,["auction",70,"p1","p2"],9,[5000,5000,5000]]
+ok   sj حكم إجابة (award) gap=346 award -> open sig ["a",0,[0,0],0] | ["board",1,[20,0],1] | ["board",1,[20,0],1] reject=open:same-pos:346:|
+ok   sj حكم إجابة (award) gap=511 award -> open sig ["a",1,[20,0],1] | ["board",0,[60,0],2] | ["board",0,[60,0],2] reject=open:same-pos:511:|
+ok   sj حكم إجابة (award) gap=810 award -> open sig ["a",0,[60,0],2] | ["board",1,[120,0],3] | ["board",1,[120,0],3] reject=open:same-pos:810:|
+ok   sj فتح سؤال تالٍ بموضع مختلف (مقصودة موضع مختلف) gap=500 open sig ["board",1,[120,0],3] -> ["q",1,[120,0],3]
+ok   sj إيقاف مؤقت gap=331 pause -> pause sig وقّف الوقت | كمّل الوقت | كمّل الوقت reject=pause:same-action:331:|
+ok   sj إيقاف مؤقت gap=801 pause -> pause sig وقّف الوقت | كمّل الوقت | كمّل الوقت reject=pause:same-action:801:|
+ok   sj تخطي سؤال gap=341 skip -> open sig ["q",1,[120,0],3] | ["board",0,[120,0],4] | ["board",0,[120,0],4] reject=open:same-pos:341:|
+ok   sj تخطي سؤال gap=808 skip -> open sig ["q",0,[120,0],4] | ["board",1,[120,0],5] | ["board",1,[120,0],5] reject=open:same-pos:808:|
+ok   wave إجابة اتجاه gap=518 side -> ng-screen wv-reveal-screen wv-pts-0 sig الفريق الأزرق٠|false|true | الفريق الأزرق١|true|false | الفريق الأزرق١|true|false
+ok   wave التالي gap=806 next -> ng-wrap sig الفريق الأزرق١|true|false | undefined|false|false | undefined|false|false
+ok   gate مجهول نفس النص صفّان بعيدان gap=614 hits={"anonA1":1,"anonA2":1} snaps=[{"anonA1":1},{"anonA1":1,"anonA2":1}] rejects=["",""]
+ok   gate مجهول أيقونة فارغة بعيدة gap=614 hits={"icon1":1,"icon2":1} snaps=[{"icon1":1},{"icon1":1,"icon2":1}] rejects=["",""]
+ok   gate مجهول نقرة مزدوجة نفس الموضع gap=402 hits={"anonA1":1} snaps=[{"anonA1":1},{"anonA1":1}] rejects=["","BUTTON:same-el:402:|"]
+ok   gate حساس->leave انحراف ارتداد 50 ثم إعادة gap=402 hits={"sens":1,"leave":1} snaps=[{"sens":1},{"sens":1},{"sens":1,"leave":1}] rejects=["","leave:rebound-destructive:402:|",""]
+ok   gate حذف->حذف مجاور 54 ثم إعادة gap=402 hits={"del0":1,"del1":1} snaps=[{"del0":1},{"del0":1},{"del0":1,"del1":1}] rejects=["","name-del:rebound-destructive:402:|",""]
+ok   gate حساس->leave بعيد مقصود gap=402 hits={"sens":1,"leave":1} snaps=[{"sens":1},{"sens":1,"leave":1}] rejects=["",""]
+ok   gate حساس->start نفس الموضع ارتداد gap=402 hits={"sens":1} snaps=[{"sens":1},{"sens":1}] rejects=["","start:same-pos:401:|"]
+ok   gate حساس->start بعيد مقصود gap=404 hits={"sens":1,"start":1} snaps=[{"sens":1},{"sens":1,"start":1}] rejects=["",""]
+ok   gate Enter ريموت tocats->start gap=831 hits={"tocats":1,"start":1}
+ok   gate Enter ريموت حساس->leave gap=826 hits={"sens":1,"leave":1}
+
+المجموع: 58 فحصاً، فشل 0
+  makrak حكم +١: 3/3
+  makrak حكم +١ فريق ثانٍ (مقصودة موضع مختلف): 1/1
+  makrak حكم +١ (Enter/ريموت): 1/1
+  makrak إيقاف مؤقت: 3/3
+  mzad مزايدة: 3/3
+  mzad انسحاب (مقصودة موضع مختلف): 1/1
+  mzad تخطي فئة: 2/2
+  mzad اعتماد الحكم: 1/1
+  mzad التالي: 1/1
+  mzad مزايدة بعد التالي (مقصودة موضع مختلف): 1/1
+  souq جاهز/سر: 3/3
+  souq صفقة شراء: 3/3
+  bara اكشف لي: 3/3
+  bara إيقاف مؤقت: 2/2
+  bara تصويت: 3/3
+  bara أصوّت التالي (مقصودة موضع مختلف): 1/1
+  mono شراء عقار: 1/1
+  mono إنهاء الدور (مقصودة موضع مختلف): 1/1
+  mono مزايدة عقار: 3/3
+  mono انسحاب مزاد (مقصودة موضع مختلف): 1/1
+  sj حكم إجابة (award): 3/3
+  sj فتح سؤال تالٍ بموضع مختلف (مقصودة موضع مختلف): 1/1
+  sj إيقاف مؤقت: 2/2
+  sj تخطي سؤال: 2/2
+  wave إجابة اتجاه: 1/1
+  wave التالي: 1/1
+  gate مجهول نفس النص صفّان بعيدان: 1/1
+  gate مجهول أيقونة فارغة بعيدة: 1/1
+  gate مجهول نقرة مزدوجة نفس الموضع: 1/1
+  gate حساس->leave انحراف ارتداد 50 ثم إعادة: 1/1
+  gate حذف->حذف مجاور 54 ثم إعادة: 1/1
+  gate حساس->leave بعيد مقصود: 1/1
+  gate حساس->start نفس الموضع ارتداد: 1/1
+  gate حساس->start بعيد مقصود: 1/1
+  gate Enter ريموت tocats->start: 1/1
+  gate Enter ريموت حساس->leave: 1/1

@@ -1,0 +1,1175 @@
+{
+ "phase": "remote",
+ "date": "2026-12-27T08:44:49.731Z",
+ "loadavg": [
+  1.88,
+  1.71,
+  2.41
+ ],
+ "games": {},
+ "extra": {
+  "remote": {
+   "index": {
+    "focusTrail": [
+     {
+      "t": "وش الصح؟ اكتب كذبة مقنعة واكشف الحقي",
+      "vis": true
+     },
+     {
+      "t": "ورّط خويك مزايدة على عدد إجابات فئة:",
+      "vis": true
+     },
+     {
+      "t": "ازهلني جاوب عن نفسك وشريكك يتوقّع إج",
+      "vis": true
+     },
+     {
+      "t": "♡",
+      "vis": true
+     },
+     {
+      "t": "ازهلني جاوب عن نفسك وشريكك يتوقّع إج",
+      "vis": true
+     },
+     {
+      "t": "♡",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "index.html",
+    "errors": []
+   },
+   "mono": {
+    "focusTrail": [
+     {
+      "t": "ابدأ على هذا الجهاز",
+      "vis": true
+     },
+     {
+      "t": "→ رجوع",
+      "vis": true
+     },
+     {
+      "t": "ابدأ على هذا الجهاز",
+      "vis": true
+     },
+     {
+      "t": "إنشاء غرفة على هذه الشاشة",
+      "vis": true
+     },
+     {
+      "t": "ابدأ على هذا الجهاز",
+      "vis": true
+     },
+     {
+      "t": "→ رجوع",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "monopoly.html",
+    "errors": []
+   },
+   "mak": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🪪 🔍 💡 كيف نعرف «من أنا»؟ شرح مصوّ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🪪 🔍 💡 كيف نعرف «من أنا»؟ شرح مصوّ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "min-akoon.html",
+    "errors": []
+   },
+   "kh": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🙈 🗣️ 💡 كيف نخمّن؟ شرح مصوّر · 5 ل",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🙈 🗣️ 💡 كيف نخمّن؟ شرح مصوّر · 5 ل",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "khammen.html",
+    "errors": []
+   },
+   "hf": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🔤 🗣️ 🏆 كيف نفك الحروف؟ شرح مصوّر ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🔤 🗣️ 🏆 كيف نفك الحروف؟ شرح مصوّر ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "huruf.html",
+    "errors": []
+   },
+   "hu": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🔤 🔔 🏆 كيف نربط اللوحة؟ شرح مصوّر ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🔤 🔔 🏆 كيف نربط اللوحة؟ شرح مصوّر ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "hurouf.html",
+    "errors": []
+   },
+   "sw": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🖼️ 🧩 🔔 كيف نركّب الكلمة؟ شرح مصوّ",
+      "vis": true
+     },
+     {
+      "t": "🛡️ إدارة الغرفة",
+      "vis": true
+     },
+     {
+      "t": "⛶",
+      "vis": true
+     },
+     {
+      "t": "🔊",
+      "vis": true
+     },
+     {
+      "t": "🛡️ إدارة الغرفة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 5,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "suwar.html",
+    "errors": []
+   },
+   "sj": {
+    "focusTrail": [
+     {
+      "t": "❓ 💰 🏆 كيف نجمع النقاط؟ شرح مصوّر ·",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "❓ 💰 🏆 كيف نجمع النقاط؟ شرح مصوّر ·",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "❓ 💰 🏆 كيف نجمع النقاط؟ شرح مصوّر ·",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "seenjeem.html",
+    "errors": []
+   },
+   "cn": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "📺 بدون جوالات",
+      "vis": true
+     },
+     {
+      "t": "رمز الغرفة",
+      "vis": true
+     },
+     {
+      "t": "رمز الغرفة",
+      "vis": true
+     },
+     {
+      "t": "رمز الغرفة",
+      "vis": true
+     },
+     {
+      "t": "📺 هذي شاشة عرض",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "codenames.html",
+    "errors": []
+   },
+   "wsh": {
+    "focusTrail": [
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🛡️ إدارة الغرفة",
+      "vis": true
+     },
+     {
+      "t": "⛶",
+      "vis": true
+     },
+     {
+      "t": "⚙️",
+      "vis": true
+     },
+     {
+      "t": "🛡️ إدارة الغرفة",
+      "vis": true
+     },
+     {
+      "t": "⛶",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "wsh.html",
+    "errors": []
+   },
+   "br": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🤫 🕵️ 🎭 كيف نكشف اللي برا السالفة؟",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🤫 🕵️ 🎭 كيف نكشف اللي برا السالفة؟",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "bara.html",
+    "errors": []
+   },
+   "jw": {
+    "focusTrail": [
+     {
+      "t": "⚡ سريعة · 5 مصغرات تتناوب كل جلسة",
+      "vis": true
+     },
+     {
+      "t": "🎪 كاملة · 13 مصغرة",
+      "vis": true
+     },
+     {
+      "t": "⚡ سريعة · 5 مصغرات تتناوب كل جلسة",
+      "vis": true
+     },
+     {
+      "t": "🔑 غرفة جديدة",
+      "vis": true
+     },
+     {
+      "t": "⚡ سريعة · 5 مصغرات تتناوب كل جلسة",
+      "vis": true
+     },
+     {
+      "t": "🔑 غرفة جديدة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "jawlat.html",
+    "errors": []
+   },
+   "maf": {
+    "focusTrail": [
+     {
+      "t": "📺 على الشاشة الباركود والمؤقت هنا، ",
+      "vis": true
+     },
+     {
+      "t": "رمز الغرفة",
+      "vis": true
+     },
+     {
+      "t": "سرّ الدخول",
+      "vis": true
+     },
+     {
+      "t": "سرّ الدخول",
+      "vis": true
+     },
+     {
+      "t": "سرّ الدخول",
+      "vis": true
+     },
+     {
+      "t": "🎩 🌙 🗳️ كيف نلعب المافيا؟",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "mafia.html",
+    "errors": []
+   },
+   "mk-reveal": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=reveal&rounds=3",
+    "errors": []
+   },
+   "mk-warret": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=warret&rounds=3",
+    "errors": []
+   },
+   "mk-impossible": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=impossible&rounds=3",
+    "errors": []
+   },
+   "mk-telepathy": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=telepathy&rounds=3",
+    "errors": []
+   },
+   "mk-distribute": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=distribute&rounds=3",
+    "errors": []
+   },
+   "mk-trust": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=trust&rounds=3",
+    "errors": []
+   },
+   "mk-izhalni": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=izhalni&rounds=3",
+    "errors": []
+   },
+   "mk-silent": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html?game=silent&rounds=3",
+    "errors": []
+   },
+   "mk-full": {
+    "focusTrail": [
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     },
+     {
+      "t": "← رجوع لألعاب",
+      "vis": true
+     },
+     {
+      "t": "أنشئ مباراة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 2,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "makrak.html",
+    "errors": []
+   },
+   "cp": {
+    "focusTrail": [
+     {
+      "t": "💬 ذكريات وحوار أسئلة قرب وذكريات وا",
+      "vis": true
+     },
+     {
+      "t": "🎨 ارسم وخمّن واحد يرسم كلمة سرية عل",
+      "vis": true
+     },
+     {
+      "t": "🌙 ليلة كاملة مزيج من كل الألعاب الت",
+      "vis": true
+     },
+     {
+      "t": "📱 كل واحد من جهازه — غرفة برمز",
+      "vis": true
+     },
+     {
+      "t": "🌙 ليلة كاملة مزيج من كل الألعاب الت",
+      "vis": true
+     },
+     {
+      "t": "🎨 ارسم وخمّن واحد يرسم كلمة سرية عل",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "couples.html",
+    "errors": []
+   },
+   "rt": {
+    "focusTrail": [
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "🔢 🃏 🏆 كيف نرتّبها؟ شرح مصوّر · 5 ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     },
+     {
+      "t": "⚙️ الإعدادات",
+      "vis": true
+     },
+     {
+      "t": "🔢 🃏 🏆 كيف نرتّبها؟ شرح مصوّر · 5 ",
+      "vis": true
+     },
+     {
+      "t": "ابدأ اللعب 🎮",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": true,
+    "enterUrl": "rattebha.html",
+    "errors": []
+   },
+   "wv": {
+    "focusTrail": [
+     {
+      "t": "ابدأوا اللعب",
+      "vis": true
+     },
+     {
+      "t": "ابدأوا اللعب",
+      "vis": true
+     },
+     {
+      "t": "ابدأوا اللعب",
+      "vis": true
+     },
+     {
+      "t": "١٠ نقاط",
+      "vis": true
+     },
+     {
+      "t": "٧ نقاط",
+      "vis": true
+     },
+     {
+      "t": "عائلي",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "wave.html",
+    "errors": []
+   },
+   "aq": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "٣٠ ث",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "aql.html",
+    "errors": []
+   },
+   "hn": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "٣٠ ث",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "hint1.html",
+    "errors": []
+   },
+   "dc": {
+    "focusTrail": [
+     {
+      "t": "بدون وقت",
+      "vis": true
+     },
+     {
+      "t": "🔊 شغال",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "٤٥ ث",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 5,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "drawchain.html",
+    "errors": []
+   },
+   "bm": {
+    "focusTrail": [
+     {
+      "t": "دقيقتان",
+      "vis": true
+     },
+     {
+      "t": "🔊 شغال",
+      "vis": true
+     },
+     {
+      "t": "▶ افتحوا السوق",
+      "vis": true
+     },
+     {
+      "t": "🔇 مطفي",
+      "vis": true
+     },
+     {
+      "t": "🔊 شغال",
+      "vis": true
+     },
+     {
+      "t": "دقيقتان",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 4,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "souq.html",
+    "errors": []
+   },
+   "nh": {
+    "focusTrail": [
+     {
+      "t": "٥ قصيرة",
+      "vis": true
+     },
+     {
+      "t": "٢٠ ث",
+      "vis": true
+     },
+     {
+      "t": "🔊 شغال",
+      "vis": true
+     },
+     {
+      "t": "🔇 مطفي",
+      "vis": true
+     },
+     {
+      "t": "🔊 شغال",
+      "vis": true
+     },
+     {
+      "t": "٣٠ ث",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 5,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "nisf.html",
+    "errors": []
+   },
+   "gs": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "بدون وقت",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "secrets.html",
+    "errors": []
+   },
+   "ct": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "بدون وقت",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "conflict.html",
+    "errors": []
+   },
+   "mm": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "سلسلة",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "memory.html",
+    "errors": []
+   },
+   "dr": {
+    "focusTrail": [
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "❓ كيف نلعب؟",
+      "vis": true
+     },
+     {
+      "t": "▶ ابدأوا",
+      "vis": true
+     },
+     {
+      "t": "بدون وقت",
+      "vis": true
+     }
+    ],
+    "focused": 6,
+    "distinctFocus": 3,
+    "focusVisible": true,
+    "enterChanged": false,
+    "enterUrl": "director.html",
+    "errors": []
+   }
+  }
+ },
+ "loadEnd": [
+  2.22,
+  1.95,
+  2.41
+ ]
+}

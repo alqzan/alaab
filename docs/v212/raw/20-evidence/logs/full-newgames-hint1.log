@@ -1,0 +1,27 @@
+ok home title
+ok 4 default players
+ok guesser rotates from random start round 1
+ok derivative clue rejected
+ok two-word clue rejected
+ok correct guess round 1
+ok guesser rotates from random start round 2
+ok duplicate clues cancelled, 1 survives (got 1)
+ok correct guess round 2
+ok reveal marks cancelled clues
+ok guesser rotates from random start round 3
+ok correct guess round 3
+ok guesser rotates from random start round 4
+ok correct guess round 4
+ok guesser rotates from random start round 5
+ok correct guess round 5
+ok guesser rotates from random start round 6
+ok correct guess round 6
+ok guesser rotates from random start round 7
+ok correct guess round 7
+ok guesser rotates from random start round 8
+ok correct guess round 8
+ok coop win 8/8 {"phase":"over","correct":8,"honor":1}
+ok honor recorded
+ok coop victory announced
+ok no page errors 
+ALL OK

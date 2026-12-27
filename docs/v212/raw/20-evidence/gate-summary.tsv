@@ -1,0 +1,44 @@
+tier-util	0	50	node tools/run-suites.js --tier util --json-out docs/v212/raw/20-evidence/tier-util.json
+tier-A	1	570	node tools/run-suites.js --tier A --json-out docs/v212/raw/20-evidence/tier-A.json
+v212-couples-content	0	13	node jerboa/suites/v208-couples-content.js
+v212-09-couples	0	189	node docs/v212/09-couples.test.js
+v212-14-tech	1	19	node docs/v212/14-tech.test.js
+v212-08-audit	0	1	node docs/v212/08-audit.js
+v212-08-blind	0	334	node docs/v212/08-blind.js
+v212-08-engine-blind	0	0	node docs/v212/08-engine-blind.js
+v212-10-audit	0	0	node docs/v212/10-audit.js
+v212-16b-fixes	0	5	node docs/v212/raw/16b-fixes.mjs
+backend-rooms-test	0	1	node --test backend/cloudflare/test/room-core.test.mjs backend/cloudflare/test/worker.test.mjs
+v212-extract	0	4	node docs/v212/tools/extract.js
+flow	0	740	node jerboa/suites/v211-07-full.js --phase=flow --steps=170 --json=docs/v212/raw/20-evidence/flow.json
+screens	0	140	node jerboa/suites/v211-07-full.js --phase=screens --json=docs/v212/raw/20-evidence/screens.json
+remote	0	117	node jerboa/suites/v211-07-full.js --phase=remote --json=docs/v212/raw/20-evidence/remote.json
+rooms-phase	0	36	node jerboa/suites/v211-07-full.js --phase=rooms --json=docs/v212/raw/20-evidence/rooms.json
+browsers	0	7	node jerboa/suites/v211-07-full.js --phase=browsers --json=docs/v212/raw/20-evidence/browsers.json
+v208-matrix-correct-tie	1	16	node jerboa/suites/v208-matrix-correct-tie.js
+v208-matrix-gaps	1	23	node jerboa/suites/v208-matrix-gaps.js
+v208-timer-skip-single	1	9	node jerboa/suites/v208-timer-skip-single.js
+v208-timer-skip-host	1	12	node jerboa/suites/v208-timer-skip-host.js
+v208-timer-skip-makrak	1	4	node jerboa/suites/v208-timer-skip-makrak.js
+v208-doubleclick-general	1	121	node jerboa/suites/v208-doubleclick-general.js
+rooms-disconnect	0	6	node jerboa/suites/rooms-disconnect.js
+rooms-adversarial	0	11	node jerboa/suites/rooms-adversarial.js
+rooms-qr-fixes	1	2	node jerboa/suites/rooms-qr-fixes.js
+nav-remote	0	29	node jerboa/suites/nav-remote.js
+remote-focus	0	37	node jerboa/suites/remote-focus.js
+remote-traps	0	26	node jerboa/suites/remote-traps.js
+diversity	1	86	node docs/v210/06-diversity.test.js
+full-monopoly-ui	0	52	node jerboa/suites/monopoly-ui.js
+full-mafia-5	1	52	node jerboa/suites/mafia-5.js
+full-makrak-match	1	273	node jerboa/suites/makrak-match.js
+full-seenjeem-e2e	1	0	node jerboa/suites/seenjeem-e2e.js
+full-suwar-e2e	0	128	node jerboa/suites/suwar-e2e.js
+full-shafra-game	0	524	node jerboa/suites/shafra-game.js
+full-newgames-aql	1	103	node jerboa/suites/newgames-aql.js
+full-newgames-hint1	0	15	node jerboa/suites/newgames-hint1.js
+full-newgames-drawchain	0	110	node jerboa/suites/newgames-drawchain.js
+full-newgames-wave	0	52	node jerboa/suites/newgames-wave.js
+full-v208-bara-19	0	427	node jerboa/suites/v208-bara-19.js
+full-v208-wsh-61	1	273	node jerboa/suites/v208-wsh-61.js
+full-v208-mafia-63	1	0	node jerboa/suites/v208-mafia-63.js
+full-rooms-sim	1	0	node jerboa/suites/rooms-sim.js

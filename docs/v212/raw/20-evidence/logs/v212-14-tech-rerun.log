@@ -1,0 +1,16 @@
+✅ كتالوج 390x844: رصيف بلا تقاطع/حجب مركز/نقاط «المزيد» {"dock":{"pos":"aa-lm aa-col@12,84","overlap":13},"ovs":[],"blocked":[],"morePts":0}
+✅ كتالوج 390x667: رصيف بلا تقاطع/حجب مركز/نقاط «المزيد» {"dock":{"pos":"aa-lm aa-col@12,67","overlap":13},"ovs":[],"blocked":[],"morePts":0}
+✅ إدارة غرفة: زران بلا تكدّس ومركز «اكشف» حر {"n":2,"overlap":false,"topIsReveal":true}
+✅ destroy بيد قديمة لا يقتل التركيب الأحدث
+  نقطة الإصبع فوق: ahop-yes عند [ 271, 579 ] {"open":"g1","busy":false,"result":"","confirming":"rotate","buttons":[{"id":"g1","rect":[247,723,133,45]},{"id":"g2","rect":[10,10,133,45]}]}
+✅ إبطال سريع same-pos ينفذ مرة واحدة (rot=1)
+✅ ارتداد submit→next 150ms محجوب {"submit":1} (ربط مكرر لم يضاعف submit)
+✅ قصد next same-pos بعد نافذة الحماية يمر {"submit":1,"next":1}
+✅ خصوصية pass-ok→reveal same-pos 720ms محجوبة {"submit":1,"next":1,"pass-ok":1}
+✅ نقر مزدوج نقاط same-el مرة واحدة {"submit":1,"next":1,"pass-ok":1,"award":1}
+✅ how→home same-pos سريع يمر {"submit":1,"next":1,"pass-ok":1,"award":1,"how":1,"home":1}
+✅ زر صوت الصفحة يخفي الكتم السريع المكرر {"quick":"none","uis":1}
+✅ mountControl ينقل التحكم الوحيد {"inSlot":1,"total":1}
+✅ بلا أخطاء صفحة 
+
+14-tech: 13 pass, 0 fail

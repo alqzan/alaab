@@ -1,0 +1,6 @@
+{"_bank":"organizer","_game":"-","_id":"people","key":"people","label":"كم عددكم بالضبط؟","type":"stepper","min":1,"max":16,"default":4}
+{"_bank":"organizer","_game":"-","_id":"device","key":"device","label":"وش الأجهزة؟","type":"choice","default":"b","options":[["b","📺+📱 شاشة وجوالات"],["s","📺 شاشة وحدة"],["p","📱 جوال يتنقّل"],["t","📱📱 جهازان"]]}
+{"_bank":"organizer","_game":"-","_id":"minutes","key":"minutes","label":"كم عندكم وقت؟","type":"choice","default":60,"options":[[15,"١٥ دقيقة"],[30,"نصف ساعة"],[60,"ساعة"],[90,"ساعة ونصف+"]]}
+{"_bank":"organizer","_game":"-","_id":"strict","key":"strict","label":"الالتزام بالمدة؟","type":"choice","default":0,"options":[[0,"مرن: تقريبًا"],[1,"صارم: ما نتجاوز الوقت"]]}
+{"_bank":"organizer","_game":"-","_id":"mood","key":"mood","label":"وش الجو؟","type":"choice","default":"l","options":[["l","😄 ضحك وخفة"],["c","🔥 منافسة وحماس"],["h","🌙 هدوء وحوار"],["f","👨‍👩‍👧 عائلي مختلط"]]}
+{"_bank":"organizer","_game":"-","_id":"names","key":"names","label":"أسماء اللاعبين أو الفرق (اختياري)","type":"names"}

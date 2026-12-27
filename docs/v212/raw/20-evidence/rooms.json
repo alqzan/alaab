@@ -1,0 +1,154 @@
+{
+ "phase": "rooms",
+ "date": "2026-12-27T08:46:46.682Z",
+ "loadavg": [
+  2.22,
+  1.95,
+  2.41
+ ],
+ "games": {},
+ "extra": {
+  "rooms": {
+   "isolation": {
+    "storageLeak": null,
+    "sameContextSees": "secret-A"
+   },
+   "hostEntry": {
+    "mono": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "إنشاء غرفة على هذه الشاشة",
+      "دخول غرفة"
+     ],
+     "errors": []
+    },
+    "mak": {
+     "roomEntrySeen": false,
+     "buttons": [],
+     "errors": []
+    },
+    "kh": {
+     "roomEntrySeen": false,
+     "buttons": [],
+     "errors": []
+    },
+    "hu": {
+     "roomEntrySeen": false,
+     "buttons": [],
+     "errors": []
+    },
+    "sw": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "🛡️ إدارة الغرفة"
+     ],
+     "errors": []
+    },
+    "sj": {
+     "roomEntrySeen": false,
+     "buttons": [],
+     "errors": []
+    },
+    "cn": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📺 بدون جوالات"
+     ],
+     "errors": []
+    },
+    "wsh": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "🔑 غرفة جديدة",
+      "🛡️ إدارة الغرفة"
+     ],
+     "errors": []
+    },
+    "jw": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "🔑 غرفة جديدة",
+      "🛡️ إدارة الغرفة"
+     ],
+     "errors": []
+    },
+    "maf": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📺 على الشاشة الباركود والمؤقت هنا، وكل واحد بجواله",
+      "📱 جوالات بس بدون شاشة. جوالك يصير المضيف وتلعب معهم"
+     ],
+     "errors": []
+    },
+    "mk-reveal": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-warret": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-impossible": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-telepathy": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-distribute": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-trust": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-izhalni": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-silent": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    },
+    "mk-full": {
+     "roomEntrySeen": true,
+     "buttons": [
+      "📱 جهاز واحد (بدون جوالات)"
+     ],
+     "errors": []
+    }
+   }
+  }
+ },
+ "loadEnd": [
+  1.67,
+  1.86,
+  2.36
+ ]
+}

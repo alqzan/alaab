@@ -1,0 +1,1211 @@
+bank,game,id,check,severity,detail
+mono-tiles,mono,tile-11,primary-duplicate-normalized,warn,same as tile-2
+mono-tiles,mono,tile-19,primary-duplicate-normalized,warn,same as tile-2
+hu,hu,0925,answer-leaked-in-question,warn,
+hu,hu,2039,answer-leaked-in-question,warn,
+hu,hu,2237,answer-leaked-in-question,warn,
+hu,hu,2336,answer-leaked-in-question,warn,
+hu,hu,2439,answer-leaked-in-question,warn,
+hu,hu,2440,answer-leaked-in-question,warn,
+hu,hu,2565,answer-leaked-in-question,warn,
+hu,hu,0822,near-duplicate,info,0149 j=0.88
+hu,hu,0199,near-duplicate,info,0198 j=1.00
+hu,hu,0224,near-duplicate,info,0198 j=1.00
+hu,hu,02100,near-duplicate,info,0198 j=1.00
+hu,hu,02101,near-duplicate,info,0198 j=1.00
+hu,hu,02102,near-duplicate,info,0198 j=1.00
+hu,hu,02103,near-duplicate,info,0198 j=1.00
+hu,hu,02104,near-duplicate,info,0198 j=1.00
+hu,hu,0312,near-duplicate,info,0198 j=1.00
+hu,hu,0455,near-duplicate,info,0198 j=1.00
+hu,hu,0583,near-duplicate,info,0198 j=1.00
+hu,hu,1018,near-duplicate,info,0198 j=1.00
+hu,hu,1064,near-duplicate,info,0198 j=1.00
+hu,hu,1070,near-duplicate,info,0198 j=1.00
+hu,hu,1117,near-duplicate,info,0198 j=1.00
+hu,hu,1153,near-duplicate,info,0198 j=1.00
+hu,hu,1156,near-duplicate,info,0198 j=1.00
+hu,hu,1249,near-duplicate,info,0198 j=1.00
+hu,hu,1257,near-duplicate,info,0198 j=1.00
+hu,hu,2061,near-duplicate,info,0198 j=1.00
+hu,hu,2062,near-duplicate,info,0198 j=1.00
+hu,hu,2063,near-duplicate,info,0198 j=1.00
+hu,hu,2157,near-duplicate,info,0198 j=1.00
+hu,hu,2262,near-duplicate,info,0198 j=1.00
+hu,hu,2263,near-duplicate,info,0198 j=1.00
+hu,hu,2264,near-duplicate,info,0198 j=1.00
+hu,hu,2265,near-duplicate,info,0198 j=1.00
+hu,hu,2318,near-duplicate,info,0198 j=1.00
+hu,hu,2355,near-duplicate,info,0198 j=1.00
+hu,hu,2424,near-duplicate,info,0198 j=1.00
+hu,hu,2481,near-duplicate,info,0198 j=1.00
+hu,hu,2559,near-duplicate,info,0198 j=1.00
+hu,hu,2560,near-duplicate,info,0198 j=1.00
+hu,hu,2634,near-duplicate,info,0198 j=1.00
+hu,hu,2650,near-duplicate,info,0198 j=1.00
+hu,hu,2841,near-duplicate,info,0198 j=1.00
+hu,hu,2844,near-duplicate,info,0198 j=1.00
+hu,hu,2851,near-duplicate,info,0198 j=1.00
+hu,hu,0224,near-duplicate,info,0199 j=1.00
+hu,hu,02100,near-duplicate,info,0199 j=1.00
+hu,hu,02101,near-duplicate,info,0199 j=1.00
+hu,hu,02102,near-duplicate,info,0199 j=1.00
+hu,hu,02103,near-duplicate,info,0199 j=1.00
+hu,hu,02104,near-duplicate,info,0199 j=1.00
+hu,hu,0312,near-duplicate,info,0199 j=1.00
+hu,hu,0455,near-duplicate,info,0199 j=1.00
+hu,hu,0583,near-duplicate,info,0199 j=1.00
+hu,hu,1018,near-duplicate,info,0199 j=1.00
+hu,hu,1064,near-duplicate,info,0199 j=1.00
+hu,hu,1070,near-duplicate,info,0199 j=1.00
+hu,hu,1117,near-duplicate,info,0199 j=1.00
+hu,hu,1153,near-duplicate,info,0199 j=1.00
+hu,hu,1156,near-duplicate,info,0199 j=1.00
+hu,hu,1249,near-duplicate,info,0199 j=1.00
+hu,hu,1257,near-duplicate,info,0199 j=1.00
+hu,hu,2061,near-duplicate,info,0199 j=1.00
+hu,hu,2062,near-duplicate,info,0199 j=1.00
+hu,hu,2063,near-duplicate,info,0199 j=1.00
+hu,hu,2157,near-duplicate,info,0199 j=1.00
+hu,hu,2262,near-duplicate,info,0199 j=1.00
+hu,hu,2263,near-duplicate,info,0199 j=1.00
+hu,hu,2264,near-duplicate,info,0199 j=1.00
+hu,hu,2265,near-duplicate,info,0199 j=1.00
+hu,hu,2318,near-duplicate,info,0199 j=1.00
+hu,hu,2355,near-duplicate,info,0199 j=1.00
+hu,hu,2424,near-duplicate,info,0199 j=1.00
+hu,hu,2481,near-duplicate,info,0199 j=1.00
+hu,hu,2559,near-duplicate,info,0199 j=1.00
+hu,hu,2560,near-duplicate,info,0199 j=1.00
+hu,hu,2634,near-duplicate,info,0199 j=1.00
+hu,hu,2650,near-duplicate,info,0199 j=1.00
+hu,hu,2841,near-duplicate,info,0199 j=1.00
+hu,hu,2844,near-duplicate,info,0199 j=1.00
+hu,hu,2851,near-duplicate,info,0199 j=1.00
+hu,hu,02100,near-duplicate,info,0224 j=1.00
+hu,hu,02101,near-duplicate,info,0224 j=1.00
+hu,hu,02102,near-duplicate,info,0224 j=1.00
+hu,hu,02103,near-duplicate,info,0224 j=1.00
+hu,hu,02104,near-duplicate,info,0224 j=1.00
+hu,hu,0312,near-duplicate,info,0224 j=1.00
+hu,hu,0455,near-duplicate,info,0224 j=1.00
+hu,hu,0583,near-duplicate,info,0224 j=1.00
+hu,hu,1018,near-duplicate,info,0224 j=1.00
+hu,hu,1064,near-duplicate,info,0224 j=1.00
+hu,hu,1070,near-duplicate,info,0224 j=1.00
+hu,hu,1117,near-duplicate,info,0224 j=1.00
+hu,hu,1153,near-duplicate,info,0224 j=1.00
+hu,hu,1156,near-duplicate,info,0224 j=1.00
+hu,hu,1249,near-duplicate,info,0224 j=1.00
+hu,hu,1257,near-duplicate,info,0224 j=1.00
+hu,hu,2061,near-duplicate,info,0224 j=1.00
+hu,hu,2062,near-duplicate,info,0224 j=1.00
+hu,hu,2063,near-duplicate,info,0224 j=1.00
+hu,hu,2157,near-duplicate,info,0224 j=1.00
+hu,hu,2262,near-duplicate,info,0224 j=1.00
+hu,hu,2263,near-duplicate,info,0224 j=1.00
+hu,hu,2264,near-duplicate,info,0224 j=1.00
+hu,hu,2265,near-duplicate,info,0224 j=1.00
+hu,hu,2318,near-duplicate,info,0224 j=1.00
+hu,hu,2355,near-duplicate,info,0224 j=1.00
+sj,sj,anime-400-9,near-duplicate,info,anime-200-1 j=0.86
+sj,sj,space-200-5,near-duplicate,info,space-200-4 j=0.86
+sj,sj,space-200-11,near-duplicate,info,space-200-8 j=0.90
+sj,sj,ramadan-400-7,near-duplicate,info,ramadan-200-5 j=0.90
+sj,sj,body-400-10,near-duplicate,info,body-200-4 j=0.88
+sj,sj,ramadan-400-13,near-duplicate,info,ramadan-200-10 j=0.89
+cn-clusters,cn,cl-192,primary-duplicate-normalized,info,same as cl-150
+cn-clusters,cn,cl-194,primary-duplicate-normalized,info,same as cl-3
+cn-clusters,cn,cl-199,primary-duplicate-normalized,info,same as cl-26
+cn-clusters,cn,cl-207,primary-duplicate-normalized,info,same as cl-195
+cn-clusters,cn,cl-208,primary-duplicate-normalized,info,same as cl-196
+cn-clusters,cn,cl-213,primary-duplicate-normalized,info,same as cl-190
+cn-clusters,cn,cl-217,primary-duplicate-normalized,info,same as cl-198
+cn-clusters,cn,av-1,primary-duplicate-normalized,info,same as av-0
+cn-clusters,cn,av-2,primary-duplicate-normalized,info,same as av-0
+cn-clusters,cn,av-3,primary-duplicate-normalized,info,same as av-0
+cn-clusters,cn,av-4,primary-duplicate-normalized,info,same as av-0
+cn-clusters,cn,av-5,primary-duplicate-normalized,info,same as av-0
+cn-clusters,cn,av-10,primary-duplicate-normalized,info,same as av-9
+cn-clusters,cn,av-12,primary-duplicate-normalized,info,same as av-11
+cn-clusters,cn,av-20,primary-duplicate-normalized,info,same as av-19
+cn-clusters,cn,av-23,primary-duplicate-normalized,info,same as av-22
+cn-clusters,cn,av-26,primary-duplicate-normalized,info,same as av-25
+cn-clusters,cn,av-30,primary-duplicate-normalized,info,same as av-29
+cn-clusters,cn,av-33,primary-duplicate-normalized,info,same as av-32
+cn-clusters,cn,av-39,primary-duplicate-normalized,info,same as av-38
+cn-clusters,cn,av-54,primary-duplicate-normalized,info,same as av-53
+cn-clusters,cn,av-55,primary-duplicate-normalized,info,same as av-53
+cn-clusters,cn,av-56,primary-duplicate-normalized,info,same as av-53
+cn-clusters,cn,av-58,primary-duplicate-normalized,info,same as av-57
+cn-clusters,cn,av-59,primary-duplicate-normalized,info,same as av-57
+cn-clusters,cn,av-60,primary-duplicate-normalized,info,same as av-57
+cn-clusters,cn,av-62,primary-duplicate-normalized,info,same as av-61
+cn-clusters,cn,av-64,primary-duplicate-normalized,info,same as av-63
+cn-clusters,cn,av-79,primary-duplicate-normalized,info,same as av-78
+cn-clusters,cn,av-88,primary-duplicate-normalized,info,same as av-87
+cn-clusters,cn,av-89,primary-duplicate-normalized,info,same as av-87
+cn-clusters,cn,av-93,primary-duplicate-normalized,info,same as av-92
+cn-clusters,cn,av-94,primary-duplicate-normalized,info,same as av-92
+cn-clusters,cn,av-98,primary-duplicate-normalized,info,same as av-97
+cn-clusters,cn,av-99,primary-duplicate-normalized,info,same as av-97
+cn-clusters,cn,av-100,primary-duplicate-normalized,info,same as av-97
+cn-clusters,cn,av-101,primary-duplicate-normalized,info,same as av-97
+cn-clusters,cn,av-102,primary-duplicate-normalized,info,same as av-97
+cn-clusters,cn,av-104,primary-duplicate-normalized,info,same as av-103
+cn-clusters,cn,av-107,primary-duplicate-normalized,info,same as av-106
+cn-clusters,cn,av-109,primary-duplicate-normalized,info,same as av-108
+cn-clusters,cn,av-110,primary-duplicate-normalized,info,same as av-108
+cn-clusters,cn,av-115,primary-duplicate-normalized,info,same as av-114
+cn-clusters,cn,av-116,primary-duplicate-normalized,info,same as av-114
+cn-clusters,cn,av-120,primary-duplicate-normalized,info,same as av-119
+cn-clusters,cn,av-121,primary-duplicate-normalized,info,same as av-119
+cn-clusters,cn,av-122,primary-duplicate-normalized,info,same as av-119
+cn-clusters,cn,av-131,primary-duplicate-normalized,info,same as av-130
+cn-clusters,cn,av-132,primary-duplicate-normalized,info,same as av-130
+cn-clusters,cn,av-133,primary-duplicate-normalized,info,same as av-130
+cn-clusters,cn,av-137,primary-duplicate-normalized,info,same as av-136
+cn-clusters,cn,av-143,primary-duplicate-normalized,info,same as av-142
+cn-clusters,cn,av-147,primary-duplicate-normalized,info,same as av-146
+cn-clusters,cn,av-148,primary-duplicate-normalized,info,same as av-146
+cn-clusters,cn,av-149,primary-duplicate-normalized,info,same as av-146
+cn-clusters,cn,av-150,primary-duplicate-normalized,info,same as av-146
+cn-clusters,cn,av-153,primary-duplicate-normalized,info,same as av-152
+cn-clusters,cn,av-157,primary-duplicate-normalized,info,same as av-156
+cn-clusters,cn,av-159,primary-duplicate-normalized,info,same as av-158
+cn-clusters,cn,av-166,primary-duplicate-normalized,info,same as av-165
+cn-clusters,cn,av-168,primary-duplicate-normalized,info,same as av-167
+cn-clusters,cn,av-169,primary-duplicate-normalized,info,same as av-167
+cn-clusters,cn,av-174,primary-duplicate-normalized,info,same as av-173
+cn-clusters,cn,av-176,primary-duplicate-normalized,info,same as av-175
+cn-clusters,cn,av-182,primary-duplicate-normalized,info,same as av-181
+cn-clusters,cn,av-185,primary-duplicate-normalized,info,same as av-184
+cn-clusters,cn,av-186,primary-duplicate-normalized,info,same as av-184
+cn-clusters,cn,av-187,primary-duplicate-normalized,info,same as av-184
+cn-clusters,cn,av-188,primary-duplicate-normalized,info,same as av-184
+cn-clusters,cn,av-189,primary-duplicate-normalized,info,same as av-184
+cn-clusters,cn,av-191,primary-duplicate-normalized,info,same as av-190
+cn-clusters,cn,av-193,primary-duplicate-normalized,info,same as av-192
+cn-clusters,cn,av-194,primary-duplicate-normalized,info,same as av-192
+cn-clusters,cn,av-195,primary-duplicate-normalized,info,same as av-192
+cn-clusters,cn,av-196,primary-duplicate-normalized,info,same as av-192
+cn-clusters,cn,av-197,primary-duplicate-normalized,info,same as av-192
+cn-clusters,cn,av-199,primary-duplicate-normalized,info,same as av-198
+cn-clusters,cn,av-201,primary-duplicate-normalized,info,same as av-200
+cn-clusters,cn,av-204,primary-duplicate-normalized,info,same as av-203
+cn-clusters,cn,av-208,primary-duplicate-normalized,info,same as av-207
+cn-clusters,cn,av-211,primary-duplicate-normalized,info,same as av-210
+cn-clusters,cn,av-214,primary-duplicate-normalized,info,same as av-213
+cn-clusters,cn,av-215,primary-duplicate-normalized,info,same as av-213
+cn-clusters,cn,av-217,primary-duplicate-normalized,info,same as av-216
+cn-clusters,cn,av-218,primary-duplicate-normalized,info,same as av-216
+cn-clusters,cn,av-221,primary-duplicate-normalized,info,same as av-220
+cn-clusters,cn,av-222,primary-duplicate-normalized,info,same as av-220
+cn-clusters,cn,av-224,primary-duplicate-normalized,info,same as av-223
+cn-clusters,cn,av-228,primary-duplicate-normalized,info,same as av-227
+cn-clusters,cn,av-232,primary-duplicate-normalized,info,same as av-231
+cn-clusters,cn,av-245,primary-duplicate-normalized,info,same as av-244
+cn-clusters,cn,av-246,primary-duplicate-normalized,info,same as av-244
+cn-clusters,cn,av-247,primary-duplicate-normalized,info,same as av-244
+cn-clusters,cn,av-248,primary-duplicate-normalized,info,same as av-244
+cn-clusters,cn,av-249,primary-duplicate-normalized,info,same as av-244
+cn-clusters,cn,av-252,primary-duplicate-normalized,info,same as av-251
+cn-clusters,cn,av-253,primary-duplicate-normalized,info,same as av-251
+cn-clusters,cn,av-256,primary-duplicate-normalized,info,same as av-255
+cn-clusters,cn,av-257,primary-duplicate-normalized,info,same as av-255
+cn-clusters,cn,av-258,primary-duplicate-normalized,info,same as av-255
+cn-clusters,cn,av-259,primary-duplicate-normalized,info,same as av-255
+cn-clusters,cn,av-261,primary-duplicate-normalized,info,same as av-260
+cn-clusters,cn,av-262,primary-duplicate-normalized,info,same as av-260
+cn-clusters,cn,av-271,primary-duplicate-normalized,info,same as av-270
+cn-clusters,cn,av-281,primary-duplicate-normalized,info,same as av-280
+cn-clusters,cn,av-282,primary-duplicate-normalized,info,same as av-280
+cn-clusters,cn,av-286,primary-duplicate-normalized,info,same as av-285
+cn-clusters,cn,av-304,primary-duplicate-normalized,info,same as av-303
+cn-clusters,cn,av-308,primary-duplicate-normalized,info,same as av-307
+cn-clusters,cn,av-310,primary-duplicate-normalized,info,same as av-309
+cn-clusters,cn,av-313,primary-duplicate-normalized,info,same as av-312
+cn-clusters,cn,av-314,primary-duplicate-normalized,info,same as av-312
+cn-clusters,cn,av-332,primary-duplicate-normalized,info,same as av-331
+cn-clusters,cn,av-339,primary-duplicate-normalized,info,same as av-338
+cn-clusters,cn,av-340,primary-duplicate-normalized,info,same as av-338
+cn-clusters,cn,av-342,primary-duplicate-normalized,info,same as av-341
+cn-clusters,cn,av-343,primary-duplicate-normalized,info,same as av-341
+cn-clusters,cn,av-344,primary-duplicate-normalized,info,same as av-341
+cn-clusters,cn,av-347,primary-duplicate-normalized,info,same as av-346
+cn-clusters,cn,av-348,primary-duplicate-normalized,info,same as av-346
+cn-clusters,cn,av-354,primary-duplicate-normalized,info,same as av-353
+cn-clusters,cn,av-355,primary-duplicate-normalized,info,same as av-353
+cn-clusters,cn,av-362,primary-duplicate-normalized,info,same as av-361
+shafra-words,cn/mk-shafra,dera-77,primary-duplicate-normalized,info,same as base-171
+shafra-words,cn/mk-shafra,dera-78,primary-duplicate-normalized,info,same as base-254
+shafra-words,cn/mk-shafra,dera-80,primary-duplicate-normalized,info,same as base-235
+shafra-words,cn/mk-shafra,dera-81,primary-duplicate-normalized,info,same as base-220
+shafra-words,cn/mk-shafra,kora-27,primary-duplicate-normalized,info,same as base-83
+shafra-words,cn/mk-shafra,kora-38,primary-duplicate-normalized,info,same as base-419
+shafra-words,cn/mk-shafra,kora-51,primary-duplicate-normalized,info,same as base-38
+shafra-words,cn/mk-shafra,kora-62,primary-duplicate-normalized,info,same as base-417
+shafra-words,cn/mk-shafra,kora-63,primary-duplicate-normalized,info,same as base-74
+shafra-words,cn/mk-shafra,kora-64,primary-duplicate-normalized,info,same as base-316
+shafra-words,cn/mk-shafra,kora-66,primary-duplicate-normalized,info,same as base-194
+shafra-words,cn/mk-shafra,kora-67,primary-duplicate-normalized,info,same as base-230
+shafra-words,cn/mk-shafra,kora-77,primary-duplicate-normalized,info,same as base-409
+shafra-words,cn/mk-shafra,kora-84,primary-duplicate-normalized,info,same as base-410
+shafra-words,cn/mk-shafra,kora-87,primary-duplicate-normalized,info,same as base-454
+shafra-words,cn/mk-shafra,kora-97,primary-duplicate-normalized,info,same as base-577
+shafra-words,cn/mk-shafra,trip-2,primary-duplicate-normalized,info,same as base-23
+shafra-words,cn/mk-shafra,trip-3,primary-duplicate-normalized,info,same as base-465
+shafra-words,cn/mk-shafra,trip-5,primary-duplicate-normalized,info,same as base-218
+shafra-words,cn/mk-shafra,trip-14,primary-duplicate-normalized,info,same as base-301
+shafra-words,cn/mk-shafra,trip-15,primary-duplicate-normalized,info,same as base-222
+shafra-words,cn/mk-shafra,trip-17,primary-duplicate-normalized,info,same as base-391
+shafra-words,cn/mk-shafra,trip-25,primary-duplicate-normalized,info,same as base-8
+shafra-words,cn/mk-shafra,trip-26,primary-duplicate-normalized,info,same as base-228
+shafra-words,cn/mk-shafra,trip-27,primary-duplicate-normalized,info,same as base-235
+shafra-words,cn/mk-shafra,trip-28,primary-duplicate-normalized,info,same as base-220
+shafra-words,cn/mk-shafra,trip-30,primary-duplicate-normalized,info,same as base-285
+shafra-words,cn/mk-shafra,trip-31,primary-duplicate-normalized,info,same as base-188
+shafra-words,cn/mk-shafra,trip-32,primary-duplicate-normalized,info,same as base-211
+shafra-words,cn/mk-shafra,trip-33,primary-duplicate-normalized,info,same as base-195
+shafra-words,cn/mk-shafra,trip-34,primary-duplicate-normalized,info,same as base-174
+shafra-words,cn/mk-shafra,trip-35,primary-duplicate-normalized,info,same as base-173
+shafra-words,cn/mk-shafra,trip-36,primary-duplicate-normalized,info,same as base-178
+shafra-words,cn/mk-shafra,trip-40,primary-duplicate-normalized,info,same as base-45
+shafra-words,cn/mk-shafra,trip-81,primary-duplicate-normalized,info,same as base-59
+wsh,wsh,science-12,near-duplicate,info,science-8 j=1.00
+wsh,wsh,science-33,near-duplicate,info,science-8 j=1.00
+wsh,wsh,science-40,near-duplicate,info,science-8 j=1.00
+wsh,wsh,science-33,near-duplicate,info,science-12 j=1.00
+wsh,wsh,science-40,near-duplicate,info,science-12 j=1.00
+wsh,wsh,science-40,near-duplicate,info,science-33 j=1.00
+jw-snap,jw,s136,primary-duplicate-normalized,warn,same as s89
+jw-snap,jw,s137,primary-duplicate-normalized,warn,same as s90
+jw-snap,jw,s138,primary-duplicate-normalized,warn,same as s24
+jw-snap,jw,s140,primary-duplicate-normalized,warn,same as s114
+jw-snap,jw,s141,primary-duplicate-normalized,warn,same as s113
+jw-hl,jw,area:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,area:AE,primary-duplicate-normalized,info,same as pop:AE
+jw-hl,jw,area:KW,primary-duplicate-normalized,info,same as pop:KW
+jw-hl,jw,area:BH,primary-duplicate-normalized,info,same as pop:BH
+jw-hl,jw,area:QA,primary-duplicate-normalized,info,same as pop:QA
+jw-hl,jw,area:OM,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,area:YE,primary-duplicate-normalized,info,same as pop:YE
+jw-hl,jw,area:IQ,primary-duplicate-normalized,info,same as pop:IQ
+jw-hl,jw,area:JO,primary-duplicate-normalized,info,same as pop:JO
+jw-hl,jw,area:LB,primary-duplicate-normalized,info,same as pop:LB
+jw-hl,jw,area:SY,primary-duplicate-normalized,info,same as pop:SY
+jw-hl,jw,area:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,area:SD,primary-duplicate-normalized,info,same as pop:SD
+jw-hl,jw,area:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,area:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,area:LY,primary-duplicate-normalized,info,same as pop:LY
+jw-hl,jw,area:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,area:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,area:PK,primary-duplicate-normalized,info,same as pop:PK
+jw-hl,jw,area:IN,primary-duplicate-normalized,info,same as pop:IN
+jw-hl,jw,area:BD,primary-duplicate-normalized,info,same as pop:BD
+jw-hl,jw,area:LK,primary-duplicate-normalized,info,same as pop:LK
+jw-hl,jw,area:ID,primary-duplicate-normalized,info,same as pop:ID
+jw-hl,jw,area:MY,primary-duplicate-normalized,info,same as pop:MY
+jw-hl,jw,area:SG,primary-duplicate-normalized,info,same as pop:SG
+jw-hl,jw,area:TH,primary-duplicate-normalized,info,same as pop:TH
+jw-hl,jw,area:PH,primary-duplicate-normalized,info,same as pop:PH
+jw-hl,jw,area:VN,primary-duplicate-normalized,info,same as pop:VN
+jw-hl,jw,area:CN,primary-duplicate-normalized,info,same as pop:CN
+jw-hl,jw,area:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,area:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,area:KZ,primary-duplicate-normalized,info,same as pop:KZ
+jw-hl,jw,area:GB,primary-duplicate-normalized,info,same as pop:GB
+jw-hl,jw,area:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,area:DE,primary-duplicate-normalized,info,same as pop:DE
+jw-hl,jw,area:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,area:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,area:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,area:NL,primary-duplicate-normalized,info,same as pop:NL
+jw-hl,jw,area:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,area:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,area:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,area:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,area:IS,primary-duplicate-normalized,info,same as pop:IS
+jw-hl,jw,area:RU,primary-duplicate-normalized,info,same as pop:RU
+jw-hl,jw,area:ET,primary-duplicate-normalized,info,same as pop:ET
+jw-hl,jw,area:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,area:KE,primary-duplicate-normalized,info,same as pop:KE
+jw-hl,jw,area:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,area:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,area:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,area:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,area:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,area:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,area:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,area:NZ,primary-duplicate-normalized,info,same as pop:NZ
+jw-hl,jw,wdist:JO,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,wdist:SG,primary-duplicate-normalized,info,same as pop:SG
+jw-hl,jw,rarea:BAH,primary-duplicate-normalized,info,same as rpop:BAH
+jw-hl,jw,rarea:HDS,primary-duplicate-normalized,info,same as rpop:HDS
+jw-hl,jw,rarea:JWF,primary-duplicate-normalized,info,same as rpop:JWF
+jw-hl,jw,rarea:MDM,primary-duplicate-normalized,info,same as rpop:MDM
+jw-hl,jw,rarea:QSM,primary-duplicate-normalized,info,same as rpop:QSM
+jw-hl,jw,rarea:RYD,primary-duplicate-normalized,info,same as rpop:RYD
+jw-hl,jw,rarea:SHQ,primary-duplicate-normalized,info,same as rpop:SHQ
+jw-hl,jw,rarea:ASI,primary-duplicate-normalized,info,same as rpop:ASI
+jw-hl,jw,rarea:HAL,primary-duplicate-normalized,info,same as rpop:HAL
+jw-hl,jw,rarea:JAZ,primary-duplicate-normalized,info,same as rpop:JAZ
+jw-hl,jw,rarea:MKM,primary-duplicate-normalized,info,same as rpop:MKM
+jw-hl,jw,rarea:NJR,primary-duplicate-normalized,info,same as rpop:NJR
+jw-hl,jw,rarea:TBK,primary-duplicate-normalized,info,same as rpop:TBK
+jw-hl,jw,kdist:jeddah,primary-duplicate-normalized,info,same as city:jeddah
+jw-hl,jw,kdist:makkah,primary-duplicate-normalized,info,same as city:mecca
+jw-hl,jw,kdist:madinah,primary-duplicate-normalized,info,same as city:medina
+jw-hl,jw,kdist:dammam,primary-duplicate-normalized,info,same as city:dammam
+jw-hl,jw,kdist:buraydah,primary-duplicate-normalized,info,same as city:buraydah
+jw-hl,jw,kdist:ta-if,primary-duplicate-normalized,info,same as city:taif
+jw-hl,jw,kdist:tabuk,primary-duplicate-normalized,info,same as city:tabuk
+jw-hl,jw,kdist:ha-il,primary-duplicate-normalized,info,same as city:hail
+jw-hl,jw,kdist:najran,primary-duplicate-normalized,info,same as city:najran
+jw-hl,jw,kdist:al-kharj,primary-duplicate-normalized,info,same as city:al-saih-ar
+jw-hl,jw,kdist:khamis-mushait,primary-duplicate-normalized,info,same as city:khamis-mushait
+jw-hl,jw,kdist:hafar-al-batin,primary-duplicate-normalized,info,same as city:afar-al-b-in
+jw-hl,jw,kdist:al-jubayl,primary-duplicate-normalized,info,same as city:jubail
+jw-hl,jw,kdist:abha,primary-duplicate-normalized,info,same as city:abha
+jw-hl,jw,kdist:yanbu,primary-duplicate-normalized,info,same as city:yanbu
+jw-hl,jw,kdist:unaizah,primary-duplicate-normalized,info,same as city:unaizah
+jw-hl,jw,kdist:arar,primary-duplicate-normalized,info,same as city:arar
+jw-hl,jw,kdist:sakakah,primary-duplicate-normalized,info,same as city:sak-k
+jw-hl,jw,kdist:az-zulfi,primary-duplicate-normalized,info,same as city:al-zulfi
+jw-hl,jw,kdist:bishah,primary-duplicate-normalized,info,same as city:b-shah
+jw-hl,jw,kdist:jizan,primary-duplicate-normalized,info,same as city:jizan
+jw-hl,jw,kdist:qurayyat,primary-duplicate-normalized,info,same as city:qurayyat
+jw-hl,jw,kdist:al-bahah,primary-duplicate-normalized,info,same as city:al-baha
+jw-hl,jw,kdist:ad-dawadimi,primary-duplicate-normalized,info,same as city:dawadmi
+jw-hl,jw,kdist:shaqra,primary-duplicate-normalized,info,same as city:shaqr
+jw-hl,jw,kdist:tayma,primary-duplicate-normalized,info,same as city:taym
+jw-hl,jw,kdist:afif,primary-duplicate-normalized,info,same as city:af-f
+jw-hl,jw,wca:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,wca:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,wca:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,wca:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,wca:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,wca:NL,primary-duplicate-normalized,info,same as pop:NL
+jw-hl,jw,wca:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,wca:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,wca:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,wca:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,wca:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,wca:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,wca:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,wca:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,wca:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,wca:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,wca:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,wca:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,wca:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,wca:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,wca:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,wca:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,wca:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,wca:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,wca:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,wca:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,wcf:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,wcf:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,wcf:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,wcf:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,wcf:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,wcf:NL,primary-duplicate-normalized,info,same as pop:NL
+jw-hl,jw,wcf:UY,primary-duplicate-normalized,info,same as wca:UY
+jw-hl,jw,wcf:BE,primary-duplicate-normalized,info,same as wca:BE
+jw-hl,jw,wcf:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,wcf:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,wcf:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,wcf:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,wcf:PL,primary-duplicate-normalized,info,same as wca:PL
+jw-hl,jw,wcf:HR,primary-duplicate-normalized,info,same as wca:HR
+jw-hl,jw,wcf:AT,primary-duplicate-normalized,info,same as wca:AT
+jw-hl,jw,wcf:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,wcf:CO,primary-duplicate-normalized,info,same as wca:CO
+jw-hl,jw,wcf:CL,primary-duplicate-normalized,info,same as wca:CL
+jw-hl,jw,wcf:PY,primary-duplicate-normalized,info,same as wca:PY
+jw-hl,jw,wcf:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,wcf:DK,primary-duplicate-normalized,info,same as wca:DK
+jw-hl,jw,wcf:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,wcf:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,wcf:CR,primary-duplicate-normalized,info,same as wca:CR
+jw-hl,jw,wcf:CM,primary-duplicate-normalized,info,same as wca:CM
+jw-hl,jw,wcf:GH,primary-duplicate-normalized,info,same as wca:GH
+jw-hl,jw,wcf:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,wcf:SN,primary-duplicate-normalized,info,same as wca:SN
+jw-hl,jw,wcf:EC,primary-duplicate-normalized,info,same as wca:EC
+jw-hl,jw,wcf:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,wcf:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,wcf:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,wcf:PE,primary-duplicate-normalized,info,same as wca:PE
+jw-hl,jw,wcf:CI,primary-duplicate-normalized,info,same as wca:CI
+jw-hl,jw,wcf:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,wcf:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,wcf:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,wcf:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,wcf:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,wcf:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,wcf:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,wcf:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,goal:cristiano-ronaldo,primary-duplicate-normalized,info,same as wcg:cristiano-ronaldo
+jw-hl,jw,goal:lionel-messi,primary-duplicate-normalized,info,same as wcg:lionel-messi
+jw-hl,jw,goal:romelu-lukaku,primary-duplicate-normalized,info,same as wcg:romelu-lukaku
+jw-hl,jw,goal:neymar,primary-duplicate-normalized,info,same as wcg:neymar
+jw-hl,jw,goal:pel,primary-duplicate-normalized,info,same as wcg:pel
+jw-hl,jw,goal:miroslav-klose,primary-duplicate-normalized,info,same as wcg:miroslav-klose
+jw-hl,jw,goal:luis-su-rez,primary-duplicate-normalized,info,same as wcg:luis-su-rez
+jw-hl,jw,goal:gerd-m-ller,primary-duplicate-normalized,info,same as wcg:gerd-m-ller
+jw-hl,jw,goal:ronaldo,primary-duplicate-normalized,info,same as wcg:ronaldo
+jw-hl,jw,goal:david-villa,primary-duplicate-normalized,info,same as wcg:david-villa
+jw-hl,jw,goal:gabriel-batistuta,primary-duplicate-normalized,info,same as wcg:gabriel-batistuta
+jw-hl,jw,goal:diego-maradona,primary-duplicate-normalized,info,same as wcg:diego-maradona
+jw-hl,jw,goal:roberto-baggio,primary-duplicate-normalized,info,same as wcg:roberto-baggio
+jw-hl,jw,fyear:monsters-inc,primary-duplicate-normalized,info,same as gross:monsters-inc
+jw-hl,jw,fyear:finding-nemo,primary-duplicate-normalized,info,same as gross:finding-nemo
+jw-hl,jw,fyear:the-incredibles,primary-duplicate-normalized,info,same as gross:the-incredibles
+jw-hl,jw,fyear:ratatouille,primary-duplicate-normalized,info,same as gross:ratatouille
+jw-hl,jw,fyear:up,primary-duplicate-normalized,info,same as gross:up
+jw-hl,jw,fyear:toy-story-3,primary-duplicate-normalized,info,same as gross:toy-story-3
+jw-hl,jw,fyear:monsters-university,primary-duplicate-normalized,info,same as gross:monsters-university
+jw-hl,jw,fyear:inside-out,primary-duplicate-normalized,info,same as gross:inside-out
+jw-hl,jw,fyear:finding-dory,primary-duplicate-normalized,info,same as gross:finding-dory
+jw-hl,jw,fyear:coco,primary-duplicate-normalized,info,same as gross:coco
+jw-hl,jw,fyear:incredibles-2,primary-duplicate-normalized,info,same as gross:incredibles-2
+jw-hl,jw,fyear:toy-story-4,primary-duplicate-normalized,info,same as gross:toy-story-4
+jw-hl,jw,fyear:inside-out-2,primary-duplicate-normalized,info,same as gross:inside-out-2
+jw-hl,jw,fyear:tangled,primary-duplicate-normalized,info,same as gross:tangled
+jw-hl,jw,fyear:frozen,primary-duplicate-normalized,info,same as gross:frozen
+jw-hl,jw,fyear:big-hero-6,primary-duplicate-normalized,info,same as gross:big-hero-6
+jw-hl,jw,fyear:zootopia,primary-duplicate-normalized,info,same as gross:zootopia
+jw-hl,jw,fyear:moana,primary-duplicate-normalized,info,same as gross:moana
+jw-hl,jw,fyear:frozen-2,primary-duplicate-normalized,info,same as gross:frozen-2
+jw-hl,jw,fyear:moana-2,primary-duplicate-normalized,info,same as gross:moana-2
+jw-hl,jw,fyear:zootopia-2,primary-duplicate-normalized,info,same as gross:zootopia-2
+jw-hl,jw,fyear:avatar,primary-duplicate-normalized,info,same as gross:avatar
+jw-hl,jw,fyear:titanic,primary-duplicate-normalized,info,same as gross:titanic
+jw-hl,jw,fyear:avengers-endgame,primary-duplicate-normalized,info,same as gross:avengers-endgame
+jw-hl,jw,fyear:the-avengers,primary-duplicate-normalized,info,same as gross:the-avengers
+jw-hl,jw,fyear:barbie,primary-duplicate-normalized,info,same as gross:barbie
+jw-hl,jw,fyear:jurassic-world,primary-duplicate-normalized,info,same as gross:jurassic-world
+jw-hl,jw,fyear:top-gun-maverick,primary-duplicate-normalized,info,same as gross:top-gun-maverick
+jw-hl,jw,fyear:iron-man-3,primary-duplicate-normalized,info,same as gross:iron-man-3
+jw-hl,jw,fyear:the-super-mario-bros-movie,primary-duplicate-normalized,info,same as gross:the-super-mario-bros-movie
+jw-hl,jw,fyear:minions,primary-duplicate-normalized,info,same as gross:minions
+jw-hl,jw,fyear:shrek-2,primary-duplicate-normalized,info,same as gross:shrek-2
+jw-hl,jw,fyear:kung-fu-panda,primary-duplicate-normalized,info,same as gross:kung-fu-panda
+jw-hl,jw,fyear:sing,primary-duplicate-normalized,info,same as gross:sing
+jw-hl,jw,fyear:the-croods,primary-duplicate-normalized,info,same as gross:the-croods
+jw-hl,jw,gyear:wii-sports,primary-duplicate-normalized,info,same as sale:wii-sports
+jw-hl,jw,gyear:mario-kart-8-deluxe,primary-duplicate-normalized,info,same as sale:mario-kart-8-deluxe
+jw-hl,jw,gyear:pubg-battlegrounds,primary-duplicate-normalized,info,same as sale:pubg-battlegrounds
+jw-hl,jw,gyear:terraria,primary-duplicate-normalized,info,same as sale:terraria
+jw-hl,jw,gyear:super-mario-bros,primary-duplicate-normalized,info,same as sale:super-mario-bros
+jw-hl,jw,gyear:human-fall-flat,primary-duplicate-normalized,info,same as sale:human-fall-flat
+jw-hl,jw,gyear:animal-crossing-new-horizons,primary-duplicate-normalized,info,same as sale:animal-crossing-new-horizons
+jw-hl,jw,gyear:stardew-valley,primary-duplicate-normalized,info,same as sale:stardew-valley
+jw-hl,jw,gyear:pok-mon-red-blue-yellow,primary-duplicate-normalized,info,same as sale:pok-mon-red-blue-yellow
+jw-hl,jw,gyear:wii-fit-plus,primary-duplicate-normalized,info,same as sale:wii-fit-plus
+jw-hl,jw,gyear:sonic-the-hedgehog,primary-duplicate-normalized,info,same as sale:sonic-the-hedgehog
+jw-hl,jw,gyear:hogwarts-legacy,primary-duplicate-normalized,info,same as sale:hogwarts-legacy
+jw-hl,jw,gyear:super-smash-bros-ultimate,primary-duplicate-normalized,info,same as sale:super-smash-bros-ultimate
+jw-hl,jw,gyear:mario-kart-wii,primary-duplicate-normalized,info,same as sale:mario-kart-wii
+jw-hl,jw,gyear:the-legend-of-zelda-breath-of-the-wild,primary-duplicate-normalized,info,same as sale:the-legend-of-zelda-breath-of-the-wild
+jw-hl,jw,gyear:wii-sports-resort,primary-duplicate-normalized,info,same as sale:wii-sports-resort
+jw-hl,jw,gyear:super-mario-odyssey,primary-duplicate-normalized,info,same as sale:super-mario-odyssey
+jw-hl,jw,gyear:new-super-mario-bros,primary-duplicate-normalized,info,same as sale:new-super-mario-bros
+jw-hl,jw,gyear:monster-hunter-world,primary-duplicate-normalized,info,same as sale:monster-hunter-world
+jw-hl,jw,gyear:new-super-mario-bros-wii,primary-duplicate-normalized,info,same as sale:new-super-mario-bros-wii
+jw-hl,jw,gyear:pok-mon-gold-silver-crystal,primary-duplicate-normalized,info,same as sale:pok-mon-gold-silver-crystal
+jw-hl,jw,gyear:it-takes-two,primary-duplicate-normalized,info,same as sale:it-takes-two
+jw-hl,jw,gyear:elden-ring,primary-duplicate-normalized,info,same as sale:elden-ring
+jw-hl,jw,gyear:pok-mon-scarlet-violet,primary-duplicate-normalized,info,same as sale:pok-mon-scarlet-violet
+jw-hl,jw,gyear:duck-hunt,primary-duplicate-normalized,info,same as sale:duck-hunt
+jw-hl,jw,gyear:wii-play,primary-duplicate-normalized,info,same as sale:wii-play
+jw-hl,jw,gyear:pok-mon-sword-shield,primary-duplicate-normalized,info,same as sale:pok-mon-sword-shield
+jw-hl,jw,gyear:gta-v,primary-duplicate-normalized,info,same as sale:gta-v
+jw-hl,jw,life:balaenoptera-musculus,primary-duplicate-normalized,info,same as mass:balaenoptera-musculus
+jw-hl,jw,life:loxodonta-africana,primary-duplicate-normalized,info,same as mass:loxodonta-africana
+jw-hl,jw,life:elephas-maximus,primary-duplicate-normalized,info,same as mass:elephas-maximus
+jw-hl,jw,life:gorilla-gorilla,primary-duplicate-normalized,info,same as mass:gorilla-gorilla
+jw-hl,jw,life:pan-troglodytes,primary-duplicate-normalized,info,same as mass:pan-troglodytes
+jw-hl,jw,life:corvus-corax,primary-duplicate-normalized,info,same as mass:corvus-corax
+jw-hl,jw,life:aquila-chrysaetos,primary-duplicate-normalized,info,same as mass:aquila-chrysaetos
+jw-hl,jw,life:ursus-maritimus,primary-duplicate-normalized,info,same as mass:ursus-maritimus
+jw-hl,jw,life:giraffa-camelopardalis,primary-duplicate-normalized,info,same as mass:giraffa-camelopardalis
+jw-hl,jw,life:ailuropoda-melanoleuca,primary-duplicate-normalized,info,same as mass:ailuropoda-melanoleuca
+jw-hl,jw,life:equus-asinus,primary-duplicate-normalized,info,same as mass:equus-asinus
+jw-hl,jw,life:camelus-dromedarius,primary-duplicate-normalized,info,same as mass:camelus-dromedarius
+jw-hl,jw,life:panthera-leo,primary-duplicate-normalized,info,same as mass:panthera-leo
+jw-hl,jw,life:acinonyx-jubatus,primary-duplicate-normalized,info,same as mass:acinonyx-jubatus
+jw-hl,jw,life:macropus-rufus,primary-duplicate-normalized,info,same as mass:macropus-rufus
+jw-hl,jw,life:phascolarctos-cinereus,primary-duplicate-normalized,info,same as mass:phascolarctos-cinereus
+jw-hl,jw,life:struthio-camelus,primary-duplicate-normalized,info,same as mass:struthio-camelus
+jw-hl,jw,life:phoenicopterus-roseus,primary-duplicate-normalized,info,same as mass:phoenicopterus-roseus
+jw-hl,jw,life:vulpes-vulpes,primary-duplicate-normalized,info,same as mass:vulpes-vulpes
+jw-hl,jw,life:vulpes-zerda,primary-duplicate-normalized,info,same as mass:vulpes-zerda
+jw-hl,jw,life:falco-peregrinus,primary-duplicate-normalized,info,same as mass:falco-peregrinus
+jw-hl,jw,life:columba-livia,primary-duplicate-normalized,info,same as mass:columba-livia
+jw-hl,jw,life:capra-hircus,primary-duplicate-normalized,info,same as mass:capra-hircus
+jw-hl,jw,life:suricata-suricatta,primary-duplicate-normalized,info,same as mass:suricata-suricatta
+jw-hl,jw,life:erinaceus-europaeus,primary-duplicate-normalized,info,same as mass:erinaceus-europaeus
+jw-hl,jw,life:procyon-lotor,primary-duplicate-normalized,info,same as mass:procyon-lotor
+jw-hl,jw,life:capra-nubiana,primary-duplicate-normalized,info,same as mass:capra-nubiana
+jw-hl,jw,life:ceratotherium-simum,primary-duplicate-normalized,info,same as mass:ceratotherium-simum
+jw-hl,jw,life:gazella-gazella,primary-duplicate-normalized,info,same as mass:gazella-gazella
+jw-hl,jw,speed:cheetah,primary-duplicate-normalized,info,same as mass:acinonyx-jubatus
+jw-hl,jw,speed:domestic-horse,primary-duplicate-normalized,info,same as life:equus-caballus
+jw-hl,jw,speed:lion,primary-duplicate-normalized,info,same as mass:panthera-leo
+jw-hl,jw,speed:tiger,primary-duplicate-normalized,info,same as life:panthera-tigris
+jw-hl,jw,speed:giraffe,primary-duplicate-normalized,info,same as mass:giraffa-camelopardalis
+jw-hl,jw,speed:orca,primary-duplicate-normalized,info,same as life:orcinus-orca
+jw-hl,jw,speed:african-buffalo,primary-duplicate-normalized,info,same as mass:syncerus-caffer
+jw-hl,jw,speed:blue-whale,primary-duplicate-normalized,info,same as mass:balaenoptera-musculus
+jw-hl,jw,speed:bottlenose-dolphin,primary-duplicate-normalized,info,same as life:tursiops-truncatus
+jw-hl,jw,speed:hippopotamus,primary-duplicate-normalized,info,same as life:hippopotamus-amphibius
+jw-hl,jw,speed:asian-elephant,primary-duplicate-normalized,info,same as mass:elephas-maximus
+jw-hl,jw,speed:raccoon,primary-duplicate-normalized,info,same as mass:procyon-lotor
+jw-hl,jw,river:senegal,primary-duplicate-normalized,info,same as wca:SN
+jw-hl,jw,sura:1,primary-duplicate-normalized,info,same as ayah:1
+jw-hl,jw,sura:2,primary-duplicate-normalized,info,same as ayah:2
+jw-hl,jw,sura:3,primary-duplicate-normalized,info,same as ayah:3
+jw-hl,jw,sura:4,primary-duplicate-normalized,info,same as ayah:4
+jw-hl,jw,sura:5,primary-duplicate-normalized,info,same as ayah:5
+jw-hl,jw,sura:6,primary-duplicate-normalized,info,same as ayah:6
+jw-hl,jw,sura:7,primary-duplicate-normalized,info,same as ayah:7
+jw-hl,jw,sura:8,primary-duplicate-normalized,info,same as ayah:8
+jw-hl,jw,sura:9,primary-duplicate-normalized,info,same as ayah:9
+jw-hl,jw,sura:10,primary-duplicate-normalized,info,same as ayah:10
+jw-hl,jw,sura:11,primary-duplicate-normalized,info,same as ayah:11
+jw-hl,jw,sura:12,primary-duplicate-normalized,info,same as ayah:12
+jw-hl,jw,sura:13,primary-duplicate-normalized,info,same as ayah:13
+jw-hl,jw,sura:14,primary-duplicate-normalized,info,same as ayah:14
+jw-hl,jw,sura:15,primary-duplicate-normalized,info,same as ayah:15
+jw-hl,jw,sura:16,primary-duplicate-normalized,info,same as ayah:16
+jw-hl,jw,sura:17,primary-duplicate-normalized,info,same as ayah:17
+jw-hl,jw,sura:18,primary-duplicate-normalized,info,same as ayah:18
+jw-hl,jw,sura:19,primary-duplicate-normalized,info,same as ayah:19
+jw-hl,jw,sura:20,primary-duplicate-normalized,info,same as ayah:20
+jw-hl,jw,sura:21,primary-duplicate-normalized,info,same as ayah:21
+jw-hl,jw,sura:22,primary-duplicate-normalized,info,same as ayah:22
+jw-hl,jw,sura:23,primary-duplicate-normalized,info,same as ayah:23
+jw-hl,jw,sura:24,primary-duplicate-normalized,info,same as ayah:24
+jw-hl,jw,sura:25,primary-duplicate-normalized,info,same as ayah:25
+jw-hl,jw,sura:26,primary-duplicate-normalized,info,same as ayah:26
+jw-hl,jw,sura:27,primary-duplicate-normalized,info,same as ayah:27
+jw-hl,jw,sura:28,primary-duplicate-normalized,info,same as ayah:28
+jw-hl,jw,sura:29,primary-duplicate-normalized,info,same as ayah:29
+jw-hl,jw,sura:30,primary-duplicate-normalized,info,same as ayah:30
+jw-hl,jw,sura:31,primary-duplicate-normalized,info,same as ayah:31
+jw-hl,jw,sura:32,primary-duplicate-normalized,info,same as ayah:32
+jw-hl,jw,sura:33,primary-duplicate-normalized,info,same as ayah:33
+jw-hl,jw,sura:34,primary-duplicate-normalized,info,same as ayah:34
+jw-hl,jw,sura:35,primary-duplicate-normalized,info,same as ayah:35
+jw-hl,jw,sura:36,primary-duplicate-normalized,info,same as ayah:36
+jw-hl,jw,sura:37,primary-duplicate-normalized,info,same as ayah:37
+jw-hl,jw,sura:38,primary-duplicate-normalized,info,same as ayah:38
+jw-hl,jw,sura:39,primary-duplicate-normalized,info,same as ayah:39
+jw-hl,jw,sura:40,primary-duplicate-normalized,info,same as ayah:40
+jw-hl,jw,sura:41,primary-duplicate-normalized,info,same as ayah:41
+jw-hl,jw,sura:42,primary-duplicate-normalized,info,same as ayah:42
+jw-hl,jw,sura:43,primary-duplicate-normalized,info,same as ayah:43
+jw-hl,jw,sura:44,primary-duplicate-normalized,info,same as ayah:44
+jw-hl,jw,sura:45,primary-duplicate-normalized,info,same as ayah:45
+jw-hl,jw,sura:46,primary-duplicate-normalized,info,same as ayah:46
+jw-hl,jw,sura:47,primary-duplicate-normalized,info,same as ayah:47
+jw-hl,jw,sura:48,primary-duplicate-normalized,info,same as ayah:48
+jw-hl,jw,sura:49,primary-duplicate-normalized,info,same as ayah:49
+jw-hl,jw,sura:50,primary-duplicate-normalized,info,same as ayah:50
+jw-hl,jw,sura:51,primary-duplicate-normalized,info,same as ayah:51
+jw-hl,jw,sura:52,primary-duplicate-normalized,info,same as ayah:52
+jw-hl,jw,sura:53,primary-duplicate-normalized,info,same as ayah:53
+jw-hl,jw,sura:54,primary-duplicate-normalized,info,same as ayah:54
+jw-hl,jw,sura:55,primary-duplicate-normalized,info,same as ayah:55
+jw-hl,jw,sura:56,primary-duplicate-normalized,info,same as ayah:56
+jw-hl,jw,sura:57,primary-duplicate-normalized,info,same as ayah:57
+jw-hl,jw,sura:58,primary-duplicate-normalized,info,same as ayah:58
+jw-hl,jw,sura:59,primary-duplicate-normalized,info,same as ayah:59
+jw-hl,jw,sura:60,primary-duplicate-normalized,info,same as ayah:60
+jw-hl,jw,sura:61,primary-duplicate-normalized,info,same as ayah:61
+jw-hl,jw,sura:62,primary-duplicate-normalized,info,same as ayah:62
+jw-hl,jw,sura:63,primary-duplicate-normalized,info,same as ayah:63
+jw-hl,jw,sura:64,primary-duplicate-normalized,info,same as ayah:64
+jw-hl,jw,sura:65,primary-duplicate-normalized,info,same as ayah:65
+jw-hl,jw,sura:66,primary-duplicate-normalized,info,same as ayah:66
+jw-hl,jw,sura:67,primary-duplicate-normalized,info,same as ayah:67
+jw-hl,jw,sura:68,primary-duplicate-normalized,info,same as ayah:68
+jw-hl,jw,sura:69,primary-duplicate-normalized,info,same as ayah:69
+jw-hl,jw,sura:70,primary-duplicate-normalized,info,same as ayah:70
+jw-hl,jw,sura:71,primary-duplicate-normalized,info,same as ayah:71
+jw-hl,jw,sura:72,primary-duplicate-normalized,info,same as ayah:72
+jw-hl,jw,sura:73,primary-duplicate-normalized,info,same as ayah:73
+jw-hl,jw,sura:74,primary-duplicate-normalized,info,same as ayah:74
+jw-hl,jw,sura:75,primary-duplicate-normalized,info,same as ayah:75
+jw-hl,jw,sura:76,primary-duplicate-normalized,info,same as ayah:76
+jw-hl,jw,sura:77,primary-duplicate-normalized,info,same as ayah:77
+jw-hl,jw,sura:78,primary-duplicate-normalized,info,same as ayah:78
+jw-hl,jw,sura:79,primary-duplicate-normalized,info,same as ayah:79
+jw-hl,jw,sura:80,primary-duplicate-normalized,info,same as ayah:80
+jw-hl,jw,sura:81,primary-duplicate-normalized,info,same as ayah:81
+jw-hl,jw,sura:82,primary-duplicate-normalized,info,same as ayah:82
+jw-hl,jw,sura:83,primary-duplicate-normalized,info,same as ayah:83
+jw-hl,jw,sura:84,primary-duplicate-normalized,info,same as ayah:84
+jw-hl,jw,sura:85,primary-duplicate-normalized,info,same as ayah:85
+jw-hl,jw,sura:86,primary-duplicate-normalized,info,same as ayah:86
+jw-hl,jw,sura:87,primary-duplicate-normalized,info,same as ayah:87
+jw-hl,jw,sura:88,primary-duplicate-normalized,info,same as ayah:88
+jw-hl,jw,sura:89,primary-duplicate-normalized,info,same as ayah:89
+jw-hl,jw,sura:90,primary-duplicate-normalized,info,same as ayah:90
+jw-hl,jw,sura:91,primary-duplicate-normalized,info,same as ayah:91
+jw-hl,jw,sura:92,primary-duplicate-normalized,info,same as ayah:92
+jw-hl,jw,sura:93,primary-duplicate-normalized,info,same as ayah:93
+jw-hl,jw,sura:94,primary-duplicate-normalized,info,same as ayah:94
+jw-hl,jw,sura:95,primary-duplicate-normalized,info,same as ayah:95
+jw-hl,jw,sura:96,primary-duplicate-normalized,info,same as ayah:96
+jw-hl,jw,sura:97,primary-duplicate-normalized,info,same as ayah:97
+jw-hl,jw,sura:98,primary-duplicate-normalized,info,same as ayah:98
+jw-hl,jw,sura:99,primary-duplicate-normalized,info,same as ayah:99
+jw-hl,jw,sura:100,primary-duplicate-normalized,info,same as ayah:100
+jw-hl,jw,sura:101,primary-duplicate-normalized,info,same as ayah:101
+jw-hl,jw,sura:102,primary-duplicate-normalized,info,same as ayah:102
+jw-hl,jw,sura:103,primary-duplicate-normalized,info,same as ayah:103
+jw-hl,jw,sura:104,primary-duplicate-normalized,info,same as ayah:104
+jw-hl,jw,sura:105,primary-duplicate-normalized,info,same as ayah:105
+jw-hl,jw,sura:106,primary-duplicate-normalized,info,same as ayah:106
+jw-hl,jw,sura:107,primary-duplicate-normalized,info,same as ayah:107
+jw-hl,jw,sura:108,primary-duplicate-normalized,info,same as ayah:108
+jw-hl,jw,sura:109,primary-duplicate-normalized,info,same as ayah:109
+jw-hl,jw,sura:110,primary-duplicate-normalized,info,same as ayah:110
+jw-hl,jw,sura:111,primary-duplicate-normalized,info,same as ayah:111
+jw-hl,jw,sura:112,primary-duplicate-normalized,info,same as ayah:112
+jw-hl,jw,sura:113,primary-duplicate-normalized,info,same as ayah:113
+jw-hl,jw,sura:114,primary-duplicate-normalized,info,same as ayah:114
+jw-hl,jw,kaaba:AE,primary-duplicate-normalized,info,same as wdist:AE
+jw-hl,jw,kaaba:KW,primary-duplicate-normalized,info,same as wdist:KW
+jw-hl,jw,kaaba:BH,primary-duplicate-normalized,info,same as wdist:BH
+jw-hl,jw,kaaba:QA,primary-duplicate-normalized,info,same as wdist:QA
+jw-hl,jw,kaaba:OM,primary-duplicate-normalized,info,same as wdist:OM
+jw-hl,jw,kaaba:YE,primary-duplicate-normalized,info,same as wdist:YE
+jw-hl,jw,kaaba:IQ,primary-duplicate-normalized,info,same as wdist:IQ
+jw-hl,jw,kaaba:JO,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,kaaba:LB,primary-duplicate-normalized,info,same as wdist:LB
+jw-hl,jw,kaaba:SY,primary-duplicate-normalized,info,same as wdist:SY
+jw-hl,jw,kaaba:EG,primary-duplicate-normalized,info,same as wdist:EG
+jw-hl,jw,kaaba:SD,primary-duplicate-normalized,info,same as wdist:SD
+jw-hl,jw,kaaba:MA,primary-duplicate-normalized,info,same as wdist:MA
+jw-hl,jw,kaaba:DZ,primary-duplicate-normalized,info,same as wdist:DZ
+jw-hl,jw,kaaba:TN,primary-duplicate-normalized,info,same as wdist:TN
+jw-hl,jw,kaaba:TR,primary-duplicate-normalized,info,same as wdist:TR
+jw-hl,jw,kaaba:PK,primary-duplicate-normalized,info,same as wdist:PK
+jw-hl,jw,kaaba:IN,primary-duplicate-normalized,info,same as wdist:IN
+jw-hl,jw,kaaba:BD,primary-duplicate-normalized,info,same as wdist:BD
+jw-hl,jw,kaaba:ID,primary-duplicate-normalized,info,same as wdist:ID
+jw-hl,jw,kaaba:MY,primary-duplicate-normalized,info,same as wdist:MY
+jw-hl,jw,kaaba:SG,primary-duplicate-normalized,info,same as pop:SG
+jw-hl,jw,kaaba:TH,primary-duplicate-normalized,info,same as wdist:TH
+jw-hl,jw,kaaba:PH,primary-duplicate-normalized,info,same as wdist:PH
+jw-hl,jw,kaaba:CN,primary-duplicate-normalized,info,same as wdist:CN
+jw-hl,jw,kaaba:JP,primary-duplicate-normalized,info,same as wdist:JP
+jw-hl,jw,kaaba:KR,primary-duplicate-normalized,info,same as wdist:KR
+jw-hl,jw,kaaba:GB,primary-duplicate-normalized,info,same as wdist:GB
+jw-hl,jw,kaaba:FR,primary-duplicate-normalized,info,same as wdist:FR
+jw-hl,jw,kaaba:DE,primary-duplicate-normalized,info,same as wdist:DE
+jw-hl,jw,kaaba:ES,primary-duplicate-normalized,info,same as wdist:ES
+jw-hl,jw,kaaba:IT,primary-duplicate-normalized,info,same as wdist:IT
+jw-hl,jw,kaaba:NL,primary-duplicate-normalized,info,same as wdist:NL
+jw-hl,jw,kaaba:CH,primary-duplicate-normalized,info,same as wdist:CH
+jw-hl,jw,kaaba:AT,primary-duplicate-normalized,info,same as wdist:AT
+jw-hl,jw,kaaba:GR,primary-duplicate-normalized,info,same as wdist:GR
+jw-hl,jw,kaaba:SE,primary-duplicate-normalized,info,same as wdist:SE
+jw-hl,jw,kaaba:NO,primary-duplicate-normalized,info,same as wdist:NO
+jw-hl,jw,kaaba:IS,primary-duplicate-normalized,info,same as wdist:IS
+jw-hl,jw,kaaba:RU,primary-duplicate-normalized,info,same as wdist:RU
+jw-hl,jw,kaaba:ET,primary-duplicate-normalized,info,same as wdist:ET
+jw-hl,jw,kaaba:KE,primary-duplicate-normalized,info,same as wdist:KE
+jw-hl,jw,kaaba:NG,primary-duplicate-normalized,info,same as wdist:NG
+jw-hl,jw,kaaba:ZA,primary-duplicate-normalized,info,same as wdist:ZA
+jw-hl,jw,kaaba:US,primary-duplicate-normalized,info,same as wdist:US
+jw-hl,jw,kaaba:CA,primary-duplicate-normalized,info,same as wdist:CA
+jw-hl,jw,kaaba:MX,primary-duplicate-normalized,info,same as wdist:MX
+jw-hl,jw,kaaba:BR,primary-duplicate-normalized,info,same as wdist:BR
+jw-hl,jw,kaaba:AR,primary-duplicate-normalized,info,same as wdist:AR
+jw-hl,jw,kaaba:AU,primary-duplicate-normalized,info,same as wdist:AU
+jw-hl,jw,kaaba:riyadh,primary-duplicate-normalized,info,same as city:riyadh
+jw-hl,jw,kaaba:dammam,primary-duplicate-normalized,info,same as city:dammam
+jw-hl,jw,kaaba:buraydah,primary-duplicate-normalized,info,same as city:buraydah
+jw-hl,jw,kaaba:tabuk,primary-duplicate-normalized,info,same as city:tabuk
+jw-hl,jw,kaaba:ha-il,primary-duplicate-normalized,info,same as city:hail
+jw-hl,jw,kaaba:najran,primary-duplicate-normalized,info,same as city:najran
+jw-hl,jw,kaaba:madinah,primary-duplicate-normalized,info,same as city:medina
+jw-hl,jw,sugar:dates-medjool,primary-duplicate-normalized,info,same as kcal:dates-medjool
+jw-hl,jw,sugar:bananas-raw,primary-duplicate-normalized,info,same as kcal:bananas-raw
+jw-hl,jw,sugar:apples-raw-with-skin,primary-duplicate-normalized,info,same as kcal:apples-raw-with-skin
+jw-hl,jw,sugar:oranges-raw-all-commercial-varieties,primary-duplicate-normalized,info,same as kcal:oranges-raw-all-commercial-varieties
+jw-hl,jw,sugar:watermelon-raw,primary-duplicate-normalized,info,same as kcal:watermelon-raw
+jw-hl,jw,sugar:grapes-red-or-green-european-type-such-a,primary-duplicate-normalized,info,same as kcal:grapes-red-or-green-european-type-such-a
+jw-hl,jw,sugar:mangos-raw,primary-duplicate-normalized,info,same as kcal:mangos-raw
+jw-hl,jw,sugar:strawberries-raw,primary-duplicate-normalized,info,same as kcal:strawberries-raw
+jw-hl,jw,sugar:pineapple-raw-all-varieties,primary-duplicate-normalized,info,same as kcal:pineapple-raw-all-varieties
+jw-hl,jw,sugar:pomegranates-raw,primary-duplicate-normalized,info,same as kcal:pomegranates-raw
+jw-hl,jw,sugar:figs-raw,primary-duplicate-normalized,info,same as kcal:figs-raw
+jw-hl,jw,sugar:kiwifruit-green-raw,primary-duplicate-normalized,info,same as kcal:kiwifruit-green-raw
+jw-hl,jw,sugar:peaches-yellow-raw,primary-duplicate-normalized,info,same as kcal:peaches-yellow-raw
+jw-hl,jw,sugar:cucumber-with-peel-raw,primary-duplicate-normalized,info,same as kcal:cucumber-with-peel-raw
+jw-hl,jw,sugar:tomatoes-red-ripe-raw-year-round-average,primary-duplicate-normalized,info,same as kcal:tomatoes-red-ripe-raw-year-round-average
+jw-hl,jw,sugar:carrots-raw,primary-duplicate-normalized,info,same as kcal:carrots-raw
+jw-hl,jw,sugar:bread-white-commercially-prepared-includ,primary-duplicate-normalized,info,same as kcal:bread-white-commercially-prepared-includ
+jw-hl,jw,sugar:milk-whole-3-25-milkfat-with-added-vitam,primary-duplicate-normalized,info,same as kcal:milk-whole-3-25-milkfat-with-added-vitam
+jw-hl,jw,sugar:yogurt-plain-whole-milk,primary-duplicate-normalized,info,same as kcal:yogurt-plain-whole-milk
+jw-hl,jw,sugar:honey,primary-duplicate-normalized,info,same as kcal:honey
+jw-hl,jw,sugar:sugars-granulated,primary-duplicate-normalized,info,same as kcal:sugars-granulated
+jw-hl,jw,sugar:chocolate-flavored-hazelnut-spread,primary-duplicate-normalized,info,same as kcal:chocolate-flavored-hazelnut-spread
+jw-hl,jw,sugar:candies-milk-chocolate,primary-duplicate-normalized,info,same as kcal:candies-milk-chocolate
+jw-hl,jw,sugar:nuts-pistachio-nuts-raw,primary-duplicate-normalized,info,same as kcal:nuts-pistachio-nuts-raw
+jw-hl,jw,sugar:nuts-cashew-nuts-raw,primary-duplicate-normalized,info,same as kcal:nuts-cashew-nuts-raw
+jw-hl,jw,sugar:nuts-walnuts-english,primary-duplicate-normalized,info,same as kcal:nuts-walnuts-english
+jw-hl,jw,sugar:pizza-cheese-topping-regular-crust-froze,primary-duplicate-normalized,info,same as kcal:pizza-cheese-topping-regular-crust-froze
+jw-hl,jw,sugar:doughnuts-yeast-leavened-glazed-enriched,primary-duplicate-normalized,info,same as kcal:doughnuts-yeast-leavened-glazed-enriched
+jw-hl,jw,sugar:ice-creams-vanilla,primary-duplicate-normalized,info,same as kcal:ice-creams-vanilla
+jw-hl,jw,sugar:beverages-carbonated-cola-regular,primary-duplicate-normalized,info,same as kcal:beverages-carbonated-cola-regular
+jw-hl,jw,sugar:orange-juice-raw,primary-duplicate-normalized,info,same as kcal:orange-juice-raw
+jw-hl,jw,sugar:lentils-mature-seeds-cooked-boiled-witho,primary-duplicate-normalized,info,same as kcal:lentils-mature-seeds-cooked-boiled-witho
+jw-hl,jw,sugar:croissants-butter,primary-duplicate-normalized,info,same as kcal:croissants-butter
+jw-hl,jw,sugar:cookies-chocolate-sandwich-with-creme-fi,primary-duplicate-normalized,info,same as kcal:cookies-chocolate-sandwich-with-creme-fi
+jw-hl,jw,sugar:raisins-dark-seedless,primary-duplicate-normalized,info,same as kcal:raisins-dark-seedless
+jw-hl,jw,sugar:catsup,primary-duplicate-normalized,info,same as kcal:catsup
+jw-hl,jw,sugar:nuts-coconut-meat-raw,primary-duplicate-normalized,info,same as kcal:nuts-coconut-meat-raw
+jw-hl,jw,sugar:lettuce-iceberg-includes-crisphead-types,primary-duplicate-normalized,info,same as kcal:lettuce-iceberg-includes-crisphead-types
+jw-hl,jw,sugar:onions-raw,primary-duplicate-normalized,info,same as kcal:onions-raw
+jw-hl,jw,sugar:guavas-common-raw,primary-duplicate-normalized,info,same as kcal:guavas-common-raw
+jw-hl,jw,sugar:cherries-sweet-raw,primary-duplicate-normalized,info,same as kcal:cherries-sweet-raw
+jw-hl,jw,sugar:beverages-energy-drink-red-bull,primary-duplicate-normalized,info,same as kcal:beverages-energy-drink-red-bull
+jw-hl,jw,sugar:eggplant-raw,primary-duplicate-normalized,info,same as kcal:eggplant-raw
+jw-hl,jw,yt:ur-cristiano,primary-duplicate-normalized,info,same as wcg:cristiano-ronaldo
+jw-hl,jw,day:mercury,primary-duplicate-normalized,info,same as plan:mercury
+jw-hl,jw,day:venus,primary-duplicate-normalized,info,same as plan:venus
+jw-hl,jw,day:earth,primary-duplicate-normalized,info,same as plan:earth
+jw-hl,jw,day:moon,primary-duplicate-normalized,info,same as plan:moon
+jw-hl,jw,day:mars,primary-duplicate-normalized,info,same as plan:mars
+jw-hl,jw,day:jupiter,primary-duplicate-normalized,info,same as plan:jupiter
+jw-hl,jw,day:saturn,primary-duplicate-normalized,info,same as plan:saturn
+jw-hl,jw,day:uranus,primary-duplicate-normalized,info,same as plan:uranus
+jw-hl,jw,day:neptune,primary-duplicate-normalized,info,same as plan:neptune
+jw-hl,jw,day:pluto,primary-duplicate-normalized,info,same as plan:pluto
+jw-hl,jw,day:titan,primary-duplicate-normalized,info,same as plan:titan
+jw-hl,jw,day:callisto,primary-duplicate-normalized,info,same as plan:callisto
+jw-hl,jw,day:ganymede,primary-duplicate-normalized,info,same as plan:ganymede
+jw-hl,jw,day:triton,primary-duplicate-normalized,info,same as plan:triton
+jw-hl,jw,day:europa,primary-duplicate-normalized,info,same as plan:europa
+jw-hl,jw,day:io,primary-duplicate-normalized,info,same as plan:io
+jw-hl,jw,day:eris,primary-duplicate-normalized,info,same as plan:eris
+jw-hl,jw,day:ceres,primary-duplicate-normalized,info,same as plan:ceres
+jw-hl,jw,day:rhea,primary-duplicate-normalized,info,same as plan:rhea
+jw-hl,jw,day:iapetus,primary-duplicate-normalized,info,same as plan:iapetus
+jw-hl,jw,day:titania,primary-duplicate-normalized,info,same as plan:titania
+jw-hl,jw,day:charon,primary-duplicate-normalized,info,same as plan:charon
+jw-hl,jw,since:barbie,primary-duplicate-normalized,info,same as gross:barbie
+jw-hl,jw,since:red-bull,primary-duplicate-normalized,info,same as kcal:beverages-energy-drink-red-bull
+jw-hl,jw,gest:elephas-maximus,primary-duplicate-normalized,info,same as mass:elephas-maximus
+jw-hl,jw,gest:loxodonta-africana,primary-duplicate-normalized,info,same as mass:loxodonta-africana
+jw-hl,jw,gest:giraffa-camelopardalis,primary-duplicate-normalized,info,same as mass:giraffa-camelopardalis
+jw-hl,jw,gest:ceratotherium-simum,primary-duplicate-normalized,info,same as mass:ceratotherium-simum
+jw-hl,jw,gest:homo-sapiens,primary-duplicate-normalized,info,same as life:homo-sapiens
+jw-hl,jw,gest:pan-troglodytes,primary-duplicate-normalized,info,same as mass:pan-troglodytes
+jw-hl,jw,gest:gorilla-gorilla,primary-duplicate-normalized,info,same as mass:gorilla-gorilla
+jw-hl,jw,gest:panthera-tigris,primary-duplicate-normalized,info,same as life:panthera-tigris
+jw-hl,jw,gest:acinonyx-jubatus,primary-duplicate-normalized,info,same as mass:acinonyx-jubatus
+jw-hl,jw,gest:ursus-maritimus,primary-duplicate-normalized,info,same as mass:ursus-maritimus
+jw-hl,jw,gest:oryctolagus-cuniculus,primary-duplicate-normalized,info,same as mass:oryctolagus-cuniculus
+jw-hl,jw,gest:mus-musculus,primary-duplicate-normalized,info,same as life:mus-musculus
+jw-hl,jw,gest:mesocricetus-auratus,primary-duplicate-normalized,info,same as life:mesocricetus-auratus
+jw-hl,jw,gest:macropus-rufus,primary-duplicate-normalized,info,same as mass:macropus-rufus
+jw-hl,jw,gest:phascolarctos-cinereus,primary-duplicate-normalized,info,same as mass:phascolarctos-cinereus
+jw-hl,jw,gest:hippopotamus-amphibius,primary-duplicate-normalized,info,same as life:hippopotamus-amphibius
+jw-hl,jw,gest:tursiops-truncatus,primary-duplicate-normalized,info,same as life:tursiops-truncatus
+jw-hl,jw,gest:balaenoptera-musculus,primary-duplicate-normalized,info,same as mass:balaenoptera-musculus
+jw-hl,jw,gest:vulpes-vulpes,primary-duplicate-normalized,info,same as mass:vulpes-vulpes
+jw-hl,jw,gest:hyaena-hyaena,primary-duplicate-normalized,info,same as mass:hyaena-hyaena
+jw-hl,jw,gest:sciurus-vulgaris,primary-duplicate-normalized,info,same as life:sciurus-vulgaris
+jw-hl,jw,gest:procyon-lotor,primary-duplicate-normalized,info,same as mass:procyon-lotor
+jw-hl,jw,gest:oryx-leucoryx,primary-duplicate-normalized,info,same as life:oryx-leucoryx
+jw-hl,jw,gest:gazella-gazella,primary-duplicate-normalized,info,same as mass:gazella-gazella
+jw-hl,jw,gest:suricata-suricatta,primary-duplicate-normalized,info,same as mass:suricata-suricatta
+jw-hl,jw,gest:syncerus-caffer,primary-duplicate-normalized,info,same as mass:syncerus-caffer
+jw-hl,jw,gest:dugong-dugon,primary-duplicate-normalized,info,same as mass:dugong-dugon
+jw-hl,jw,tong:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,tong:AE,primary-duplicate-normalized,info,same as pop:AE
+jw-hl,jw,tong:KW,primary-duplicate-normalized,info,same as pop:KW
+jw-hl,jw,tong:BH,primary-duplicate-normalized,info,same as pop:BH
+jw-hl,jw,tong:QA,primary-duplicate-normalized,info,same as pop:QA
+jw-hl,jw,tong:OM,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,tong:YE,primary-duplicate-normalized,info,same as pop:YE
+jw-hl,jw,tong:IQ,primary-duplicate-normalized,info,same as pop:IQ
+jw-hl,jw,tong:JO,primary-duplicate-normalized,info,same as pop:JO
+jw-hl,jw,tong:LB,primary-duplicate-normalized,info,same as pop:LB
+jw-hl,jw,tong:SY,primary-duplicate-normalized,info,same as pop:SY
+jw-hl,jw,tong:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,tong:SD,primary-duplicate-normalized,info,same as pop:SD
+jw-hl,jw,tong:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,tong:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,tong:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,tong:LY,primary-duplicate-normalized,info,same as pop:LY
+jw-hl,jw,tong:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,tong:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,tong:PK,primary-duplicate-normalized,info,same as pop:PK
+jw-hl,jw,tong:IN,primary-duplicate-normalized,info,same as pop:IN
+jw-hl,jw,tong:BD,primary-duplicate-normalized,info,same as pop:BD
+jw-hl,jw,tong:LK,primary-duplicate-normalized,info,same as pop:LK
+jw-hl,jw,tong:ID,primary-duplicate-normalized,info,same as pop:ID
+jw-hl,jw,tong:MY,primary-duplicate-normalized,info,same as pop:MY
+jw-hl,jw,tong:TH,primary-duplicate-normalized,info,same as pop:TH
+jw-hl,jw,tong:PH,primary-duplicate-normalized,info,same as pop:PH
+jw-hl,jw,tong:VN,primary-duplicate-normalized,info,same as pop:VN
+jw-hl,jw,tong:CN,primary-duplicate-normalized,info,same as pop:CN
+jw-hl,jw,tong:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,tong:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,tong:KZ,primary-duplicate-normalized,info,same as pop:KZ
+jw-hl,jw,tong:GB,primary-duplicate-normalized,info,same as pop:GB
+jw-hl,jw,tong:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,tong:DE,primary-duplicate-normalized,info,same as pop:DE
+jw-hl,jw,tong:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,tong:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,tong:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,tong:NL,primary-duplicate-normalized,info,same as pop:NL
+jw-hl,jw,tong:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,tong:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,tong:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,tong:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,tong:IS,primary-duplicate-normalized,info,same as pop:IS
+jw-hl,jw,tong:RU,primary-duplicate-normalized,info,same as pop:RU
+jw-hl,jw,tong:ET,primary-duplicate-normalized,info,same as pop:ET
+jw-hl,jw,tong:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,tong:KE,primary-duplicate-normalized,info,same as pop:KE
+jw-hl,jw,tong:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,tong:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,tong:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,tong:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,tong:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,tong:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,tong:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,tong:NZ,primary-duplicate-normalized,info,same as pop:NZ
+jw-hl,jw,hot:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,hot:AE,primary-duplicate-normalized,info,same as pop:AE
+jw-hl,jw,hot:KW,primary-duplicate-normalized,info,same as pop:KW
+jw-hl,jw,hot:BH,primary-duplicate-normalized,info,same as pop:BH
+jw-hl,jw,hot:QA,primary-duplicate-normalized,info,same as pop:QA
+jw-hl,jw,hot:OM,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,hot:IQ,primary-duplicate-normalized,info,same as pop:IQ
+jw-hl,jw,hot:JO,primary-duplicate-normalized,info,same as pop:JO
+jw-hl,jw,hot:LB,primary-duplicate-normalized,info,same as pop:LB
+jw-hl,jw,hot:SY,primary-duplicate-normalized,info,same as pop:SY
+jw-hl,jw,hot:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,hot:SD,primary-duplicate-normalized,info,same as pop:SD
+jw-hl,jw,hot:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,hot:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,hot:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,hot:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,hot:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,hot:PK,primary-duplicate-normalized,info,same as pop:PK
+jw-hl,jw,hot:IN,primary-duplicate-normalized,info,same as pop:IN
+jw-hl,jw,hot:BD,primary-duplicate-normalized,info,same as pop:BD
+jw-hl,jw,hot:LK,primary-duplicate-normalized,info,same as pop:LK
+jw-hl,jw,hot:ID,primary-duplicate-normalized,info,same as pop:ID
+jw-hl,jw,hot:MY,primary-duplicate-normalized,info,same as pop:MY
+jw-hl,jw,hot:TH,primary-duplicate-normalized,info,same as pop:TH
+jw-hl,jw,hot:PH,primary-duplicate-normalized,info,same as pop:PH
+jw-hl,jw,hot:VN,primary-duplicate-normalized,info,same as pop:VN
+jw-hl,jw,hot:CN,primary-duplicate-normalized,info,same as pop:CN
+jw-hl,jw,hot:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,hot:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,hot:KZ,primary-duplicate-normalized,info,same as pop:KZ
+jw-hl,jw,hot:GB,primary-duplicate-normalized,info,same as pop:GB
+jw-hl,jw,hot:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,hot:DE,primary-duplicate-normalized,info,same as pop:DE
+jw-hl,jw,hot:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,hot:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,hot:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,hot:NL,primary-duplicate-normalized,info,same as pop:NL
+jw-hl,jw,hot:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,hot:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,hot:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,hot:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,hot:IS,primary-duplicate-normalized,info,same as pop:IS
+jw-hl,jw,hot:RU,primary-duplicate-normalized,info,same as pop:RU
+jw-hl,jw,hot:ET,primary-duplicate-normalized,info,same as pop:ET
+jw-hl,jw,hot:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,hot:KE,primary-duplicate-normalized,info,same as pop:KE
+jw-hl,jw,hot:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,hot:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,hot:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,hot:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,hot:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,hot:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,hot:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,hot:NZ,primary-duplicate-normalized,info,same as pop:NZ
+jw-hl,jw,bord:AE,primary-duplicate-normalized,info,same as pop:AE
+jw-hl,jw,bord:KW,primary-duplicate-normalized,info,same as pop:KW
+jw-hl,jw,bord:QA,primary-duplicate-normalized,info,same as pop:QA
+jw-hl,jw,bord:OM,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,bord:YE,primary-duplicate-normalized,info,same as pop:YE
+jw-hl,jw,bord:IQ,primary-duplicate-normalized,info,same as pop:IQ
+jw-hl,jw,bord:JO,primary-duplicate-normalized,info,same as pop:JO
+jw-hl,jw,bord:LB,primary-duplicate-normalized,info,same as pop:LB
+jw-hl,jw,bord:SY,primary-duplicate-normalized,info,same as pop:SY
+jw-hl,jw,bord:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,bord:SD,primary-duplicate-normalized,info,same as pop:SD
+jw-hl,jw,bord:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,bord:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,bord:LY,primary-duplicate-normalized,info,same as pop:LY
+jw-hl,jw,bord:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,bord:IR,primary-duplicate-normalized,info,same as pop:IR
+jw-hl,jw,bord:PK,primary-duplicate-normalized,info,same as pop:PK
+jw-hl,jw,bord:IN,primary-duplicate-normalized,info,same as pop:IN
+jw-hl,jw,bord:BD,primary-duplicate-normalized,info,same as pop:BD
+jw-hl,jw,bord:ID,primary-duplicate-normalized,info,same as pop:ID
+jw-hl,jw,bord:MY,primary-duplicate-normalized,info,same as pop:MY
+jw-hl,jw,bord:TH,primary-duplicate-normalized,info,same as pop:TH
+jw-hl,jw,bord:VN,primary-duplicate-normalized,info,same as pop:VN
+jw-hl,jw,bord:KR,primary-duplicate-normalized,info,same as pop:KR
+jw-hl,jw,bord:KZ,primary-duplicate-normalized,info,same as pop:KZ
+jw-hl,jw,bord:DE,primary-duplicate-normalized,info,same as pop:DE
+jw-hl,jw,bord:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,bord:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,bord:PT,primary-duplicate-normalized,info,same as pop:PT
+jw-hl,jw,bord:CH,primary-duplicate-normalized,info,same as pop:CH
+jw-hl,jw,bord:GR,primary-duplicate-normalized,info,same as pop:GR
+jw-hl,jw,bord:SE,primary-duplicate-normalized,info,same as pop:SE
+jw-hl,jw,bord:NO,primary-duplicate-normalized,info,same as pop:NO
+jw-hl,jw,bord:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,bord:KE,primary-duplicate-normalized,info,same as pop:KE
+jw-hl,jw,bord:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,bord:US,primary-duplicate-normalized,info,same as pop:US
+jw-hl,jw,bord:CA,primary-duplicate-normalized,info,same as pop:CA
+jw-hl,jw,bord:MX,primary-duplicate-normalized,info,same as pop:MX
+jw-hl,jw,bord:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,bord:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,dial:SA,primary-duplicate-normalized,info,same as pop:SA
+jw-hl,jw,dial:AE,primary-duplicate-normalized,info,same as pop:AE
+jw-hl,jw,dial:KW,primary-duplicate-normalized,info,same as pop:KW
+jw-hl,jw,dial:BH,primary-duplicate-normalized,info,same as pop:BH
+jw-hl,jw,dial:QA,primary-duplicate-normalized,info,same as pop:QA
+jw-hl,jw,dial:OM,primary-duplicate-normalized,info,same as pop:OM
+jw-hl,jw,dial:EG,primary-duplicate-normalized,info,same as pop:EG
+jw-hl,jw,dial:JO,primary-duplicate-normalized,info,same as pop:JO
+jw-hl,jw,dial:LB,primary-duplicate-normalized,info,same as pop:LB
+jw-hl,jw,dial:IQ,primary-duplicate-normalized,info,same as pop:IQ
+jw-hl,jw,dial:SY,primary-duplicate-normalized,info,same as pop:SY
+jw-hl,jw,dial:YE,primary-duplicate-normalized,info,same as pop:YE
+jw-hl,jw,dial:MA,primary-duplicate-normalized,info,same as pop:MA
+jw-hl,jw,dial:DZ,primary-duplicate-normalized,info,same as pop:DZ
+jw-hl,jw,dial:TN,primary-duplicate-normalized,info,same as pop:TN
+jw-hl,jw,dial:LY,primary-duplicate-normalized,info,same as pop:LY
+jw-hl,jw,dial:SD,primary-duplicate-normalized,info,same as pop:SD
+jw-hl,jw,dial:TR,primary-duplicate-normalized,info,same as pop:TR
+jw-hl,jw,dial:GB,primary-duplicate-normalized,info,same as pop:GB
+jw-hl,jw,dial:FR,primary-duplicate-normalized,info,same as pop:FR
+jw-hl,jw,dial:DE,primary-duplicate-normalized,info,same as pop:DE
+jw-hl,jw,dial:IT,primary-duplicate-normalized,info,same as pop:IT
+jw-hl,jw,dial:ES,primary-duplicate-normalized,info,same as pop:ES
+jw-hl,jw,dial:JP,primary-duplicate-normalized,info,same as pop:JP
+jw-hl,jw,dial:CN,primary-duplicate-normalized,info,same as pop:CN
+jw-hl,jw,dial:IN,primary-duplicate-normalized,info,same as pop:IN
+jw-hl,jw,dial:PK,primary-duplicate-normalized,info,same as pop:PK
+jw-hl,jw,dial:ID,primary-duplicate-normalized,info,same as pop:ID
+jw-hl,jw,dial:MY,primary-duplicate-normalized,info,same as pop:MY
+jw-hl,jw,dial:AU,primary-duplicate-normalized,info,same as pop:AU
+jw-hl,jw,dial:BR,primary-duplicate-normalized,info,same as pop:BR
+jw-hl,jw,dial:AR,primary-duplicate-normalized,info,same as pop:AR
+jw-hl,jw,dial:ZA,primary-duplicate-normalized,info,same as pop:ZA
+jw-hl,jw,dial:NG,primary-duplicate-normalized,info,same as pop:NG
+jw-hl,jw,dial:KE,primary-duplicate-normalized,info,same as pop:KE
+jw-hl,jw,tall:bk,primary-duplicate-normalized,info,same as sight:burj-khalifa
+jw-hl,jw,tall:st,primary-duplicate-normalized,info,same as sight:shanghai-tower
+jw-hl,jw,sale:new-super-mario-bros-wii,near-duplicate,info,sale:new-super-mario-bros j=1.00
+jw-hl,jw,gyear:new-super-mario-bros-wii,near-duplicate,info,sale:new-super-mario-bros j=1.00
+jw-hl,jw,gyear:new-super-mario-bros,near-duplicate,info,sale:new-super-mario-bros-wii j=1.00
+jw-hl,jw,gyear:new-super-mario-bros-wii,near-duplicate,info,gyear:new-super-mario-bros j=1.00
+jw-price,jw,p6,near-duplicate,info,p5 j=1.00
+jw-price,jw,p36,near-duplicate,info,p35 j=1.00
+mk-riddles,mk-impossible,riddles-49,answer-leaked-in-question,warn,
+mk-riddles,mk-impossible,riddles-51,answer-leaked-in-question,warn,
+cp-data,cp,cp:data:talk:1,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:2,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:3,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:4,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:5,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:6,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:7,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:9,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:10,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:11,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:12,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:13,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:14,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:15,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:17,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:19,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:20,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:21,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:22,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:23,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:25,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:26,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:27,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:28,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:29,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:30,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:31,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:33,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:34,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:35,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:36,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:37,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:38,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:39,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:40,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:41,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:42,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:43,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:44,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:45,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:46,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:47,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:48,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:49,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:50,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:51,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:52,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:53,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:54,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:55,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:56,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:57,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:58,primary-duplicate-normalized,info,same as cp:data:talk:0
+cp-data,cp,cp:data:talk:59,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:60,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:61,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:62,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:63,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:64,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:65,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:66,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:67,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:68,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:69,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:70,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:71,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:72,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:73,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:74,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:75,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:76,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:77,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:talk:78,primary-duplicate-normalized,info,same as cp:data:talk:8
+cp-data,cp,cp:data:talk:79,primary-duplicate-normalized,info,same as cp:data:talk:32
+cp-data,cp,cp:data:talk:80,primary-duplicate-normalized,info,same as cp:data:talk:16
+cp-data,cp,cp:data:talk:81,primary-duplicate-normalized,info,same as cp:data:talk:24
+cp-data,cp,cp:data:talk:82,primary-duplicate-normalized,info,same as cp:data:talk:18
+cp-data,cp,cp:data:draw:12,primary-duplicate-normalized,info,same as cp:data:either:26
+cp-data,cp,cp:data:fast:17,primary-duplicate-normalized,info,same as cp:data:draw:1
+cp-romantic,cp,cp:romantic:talk:1,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:2,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:3,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:4,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:5,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:6,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:7,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:8,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:9,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:10,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:11,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:12,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:13,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:14,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:15,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:16,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:17,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:18,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:19,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:20,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:21,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:22,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:23,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:24,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:25,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:26,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:27,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:28,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:29,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:30,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:31,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:32,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:33,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:34,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:35,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:36,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:37,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:38,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:39,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:40,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:41,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:42,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:43,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:44,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:45,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:46,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-romantic,cp,cp:romantic:talk:47,primary-duplicate-normalized,info,same as cp:romantic:talk:0
+cp-bold,cp,cp:bold:talk:1,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:2,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:3,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:4,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:5,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:6,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:7,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:8,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:9,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:10,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:11,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:12,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:13,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:14,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:15,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:16,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:17,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:18,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:19,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:20,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:21,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:22,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:23,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:24,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:25,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:26,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:27,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:28,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:29,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:31,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:32,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:33,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:34,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:35,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:36,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:37,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:38,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:39,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:40,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:41,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:42,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:43,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:44,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:45,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:46,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:47,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:48,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:49,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:50,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:51,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:52,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:53,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:54,primary-duplicate-normalized,info,same as cp:bold:talk:0
+cp-bold,cp,cp:bold:talk:55,primary-duplicate-normalized,info,same as cp:bold:talk:0

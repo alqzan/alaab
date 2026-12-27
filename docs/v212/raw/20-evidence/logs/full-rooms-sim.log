@@ -1,0 +1,12 @@
+FAIL exception browserType.launch: Executable doesn't exist at /home/hatch/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at hub (/home/hatch/workspace/projects/alaab/jerboa/suites/rooms-sim.js:32:28)
+    at /home/hatch/workspace/projects/alaab/jerboa/suites/rooms-sim.js:57:19
+    at Object.<anonymous> (/home/hatch/workspace/projects/alaab/jerboa/suites/rooms-sim.js:343:3)
