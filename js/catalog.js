@@ -847,9 +847,14 @@
       var a = cardById(id); if (!a) return;
       seen[id] = 1; picked.push(a);
     }
-    favs.forEach(take);
+    /* تنويع فعلي (2.11): الشخصي (مفضلة/أخيرة) سقفه ٣ من ٦ مهما كثر،
+       والنصف الثاني دائمًا أجواء/ميكانيكيات جديدة — رفّ لا يكرر ذوقك فقط */
+    var why = {};
+    favs.forEach(function (id) { if (picked.length < 3) { take(id); if (seen[id]) why[id] = "من مفضلتكم ♥"; } });
     var recent = load("alaab_recent", []); if (Array.isArray(recent))
-      recent.forEach(function (h) { var a = cardByAnyHref(h); if (a) take(a.getAttribute("data-g")); });
+      recent.forEach(function (h) { if (picked.length >= 3) return;
+        var a = cardByAnyHref(h); if (a) { take(a.getAttribute("data-g"));
+          if (seen[a.getAttribute("data-g")] && !why[a.getAttribute("data-g")]) why[a.getAttribute("data-g")] = "لعبتوها قريبًا"; } });
     /* تنويع الرف (مراجعة 2.10 D5): الترشيح الخام يهيمن عليه مصغرات
        المباراة (جهاز+جو+عدد مثالي). جشع بقيود: ميكانيكية لا تتكرر
        ومصغرة مباراة واحدة في الرف، ثم تخفيف تدريجي إن ضاقت المجموعة.
@@ -879,7 +884,8 @@
       return '<button type="button" class="tonight-card" data-tonight="' + esc(id) + '">' +
         '<img src="img/covers/' + esc(id) + '.svg" alt="" width="800" height="500" loading="lazy" decoding="async">' +
         "<b>" + esc(a.querySelector("h2").textContent.trim()) + "</b><small>" +
-        esc(m.p) + " · ~" + arNum(g.minutes || "") + " دقيقة</small></button>";
+        "<bdi>" + esc(m.p) + "</bdi> · ~<bdi>" + arNum(g.minutes || "") + "</bdi> دقيقة</small>" +
+        '<span class="tonight-why">' + esc(why[id] || "جوّ مختلف الليلة") + "</span></button>";
     }).join("");
     row.addEventListener("click", function (e) {
       var b = e.target.closest("[data-tonight]"); if (!b) return;

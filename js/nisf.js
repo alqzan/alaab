@@ -472,7 +472,7 @@
         (st.pts === 1 ? " نقطة" : " نقاط") + ") — دور " + NG.esc(game.players[st.who].name) + "</p>" +
         '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
         '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">=</span>' +
-        '<span class="word missing" aria-label="كلمة الرابط">؟</span></div>' +
+        '<span class="word missing" role="img" aria-label="كلمة الرابط">؟</span></div>' +
         (game.stage === 2 ? '<p class="ng-sub">💡 تلميح: ' + NG.esc(game.card.hint) + "</p>" : "") +
         (game.tries.length ? '<p class="ng-hint">محاولات سابقة: ' + game.tries.map(function (t) {
           return NG.esc(game.players[t.who].name) + ": «" + NG.esc(t.text) + "»"; }).join(" · ") + "</p>" : "") +
@@ -512,12 +512,12 @@
       } else {
         h += (game.attempt === 1
           ? '<div class="ng-pair"><span class="word">' + NG.esc(myWord) + '</span><span class="plus">+</span>' +
-            '<span class="word missing" aria-label="كلمة شريكك المخفية">؟</span></div>' +
+            '<span class="word missing" role="img" aria-label="كلمة شريكك المخفية">؟</span></div>' +
             '<p class="ng-sub">شريكك ' + NG.esc(game.players[partner].name) +
             " عنده الكلمة الثانية. اكتب كلمة تربطهما — اللي تتوقع هو بيكتبها الآن.</p>"
           : '<div class="ng-pair"><span class="word">' + NG.esc(game.card.a) + '</span><span class="plus">+</span>' +
             '<span class="word">' + NG.esc(game.card.b) + '</span><span class="plus">=</span>' +
-            '<span class="word missing" aria-label="كلمة الرابط">؟</span></div>' +
+            '<span class="word missing" role="img" aria-label="كلمة الرابط">؟</span></div>' +
             '<p class="ng-sub">💡 تلميح: ' + NG.esc(game.card.hint) + " — اكتب الرابط اللي تتوقع شريكك " +
             NG.esc(game.players[partner].name) + " يكتبه</p>") +
           (settings.timer ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(settings.timer) + "</span>" : "") +

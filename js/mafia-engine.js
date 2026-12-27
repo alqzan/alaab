@@ -350,7 +350,7 @@
     switch (S.phase) {
       case "ROLE_REVEAL": startNight(S, now); break;
       case "NIGHT": endNight(S, now); break;
-      case "DAWN": if (S.win) over(S, now); else { talkCard(S); S.ghostDay = {};
+      case "DAWN": if (S.win) over(S, now); else { talkCard(S); S.ghostDay = {}; S.ready = {};
         /* متحدث أول متناوب بترتيب الجلوس بين الأحياء: النقاش ما يفتتحه نفس الصوت العالي كل يوم، ولا معلومة دور فيه */
         var idx = S.players.map(function (x) { return x.id; }).indexOf(S.speaker), sp = null;
         for (var k = 1; k <= S.players.length; k++) { var cand = S.players[(idx + k) % S.players.length]; if (cand.alive) { sp = cand.id; break; } }
@@ -383,6 +383,9 @@
     if (S.holdLeft != null) S.holdLeft = null;
     if (now >= S.ends) { next(S, now); return true; }
     if (S.phase === "ROLE_REVEAL" && conn.every(function (p) { return p.knew; })) { next(S, now); return true; }
+    /* إجماع «جاهز» بعد ١٥ث على الأقل (بطاقة النقاش والمتحدث الأول ينسمعون):
+       واحد ما ضغط = النقاش يكمل، فلا أغلبية تخنق صوتًا ولا ضغط اجتماعي بأسماء */
+    if (S.phase === "DISCUSSION" && now >= S.at + 15000 && conn.length && conn.every(function (p) { return S.ready && S.ready[p.id]; })) { next(S, now); return true; }
     if (S.phase === "NIGHT" && now >= S.at + T.nightMin * 1000 && conn.every(function (p) { return S.picks[p.id]; })) { next(S, now); return true; }
     if ((S.phase === "VOTING" || S.phase === "RUNOFF") && now >= S.at + 3000 && conn.every(function (p) { return S.votes[p.id]; })) { next(S, now); return true; }
     return ch;
@@ -413,6 +416,9 @@
         if (!S.ghostDay) S.ghostDay = {};
         if (S.ghostDay[p.id] === m.to) return false;
         S.ghostDay[p.id] = m.to; return true;
+      case "ready": // (2.11) «جاهز للتصويت»: إجماع الأحياء المتصلين ينهي نقاشًا حُسم بدل انتظار المؤقت كاملًا
+        if (!p || !p.alive || S.phase !== "DISCUSSION") return false;
+        S.ready = S.ready || {}; if (S.ready[p.id]) delete S.ready[p.id]; else S.ready[p.id] = 1; return true;
       case "mayor":
         if (!p || !p.alive || S.phase !== "DISCUSSION") return false;
         if (p.role !== "mayor") { S.notes[p.id] = "أنت مو العمدة"; return true; }
@@ -538,6 +544,7 @@
     if (S.phase === "DAWN" && S.dawn) { v.out = S.dawn.out; v.dawnLine = DAWN_LINES[S.dawn.kind][S.dawn.line]; }
     if (S.phase === "DISCUSSION" && S.card != null && TALK_CARDS[S.card]) v.card = { c: TALK_CARDS[S.card][0], t: TALK_CARDS[S.card][1] };
     if (S.phase === "DISCUSSION" && S.speaker) v.speaker = S.speaker;
+    if (S.phase === "DISCUSSION") { var ca = alive(S).filter(function (p) { return p.on; }); v.ready = { n: ca.filter(function (p) { return S.ready && S.ready[p.id]; }).length, of: ca.length }; } // عدد بس، بلا أسماء
     if (S.phase === "VOTING" || S.phase === "RUNOFF") { v.voted = alive(S).filter(function (p) { return S.votes[p.id]; }).length; v.voters = alive(S).length; v.need = Math.ceil(v.voters / 2); } // عتبة المشاركة المعلنة
     if (S.phase === "RUNOFF") v.cands = S.cands;
     if (S.phase === "RUNOFF" || S.phase === "VOTE_RESULT") v.ballot = S.lastVote;
@@ -555,6 +562,7 @@
     if (S.phase === "NIGHT") { v.me.task = task(S, p); v.me.pick = S.picks[id] || ""; }
     if (S.phase === "VOTING" || S.phase === "RUNOFF") v.me.vote = S.votes[id] || "";
     if (!p.alive && ["DISCUSSION", "VOTING", "RUNOFF"].indexOf(S.phase) >= 0) v.me.ghostDay = (S.ghostDay || {})[id] || "";
+    if (S.phase === "DISCUSSION") v.me.ready = !!(S.ready && S.ready[id]);
     return v;
   }
 

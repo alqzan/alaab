@@ -112,10 +112,12 @@ body.g-br .screen { justify-content: safe center; }
 .board.two { width: min(100%, 1040px); grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 8px clamp(10px, 1.6vw, 22px); }
 .board.two .line { padding-block: .1em; }
 
-/* أثناء اللعب: شريط (رجوع/الجولة/الصوت/إنهاء) ثابت فوق مثل باقي الألعاب، والمحتوى في نص المساحة الباقية */
-body.g-br .screen:has(> .head .badge) { justify-content: flex-start; }
-body.g-br .screen:has(> .head .badge) > .head { margin-top: 0; margin-bottom: auto; }
-body.g-br .screen:has(> .head .badge) > :last-child { margin-bottom: auto; }
+/* أثناء اللعب: شريط .al-hud الموحّد فوق (المطلوب/الدور/الوقت/الصدارة/الجولة)
+   وتحته الصوت/الإنهاء، والمحتوى في نص المساحة الباقية */
+body.g-br .screen:has(> .al-hud) { justify-content: flex-start; }
+body.g-br .screen > .al-hud { width: 100%; flex: none; }
+body.g-br .screen:has(> .al-hud) > .head { margin-top: 0; margin-bottom: auto; }
+body.g-br .screen:has(> .al-hud) > :last-child { margin-bottom: auto; }
 /* دور الأسئلة */
 .card.ask .who { display: flex; align-items: center; justify-content: center; gap: .35em; flex-wrap: wrap; }
 .card.ask .arrow { font-size: .45em; background: #fbbf24; border: 3px solid #111827; border-radius: 999px; padding: .05em .7em; }

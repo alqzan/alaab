@@ -54,12 +54,34 @@
   }
   /* إعدادات المباراة مجمّدة عند البدء وفي اللقطة (P1-4): الجولات والصعوبة */
   function totalRounds() { return game && game.totalRounds ? game.totalRounds : settings.rounds; }
+  /* نقاط اللاعبين فقط — الجولة/الدور/الوقت/المطلوب في شريط .al-hud فوقها */
   function scorebar() {
-    return '<div class="ng-scorebar"><span class="ng-score-pill">جولة <b>' + NG.arNum(game.round) +
-      "/" + NG.arNum(totalRounds()) + "</span>" + game.players.map(function (p, i) {
+    return '<div class="ng-scorebar">' + game.players.map(function (p, i) {
         return '<span class="ng-score-pill' + ((i === game.turn && game.phase === "bid") || (i === game.bidder && game.phase === "name") ? " turn" : "") + '">' +
           NG.esc(p.name) + " <b>" + NG.arNum(p.points) + "</b></span>";
       }).join("") + "</div>";
+  }
+  /* شريط اللعب الموحّد لكل مرحلة (المطلوب/الدور/الوقت/الإجابات/الجولة/التالي) */
+  function hud() {
+    var ph = game.phase, left = function (at, cap) {
+      return Math.max(0, Math.min(cap, Math.ceil(((at || Date.now() + cap * 1000) - Date.now()) / 1000)));
+    };
+    var o = { round: NG.arNum(game.round) + "/" + NG.arNum(totalRounds()) };
+    if (ph === "bid") { o.task = game.bid ? "زايدوا أو انسحبوا" : "افتحوا المزاد";
+      o.turn = game.players[game.turn].name; o.timeId = "bidtimer";
+      o.timeVal = NG.arNum(left(game.bidEndsAt, 20)); o.timeUrgent = left(game.bidEndsAt, 20) <= 10;
+      if (game.bid) { o.scoreLabel = "المزايدة"; o.score = NG.arNum(game.bid.count) + " في " + NG.arNum(game.bid.sec) + "ث"; } }
+    else if (ph === "name") { o.task = "سمّوا الإجابات قبل الوقت";
+      o.turn = game.players[game.bidder].name; o.timeId = "timer";
+      o.timeVal = NG.arNum(left(game.endsAt, game.bid.sec)); o.timeUrgent = left(game.endsAt, game.bid.sec) <= 10;
+      o.scoreLabel = "الإجابات"; o.score = NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count); }
+    else if (ph === "review") { o.task = "الحكّام يعتمدون الحكم";
+      o.turn = game.players[game.bidder].name;
+      o.scoreLabel = "الإجابات"; o.score = NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count); }
+    else if (ph === "reveal") { o.task = game.lastOk ? "وفّى بالمزايدة" : "ما وفّى بالمزايدة";
+      o.turn = game.players[game.bidder].name;
+      o.nextA = "next"; o.nextLabel = game.round >= totalRounds() ? "النتيجة النهائية ←" : "الجولة الجاية ←"; }
+    return NG.hud(o);
   }
   function cardHTML() {
     return '<div class="ng-card"><p class="ng-kicker">الفئة · ' + NG.esc(game.card.level) + '</p>' +
@@ -254,7 +276,9 @@
       var left = Math.max(0, Math.ceil((dl - Date.now()) / 1000));
       if (game) game.left = left;
       var el = document.getElementById(elId);
-      if (el) { el.textContent = NG.arNum(left); el.classList.toggle("low", left <= 10); }
+      if (el) { el.textContent = NG.arNum(left); el.classList.toggle("low", left <= 10);
+        var slot = el.closest ? el.closest(".al-hud__time") : null;
+        if (slot) slot.classList.toggle("is-urgent", left <= 10); }
       if (left !== lastSec) { lastSec = left; if (left <= 5 && left > 0) NG.SFX.tick(); }
       if (left <= 0) { clearInterval(iv); onExpire(); }
     }
@@ -269,13 +293,11 @@
     var h = '<div class="ng-wrap">';
     if (game.phase === "bid") {
       var cur = game.bid;
-      h += '<section class="ng-screen">' + scorebar() + cardHTML() +
+      h += '<section class="ng-screen">' + hud() + scorebar() + cardHTML() +
         (cur ? '<p class="ng-bid">المزايدة: ' + NG.arNum(cur.count) + " إجابة في " + NG.arNum(cur.sec) +
           " ثانية — " + NG.esc(game.players[game.bidder].name) + "</p>"
              : '<p class="ng-bid">افتحوا المزاد!</p>') +
-        '<p class="ng-sub">دور <b>' + NG.esc(game.players[game.turn].name) + "</b> · ⏱ <span id=\"bidtimer\">" +
-        NG.arNum(Math.max(0, Math.min(20, Math.ceil(((game.bidEndsAt || Date.now() + 20000) - Date.now()) / 1000)))) +
-        "</span> ثانية (انتهاؤها = انسحاب) — باقي في المزاد: " +
+        '<p class="ng-sub">انتهاء الوقت = انسحاب — باقي في المزاد: ' +
         game.alive.map(function (i) { return NG.esc(game.players[i].name); }).join("، ") + "</p>" +
         '<p class="ng-err" role="alert">' + NG.esc(err) + "</p><div class=\"ng-row\">";
       if (!cur) {
@@ -294,10 +316,8 @@
       h += '<button type="button" class="ng-btn ghost" data-a="pass">🏳️ انسحب</button></div>' +
         '<button type="button" class="ng-btn ghost small" data-a="skip-round"' + ((game.skips || 0) >= 2 || cur ? " disabled" : "") + '>⏭ تخطّوا الفئة (باقي ' + NG.arNum(Math.max(0, 2 - (game.skips || 0))) + ' بالمباراة' + (cur ? " — قبل أول مزايدة بس" : "") + ')</button></section>';
     } else if (game.phase === "name") {
-      h += '<section class="ng-screen">' + scorebar() + cardHTML() +
+      h += '<section class="ng-screen">' + hud() + scorebar() + cardHTML() +
         '<p class="ng-bid">' + NG.esc(game.players[game.bidder].name) + ": سمّ " + NG.arNum(game.bid.count) + " إجابة!</p>" +
-        '<span class="ng-timer" id="timer" role="timer">' +
-        NG.arNum(Math.max(0, Math.ceil(((game.endsAt || Date.now()) - Date.now()) / 1000))) + "</span>" +
         '<p class="ng-sub">مسجّلة غير مشطوبة: <b>' + NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count) + "</b> — الحكّام يشطبون الخاطئ، والحسم بعد اعتمادهم</p>" +
         '<div class="ng-answers">' + game.answers.map(function (a) {
           return '<span class="ans' + (a.struck ? " struck" : "") + '">' + NG.esc(a.text) + "</span>";
@@ -308,7 +328,7 @@
         '<button type="button" class="ng-btn ghost" data-a="strike"' + (validAnswers() ? "" : " disabled") + '>✂️ اشطب آخر إجابة (الحكّام)</button>' +
         '<button type="button" class="ng-btn ghost" data-a="giveup">🏁 أنهِ الآن</button></div></div></section>';
     } else if (game.phase === "review") {
-      h += '<section class="ng-screen">' + scorebar() + cardHTML() +
+      h += '<section class="ng-screen">' + hud() + scorebar() + cardHTML() +
         '<p class="ng-bid">⚖️ تحكيم الحكّام — ما انحسم شيء بعد</p>' +
         '<p class="ng-sub">مسجّلة غير مشطوبة: <b>' + NG.arNum(validAnswers()) + "/" + NG.arNum(game.bid.count) +
         "</b> · اضغطوا أي إجابة لشطبها أو إرجاعها، ثم اعتمدوا الحكم</p>" +
@@ -321,7 +341,7 @@
           '<button type="button" class="ng-btn ghost" data-a="back-name">↩️ نقص العدد — رجوع للتسمية (' + NG.arNum(Math.ceil(game.leftMs / 1000)) + 'ث باقية)</button>' : "") +
         "</div></section>";
     } else if (game.phase === "reveal") {
-      h += '<section class="ng-screen">' + scorebar() +
+      h += '<section class="ng-screen">' + hud() + scorebar() +
         '<p class="ng-verdict">' + (game.lastOk ? "🔨 وفّى بالمزايدة!" : "💨 ما وفّى!") + "</p>" +
         '<p class="ng-sub">' + NG.esc(game.players[game.bidder].name) + " سمّى " + NG.arNum(validAnswers()) +
         " مقبولة بعد التحكيم من " + NG.arNum(game.bid.count) + " في " + NG.arNum(game.bid.sec) + " ثانية" +
@@ -329,9 +349,7 @@
         '<div class="ng-answers">' + game.answers.map(function (a) {
           return '<span class="ans' + (a.struck ? " struck" : "") + '">' + NG.esc(a.text) + "</span>";
         }).join("") + "</div>" +
-        '<div class="ng-row"><button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
-        (game.round >= totalRounds() ? "🏁 النتيجة النهائية" : "الجولة الجاية ←") + "</button>" +
-        '<button type="button" class="ng-btn ghost small" data-a="report">🚩 بلّغ عن الفئة</button></div></section>';
+        '<div class="ng-row"><button type="button" class="ng-btn ghost small" data-a="report">🚩 بلّغ عن الفئة</button></div></section>';
     } else if (game.phase === "over") {
       h += '<section class="ng-screen"><div class="ng-hero-ic" aria-hidden="true">🔨</div>' +
         '<p class="ng-verdict">انتهى المزاد!</p>' +

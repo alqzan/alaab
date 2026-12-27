@@ -257,8 +257,13 @@
   function timed() { return S.cfg.mode === "quick"; }
   function giveClue(w, n, auto, intended) {
     var t = S.turn;
-    S.clue = { w: w, n: n, auto: !!auto, int: intended || [] };
-    S.left = n >= INF ? INF : n + 1; S.made = 0; S.phase = "guess";
+    /* (2.11) «تخمين العودة» بالوضع المحلي مثل غرفة الشفرة (كان باقيًا من 2.10):
+       متأخر بـ٤ كلمات فأكثر ياخذ تخمينًا إضافيًا مرة وحدة باللعبة، لا مع ∞ */
+    S.boost = S.boost || { r: false, b: false };
+    var boost = n < INF && n > 0 && !S.boost[t] && left(t) - left(other(t)) >= 4;
+    if (boost) S.boost[t] = true;
+    S.clue = { w: w, n: n, auto: !!auto, int: intended || [], boost: boost || undefined };
+    S.left = n >= INF ? INF : n + 1 + (boost ? 1 : 0); S.made = 0; S.phase = "guess";
     S.usedClues.push(w);
     S.log.push({ t: t, w: w, n: n, hits: 0, bad: "", auto: !!auto });
     S.deadline = timed() ? Date.now() + S.cfg.tGuess * 1000 : 0;
@@ -472,7 +477,7 @@
     if (S.phase === "brief") h = '<div class="cn-turn">⏳ تجهيز الجولة</div><div class="cn-clue dim">قادة التجسس يطّلعون على الخريطة</div>';
     else if (over) h = '<div class="cn-turn">🏁 انتهت الجولة</div>';
     else if (S.phase === "clue") h = '<div class="cn-turn ' + t + '">دور ' + esc(tname2(t)) + '</div><div class="cn-clue dim">' + (autoTeam(t) ? "🤖 القائد الآلي يفكر في تلميح…" : "القائد يعطي التلميح…") + "</div>";
-    else h = '<div class="cn-turn ' + t + '">دور ' + esc(tname2(t)) + '</div><div class="cn-clue ' + t + '"><b>' + esc(clue.w) + '</b><i>' + (clue.n >= INF ? "∞" : clue.n) + '</i></div><div class="cn-sub">تخمينات متبقية: <b>' + (S.left >= INF ? "∞" : S.left) + "</b> · ممنوع الشرح 🤐</div>";
+    else h = '<div class="cn-turn ' + t + '">دور ' + esc(tname2(t)) + '</div><div class="cn-clue ' + t + '"><b>' + esc(clue.w) + '</b><i>' + (clue.n >= INF ? "∞" : clue.n) + '</i></div><div class="cn-sub">تخمينات متبقية: <b>' + (S.left >= INF ? "∞" : S.left) + "</b>" + (clue.boost ? " · 🛟 تخمين عودة إضافي" : "") + " · ممنوع الشرح 🤐</div>";
     if (S.deadline && !over) h += '<div class="cn-tm-row"><span id="cn-t" class="cn-tt">' + Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)) + ' ث</span><div class="cn-tbar"><i id="cn-tb" style="width:100%"></i></div></div>';
     return '<div class="cn-mid">' + h + "</div>";
   }

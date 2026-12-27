@@ -432,9 +432,9 @@
   }
   function header(v) {
     var tt = turnTeam(v);
-    var road = '<div class="mk-road">' + v.road.map(function (r, i) {
+    var road = '<div class="mk-road" role="list" aria-label="طريق المباراة">' + v.road.map(function (r, i) {
       var cls = r.result ? (r.result.winner === "tie" || r.result.winner === "none" ? "tie" : "w" + r.result.winner) : (i === v.gi && v.phase !== "lobby" && v.phase !== "end" ? "now" : "");
-      return '<div class="cell ' + cls + '"><b>' + (i + 1) + " " + r.icon + "</b>" + esc(r.name) +
+      return '<div class="cell ' + cls + '" role="listitem"' + (cls === "now" ? ' aria-current="step"' : "") + '><b>' + (i + 1) + " " + r.icon + "</b>" + esc(r.name) +
         (r.result ? "<br>" + (r.result.winner === "none" ? "صفر لصفر — لا نقطة" : r.result.winner === "tie" ? "تعادل 🤝" : "🏆 " + esc(v.teams[r.result.winner].name)) : "") + "</div>";
     }).join("") + "</div>";
     var score = '<div class="mk-score">' + [0, 1].map(function (t) {
@@ -444,7 +444,10 @@
         (tt === t ? '<span class="turn">⭐ دوره</span>' : "") + "</div>" + (t === 0 ? '<div class="mk-vs">ضد</div>' : "");
     }).join("") + "</div>";
     var tot = v.total || 11;
-    var prog = '<div class="mk-prog"><i style="width:' + Math.round((v.phase === "end" ? tot : v.gi) / tot * 100) + '%"></i></div>';
+    var prog = '<div class="mk-prog" role="progressbar" aria-label="تقدم المباراة" aria-valuemin="0" aria-valuemax="' + tot +
+      '" aria-valuenow="' + (v.phase === "end" ? tot : v.gi) + '" aria-valuetext="' +
+      (v.phase === "end" ? "اكتملت المباراة" : "اللعبة " + (v.gi + 1) + " من " + tot) +
+      '"><i style="width:' + Math.round((v.phase === "end" ? tot : v.gi) / tot * 100) + '%"></i></div>';
     var timer = v.timerTotal ? '<div class="mk-timer"><span data-timer>' + Math.ceil((v.leftMs || 0) / 1000) + "</span><small>" + esc(v.timerLabel) + (v.paused ? " · ⏸️ موقوف" : "") + '</small></div><div class="mk-prog"><i id="mkTimerBar" style="width:100%"></i></div>' : "";
     return road + score + prog + (v.msg ? '<div class="mk-msg">' + esc(v.msg) + "</div>" : "") +
       '<p class="mk-conn" id="mkFlash"></p>' + timer;
@@ -622,7 +625,7 @@
       if (g.lastWrong) h += '<p class="mk-sub mk-center">آخر تخمين غلط مكشوف: «' + esc(g.lastWrong.text) + "» — لا تكرّرونه</p>";
       if (g.step === "buzz") {
         if (!isHost && (g.onlyTeam === null || g.onlyTeam === myTeam))
-          h += '<button type="button" class="mk-buzz" data-act="' + esc(JSON.stringify({ t: "buzz" })) + '">🔔<br>أنا أعرفه!</button>';
+          h += '<button type="button" class="mk-buzz" aria-label="جرس: أنا أعرفه" data-act="' + esc(JSON.stringify({ t: "buzz" })) + '">🔔<br>أنا أعرفه!</button>';
         else if (isHost) {
           /* صراخ بالمجلس/جهاز واحد: الحكم يقفل للفريق الأسرع بدل تمرير الجهاز */
           h += wait(g.onlyTeam === null ? "🔔 أسرع جرس يخمّن — أو اقفل أنت جرس من صرخ أولاً:" : "الفرصة لـ«" + esc(v.teams[g.onlyTeam].name) + "» وحدهم — اقفل جرسهم إذا صرخوا:");
@@ -648,7 +651,7 @@
         if (!isHost && myTeam >= 0 && !canRole(v, g.bidders && g.bidders[myTeam], pid)) h += wait("تشاوروا بصوت — مزايد فريقكم «" + esc(pname(v, g.bidders[myTeam])) + "» يقفل المزايدة من جواله");
         else if (!isHost) {
           h += '<div class="mk-opts">' + Array.from({ length: g.cap }, function (_, i) {
-            return '<button type="button" class="mk-opt" data-act="' + esc(JSON.stringify({ t: "bid", value: i + 1 })) + '">' + (i + 1) + " تلميح</button>";
+            return '<button type="button" class="mk-opt" aria-pressed="' + (g.bids[myTeam] === i + 1) + '" data-act="' + esc(JSON.stringify({ t: "bid", value: i + 1 })) + '">' + (i + 1) + " تلميح" + (g.bids[myTeam] === i + 1 ? " 🔒" : "") + "</button>";
           }).join("") + "</div>" + (g.bids[myTeam] != null && g.bids[myTeam] !== "locked" ? '<p class="mk-sub">مزايدتكم: ' + g.bids[myTeam] + " — تقدرون تغيّرونها قبل ما يقفل الخصم</p>" : "");
         } else h += '<p class="mk-sub">المزايدات: ' + g.bids.map(function (b, t) { return esc(v.teams[t].name) + ": " + (b == null ? "⏳" : b); }).join(" · ") + "</p>";
       } else {
@@ -682,7 +685,7 @@
           '<div class="mk-prog"><i style="width:' + Math.min(100, valid / g.bid * 100) + '%"></i></div>' +
           '<ul class="mk-items">' + g.items.map(function (x, i) {
             return '<li class="' + (x.valid ? "" : "struck") + '">' +
-              (isHost && g.step === "naming" ? '<button type="button" title="شطب/إرجاع" data-act="' + esc(JSON.stringify({ t: "strike", i: i })) + '">' + esc(x.text) + (x.valid ? " ✓" : " ✗") + "</button>" : esc(x.text)) + "</li>";
+              (isHost && g.step === "naming" ? '<button type="button" title="شطب/إرجاع" aria-pressed="' + (!x.valid) + '" aria-label="' + esc(x.text) + (x.valid ? " — مسجّل، اضغط للشطب" : " — مشطوب، اضغط للإرجاع") + '" data-act="' + esc(JSON.stringify({ t: "strike", i: i })) + '">' + esc(x.text) + (x.valid ? " ✓" : " ✗") + "</button>" : esc(x.text)) + "</li>";
           }).join("") + "</ul>";
         if (g.step === "naming" && !isHost && pid === g.namer) h += textForm("warretItem", "عنصر واحد كل مرة…", "أضف", { t: "item" });
         if (g.step === "naming" && isHost) h += '<p class="mk-sub">المسمّي يكتب بقناة وحدة — العنصر «مسجّل» لا «صحيح» حتى يشطب الحكم الخاطئ بضغطه.</p>' +
@@ -707,7 +710,7 @@
       });
       h += '<div class="mk-slots">' + g.words.map(function (w, i) {
         var solved = myTeam >= 0 ? g.teams[myTeam].solved[i] : (g.teams[0].solved[i] || g.teams[1].solved[i]);
-        return '<span class="mk-slot' + (solved ? " solved" : "") + '">' + esc(w) + "</span>";
+        return '<span class="mk-slot' + (solved ? " solved" : "") + '">' + (solved ? "✓ " : "") + esc(w) + "</span>";
       }).join("") + "</div>";
       if (g.step === "roundEnd") h += wait("🏁 انتهت اللوحة — الجولة التالية بعد ثوانٍ" + (isHost ? "، أو اضغط «الجولة التالية» بلوحة الحكم" : ""));
       else if (isHost) {
@@ -755,8 +758,12 @@
       }
     }
     else if (g.id === "oskari" || g.id === "silent") {
-      h += '<p class="mk-big mk-center">دور «' + esc(v.teams[g.turnTeam].name) + "» ⭐ · البطاقات: " + g.got[0] + " — " + g.got[1] +
-        "<br>الممثل: " + esc(pname(v, g.actor)) + " 🎭 · المخمّن: " + esc(pname(v, g.guesser)) + "</p>";
+      h += '<p class="mk-big mk-center">دور «' + esc(v.teams[g.turnTeam].name) + "» ⭐</p>" +
+        '<div class="mk-mime-score" aria-label="بطاقات الفريقين">' + [0, 1].map(function (t) {
+          return '<span class="mk-mime-team t' + t + (g.turnTeam === t ? " now" : "") + '">' + (t === 0 ? "🟠 " : "🔵 ") +
+            esc(v.teams[t].name) + " · 🎴 " + g.got[t] + "</span>";
+        }).join("") + "</div>" +
+        '<p class="mk-big mk-center">الممثل: ' + esc(pname(v, g.actor)) + " 🎭 · المخمّن: " + esc(pname(v, g.guesser)) + "</p>";
       if (isHost) h += '<div class="mk-secret">🔒 للحكم: البطاقة <b>' + esc(g.cards[g.cardIdx]) + "</b></div>";
       if (!isHost && pid === g.actor) h += '<div class="mk-secret mk-center"><span class="mk-big">🎭 مثّل: ' + esc(g.card || "") + "</span><br>بلا كلام ولا إشارة حروف!</div>" +
         (v.phase === "sudden" ? "" : '<div class="mk-row" style="justify-content:center">' + btn("⏭️ تخطي البطاقة (باقي " + Math.max(0, (g.skipMax || 3) - (g.skips || 0)) + ")", { t: "skipCard" }, "ghost") + "</div>");
@@ -789,7 +796,7 @@
         h += '<div class="mk-count" data-count>3</div><p class="mk-big mk-center">انقفلت الإجابات… الكشف 🧩</p>';
       } else {
         h += [0, 1].map(function (t) {
-          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> «" + esc(g.answers[t] || "—") + "» " +
+          return '<div class="mk-secret' + (g.judged[t] == null ? "" : g.judged[t] ? " mk-ok" : " mk-bad") + '"><b>' + esc(v.teams[t].name) + ":</b> «" + esc(g.answers[t] || "—") + "» " +
             (g.judged[t] == null ? (isHost ? btn("✅ صح", { t: "judgeTeam", team: t, accept: true }, "small teal") + " " + btn("❌ غلط", { t: "judgeTeam", team: t, accept: false }, "small coral") : "⏳ الحكم يحكّم")
               : g.judged[t] ? "✅" : "❌") + "</div>";
         }).join("") + '<p class="mk-big mk-center">الجواب: «' + esc(g.riddle.a) + "» — " + esc(g.riddle.why) +
@@ -806,7 +813,7 @@
         }).join(" · "));
       } else {
         h += [0, 1].map(function (t) {
-          return '<div class="mk-secret"><b>' + esc(v.teams[t].name) + ":</b> " +
+          return '<div class="mk-secret ' + (g.matched[t] ? "mk-ok" : "mk-bad") + '"><b>' + esc(v.teams[t].name) + ":</b> " +
             g.pairs[t].map(function (x) { return esc(pname(v, x)) + ": «" + esc(g.inputs[x] || "—") + "»"; }).join(" · ") +
             (g.matched[t] ? " 🧠 تطابق!" : " 🌗 لا تطابق") +
             (isHost && g.step === "reveal" && !g.autoTele && g.inputs[g.pairs[t][0]] && g.inputs[g.pairs[t][1]] &&
@@ -869,7 +876,7 @@
                   ' data-act="' + esc(JSON.stringify({ t: "_step", i: i, d: 1, min: cMin, max: cMax, key: distKey })) + '">+</button>' +
                 "</div></div>";
             }).join("") + "</div>" +
-            '<p class="mkd-sum ' + (draftSum === 10 ? "ok" : "bad") + '" id="distSum"><span class="pill">' +
+            '<p class="mkd-sum ' + (draftSum === 10 ? "ok" : "bad") + '" id="distSum" aria-live="polite"><span class="pill">' +
               (draftSum === 10 ? "✅ المجموع ١٠ — جاهز للقفل" : "المجموع " + arD(draftSum) + " / ١٠") + "</span></p>" +
             '<div class="mkd-lock"><button type="button" class="mk-btn coral" id="distLock"' + (draftSum !== 10 ? " disabled" : "") +
               ' data-act="' + esc(JSON.stringify({ t: "_distSubmit", kind: role })) + '">اقفل سرًّا 🔒</button></div>';
@@ -899,9 +906,10 @@
       var trustMult = (g.totalRounds || 5) > 1 && g.round === (g.totalRounds || 5) - 1 ? 2 : 1;
       var pay = function (a, b) { return AR_N(a * trustMult) + " / " + AR_N(b * trustMult); };
       h += subBars(v, 22) + '<p class="mk-big mk-center">' + esc(g.scene) + "</p>" +
-        '<table class="mk-table"><tr><th></th><th>الخصم: عون 🤝</th><th>الخصم: تخريب 😈</th></tr>' +
-        "<tr><th>أنت: عون 🤝</th><td>" + pay(3, 3) + "</td><td>" + pay(0, 5) + "</td></tr>" +
-        "<tr><th>أنت: تخريب 😈</th><td>" + pay(5, 0) + "</td><td>" + pay(1, 1) + "</td></tr></table>" +
+        '<table class="mk-table"><caption class="mk-sub">العوائد: نقاطك / نقاط الخصم حسب قراري الفريقين</caption>' +
+        '<tr><th scope="col"></th><th scope="col">الخصم: عون 🤝</th><th scope="col">الخصم: تخريب 😈</th></tr>' +
+        '<tr><th scope="row">أنت: عون 🤝</th><td>' + pay(3, 3) + "</td><td>" + pay(0, 5) + "</td></tr>" +
+        '<tr><th scope="row">أنت: تخريب 😈</th><td>' + pay(5, 0) + "</td><td>" + pay(1, 1) + "</td></tr></table>" +
         '<p class="mk-sub mk-center">الجولة ' + (g.round + 1) + "/" + (g.totalRounds || 5) + (trustMult === 2 ? " · الأخيرة ×٢!" : "") + " · قائدا حسم التعادل: " +
         g.captains.map(function (c, t) { return esc(v.teams[t].name) + ": " + esc(pname(v, c)); }).join(" · ") + "</p>";
       var myVote = (!isHost && g.votes) ? g.votes[pid] : null;
@@ -952,7 +960,7 @@
               : "اختر اللي تعرفه عنه فعلًا، مو اللي تتمنى يجاوبه.") +
             (doneMe ? " اختيارك انقفل وما يتغيّر هذي الجولة." : " انتبه: أول نقرة تنقفل وما تتغيّر.") + '</p><div class="mk-opts mki-opts">' +
             g.item.o.map(function (o, i) {
-              return '<button type="button" class="mk-opt" aria-pressed="' + (myVal === i ? "true" : "false") + '"' + (doneMe ? " disabled" : "") + ' data-act="' + esc(JSON.stringify({ t: myRole, value: i })) + '">' + esc(o) + "</button>";
+              return '<button type="button" class="mk-opt" aria-pressed="' + (myVal === i ? "true" : "false") + '"' + (doneMe ? " disabled" : "") + ' data-act="' + esc(JSON.stringify({ t: myRole, value: i })) + '">' + esc(o) + (doneMe && myVal === i ? " 🔒" : "") + "</button>";
             }).join("") + "</div>" + (doneMe ? wait("🔒 اختيارك محفوظ سرًّا — ننتظر الباقين") : "");
         else h += wait("الإجابات السرية تنقفل… 🔒 = قفل، ⏳ = لسه");
       } else {

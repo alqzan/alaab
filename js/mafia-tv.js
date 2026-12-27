@@ -99,7 +99,7 @@
       case "ROLE_REVEAL": return stage("🎴", "وصلت الأدوار على جوالاتكم", "غطّوا الشاشة، واضغطوا مطوّل تشوفون دوركم", ring(v));
       case "NIGHT": return stage(U.LANTERN, "نامت الديرة", v.quiet ? "ليلة هادية. اختاروا من جوالاتكم" : "كلكم اختاروا من جوالاتكم", ring(v));
       case "DAWN": t = U.dawnText(v); return stage(t.i, t.h, t.p, ring(v) + seats(v));
-      case "DISCUSSION": return '<section class="stage mf-stage"><div class="mf-tk">' + ring(v) + '<h2 class="mf-h">مين تشكّون فيه؟</h2></div>' + U.talkCard(v) + seats(v) + "</section>";
+      case "DISCUSSION": return '<section class="stage mf-stage"><div class="mf-tk">' + ring(v) + '<h2 class="mf-h">مين تشكّون فيه؟</h2></div>' + U.talkCard(v) + (v.ready && v.ready.n ? '<p class="note">🗳️ جاهز للتصويت: ' + v.ready.n + " من " + v.ready.of + " — إذا الكل جاهز نبدأ التصويت</p>" : "") + seats(v) + "</section>";
       case "VOTING": return '<section class="stage mf-stage"><div class="mf-tk">' + ring(v) + '<div><h2 class="mf-h">صوّتوا من جوالاتكم</h2>' + vote + "</div></div>" + seats(v) + "</section>";
       case "RUNOFF": return '<section class="stage mf-stage"><div class="mf-tk">' + ring(v) + '<div><h2 class="mf-h">تعادل! صوّتوا بين ' + v.cands.map(function (id) { return esc(U.name(v, id)); }).join(" و") + "</h2>" + vote + "</div></div>" + U.ballot(v, v.ballot) + "</section>";
       case "VOTE_RESULT": t = U.voteHead(v); return '<section class="stage mf-stage"><div class="mf-tk">' + ring(v) + '<div><h2 class="mf-h">' + t.i + " " + t.h + '</h2><p class="mf-p">' + t.p + "</p></div></div>" + U.ballot(v, v.ballot) + "</section>";

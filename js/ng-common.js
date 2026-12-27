@@ -194,10 +194,15 @@
 
   /* — حماية النقر المزدوج/السريع —
      once(): معرف إجراء يُطالب به مرة واحدة (idempotent) ضد إعادة الإرسال
-     وسباق المؤقت مع النقر. transitionGuard(): درع شفاف ٣٠٠ms بعد كل
-     إجراء يغيّر الشاشة فيصدّ النقرة الثانية الواقعة على الزر الجديد تحت
-     الإصبع (كشف سر اللاعب التالي/تخطي شاشة)، وقفل زمني للنقرات
-     الاصطناعية (Enter/ريموت: detail=0) اللي تتجاوز الدرع. */
+     وسباق المؤقت مع النقر. transitionGuard(): حماية حسب الإجراء/الموضع
+     لا درع شفاف كامل الشاشة — الدرع القديم كان يبتلع بصمت أي نقرة
+     مقصودة خلال ٣٠٠ms ولو بموضع مختلف تمامًا (تعليمات/المخرج: «كيف
+     نلعب؟» ثم «فهمت» بعد ١٣٠ms). الآن: بعد إجراء تقدّم حساس تُحجب
+     فقط النقرة الواقعة بموضع الإصبع نفسه (≤٢٨px أو داخل مستطيل الزر
+     الجديد) أو بنفس هوية الإجراء، مع وميض مرئي؛ نقرة بموضع مختلف
+     وإجراء مختلف قصدٌ تمرّ فورًا. تنقّل آمن (how/home/close) لا يُحجب
+     ولا يُدرَّع بعده. قفل النقرات الاصطناعية (Enter/ريموت detail=0)
+     بنفس الإجراء أو سلسلة خصوصية (تمرير→كشف) لا أي إجراء. */
   function once() {
     var seen = {};
     return {
@@ -205,33 +210,82 @@
       has: function (id) { return !!seen[id]; }
     };
   }
+  var GUARD_SAFE = { how: 1, howto: 1, home: 1, back: 1, close: 1,
+    settings: 1, setup: 1, menu: 1, sound: 1, mute: 1 };
+  var GUARD_PRIVACY = { "pass-ok": 1, "clue-ok": 1, recheck: 1, show: 1,
+    vshow: 1, reveal: 1, "next-lock": 1 };
+  function guardFlash(el) {
+    try {
+      if (!document.getElementById("ng-guard-css")) {
+        var st = document.createElement("style"); st.id = "ng-guard-css";
+        st.textContent = ".ng-guard-flash{outline:4px solid #d4a22a!important;outline-offset:3px!important}" +
+          "@media (prefers-reduced-motion:no-preference){.ng-guard-flash{animation:ngGuardFlash .45s ease}" +
+          "@keyframes ngGuardFlash{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:none}}}";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      el.classList.add("ng-guard-flash");
+      setTimeout(function () { el.classList.remove("ng-guard-flash"); }, 480);
+    } catch (err) {}
+  }
   function transitionGuard(app, ms) {
     ms = ms || 300;
-    var last = 0, shieldEl = null, shieldT = null;
+    var last = 0, lastKey = "", arm = null, lastClick = null;
+    /* تتبّع آخر نقرة موضعية حتى يعرف shield() موضع الإصبع ولو نادته
+       اللعبة بلا وسائط بعد إعادة الرسم */
+    document.addEventListener("click", function (e) {
+      if (e.detail > 0 || e.clientX || e.clientY)
+        lastClick = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }, true);
+    /* حجب الارتداد: capture قبل معالج اللعبة، بموضع/إجراء فقط */
+    document.addEventListener("click", function (e) {
+      if (!arm || e.timeStamp - arm.t > ms) return;
+      var el = e.target && e.target.closest && e.target.closest("[data-a],button,a[href]");
+      if (!el || (app && !app.contains(el))) return;
+      var a = el.getAttribute("data-a") || "";
+      if (GUARD_SAFE[a] || el.hasAttribute("data-remote-safe")) return;
+      var hasPos = e.detail > 0 || e.clientX || e.clientY;
+      var reason = "";
+      if (arm.timer && !hasPos) reason = "timer-key";
+      else if (arm.timer && hasPos && !arm.hasPos) reason = "timer-pos";
+      else if (hasPos && arm.hasPos) {
+        var dx = e.clientX - arm.x, dy = e.clientY - arm.y, r = el.getBoundingClientRect();
+        if (dx * dx + dy * dy <= 28 * 28 ||
+            (arm.x >= r.left - 8 && arm.x <= r.right + 8 &&
+             arm.y >= r.top - 8 && arm.y <= r.bottom + 8)) reason = "same-pos";
+        else if (a && a === arm.action) reason = "same-action";
+      } else if (!hasPos && a && a === arm.action) reason = "same-action-key";
+      if (!reason) return; /* قصد بموضع/إجراء مختلف: تمرّ */
+      e.preventDefault(); e.stopImmediatePropagation();
+      guardFlash(el);
+      try { document.documentElement.dataset.ngGuardReject =
+        a + ":" + reason + ":" + Math.round(e.timeStamp - arm.t); } catch (err) {}
+    }, true);
     return {
-      /* قبل تنفيذ إجراء تقدّم: يرجّع false إن نقرة اصطناعية سريعة مكررة */
-      tryAdvance: function (e) {
-        var now = Date.now();
-        if (e && e.detail === 0 && now - last < ms) return false;
-        last = now; return true;
+      /* قبل تنفيذ إجراء تقدّم: detail=0 مكرر بنفس الإجراء، أو سلسلة
+         خصوصية سريعة (تمرير جهاز ثم كشف بلا فاصل)، يُرفض؛ غيره يمرّ */
+      tryAdvance: function (e, key) {
+        var now = Date.now(), k = String(key || "");
+        if (e && e.detail === 0 && now - last < ms &&
+            (k === lastKey || GUARD_PRIVACY[k] || GUARD_PRIVACY[lastKey]))
+          return false;
+        last = now; lastKey = k; return true;
       },
       /* كتابة اللاعب = قصد واضح، تلغي قفل النقرات الاصطناعية */
-      reset: function () { last = 0; },
-      /* بعد تغيير الشاشة: درع يبتلع النقرة الثانية لنفس الموضع */
-      shield: function () {
-        if (!app || !document.body) return;
-        if (!shieldEl) {
-          shieldEl = document.createElement("div");
-          shieldEl.setAttribute("aria-hidden", "true");
-          shieldEl.style.cssText = "position:fixed;inset:0;z-index:9999;background:transparent";
-        }
-        if (!shieldEl.parentNode) document.body.appendChild(shieldEl);
-        if (shieldT) clearTimeout(shieldT);
-        shieldT = setTimeout(function () {
-          if (shieldEl && shieldEl.parentNode) shieldEl.parentNode.removeChild(shieldEl);
-          shieldT = null;
-        }, ms);
-      }
+      reset: function () { last = 0; lastKey = ""; arm = null; },
+      /* بعد تغيير الشاشة: تسليح حجب موضعي. opts: {action, x, y, timer}
+         أو حدث نقر. بلا موضع (مؤقت) = حجب زمني قصير لأي تقدّم حساس */
+      shield: function (opts) {
+        opts = opts || {};
+        var a = opts.action || "";
+        if (GUARD_SAFE[a]) { arm = null; return; }
+        var src = (opts.clientX != null) ? opts :
+          (lastClick && performance.now() - lastClick.t < 1000 ? lastClick : null);
+        arm = { t: performance.now(), action: a, timer: !!opts.timer || !src,
+          hasPos: !opts.timer && !!(src && (src.x != null || src.clientX)),
+          x: src ? (src.x != null ? src.x : src.clientX) : 0,
+          y: src ? (src.y != null ? src.y : src.clientY) : 0 };
+      },
+      flash: guardFlash
     };
   }
 
@@ -356,8 +410,32 @@
       '<button type="button" class="ng-btn ghost" data-a="discard">لعبة جديدة</button></div></div>';
   }
 
+  /* شريط اللعب الموحّد (.al-hud/.al-next في alaab-theme.css — عقد بند ٠٢):
+     المطلوب/الدور/الوقت/النقاط/الجولة/التالي في مكان واحد لاصق أعلى الشاشة.
+     خانة بلا قيمة تُحذف. o: {task, turn, timeId, timeVal, timeUrgent, score,
+     scoreLabel, round, roundLabel, nextA, nextLabel}. الوقت: المؤقّت يكتب في
+     #timeId ويبدّل is-urgent على الخانة عند الحرج (انظر DV.countdown). */
+  function hud(o) {
+    o = o || {};
+    function slot(label, val) {
+      return val == null || val === "" ? "" :
+        '<span class="al-hud__slot"><small>' + esc(label) + "</small><b>" + esc(val) + "</b></span>";
+    }
+    return '<div class="al-hud" role="status">' +
+      (o.task ? '<span class="al-hud__task"><small>المطلوب</small><b>' + esc(o.task) + "</b></span>" : "") +
+      slot("الدور", o.turn) +
+      (o.timeId ? '<span class="al-hud__slot al-hud__time' + (o.timeUrgent ? " is-urgent" : "") +
+        '"><small>الوقت</small><b id="' + esc(o.timeId) + '" role="timer" aria-label="الوقت المتبقي">' +
+        esc(o.timeVal == null ? "" : o.timeVal) + "</b></span>" : "") +
+      slot(o.scoreLabel || "النقاط", o.score) +
+      slot(o.roundLabel || "الجولة", o.round) +
+      (o.nextA ? '<button type="button" class="al-next" data-a="' + esc(o.nextA) +
+        '" data-remote-first data-nav-first>' + esc(o.nextLabel || "التالي ←") + "</button>" : "") +
+      "</div>";
+  }
+
   window.NG = {
-    esc: esc, Store: Store, shuf: shuf, uid: uid, arNum: arNum, norm: norm, nearWord: nearWord,
+    esc: esc, Store: Store, shuf: shuf, uid: uid, arNum: arNum, norm: norm, nearWord: nearWord, hud: hud,
     deck: deck, savedNames: savedNames, saveNames: saveNames, SFX: SFX, timer: timer,
     record: record, finish: finish, passHTML: passHTML, namesHTML: namesHTML, readNames: readNames,
     namesAction: namesAction, validateNames: validateNames, chipsHTML: chipsHTML,

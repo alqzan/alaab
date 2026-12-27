@@ -556,7 +556,7 @@
   var lastTickSec = -1;
 
   /* كلهم خلصوا: ننتقل بعد شوي. لو وقّفوا اللعبة (إيقاف أو «رجوع») ننتظر لين يكملون */
-  function soon(ph) { var r = S.round, st = S.stage; setTimeout(function f() { if (S.phase !== ph || S.round !== r || S.stage !== st) return; if (S.paused) { setTimeout(f, 400); return; } advance(); }, 900); }
+  function soon(ph, ms) { var r = S.round, st = S.stage; setTimeout(function f() { if (S.phase !== ph || S.round !== r || S.stage !== st) return; if (S.paused) { setTimeout(f, 400); return; } advance(); }, ms || 900); }
   /* إكمال مرحلة بالمتصلين بعد انقطاع آخر منتظَر (كتابة/اقتراح/اعتماد/تصويت).
      بلا أي متصل لا نتقدم مبكراً: المؤقّتات تحكم حتى يعود أحد أو يتدخل المضيف. */
   function checkComplete() {
@@ -566,7 +566,8 @@
       else if (onlinePlayers().every(function (x) { return S.lies[x.id]; })) soon("write");
     } else if (S.phase === "vote" && S.options) {
       var voters = onlinePlayers().filter(function (x) { return S.options.some(function (o) { return canVote(x, o); }); });
-      if (voters.length && voters.every(function (x) { return S.votes[x.id]; })) soon("vote");
+      /* (2.11) مهلة تغيير صوت: الكل صوّت لا يقفل فورًا — ثانيتان لتدارك ضغطة غلط/رأي تغيّر بالنقاش */
+      if (voters.length && voters.every(function (x) { return S.votes[x.id]; })) soon("vote", 2200);
     }
   }
   function submitLie(p, text) {
@@ -685,7 +686,10 @@
     return true;
   }
   function castVote(p, optId) {
-    if (S.votes[p.id]) { sendTo(p); return; }
+    /* (2.11) الصوت يتغيّر لين يقفل التصويت (آخر تأكيد يمشي): القفل من أول ضغطة
+       كان يعاقب اللمسة الغلط ويجمّد القرار قبل ما يكتمل نقاش المجلس، والتصويت
+       سري فلا قطيع يتبع — من صوّت يبان، واختياره لا يبان */
+    if (S.votes[p.id] === optId) { sendTo(p); return; }
     var o = (S.options || []).filter(function (x) { return x.id === optId; })[0];
     if (!o || !canVote(p, o)) { sendTo(p); return; }
     S.votes[p.id] = o.id; sfx.vote(); save(); render(); broadcast();

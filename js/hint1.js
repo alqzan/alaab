@@ -227,6 +227,7 @@
         '<p class="ng-hint">الفئة: ' + NG.esc(game.word.cat) + " · تلميحك كلمة واحدة ما تتكرر مع غيرك</p></div>" +
         (matchTimer() ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(Math.max(0, Math.ceil(((game.deadlineAt || Date.now()) - Date.now()) / 1000))) + "</span>" : "") +
         '<div class="ng-card"><input class="ng-input" id="clue" maxlength="24" autocomplete="off" placeholder="تلميحك بكلمة واحدة…" aria-label="تلميحك" value="' + NG.esc(game.clueDraft || "") + '">' +
+        '<p class="ng-hint" id="clue-count" aria-live="polite">تلميحك كلمة واحدة بس</p>' +
         '<p class="ng-err" id="err" role="alert">' + NG.esc(err) + "</p>" +
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="clue-ok" data-remote-first data-nav-first>ثبّت التلميح ومرّر الجهاز</button>' +
         '<button type="button" class="ng-btn ghost" data-a="clue-skip">تخطي بلا عقوبة</button></div></div></section>';
@@ -467,7 +468,16 @@
     onClick(e);
     if (adv) guard.shield();
   });
-  app.addEventListener("input", function () { guard.reset(); });
+  app.addEventListener("input", function (e) {
+    guard.reset();
+    if (e.target && e.target.id === "clue") {
+      var el = document.getElementById("clue-count"); if (!el) return;
+      var words = e.target.value.trim() ? e.target.value.trim().split(/\s+/) : [];
+      el.textContent = !words.length ? "تلميحك كلمة واحدة بس" :
+        words.length === 1 ? "كلمة واحدة — تمام، ثبّتها" :
+        NG.arNum(words.length) + " كلمات — اختصرها لكلمة واحدة";
+    }
+  });
   /* زر تمرير المخمّن يستخدم نفس data-a="pass-ok" — نفرّق بالمرحلة */
   app.addEventListener("click", function (e) {
     var b = e.target.closest('[data-a="pass-ok"]');

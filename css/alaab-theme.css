@@ -684,3 +684,47 @@ html body.g-ng .ng-card:has(> .ng-row[class*="-cta"]){padding-bottom:20px}
   /* .mf-home لرفع الخصوصية فوق قاعدة اللمس العامة body[class]:not([data-hub]) */
   html:root body.g-maf[class] .mf-home :is(.btn.sm,.btn.mj-sec,.btn.mj-howbtn){min-height:48px}
 }
+
+/* ===== v211 شريط لعب موحّد + كشف/تتويج بلا تأخير =====
+   عقد الاستعمال لأي لعبة (المطلوب/الدور/الوقت/النقاط/الجولات/التالي):
+   <div class="al-hud" role="status">
+     <span class="al-hud__task"><small>المطلوب</small><b>خمّنوا الكلمة</b></span>
+     <span class="al-hud__slot"><small>الدور</small><b>فريق النخلة</b></span>
+     <span class="al-hud__slot al-hud__time"><small>الوقت</small><b>٣٤</b></span>
+     <span class="al-hud__slot"><small>النقاط</small><b>٧ – ٥</b></span>
+     <span class="al-hud__slot"><small>الجولة</small><b>٢/٥</b></span>
+     <button class="al-next" type="button">التالي ←</button>
+   </div>
+   الوقت الحرج: أضف is-urgent على خانة الوقت. خانة بلا قيمة تُحذف لا تُترك فارغة. */
+.al-hud{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;
+  align-items:stretch;padding:10px clamp(10px,2vw,18px);border-radius:18px;
+  background:rgba(11,42,50,.96);color:var(--al-cream,#fff6e9);
+  border:2px solid rgba(242,179,61,.55);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.al-hud__task{flex:1 1 220px;display:grid;gap:1px;align-content:center;min-width:0}
+.al-hud__slot{display:grid;gap:1px;align-content:center;justify-items:center;
+  min-width:74px;padding:.3em .7em;border-radius:14px;background:rgba(255,246,233,.1)}
+.al-hud small{font-weight:900;font-size:12px;color:var(--al-gold,#f2b33d);line-height:1.4}
+.al-hud b{font-weight:900;font-size:clamp(16px,2.2vh,21px);line-height:1.35;
+  overflow-wrap:anywhere}
+.al-hud__task b{font-size:clamp(18px,2.6vh,25px)}
+.al-hud__time b{font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.al-hud__time.is-urgent{background:#b92e14;color:#fff}
+.al-hud__time.is-urgent small{color:#ffe9e2}
+.al-next{align-self:center;min-height:52px;padding:.5em 1.6em;border:0;cursor:pointer;
+  border-radius:999px;background:linear-gradient(135deg,#d63d1f,#b92e14);color:#fff;
+  font:900 clamp(17px,2.4vh,22px)/1.3 var(--body,"Thmanyah Sans",sans-serif);
+  box-shadow:0 10px 26px rgba(185,46,20,.4)}
+.al-next:active{transform:scale(.97)}
+.al-next:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+html[data-tv="1"] .al-hud{gap:14px;padding:16px 24px}
+html[data-tv="1"] .al-hud b{font-size:30px}
+html[data-tv="1"] .al-hud__task b{font-size:36px}
+html[data-tv="1"] .al-hud small{font-size:19px}
+html[data-tv="1"] .al-next{min-height:68px;font-size:30px}
+/* كشف وتتويج فوريان: لا تأخير متسلسل ولا احتفال يحبس «التالي» */
+html body :is(.reveal,.reveal-box,.award,.pod,.srow,.winner,.crown,.trophy,
+  .cn-trophy,.win,.champion,.f-hero,.f-crown){
+  animation-delay:0s!important;animation-duration:.35s!important}
+@media (prefers-reduced-motion:no-preference){
+  html body{animation-duration:.12s}
+}

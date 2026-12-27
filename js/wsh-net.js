@@ -911,7 +911,7 @@
     }
     /* يبني مغلفاً جاهزاً للنشر ثم ينادي emit(env). بلا مفتاح: المغلف القديم حرفياً.
        بمفتاح: لا msg ولا مفتاح ولا مفتاح عام على السلك. فشل التشفير/التوقيع = إسقاط، أبداً لا نص صريح. */
-    function seal(mid, pid, msg, dir, emit, ecFlushed) {
+    function seal(mid, pid, msg, dir, emit, ecFlushed, wrapEcPub) {
       if (epClosed) return Promise.resolve();
       if (!keyStr) { var env0 = { mid: mid, msg: msg, seq: nextSeq(pid) }; if (dir === "h") env0.pid = pid; emit(env0); return Promise.resolve(); }
       if (!subtle) { reject("nocrypto", pid); return Promise.resolve(); }
@@ -922,7 +922,12 @@
          ولا رجوع صريحاً لتبويب قديم. حالة محبوسة تُستبدل بالأحدث لنفس
          المقعد حتى لا يفيض الطابور بنسخ قديمة ولا تصل حالة بائتة بعدها. */
       var bk = recipKey(dir, pid), internal = msg && (msg.t === "__wsh_ec" || msg.t === "__wsh_ec_ack");
-      if (!internal && !ecFlushed && !peerEc[bk]) {
+      /* wrapEcPub: ختم لجهاز بعينه قدّم مفتاح ECDH بنفسه (رفض استعادة
+         مقعد لجهاز بهوية جديدة) — قناة المقعد المربوطة تخص الجهاز
+         الأصلي، فالختم لها يجعل الرفض غير قابل للفك عند المرفوض
+         (صمت) وقابلًا له عند الأصلي (تنبيه كاذب). */
+      var wrapEc = typeof wrapEcPub === "string" && /^[A-Za-z0-9_-]{87}$/.test(wrapEcPub) ? wrapEcPub : null;
+      if (!internal && !ecFlushed && !peerEc[bk] && !wrapEc) {
         return new Promise(function (done) {
           if (msg && msg.t === "state") {
             ecQueue = ecQueue.filter(function (x) {
@@ -947,7 +952,7 @@
              دعوة يفك المشترك كان يقرأه وينتحل المقعد بإعادة ربط. */
           var payload = msg;
           if (!internal && dir === "h") { var st0 = storedSeat(pid); if (st0) payload = { __seat: st0, m: msg }; }
-          var wrapP = internal ? Promise.resolve(msg) : pairKey(bk).then(function (pk) {
+          var wrapP = internal ? Promise.resolve(msg) : (wrapEc ? deriveEc(wrapEc) : pairKey(bk)).then(function (pk) {
             if (!pk) throw new Error("e2e-unavailable"); // لا خروج بلا قناة مقعد
             var iv2 = window.crypto.getRandomValues(new Uint8Array(12));
             return subtle.encrypt({ name: "AES-GCM", iv: iv2, additionalData: e2eAad(dir, pid) }, pk,
@@ -1032,7 +1037,7 @@
               if (dir === "h" && h && h.onSeatDenied && Date.now() - (seatDeniedAt[pid] || 0) > 5000) {
                 if (Object.keys(seatDeniedAt).length > 512) seatDeniedAt = {};
                 seatDeniedAt[pid] = Date.now();
-                try { h.onSeatDenied(pid); } catch (e) {}
+                try { h.onSeatDenied(pid, ecOk ? o.ecpub : null); } catch (e) {}
               }
               return null;
             };
@@ -1294,7 +1299,7 @@
       });
       sendQueue = keep;
     }
-    function sendToPhone(pid, msg) {
+    function sendToPhone(pid, msg, wrapEcPub) {
       if (closed) return;
       /* rekey (طرد/تدوير): غرفة خادم المفتاح الجديد تُجهَّز أولاً واعتمادها
          يسافر داخل رسالة rekey نفسها بقناة المقعد المشفّرة — الباقي ينتقل
@@ -1312,12 +1317,12 @@
         setTimeout(function () { go(null); }, 2500);
         return;
       }
-      sealToPhone(pid, msg);
+      sealToPhone(pid, msg, wrapEcPub);
     }
-    function sealToPhone(pid, msg) {
+    function sealToPhone(pid, msg, wrapEcPub) {
       if (closed) return;
       var emit = function () {
-        var pr = ep.seal(rid(), pid, msg, "p", function (env) { emitEnv(pid, env); });
+        var pr = ep.seal(rid(), pid, msg, "p", function (env) { emitEnv(pid, env); }, false, wrapEcPub);
         if (pr && pr.then) { pendingSeals.push(pr);
           pr.then(function () { pendingSeals = pendingSeals.filter(function (x) { return x !== pr; }); }); }
       };
@@ -1326,7 +1331,7 @@
     /* رسائل داخلية للطبقة (سرّ مقعد/رفض استعادة) لا تصل كود اللعبة */
     var ep = endpoint(code, Object.assign({}, h, {
       onSeat: function (pid, s) { sendToPhone(pid, { t: "__wsh_seat", s: s }); },
-      onSeatDenied: function (pid) { sendToPhone(pid, { t: "__wsh_denied" }); }
+      onSeatDenied: function (pid, ecPub) { sendToPhone(pid, { t: "__wsh_denied" }, ecPub); }
     }));
     var flood = { n: 0, at: Date.now(), per: {} }, lastConflictAt = 0, lastProbeReplyAt = 0;
     function deliver(pid, mid, env, kind, conn, seatId) {

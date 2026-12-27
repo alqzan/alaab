@@ -8,7 +8,7 @@
   var app = document.getElementById("app");
   var SCENES = window.DIRECTOR_SCENES || [];
   var SKEY = "dr_settings_v1";
-  var settings = Object.assign({ rounds: 3, timer: 120, sound: 1 }, NG.Store.get(SKEY, {}));
+  var settings = Object.assign({ rounds: 3, timer: 120, sound: 1, pieces: 5 }, NG.Store.get(SKEY, {}));
   NG.setSound(settings.sound);
   var names = NG.savedNames(6, DV.DEFAULTS);
   var game = null, stopTimer = null;
@@ -20,7 +20,7 @@
       x.teams.every(function (t) { return t && typeof t.name === "string" &&
         Array.isArray(t.members) && t.members.length >= 2 && typeof t.score === "number"; }) &&
       x.scene && Array.isArray(x.scene.pieces) && x.target && typeof x.target === "object" &&
-      Array.isArray(x.pieces) && x.pieces.length === 5 &&
+      Array.isArray(x.pieces) && x.pieces.length >= 4 && x.pieces.length <= 6 &&
       ["pass", "build", "reveal"].indexOf(x.phase) >= 0 &&
       x.round >= 1 && x.total >= x.round && typeof x.uid === "string" &&
       typeof x.director === "string" && (x.phase !== "reveal" || (x.lastScore && x.lastScore.per));
@@ -33,6 +33,7 @@
       teamIdx: game.teamIdx, director: game.director, scene: game.scene,
       target: game.target, pieces: game.pieces, placed: game.placed,
       deadlineAt: game.deadlineAt || 0, rechecks: game.rechecks || 0,
+      pieceCount: game.pieceCount || game.pieces.length, startTeam: game.startTeam || 0,
       lastScore: game.lastScore || null,
       phase: game.phase === "view" ? "pass" : game.phase
     });
@@ -53,23 +54,45 @@
     });
     return { total: total, per: per };
   }
-  window.DIRECTOR_LOGIC = { scoreScene: scoreScene };
+  /* مقارنة مفسَّرة لكل قطعة: مضبوطة/قريبة باتجاهها/بعيدة باتجاهها */
+  function compareScene(target, placed) {
+    var dirs = [];
+    Object.keys(target).forEach(function (piece) {
+      var t = target[piece], p = placed[piece];
+      if (p == null) { dirs.push({ piece: +piece, pts: 0, note: "ما انحطت" }); return; }
+      var dx = (t % 3) - (p % 3), dy = Math.floor(t / 3) - Math.floor(p / 3);
+      var man = Math.abs(dx) + Math.abs(dy);
+      var pts = man === 0 ? 2 : man === 1 ? 1 : 0;
+      var note = man === 0 ? "مضبوطة في مكانها"
+        : "مكانها الصح " +
+          [dy < 0 ? "فوق" : dy > 0 ? "تحت" : "",
+           dx < 0 ? "يسار" : dx > 0 ? "يمين" : ""].filter(Boolean).join(" و") +
+          " بخانة" + (man > 1 ? " أو أكثر" : "");
+      dirs.push({ piece: +piece, pts: pts, note: note, dx: dx, dy: dy });
+    });
+    return dirs;
+  }
+  window.DIRECTOR_LOGIC = { scoreScene: scoreScene, compareScene: compareScene };
+  function art(name) {
+    return window.DIRECTOR_ART ? window.DIRECTOR_ART.svg(name) : "";
+  }
 
   function saveSettings() { NG.Store.set(SKEY, settings); }
   function renderHome() {
     game = null;
     app.innerHTML = DV.homeHTML({
-      icon: "🎬", titleHTML: '<span class="acc">المخرج</span>',
-      sub: "🎬 المخرج يرى المشهد وحده ويوجّه فريقه بالكلام فقط، والبنّاؤون يرتّبون القطع دون ما يشوفون الأصل. فريقان يتناوبون الإخراج!",
+      icon: art("هدف"), titleHTML: '<span class="acc">المخرج</span>',
+      sub: "المخرج يرى المشهد وحده ويوجّه فريقه بالكلام فقط، والبنّاؤون يرتّبون القطع دون ما يشوفون الأصل. فريقان يتناوبون الإخراج!",
       min: 4, max: 8, names: names,
       resumeHTML: saved ? NG.resumeHTML("جولة " + NG.arNum(saved.round) + "/" + NG.arNum(saved.total) +
         " · " + saved.teams.map(function (t) { return t.name + " " + NG.arNum(t.score); }).join(" · ")) : "",
       fieldsHTML:
         '<p class="ng-hint">ينقسم اللاعبون فريقين بالتناوب حسب ترتيب الأسماء: الأول والثالث والخامس فريق، والثاني والرابع والسادس فريق.</p>' +
         NG.chipsHTML("جولات لكل فريق", "rounds", [[2, "جولتان"], [3, "٣ جولات"], [4, "٤ جولات"]], settings.rounds) +
+        NG.chipsHTML("الصعوبة (عدد القطع)", "pieces", [[4, "سهلة ٤"], [5, "عادية ٥"], [6, "صعبة ٦"]], settings.pieces) +
         NG.chipsHTML("وقت البناء", "timer", [[0, "بدون وقت"], [120, "دقيقتان"], [75, "٧٥ ثانية"]], settings.timer) +
         NG.chipsHTML("الصوت", "sound", [[1, "🔊 شغال"], [0, "🔇 مطفي"]], settings.sound),
-      foot: "توجيه مكاني بالكلام · جهاز واحد · " + NG.arNum(SCENES.length) + " مشهدًا تتوزع قطعه كل مرة"
+      foot: "توجيه مكاني بالكلام · جهاز واحد · " + NG.arNum(SCENES.length) + " مشهدًا برسومات أصلية، نفس الصعوبة للفريقين"
     });
   }
   function renderHow() {
@@ -78,43 +101,57 @@
       "<b>المخرج</b> يشوف وحده مشهدًا: ٥ قطع موزعة على شبكة ٣×٣. يحفظها ويبدأ يوجّه.",
       "الجهاز يروح <b>للبنّائين</b>: شبكة فارغة والقطع تحتها. المخرج يوجّه <b>بالكلام فقط</b> — ممنوع يلمس الجهاز أو يشير للشاشة.",
       "المخرج يقدر يطلب الجهاز ويرجع يشوف المشهد، بس <b>الوقت يمشي</b> أثناء ما يشوف.",
-      "قطعة في مكانها المضبوط = <b>نقطتان</b>، ومجاورة لمكانها = <b>نقطة</b>. الأعلى بعد جولات الفريقين يفوز."
+      "قطعة في مكانها المضبوط = <b>نقطتان</b>، ومجاورة لمكانها = <b>نقطة</b>، وبعد الجولة تشوفون <b>المشهدين جنبًا لجنب</b> مع اتجاه كل غلطة.",
+      "الصعوبة (٤/٥/٦ قطع) واحدة للفريقين، والمشاهد لا تتكرر، والمخرج يدور داخل فريقه، والفريق البادئ عشوائي. إعادة رؤية المشهد مرتين كحد أقصى والوقت يمشي."
     ]);
   }
   function startGame() {
     var teams = [
-      { name: "فريق الشمس ☀️", members: [], score: 0, directed: 0 },
-      { name: "فريق القمر 🌙", members: [], score: 0, directed: 0 }
+      { name: "فريق الشمس", members: [], score: 0, directed: 0 },
+      { name: "فريق القمر", members: [], score: 0, directed: 0 }
     ];
     names.forEach(function (n, i) { teams[i % 2].members.push(n); });
     game = { teams: teams, round: 0, total: +settings.rounds * 2,
+      startTeam: Math.floor(Math.random() * 2), pieceCount: +settings.pieces,
       deck: NG.deck("dr_used_v1", SCENES, function (x) { return x.id; }),
       uid: NG.uid("dr") };
     nextRound();
   }
   function nextRound() {
     game.round++;
-    game.teamIdx = (game.round - 1) % 2;
+    game.teamIdx = ((game.startTeam || 0) + game.round - 1) % 2;
     var team = game.teams[game.teamIdx];
     game.director = team.members[team.directed % team.members.length];
     team.directed++;
     game.scene = game.deck.next();
-    var pieces = NG.shuf(game.scene.pieces.map(function (_, i) { return i; })).slice(0, 5);
-    var cells = NG.shuf([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 5);
+    var count = game.pieceCount || +settings.pieces || 5;
+    var pieces = NG.shuf(game.scene.pieces.map(function (_, i) { return i; })).slice(0, count);
+    var cells = NG.shuf([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, count);
     game.target = {}; pieces.forEach(function (p, i) { game.target[p] = cells[i]; });
     game.pieces = pieces; game.placed = {}; game.sel = null;
     game.phase = "pass"; game.deadlineAt = 0; game.rechecks = 0;
     render();
   }
+  /* نقاط الفريقين فقط — الباقي في شريط .al-hud */
   function scorebar() {
-    return '<div class="ng-scorebar"><span class="ng-score-pill">جولة <b>' +
-      NG.arNum(game.round) + "/" + NG.arNum(game.total) + "</b></span>" +
-      game.teams.map(function (t, i) {
+    return '<div class="ng-scorebar">' + game.teams.map(function (t, i) {
         return '<span class="ng-score-pill' + (i === game.teamIdx ? " turn" : "") + '">' +
           NG.esc(t.name) + " <b>" + NG.arNum(t.score) + "</b></span>";
-      }).join("") +
-      (game.deadlineAt && (game.phase === "build" || game.phase === "view") ? DV.timerHTML() : "") +
-      "</div>";
+      }).join("") + "</div>";
+  }
+  function hud() {
+    var team = game.teams[game.teamIdx];
+    var o = { turn: team.name, round: NG.arNum(game.round) + "/" + NG.arNum(game.total),
+      score: game.teams.map(function (t) { return NG.arNum(t.score); }).join(" – ") };
+    if (game.phase === "view") o.task = "المخرج يحفظ المشهد";
+    else if (game.phase === "build") { o.task = "ابنوا المشهد بتوجيه المخرج";
+      o.scoreLabel = "انحطّت"; o.score = NG.arNum(Object.keys(game.placed).length) + "/" + NG.arNum(game.pieces.length); }
+    else if (game.phase === "reveal") { o.task = "انكشف المشهد الأصلي";
+      o.nextA = "next"; o.nextLabel = game.round >= game.total ? "النتيجة النهائية ←" : "دور الفريق الثاني ←"; }
+    if (game.deadlineAt && (game.phase === "build" || game.phase === "view")) {
+      var l = Math.max(0, Math.ceil((game.deadlineAt - Date.now()) / 1000));
+      o.timeId = "timer"; o.timeVal = "⏱️ " + NG.arNum(l); o.timeUrgent = l <= 10; }
+    return NG.hud(o);
   }
   function gridHTML(mode) {
     var cells = [];
@@ -125,14 +162,14 @@
       if (mode === "target") {
         cells.push('<div class="dv-cell' + (piece == null ? " empty" : "") + '">' +
           (piece == null ? '<span class="ic">·</span>'
-            : '<span class="ic">' + game.scene.pieces[piece][0] + "</span><span>" +
+            : art(game.scene.pieces[piece][1]) + "<span>" +
               NG.esc(game.scene.pieces[piece][1]) + "</span>") + "</div>");
       } else {
         cells.push('<button type="button" class="dv-cell' + (piece == null ? " empty" : "") +
           '" data-a="cell" data-v="' + c + '" aria-label="خانة ' + NG.arNum(c + 1) +
           (piece == null ? " فارغة" : ": " + NG.esc(game.scene.pieces[piece][1])) + '">' +
           (piece == null ? '<span class="ic">＋</span>'
-            : '<span class="ic">' + game.scene.pieces[piece][0] + "</span><span>" +
+            : art(game.scene.pieces[piece][1]) + "<span>" +
               NG.esc(game.scene.pieces[piece][1]) + "</span>") + "</button>");
       }
     }
@@ -150,7 +187,7 @@
           "أنا " + game.director + " — ورّني المشهد") + "</div>";
       NG.focusFirst(app); return;
     }
-    var h = '<div class="ng-wrap"><section class="ng-screen">' + scorebar();
+    var h = '<div class="ng-wrap"><section class="ng-screen">' + hud() + scorebar();
     if (game.phase === "view") {
       h += '<p class="ng-sub">🎬 يا ' + NG.esc(game.director) + "، هذا مشهد «" +
         NG.esc(game.scene.name) + "» — احفظ أماكن القطع، وبعدين مرّر الجهاز للبنّائين ووجّههم بالكلام فقط!</p>" +
@@ -166,22 +203,47 @@
           var placed = game.placed[p] != null;
           return '<button type="button" class="dv-piece' + (placed ? " placed" : "") +
             '" data-a="piece" data-v="' + p + '" aria-pressed="' + (game.sel === p) + '"' +
-            (placed ? " disabled" : "") + '><span class="ic">' + game.scene.pieces[p][0] +
-            "</span><span>" + NG.esc(game.scene.pieces[p][1]) + "</span></button>";
+            (placed ? " disabled" : "") + ">" + art(game.scene.pieces[p][1]) +
+            "<span>" + NG.esc(game.scene.pieces[p][1]) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="submit" ' +
         (placedCount === game.pieces.length ? "" : "disabled") + ">🎬 هذا المشهد النهائي</button>" +
-        '<button type="button" class="ng-btn ghost" data-a="recheck">👀 المخرج يشوف المشهد</button></div>';
+        '<button type="button" class="ng-btn ghost" data-a="recheck" ' +
+        ((game.rechecks || 0) >= 2 ? "disabled" : "") + ">👀 المخرج يشوف المشهد (" +
+        NG.arNum(2 - (game.rechecks || 0)) + " باقية)</button></div>";
     } else if (game.phase === "reveal") {
       var r = game.lastScore;
+      var cmp = compareScene(game.target, game.placed);
+      function compareGrid(mode) {
+        var cells = [];
+        for (var c = 0; c < 9; c++) {
+          var piece = null;
+          var src = mode === "target" ? game.target : game.placed;
+          Object.keys(src).forEach(function (p) { if (src[p] === c) piece = +p; });
+          var mark = "";
+          if (mode === "built" && piece != null) {
+            var entry = cmp.filter(function (e) { return e.piece === piece; })[0];
+            mark = entry.pts === 2 ? '<span class="dv-mark hit">✓ مضبوطة</span>'
+              : entry.pts === 1 ? '<span class="dv-mark near">◐ قريبة</span>'
+              : '<span class="dv-mark miss">✕ بعيدة</span>';
+          }
+          cells.push('<div class="dv-cell' + (piece == null ? " empty" : "") + '">' +
+            (piece == null ? '<span class="ic">·</span>'
+              : art(game.scene.pieces[piece][1]) + "<span>" +
+                NG.esc(game.scene.pieces[piece][1]) + "</span>" + mark) + "</div>");
+        }
+        return '<div class="dv-grid" aria-label="' +
+          (mode === "target" ? "المشهد الأصلي" : "مشهدكم") + '">' + cells.join("") + "</div>";
+      }
       h += '<p class="ng-verdict" style="font-size:clamp(26px,4.5vh,42px)">' +
         NG.esc(team.name) + " جاب " + NG.arNum(r.total) + " من " + NG.arNum(game.pieces.length * 2) + "!</p>" +
-        '<p class="ng-sub">المشهد الأصلي:</p>' + gridHTML("target") +
-        '<ul class="dv-result-list">' + game.pieces.map(function (p) {
-          var pts = r.per[p];
-          return "<li><span>" + game.scene.pieces[p][0] + " " + NG.esc(game.scene.pieces[p][1]) +
-            '</span><b class="' + (pts ? "ok" : "no") + '">' +
-            (pts === 2 ? "🎯 مضبوطة +٢" : pts === 1 ? "قريبة +١" : "❌ بعيدة ٠") + "</b></li>";
+        '<div class="dv-compare"><div><h3>المشهد الأصلي</h3>' + compareGrid("target") +
+        "</div><div><h3>مشهدكم</h3>" + compareGrid("built") + "</div></div>" +
+        '<ul class="dv-result-list">' + cmp.map(function (e) {
+          return "<li><span>" + art(game.scene.pieces[e.piece][1]) + " " +
+            NG.esc(game.scene.pieces[e.piece][1]) + " — " + NG.esc(e.note) +
+            '</span><b class="' + (e.pts ? "ok" : "no") + '">' +
+            (e.pts === 2 ? "🎯 +٢" : e.pts === 1 ? "◐ +١" : "❌ ٠") + "</b></li>";
         }).join("") + "</ul>" +
         '<button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
         (game.round >= game.total ? "🏁 النتيجة النهائية" : "🎬 دور الفريق الثاني") + "</button>";

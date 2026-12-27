@@ -835,6 +835,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   <div class="dv-body" id="dvbody">
   <div class="zoomrow" role="group" aria-label="حجم الشاشة"><b>🔍 حجم الشاشة</b><button type="button" id="zout" aria-label="تصغير">A−</button><span class="zv" id="zval" aria-live="polite">100٪</span><button type="button" id="zin" aria-label="تكبير">A+</button><button type="button" id="zreset" aria-label="الحجم الافتراضي">↺</button></div>
   <details class="dv-notes"><summary>📝 ملاحظات التحديثات</summary><ul>
+    <li><b>نسخة 2.11:</b> نقر وصوت لا يحجبان اللعب، منظّم جلسة ملتزم بالمجموع، واجهة أخف برفّ متنوع، وتعميق الألعاب الـ٣٣ ومحتواها وعدالتها، وإصلاح إبلاغ رفض استعادة مقعد الغرفة.</li>
     <li><b>نسخة 2.10:</b> أربع ألعاب جديدة («غرفة الأسرار» و«تعليمات متضاربة» و«ذاكرة المجلس» و«المخرج») والكتالوج صار ٣٣ لعبة، مع منظّم جلسة ومصدر بيانات موحّد للألعاب وتحسينات واجهة ومحتوى وعدالة عبر الألعاب.</li>
     <li><b>نسخة 2.09:</b> دخول أسرع («ابدأ سهرة» بضغطة وشريط كمّلوا/مفضلة/آخر ألعاب)، «عقارات الرياض» بأربعة لاعبين وقرعة ترتيب وتوزيع أراضٍ وتبادل مركزي واقتصاد معاير بمحاكاة، لا تتويج لمن لم يلعب، وحفظ نقر Couples والحكم والمنظّم، وتصحيح محتوى وأسعار وحقوق مشاهد.</li>
     <li><b>نسخة 2.08:</b> واجهة شرح مصوّرة، «عقارات الرياض» أصلية، عدالة ومحتوى وتصميم وغرف وCouples ووسائط واختبارات شاملة.</li>
@@ -880,7 +881,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         </nav>
         <div class="home-links">
           <button type="button" data-home="session">رتّبوا جلسة على وقتكم</button>
-          <button type="button" data-home="resume">استكمال جلستكم</button>
+          <button type="button" data-home="resume" id="resumebtn" hidden>استكمال جلستكم</button>
         </div>
         <p class="w-note" id="resumenote" hidden aria-live="polite"></p>
         <div class="w-sub-actions">
@@ -1069,18 +1070,18 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     <div class="cat-sticky">
     <div class="cat-row cat-search">
       <label class="sr-only" for="gamesearch">ابحثوا عن لعبة بالاسم</label>
-      <input type="search" id="gamesearch" placeholder="دوّروا بالاسم أو الجو… سينجيم، خداع" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="gamesearch" placeholder="دوّروا بالاسم أو الجو…" autocomplete="off" enterkeyhint="search">
       <button type="button" class="cat-btn" id="clearsearch" hidden>مسح البحث</button>
+      <button type="button" class="cat-btn cat-tool" id="suggestbtn">اقترحوا علينا</button>
+      <button type="button" class="cat-btn cat-tool" id="morefilters" aria-expanded="false" aria-controls="stagefilters">فلاتر أكثر</button>
     </div>
     <div class="cat-row cat-filters">
       <span class="cat-lab">كم شخص؟</span>
       <button type="button" class="cat-btn" data-filter="all" aria-pressed="true">الكل</button>
       <button type="button" class="cat-btn" data-filter="1" aria-pressed="false">واحد</button>
       <button type="button" class="cat-btn" data-filter="2" aria-pressed="false">اثنان</button>
-      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false">جماعية (٣+)</button>
-      <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false">المفضلة ♥</button>
-      <button type="button" class="cat-btn" id="suggestbtn">اقترحوا علينا</button>
-      <button type="button" class="cat-btn" id="morefilters" aria-expanded="false" aria-controls="stagefilters">فلاتر أكثر</button>
+      <button type="button" class="cat-btn" data-filter="many" aria-pressed="false" aria-label="جماعية، ثلاثة فأكثر">جماعية ٣+</button>
+      <button type="button" class="cat-btn" data-filter="fav" aria-pressed="false" aria-label="المفضلة">♥ المفضلة</button>
     </div>
     <div id="stagefilters" hidden>
       <div class="cat-row cat-filters">
@@ -1325,10 +1326,10 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       <p>المخرج يرى المشهد وحده ويوجّه فريقه بالكلام فقط، والبنّاؤون يرتّبون القطع</p>
     </a>
     <a class="game g5" href="monopoly.html" data-g="mono" data-nofam data-norandom="1">
-      <span class="chip sets"></span><span class="new">جديدة</span>
+      <span class="chip sets"></span>
       <div class="art"><img class="cover" data-src="img/covers/mono.svg" alt="" width="800" height="500" loading="lazy" decoding="async"></div>
       <h2>عقارات الرياض</h2>
-      <p>لعبة عقارات أصلية: ٢٢ حيًا من الرين إلى القيروان، دورة سوق وتطوير ومزاد وتفاوض وتمويل — الفوز بالثروة، حتى ٨ لاعبين</p>
+      <p>اشتروا أحياء الرياض وطوّروها وتفاوضوا — الفوز بالثروة</p>
     </a>
   </nav>
   <div class="subrow"><button class="subbtn alt" id="honorbtn" type="button" hidden aria-label="شيخ الجلسة"></button></div>
@@ -3212,7 +3213,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     return String(t || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")
       .replace(/\s*\+\s*/g, " ").replace(/\s+/g, " ").trim();
   }
-  var sel = { people: 4, time: 60, devices: "b", mood: "l", couples: false };
+  var sel = { people: 4, time: 60, devices: "b", mood: "l", couples: false, strict: 0 };
   /* الأسئلة تُبنى من ORG.QUESTIONS: العدد عدّاد فعلي ١–١٦ لا مدى */
   var optsEl = document.getElementById("sessionopts");
   function buildQuestions() {
@@ -3266,6 +3267,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
   });
   function planOpts() {
     return { people: sel.people, device: sel.devices, minutes: sel.time, mood: sel.mood,
+      strict: String(sel.strict) === "1",
       includeCouples: sel.people === 2 && sel.couples === true,
       favorites: window.__alaabCatalog ? __alaabCatalog.favs() : [],
       history: ORG.historyWeights(ORG.loadHistory()) };
@@ -3275,8 +3277,12 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
       startBtn = document.getElementById("sessionstart");
   function paintPlan() {
     var mins = items.reduce(function (t, i) { return t + i.minutes; }, 0);
+    /* المجموع واضح دائمًا: كم من كم، وكم باقي أو زايد، وبأي التزام */
     totalEl.textContent = items.length
-      ? arNum(items.length) + " ألعاب · ~" + arNum(mins) + " دقيقة من " + arNum(sel.time) : "";
+      ? arNum(items.length) + " ألعاب · المجموع ~" + arNum(mins) + " دقيقة من " + arNum(sel.time) +
+        (mins <= sel.time ? " · باقي ~" + arNum(sel.time - mins) + " دقيقة"
+          : " · زايد ~" + arNum(mins - sel.time) + " دقيقة عن وقتكم") +
+        (String(sel.strict) === "1" ? " · التزام صارم" : "") : "";
     startBtn.disabled = !items.length;
     listEl.innerHTML = items.map(function (it, i) {
       return '<li><img class="session-cover" src="img/covers/' + esc(it.id) + '.svg" alt="" width="800" height="500" loading="lazy" decoding="async">' +
@@ -3288,7 +3294,11 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
         '<button type="button" data-act="swap" data-i="' + i + '" aria-label="تبديل ' + esc(it.name) + '">بدّل</button>' +
         '<button type="button" data-act="del" data-i="' + i + '" aria-label="حذف ' + esc(it.name) + '">✕</button>' +
         "</span></li>";
-    }).join("");
+    }).join("") + (items.length && mins > sel.time
+      ? '<li class="session-shorten"><span class="session-txt"><b>أطول من وقتكم</b>' +
+        "<small>نبدّل الطويلة بأقصر منها حتى تتّسع، والحذف آخر حل ويُقال لكم</small></span>" +
+        '<span class="session-ctl"><button type="button" data-act="shorten">قصّروها لوقتنا</button></span></li>'
+      : "");
   }
   function propose() {
     var plan = ORG.planSession(planOpts());
@@ -3304,6 +3314,15 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     if (act === "up" && i > 0) items.splice(i - 1, 0, items.splice(i, 1)[0]);
     else if (act === "down" && i < items.length - 1) items.splice(i + 1, 0, items.splice(i, 1)[0]);
     else if (act === "del") items.splice(i, 1);
+    else if (act === "shorten") {
+      var sh = ORG.shortenPlan(items, planOpts());
+      items = sh.items;
+      paintPlan();
+      totalEl.textContent += sh.dropped.length
+        ? " · حذفنا " + arNum(sh.dropped.length) + " لعبة لأن ما فيه بديل أقصر يتّسع"
+        : " · بدّلنا " + arNum(sh.replaced.length) + " لعبة بأقصر منها";
+      return;
+    }
     else if (act === "swap") {
       var alt = ORG.swapItem(items, i, planOpts());
       if (alt) items[i] = alt;
@@ -3413,6 +3432,7 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     });
     var alt = ORG.swapItem(curItems, state.idx, { people: state.people || sel.people,
       device: state.device || sel.devices, minutes: state.budgetMin, mood: state.mood || sel.mood,
+      strict: !!state.strict,
       includeCouples: state.plan.indexOf("cp") >= 0,
       favorites: window.__alaabCatalog ? __alaabCatalog.favs() : [],
       history: ORG.historyWeights(ORG.loadHistory()) });
@@ -3441,7 +3461,8 @@ else{try{localStorage.setItem("alaab_welcome",JSON.stringify({done:false,seen:tr
     var names = namesIn ? namesIn.value.split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
     if (names.length >= 2) ORG.saveNames(names, "teams");
     state = ORG.createSession({ items: items, budget: sel.time },
-      { people: sel.people, device: sel.devices, mood: sel.mood, minutes: sel.time, names: names });
+      { people: sel.people, device: sel.devices, mood: sel.mood, minutes: sel.time, names: names,
+        strict: String(sel.strict) === "1" });
     pendingFinished = false; saveState();
     toggleBox(false); bar.hidden = true;
     openGame(state.hrefs[0]);
@@ -3516,6 +3537,29 @@ document.addEventListener("click", function (e) {
   var all = document.querySelector('[data-filter="all"]');
   if (all) all.click();
 }, true);</script>
-<script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=e.target;i.src=i.dataset.src;io.unobserve(i);}})},{rootMargin:'400px'});document.querySelectorAll('img.cover[data-src]').forEach(function(i){io.observe(i)});})();</script>
+<script>/* أغلفة أصلية: أول ٨ فورًا (أول شاشة بلا خطوط فارغة)، الباقي قبل ظهوره بـ٩٠٠px */
+(function(){var imgs=[].slice.call(document.querySelectorAll('img.cover[data-src]'));
+function load(i){if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src');}}
+imgs.slice(0,8).forEach(load);
+if(!('IntersectionObserver' in window)){imgs.forEach(load);return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load(e.target);io.unobserve(e.target);}})},{rootMargin:'900px'});
+imgs.slice(8).forEach(function(i){io.observe(i)});})();</script>
+<script>/* استكمال مخفي بلا جلسة (2.11): يظهر فقط إن وُجدت جلسة/قائمة حقيقية
+   (منظّم أو جلسة قديمة أو قائمة) — لا وعد ميت ولا زر يعتذر بعد ضغطه */
+(function(){var btn=document.getElementById('resumebtn');if(!btn)return;
+function has(){try{
+ var org=JSON.parse(localStorage.getItem('alaab_organizer')||'null');
+ if(org&&Array.isArray(org.hrefs)&&org.hrefs.length&&org.status!=='done'&&org.status!=='left')return true;
+ var ses=JSON.parse(localStorage.getItem('alaab_session')||'null');
+ if(ses&&Array.isArray(ses.plan)&&ses.plan.length&&ses.idx<ses.plan.length)return true;
+ var q=JSON.parse(localStorage.getItem('alaab_queue')||'null');
+ if(q&&Array.isArray(q.items)&&q.items.length)return true;
+ if(Array.isArray(q)&&q.length)return true;
+}catch(e){}return false;}
+function sync(){btn.hidden=!has();}
+sync();window.addEventListener('storage',sync);
+var strip=document.getElementById('returnstrip');
+if(strip&&'MutationObserver' in window)new MutationObserver(sync).observe(strip,{childList:true,attributes:true,attributeFilter:['hidden']});
+})();</script>
 </body>
 </html>

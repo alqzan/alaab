@@ -380,6 +380,7 @@
         }).join("") + "</select></label>" +
         '<label>السعر المتفق عليه 🪙 <input class="ng-input" id="price" type="number" inputmode="numeric" min="1" max="999" value="' +
         (lastForm && lastForm.price >= 1 ? lastForm.price : game.goods[0].base) + '"></label>' +
+        '<p class="ng-hint" id="price-range" aria-live="polite"></p>' +
         '<div class="ng-row"><span class="ng-mini">سعر سريع:</span>' +
         '<button type="button" class="ng-btn small ghost" data-a="price-preset" data-v="0.8">أقل ٢٠٪</button>' +
         '<button type="button" class="ng-btn small ghost" data-a="price-preset" data-v="1">سعر السوق</button>' +
@@ -390,8 +391,8 @@
         '<div class="ng-row"><button type="button" class="ng-btn big" data-a="trade" data-remote-first data-nav-first>🤝 سجّلوا الصفقة</button>' +
         '<button type="button" class="ng-btn" data-a="bank-buy">🏦 المشتري يشتري من البنك</button>' +
         '<button type="button" class="ng-btn" data-a="bank-sell">🏦 البائع يبيع للبنك</button></div>' +
-        '<div class="bm-wallets" aria-label="محافظ التجار">' + game.players.map(function (x) {
-          return '<div class="bm-wallet"><b>' + NG.esc(x.name) + " 🪙" + NG.arNum(x.cash) + "</b><span>" +
+        '<div class="bm-wallets" role="list" aria-label="محافظ التجار">' + game.players.map(function (x) {
+          return '<div class="bm-wallet" role="listitem"><b>' + NG.esc(x.name) + " 🪙" + NG.arNum(x.cash) + "</b><span>" +
             NG.esc(invText(x)) + " (" + NG.arNum(invCount(x)) + "/" + NG.arNum(MAX_INV) + ")</span></div>";
         }).join("") + "</div>" +
         (game.log.length ? '<p class="ng-hint bm-log">آخر الصفقات: ' + NG.esc(game.log.slice(-4).join(" · ")) + "</p>" : "") +
@@ -441,7 +442,15 @@
       }, function () { if (game && game.phase === "market") closeMarket(); });
     }
     NG.focusFirst(app);
+    if (game.phase === "market") updatePriceRange();
     if (shownPhase !== game.phase) { shownPhase = game.phase; scrollTop(); }
+  }
+  /* نطاق السعر المسموح ظاهر قبل التسجيل لا بعده كخطأ: نصف سعر السوق لضعفه */
+  function updatePriceRange() {
+    var el = document.getElementById("price-range"); if (!el) return;
+    var g = goodById((document.getElementById("good") || {}).value); if (!g) { el.textContent = ""; return; }
+    el.textContent = "سعر " + g.name + " المسموح: 🪙" + NG.arNum(Math.max(1, Math.floor(g.base * 0.5))) +
+      " – 🪙" + NG.arNum(Math.ceil(g.base * 2)) + " (نصف سعر السوق إلى ضعفه)";
   }
   function formVals() {
     return { seller: +(document.getElementById("seller") || {}).value,
@@ -589,7 +598,7 @@
   app.addEventListener("input", function () { guard.reset(); });
   app.addEventListener("change", function (e) {
     if (!game || game.phase !== "market") return;
-    if (e.target.id === "good") {
+    if (e.target.id === "good") { updatePriceRange();
       var g = goodById(e.target.value), inp = document.getElementById("price");
       if (g && inp) inp.value = g.base;
       /* البائع المختار لا يملكها؟ اقفز لأول مالك بدل خطأ «ما عنده» */

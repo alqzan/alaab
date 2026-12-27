@@ -137,7 +137,7 @@
   function paintQ() {
     var S = G.S, tie = S.phase === "tie", q = tie ? S.tie : G.cell(), rv = tie ? S.tie.rev : S.phase === "a", c = cat(q.c), a = ART(q.c, c.icon), cur = S.cur, t = S.turn, foot;
     var who = tie ? '<span class="s2-who tie">أول فريق يجاوب صح يفوز · الحسم للفوز بس، بدون نقاط (وتنحسب إجابة صحيحة)</span>' : '<span class="s2-who" style="' + col(t) + '">يجاوب: <b>' + esc(team(t).name) + "</b></span>";
-    var head = '<header><span class="s2-from"><i style="background:' + a.bg + '">' + a.svg + "</i>" + esc(c.name) + '</span><span class="s2-gr g' + (tie ? 60 : q.p) + '">' + (tie ? "صعب" : "<b>" + q.p + "</b> " + C.NAME[q.p]) + "</span>" + (cur && cur.dbl ? '<span class="s2-x2">×2 دبل</span>' : "") + (cur && cur.two ? '<span class="s2-x2 b">المحاولة ' + cur.attempt + " من 2</span>" : "") + who + (rv ? '<button type="button" class="s2-flag" data-a="askrep"' + (X.reported(q.id) ? " disabled>🚩 وصل البلاغ" : ">🚩 بلّغ عن السؤال") + "</button>" : ring()) + "</header>";
+    var head = '<header><span class="s2-from"><i style="background:' + a.bg + '">' + a.svg + "</i>" + esc(c.name) + '</span><span class="s2-gr g' + (tie ? 60 : q.p) + '">' + (tie ? "صعب" : "<b>" + q.p + "</b> " + C.NAME[q.p]) + "</span>" + (cur && cur.dbl ? '<span class="s2-x2">×2 دبل</span>' : "") + (cur && cur.two ? '<span class="s2-x2 b">المحاولة ' + cur.attempt + " من 2</span>" : "") + (cur && cur.reopen && !rv ? '<span class="s2-x2 b">👁 انشاف قبل — الوقت النص</span>' : "") + who + (rv ? '<button type="button" class="s2-flag" data-a="askrep"' + (X.reported(q.id) ? " disabled>🚩 وصل البلاغ" : ">🚩 بلّغ عن السؤال") + "</button>" : ring()) + "</header>";
     if (!rv) {
       var sw = G.canSwap && !tie && G.canSwap();
       foot = '<div class="s2-go"><button type="button" class="s2-cta" data-a="reveal">اكشف الإجابة</button></div>' + (tie ? '<div class="s2-more"><button type="button" class="s2-s" data-a="tiestat">🏅 بالإحصاء</button><button type="button" class="s2-s" data-a="tieshare">🤝 نخليها تعادل</button></div>' :
@@ -280,10 +280,13 @@
   }
   function go(v) { modal = ""; view = v; if (v === "cats") { set.own = set.own.filter(function (x) { return openCats()[x.c].can; }); sec = "all"; find = ""; } if (v === "editor") X.open(); saveSet(); paint(); }
   function resume() { var m = saved(); if (!m) return; make(m.S); T = { left: +m.left || 0, run: m.S.phase === "q" && +m.left > 0 }; view = "play"; undoAt = 0; lastSec = -1; paint(); }
-  function clock() { T = { left: G.S.time * 1000, run: G.S.time > 0 }; lastSec = -1; }
+  /* (2.11) سؤال انفتح ورُجع منه ثم انفتح: وقته النص. الرجوع كان يمنح اطلاعًا
+     مجانيًا ثم وقتًا كاملًا بعد تشاور/بحث أثناء أدوار غيرهم؛ النصف يبقي الرجوع
+     إنقاذًا من ضغطة غلط ولا يجعله استكشافًا رابحًا (الوسائل مقفلة عليه أصلًا) */
+  function clock(frac) { T = { left: Math.round(G.S.time * 1000 * (frac || 1)), run: G.S.time > 0 }; lastSec = -1; }
   function open(i, el) {
     var card = el && el.closest(".s2-cat"), r = card && card.getBoundingClientRect(), x = G.open(i); if (!x.ok) return;
-    mark(x.id); focusCell = i; undoAt = 0; note = ""; clock(); A.play("pick"); save(); paint(r);
+    mark(x.id); focusCell = i; undoAt = 0; note = x.reopen ? "👁 سؤال انشاف قبل — الوقت النص" : ""; clock(x.reopen ? 0.5 : 1); A.play("pick"); save(); paint(r);
   }
   function reveal() { if (!G.reveal().ok) return; T.run = false; A.play("reveal"); save(); paint(); }
   function award(t) {

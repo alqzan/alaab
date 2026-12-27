@@ -177,11 +177,14 @@
     }
     if (p === "read") return '<p class="pq sm">' + esc(V.q) + '</p><p class="label">اقرأ الإجابات 👀 التصويت يبدأ بعد لحظات</p>' + (sc && sc.opts ? optList(sc.opts) : "");
     if (p === "vote") {
-      if (V.voted) { var o = (V.options || []).filter(function (x) { return x.id === V.voted; })[0]; return '<p class="pq sm">' + esc(V.q) + "</p>" + timer() + '<div class="msg ok">✓ تم تسجيل تصويتك<br><b class="mylie">«' + esc(o ? o.text : "") + '»</b></div>' + screenWho(sc, "صوّت:"); }
+      if (V.voted) { var o = (V.options || []).filter(function (x) { return x.id === V.voted; })[0], pk = (V.options || []).some(function (x) { return x.id === pick; }) ? pick : V.voted;
+        return '<p class="pq sm">' + esc(V.q) + "</p>" + timer() + '<div class="msg ok">✓ صوتك الحين: <b class="mylie">«' + esc(o ? o.text : "") + '»</b><br><small>تقدر تغيّره لين يقفل التصويت</small></div>' +
+          '<div class="popts' + ((V.options || []).length > 6 ? " two" : "") + '">' + (V.options || []).map(function (x) { return '<button class="popt" data-opt="' + esc(x.id) + '" aria-pressed="' + (pk === x.id) + '"><span class="pn">' + (x.n || "") + "</span>" + esc(x.text) + "</button>"; }).join("") + "</div>" +
+          '<button class="btn go big" id="confirm"' + (pk !== V.voted && !sending ? "" : " disabled") + ">غيّر صوتي ✓</button>" + screenWho(sc, "صوّت:"); }
       if (!V.options || !V.options.length) return '<div class="msg">ما فيه إجابات تقدر تختارها هالمرة 😅</div>';
       return '<p class="pq sm">' + esc(V.q) + "</p>" + timer() + '<p class="label">وش الصح؟ اختر الإجابة الصحيحة:</p><div class="popts' + (V.options.length > 6 ? " two" : "") + '">' +
         V.options.map(function (x) { return '<button class="popt" data-opt="' + esc(x.id) + '" aria-pressed="' + (pick === x.id) + '"><span class="pn">' + (x.n || "") + "</span>" + esc(x.text) + "</button>"; }).join("") + "</div>" +
-        '<button class="btn go big" id="confirm"' + (pick && !sending ? "" : " disabled") + ">تأكيد التصويت ✓</button><p class=\"hint2\">ما تقدر تغيّر صوتك بعد التأكيد</p>";
+        '<button class="btn go big" id="confirm"' + (pick && !sending ? "" : " disabled") + ">تأكيد التصويت ✓</button><p class=\"hint2\">تقدر تغيّر صوتك لين يقفل التصويت</p>";
     }
     if (p === "reveal") {
       if (!sc || !sc.opts) return '<div class="msg big">📺 لحظة كشف الحقيقة…</div>';

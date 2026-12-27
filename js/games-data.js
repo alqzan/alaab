@@ -255,6 +255,6 @@
     all: all, get: get, byHref: byHref, playable: playable, peopleOk: peopleOk,
     deviceFit: deviceFit, categories: categories, cardMeta: cardMeta,
     catalogMeta: catalogMeta, suitable: suitable, validate: validate,
-    MOOD_LABEL: MOOD_LABEL, DEV_LABEL: DEV_LABEL, version: "2.10"
+    MOOD_LABEL: MOOD_LABEL, DEV_LABEL: DEV_LABEL, version: "2.11"
   };
 });

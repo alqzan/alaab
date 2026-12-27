@@ -202,3 +202,13 @@ label.mk-lab{display:block;margin:10px 0 4px;font-weight:700;color:#d9ecec}
 .mki-miss{border-color:var(--mk-line);opacity:.92}
 @media(max-width:640px){.mki-opts{grid-template-columns:1fr 1fr}.mki-opts .mk-opt{min-height:60px;padding:12px 8px}}
 @media(min-width:1600px){.mki-q{font-size:3rem}.mki-opts .mk-opt{min-height:92px;font-size:1.4rem}}
+
+/* 2.11 مجموعة ب: حكم بصري لا لوني فقط + أهداف لمس + رقائق بطاقات التمثيل */
+.mk-secret.mk-ok{border-color:#2fd27e;background:rgba(47,210,126,.14)}
+.mk-secret.mk-bad{border-color:rgba(255,107,74,.75);background:rgba(255,107,74,.10)}
+.mk-items li button{min-height:44px;padding:.2em .2em}
+.mk-table caption{caption-side:top;text-align:center;padding:4px 0 8px}
+.mk-mime-score{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.mk-mime-team{border:3px solid var(--mk-line);border-radius:999px;padding:.35em 1.1em;font-weight:900;font-size:1.1rem;background:rgba(255,246,233,.06)}
+.mk-mime-team.t0{border-color:var(--mk-t0)} .mk-mime-team.t1{border-color:var(--mk-t1)}
+.mk-mime-team.now{background:rgba(242,179,61,.20);box-shadow:0 0 0 3px rgba(242,179,61,.45)}

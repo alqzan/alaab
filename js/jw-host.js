@@ -1315,6 +1315,18 @@
   function ranked() { var d = duel(); return liveTeams().map(tInfo).sort(function (a, b) { return (d ? b.gw - a.gw : 0) || b.score - a.score; }); }
   function standings() { var d = duel(); return ranked().map(function (t) { return d ? { name: t.name, score: t.gw, pts: t.score } : { name: t.name, score: t.score }; }); }
   function leaders() { var r = ranked(), d = duel(); return r.filter(function (t) { return r[0] && (d ? t.gw === r[0].gw : t.score === r[0].score); }); }
+  /* (2.11) حسم حسابي للجلسة: مصغرات باقية لا تغيّر الفائز = انتظار ميت بلا قرار.
+     حساب محافظ: أقصى جولة ١٢٠ نقطة (المصغرات مطبّعة حول ١٠٠)؛ بالمواجهة أقصى
+     مصغرة باقية فوز واحد. الإعلان والاختيار للمجلس، لا إنهاء قسري */
+  function clinched() {
+    if (S.grp || S.tbRound || S.revRound || !S.plan || S.phase !== "board" || !(S.hist || []).length) return null;
+    var r = ranked(); if (r.length < 2) return null;
+    var remRounds = Math.max(0, roundsOf(cur()) - (S.ri + 1)), remGames = remRounds > 0 ? 1 : 0;
+    for (var gi = S.gi + 1; gi < S.plan.length; gi++) { remRounds += roundsOf(S.plan[gi]); remGames++; }
+    if (!remRounds) return null;
+    if (duel()) return r[0].gw - r[1].gw > remGames ? r[0] : null;
+    return r[0].score - r[1].score > remRounds * 120 ? r[0] : null;
+  }
   /* (1.21) «⚔️ مواجهة»: كل لعبة خلصت = نقطة للأعلى فيها (المتعادلين كلهم) — والنقاط تبقى للعرض */
   function gDone(gi) { return gi < S.gi || S.phase === "final" || (gi === S.gi && (S.phase === "board" || S.phase === "reveal") && S.ri + 1 >= roundsOf(cur())); }
   function gameWins() {
@@ -1479,7 +1491,7 @@
     S: function () { return S; }, save: save, hold: hold, go: go, advance: advance, next: next, startSession: startSession, redoRound: redoRound, adjust: adjust, applyRes: applyRes,
     bank: bank, playable: playable, custom: custom, saveCustom: saveCustom, stale: stale, packs: packs, TYPES: TYPES,
     player: player, members: members, onlineIn: onlineIn, isLead: isLead, liveTeams: liveTeams, tInfo: tInfo, tLabel: tLabel, ensureTeams: ensureTeams, smallestTeam: smallestTeam,
-    cur: cur, plan: plan, planAll: planAll, rotateLeads: rotateLeads, teamLockLeft: teamLockLeft, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
+    cur: cur, plan: plan, planAll: planAll, clinched: clinched, rotateLeads: rotateLeads, teamLockLeft: teamLockLeft, dur: dur, timeLeft: timeLeft, setTimer: setTimer, ranked: ranked, leaders: leaders, duel: duel, gameWins: gameWins, revPick: revPick, revenge: revenge, standings: standings, finish: finish, record: record,
     snapHint: snapHint, inv: inv, ordBest: ordBest, UNK_SEC: UNK_SEC, broadcast: broadcast, solo: solo, eyeQs: eyeQs, canGuess: canGuess, boardFor: boardFor, drawerOf: drawerOf, drawDur: drawDur, lookDur: lookDur, artAward: artAward, topTeam: topTeam, emo: emo, sendTo: sendTo, startNet: startNet, newRoomCode: newRoomCode, netStatus: function () { return netStatus; }, rejectNote: function () { return rejectNote; }, ensureRoomKey: ensureRoomKey, rotateRoomKey: rotateRoomKey,
     whPts: whPts, whCD: whCD, whPool: whPool, whKinds: whKinds, whStats: whStats, whBest: whBest, WH_MODES: WH_MODES, WH_ANCH: WH_ANCH, fdBest: fdBest, fdStats: fdStats, fdLvlName: FD_LV, fdBuckets: FD_BUCKETS, fdHint: fdHint, fdSetup: fdSetup, fdOpts: fdOpts, fdBad: fdBad, fdOk: fdOk, whOpts: whOpts, whSetup: whSetup, whView: whView,
     hlTitles: hlTitles, viewFor: viewFor, hlReport: hlReport, hlReps: hlReps, hlRepDone: hlRepDone, hlCount: hlCount, hlSureLeft: hlSureLeft, hlIn: hlIn, HL_T: HL_T,

@@ -193,7 +193,7 @@
   document.addEventListener("keydown", function (e) { var b = e.target.closest && e.target.closest(".s-w"); if (b && (e.key === "Enter" || e.key === " ") && !e.repeat) { endHold(); press(b); } });
   document.addEventListener("keyup", function () { endHold(); });
 
-  function arm(k, fn) { if (armed === k) { armed = ""; fn(); } else { armed = k; setTimeout(function () { if (armed === k) { armed = ""; render(); } }, 4000); } render(); }
+  function arm(k, fn) { if (armed === k) { armed = ""; fn(); } else { armed = k; setTimeout(function () { if (armed === k) { armed = ""; render(); } }, 8000); /* 2.11: بوابة النقر المتعمد تبتلع ١٫١ث من النافذة، و٤ث كانت تضيق على قراءة التنبيه */ } render(); }
   function toHome() { if (!room || !V) { location.href = location.pathname + (U.keep() ? "?" + U.keep().slice(1) : ""); return; } home = true; sheet = ""; if (live() && !V.paused) act({ a: "pause" }); render(); }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("button"); if (!b) { if (e.target.classList && e.target.classList.contains("s-pop")) { sheet = ""; render(); } return; } var d = b.dataset;

@@ -161,7 +161,8 @@
     if (p === "NIGHT") return /* سبب الرفض الخام (شريكك/حميته البارحة) يفضح الدور لمن يرى الشاشة: نص عام واحد للكل */ '<div class="mf-nh"><h2>🌙 نامت الديرة</h2>' + timer() + '</div><p class="mf-q" id="mfq">' + esc(m.note ? "ما يمشي هذا الاختيار — اختر غيره" : m.pick ? "تم — تقدر تغيّر اختيارك" : U.ASK[m.task]) + "</p>" + grid(null, m.pick, "pick") + '<button type="button" class="mf-pick mf-none" data-pick="none" aria-pressed="' + (m.pick === "none") + '"><b>بدون اختيار</b></button>';
     if (p === "DAWN") { t = U.dawnText(V); return head(t.i, t.h, t.p) + timer() + '<p class="hint2">سرّك تحت، يمكن فيه جديد. اضغط مطوّل</p>'; }
     if (p === "DISCUSSION" && !m.alive) return head("👻", "أنت شبح — توقّع سراً", "مين بيطلع بتصويت اليوم؟ توقعك ما يبان لأحد ولا يؤثر بالتصويت، وينكشف بنهاية اللعبة") + timer() + U.talkCard(V) + grid(null, m.ghostDay, "ghostday");
-    if (p === "DISCUSSION") return head("☕", "تكلموا، مين المافيا؟", "التصويت بعد المؤقت، أو إذا المضيف قال خلّصنا") + timer() + U.talkCard(V) + alive() + (V.set.extras.indexOf("mayor") >= 0 && m.alive ? '<button class="btn mf-mayor" data-a="mayor"' + (V.players.some(function (x) { return x.mayor; }) ? " disabled" : "") + ">" + (V.players.some(function (x) { return x.mayor; }) ? "📜 العمدة انكشف، صوته بصوتين" : m.note ? "ما مشت — جرّب ثانية" : armed === "mayor" ? "متأكد؟ الكل بيعرف" : "📜 أنا العمدة") + "</button>" : "");
+    if (p === "DISCUSSION") return head("☕", "تكلموا، مين المافيا؟", "التصويت بعد المؤقت — أو إذا الكل ضغط «جاهز»") + timer() + U.talkCard(V) + alive() +
+      '<button class="btn' + (m.ready ? " go" : "") + '" data-a="ready" aria-pressed="' + !!m.ready + '">' + (m.ready ? "✓ جاهز — ننتظر الباقين" : "🗳️ جاهز للتصويت") + (V.ready ? " (" + V.ready.n + " من " + V.ready.of + ")" : "") + "</button>" + (V.set.extras.indexOf("mayor") >= 0 && m.alive ? '<button class="btn mf-mayor" data-a="mayor"' + (V.players.some(function (x) { return x.mayor; }) ? " disabled" : "") + ">" + (V.players.some(function (x) { return x.mayor; }) ? "📜 العمدة انكشف، صوته بصوتين" : m.note ? "ما مشت — جرّب ثانية" : armed === "mayor" ? "متأكد؟ الكل بيعرف" : "📜 أنا العمدة") + "</button>" : "");
     if (p === "VOTING" || p === "RUNOFF") {
       var ask = p === "RUNOFF" ? "تعادلوا! صوّتوا بينهم بس" : "مين تشكّون فيه؟";
       if (!m.alive) return head("👻", "توقّع مين بيطلع", "سرّي، وينكشف بنهاية اللعبة") + timer() + '<p class="hint2">صوّت ' + V.voted + " من " + V.voters + "</p>" + grid(p === "RUNOFF" ? V.cands : null, m.ghostDay, "ghostday");
@@ -239,6 +240,7 @@
     switch (d.a) {
       case "knew": V.me.knew = true; render(); act({ a: "knew", pn: V.pn }); break;
       case "mayor": arm("mayor", function () { act({ a: "mayor", pn: V.pn }); }); break;
+      case "ready": V.me.ready = !V.me.ready; render(); act({ a: "ready", pn: V.pn }); break;
       case "extend": act({ a: "extend", pn: V.pn }); break;
       case "endtalk": act({ a: "endtalk", pn: V.pn }); break;
       case "abort": arm("abort", function () { act({ a: "abort" }); }); break;

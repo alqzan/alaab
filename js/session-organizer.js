@@ -39,6 +39,8 @@
                 ["p", "📱 جوال يتنقّل"], ["t", "📱📱 جهازان"]] },
     { key: "minutes", label: "كم عندكم وقت؟", type: "choice", default: 60,
       options: [[15, "١٥ دقيقة"], [30, "نصف ساعة"], [60, "ساعة"], [90, "ساعة ونصف+"]] },
+    { key: "strict", label: "الالتزام بالمدة؟", type: "choice", default: 0,
+      options: [[0, "مرن: تقريبًا"], [1, "صارم: ما نتجاوز الوقت"]] },
     { key: "mood", label: "وش الجو؟", type: "choice", default: "l",
       options: [["l", "😄 ضحك وخفة"], ["c", "🔥 منافسة وحماس"],
                 ["h", "🌙 هدوء وحوار"], ["f", "👨‍👩‍👧 عائلي مختلط"]] },
@@ -67,9 +69,17 @@
      exclude, includeCouples, seed|rng}. يعيد {items, totalMinutes,
      budget, reason?} وكل item {id, href, name, phase, minutes,
      mechanic, why[]} — phase: opener|core|finisher. */
+  function isStrict(opts) { return !!(opts && (opts.strict === true || opts.strict === 1 || opts.strict === "1")); }
+  function totals(items, budget, strict) {
+    var total = items.reduce(function (s2, i) { return s2 + i.minutes; }, 0);
+    return { totalMinutes: total, budget: budget, strict: !!strict,
+      remainingMinutes: Math.max(0, budget - total), overBy: Math.max(0, total - budget),
+      fitsBudget: total <= budget };
+  }
   function planSession(opts) {
     opts = opts || {};
-    if (!GAMES) return { items: [], totalMinutes: 0, budget: opts.minutes || 0, reason: "no-data" };
+    var strict = isStrict(opts);
+    if (!GAMES) return Object.assign({ items: [], reason: "no-data" }, totals([], opts.minutes || 0, strict));
     var budget = opts.minutes || 60;
     var rng = opts.rng || mulberry32(opts.seed != null ? opts.seed : (Date.now() % 2147483647));
     var pool = GAMES.suitable({
@@ -77,9 +87,18 @@
       favorites: opts.favorites, history: opts.history, exclude: opts.exclude,
       includeCouples: opts.includeCouples
     });
-    if (!pool.length) return { items: [], totalMinutes: 0, budget: budget,
-      reason: "ما فيه لعبة تعمل بهذا العدد والأجهزة — جرّبوا تغيير الأجهزة." };
+    if (!pool.length) return Object.assign({ items: [],
+      reason: "ما فيه لعبة تعمل بهذا العدد والأجهزة — جرّبوا تغيير الأجهزة." }, totals([], budget, strict));
     var want = Math.min(targetCount(budget), pool.length);
+    if (strict) {
+      /* صارم: نقلّل عدد الألعاب قبل أي تجاوز — مجموع أقصر want لعبة
+         لازم يتّسع، وإن لم تتّسع أقصر لعبة أصلًا فخطة فارغة صادقة */
+      var shortest = pool.map(function (c) { return c.game.minutes; }).sort(function (a, b) { return a - b; });
+      while (want > 0 && shortest.slice(0, want).reduce(function (a, b) { return a + b; }, 0) > budget) want--;
+      if (!want) return Object.assign({ items: [],
+        reason: "أقصر لعبة تعمل بعددكم أطول من وقتكم الصارم — زيدوا الوقت أو خفّفوا الالتزام." },
+        totals([], budget, strict));
+    }
     var picked = [], usedMech = {}, mkCount = 0;
     var mkCap = want >= 6 ? 2 : 1;
     for (var slot = 0; slot < want; slot++) {
@@ -104,9 +123,9 @@
         return c.game.minutes <= Math.max(cap, slot === 0 ? budget : 0);
       };
       /* انضباط وقت: داخل الميزانية أولًا، وسماح ١٠٪ فقط إن لم يوجد
-         مرشح أصلًا (المدد تقريبية) — لا تجاوز اعتيادي */
+         مرشح أصلًا (المدد تقريبية) — والصارم بلا أي سماح */
       var poolFit = pool.filter(function (c) { return fits(c, 0); });
-      if (!poolFit.length) poolFit = pool.filter(function (c) { return fits(c, budget * 0.1); });
+      if (!poolFit.length && !strict) poolFit = pool.filter(function (c) { return fits(c, budget * 0.1); });
       var cands = poolFit.map(function (c) {
         var w = Math.max(1, c.score);
         if (phase === "opener") w *= c.game.role === "opener" ? 3.5 : c.game.role === "finisher" ? 0.15 : 1;
@@ -156,8 +175,8 @@
             if (picked.some(function (p) { return p.id === "mk-full"; }) && c.game.match) return false;
             return true;
           });
-          var strict = fins.filter(function (c) { return c.game.minutes <= remaining; });
-          var feasible = strict.length ? strict
+          var strictFins = fins.filter(function (c) { return c.game.minutes <= remaining; });
+          var feasible = strictFins.length || strict ? strictFins
             : fins.filter(function (c) { return c.game.minutes <= remaining + budget * 0.1; });
           var mechs = {};
           feasible.forEach(function (c) { mechs[c.game.mechanic] = 1; });
@@ -180,7 +199,7 @@
             return !picked.some(function (p) { return p.id === c.id; }) &&
               c.game.mechanic !== prevPick.game.mechanic &&
               !(c.game.match && mkCount >= mkCap) &&
-              c.game.minutes <= budget * 1.1 - spent;
+              c.game.minutes <= (strict ? budget : budget * 1.1) - spent;
           }).map(function (c) {
             return { id: c.id, href: c.href, game: c.game, score: c.score, why: c.why,
               weight: Math.max(1, c.score), phase: phase };
@@ -227,8 +246,7 @@
         why: p.why.concat(p.phase === "opener" ? ["كسر حاجز خفيف للبداية"]
           : p.phase === "finisher" ? ["ختام قوي للجلسة"] : []) };
     });
-    return { items: items, budget: budget,
-      totalMinutes: items.reduce(function (s, i) { return s + i.minutes; }, 0) };
+    return Object.assign({ items: items }, totals(items, budget, strict));
   }
 
   /* تبديل لعبة في الخطة ببديل موزون: لا يكرر الخطة، يفضّل ميكانيكية
@@ -245,9 +263,14 @@
       favorites: opts.favorites, history: opts.history,
       exclude: others.map(function (i) { return i.id; }).concat([items[index].id], opts.exclude || []),
       includeCouples: opts.includeCouples
-    }).filter(function (c) { return c.game.minutes <= budget * 1.15 - spentOthers; })
+    }).filter(function (c) {
+        var cap = (isStrict(opts) ? budget : budget * 1.15) - spentOthers;
+        if (opts.maxMinutes != null) cap = Math.min(cap, opts.maxMinutes);
+        return c.game.minutes <= cap;
+      })
       .map(function (c) {
         var w = Math.max(1, c.score);
+        if (opts.preferShorter) w *= Math.max(0.2, 1 + (items[index].minutes - c.game.minutes) / 10);
         [items[index - 1], items[index + 1]].forEach(function (n) {
           if (n && n.mechanic === c.game.mechanic) w *= 0.1;
         });
@@ -261,6 +284,40 @@
     return { id: chosen.id, href: chosen.href, name: chosen.game.name,
       phase: items[index].phase, minutes: chosen.game.minutes,
       mechanic: chosen.game.mechanic, why: chosen.why };
+  }
+
+  /* تقصير خطة قائمة بالاستبدال أولًا: أطول لعبة تُستبدل بأقصر بديل
+     مشروع (عدد/جهاز/جو/ميزانية صارمة) حتى يتّسع المجموع، والحذف
+     آخر حل ويُعلن في dropped — لا تقصير صامت يغيّر عدد الألعاب. */
+  function shortenPlan(items, opts) {
+    opts = opts || {};
+    var budget = opts.minutes || 60;
+    var out = (items || []).map(function (i) { return Object.assign({}, i); });
+    var replaced = [], dropped = [];
+    var total = function () { return out.reduce(function (s2, i) { return s2 + i.minutes; }, 0); };
+    for (var guard = 0; guard < out.length * 4 + 4 && total() > budget && out.length; guard++) {
+      var order = out.map(function (_, i) { return i; })
+        .sort(function (a, b) { return out[b].minutes - out[a].minutes; });
+      var done = false;
+      for (var k = 0; k < order.length && !done; k++) {
+        var idx = order[k];
+        var alt = swapItem(out, idx, Object.assign({}, opts, {
+          minutes: budget, strict: true, preferShorter: true,
+          maxMinutes: out[idx].minutes - 1,
+          seed: (opts.seed != null ? opts.seed : 1) + guard * 131 + idx }));
+        if (alt) {
+          replaced.push({ from: out[idx].id, to: alt.id, saved: out[idx].minutes - alt.minutes });
+          out[idx] = alt; done = true;
+        }
+      }
+      if (!done) { /* لا بديل أقصر مشروع: احذف الأطول غير الافتتاحية إن أمكن */
+        var di = order.filter(function (i) { return out[i].phase !== "opener"; })[0];
+        if (di == null) di = order[0];
+        dropped.push(out[di].id); out.splice(di, 1);
+      }
+    }
+    return Object.assign({ items: out, replaced: replaced, dropped: dropped },
+      totals(out, budget, true));
   }
 
   /* ===== حالة الجلسة الجارية ===== */
@@ -292,6 +349,7 @@
       idx: 0, done: [], skipped: [], status: "ready",
       people: opts.people || null, device: opts.device || null, mood: opts.mood || null,
       budgetMin: opts.minutes || (plan && plan.budget) || 60,
+      strict: isStrict(opts) || !!(plan && plan.strict),
       names: cleanNames(opts.names), kind: opts.kind === "players" ? "players" : "teams",
       teams: Array.isArray(opts.teams) ? opts.teams.map(cleanNames) : [],
       startedAt: opts.now || Date.now(), currentStartedAt: null
@@ -343,6 +401,8 @@
       elapsedMin: Math.round(elapsed),
       remainingBudgetMin: Math.max(0, Math.round(state.budgetMin - elapsed)),
       estimatedRemainingMin: remaining,
+      strict: !!state.strict,
+      estimatedOverBy: Math.max(0, remaining - Math.max(0, Math.round(state.budgetMin - elapsed))),
       overBudget: elapsed > state.budgetMin
     };
   }
@@ -462,7 +522,7 @@
   }
 
   return {
-    QUESTIONS: QUESTIONS, planSession: planSession, swapItem: swapItem,
+    QUESTIONS: QUESTIONS, planSession: planSession, swapItem: swapItem, shortenPlan: shortenPlan,
     createSession: createSession, migrateLegacy: migrateLegacy, progress: progress, advance: advance,
     leaveOptions: leaveOptions, assignTeams: assignTeams, cleanNames: cleanNames,
     serialize: serialize, deserialize: deserialize,

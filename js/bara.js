@@ -331,7 +331,8 @@
     if (!game || game.phase !== "verdict") return; // ضغطة زايدة/مكررة ما تحتسب النقاط مرتين
     var gain = game.players.map(function () { return 0; }), V = game.votes || {};
     // نقطة لكل واحد صوّت على اللي برا السالفة (مهما كانت النتيجة)
-    // و«متأكد» (2.10): صح نقطتان، غلط ناقص نقطة (المجموع ما ينزل عن صفر)
+    // و«متأكد» (2.10): صح نقطتان، غلط ناقص نقطة. (2.11) الناقص يُخصم حتى لو المجموع صفر:
+    // الأرضية صفر كانت تجعل الرهان مجانيًا بالجولة الأولى ولكل متأخر عند صفر، فلا قرار أصلًا
     var VC = game.vconf || {};
     game.players.forEach(function (p, i) {
       if (i === game.out || V[i] == null) return;
@@ -341,7 +342,7 @@
     if (!caught) { gain[game.out] = guessed ? 3 : 1; SFX.wah(); }
     else { if (guessed) { gain[game.out] = 2; SFX.wah(); } else SFX.win(); } // انكشف: لو عرف الموضوع ياخذ نقطتين
     game.gain = gain; game.guess = caught ? (guessed ? "ok" : "no") : (guessed ? "free" : "free-miss");
-    game.players.forEach(function (p, i) { p.score = Math.max(0, p.score + gain[i]); });
+    game.players.forEach(function (p, i) { p.score += gain[i]; });
     game.history.push({ round: game.round, word: game.word, out: game.out, accused: game.accused, guess: game.guess, votes: game.votes || null });
     game.phase = "scores";
   }
@@ -354,8 +355,11 @@
     game.timeLeft--;
     if (game.timeLeft <= 5 && game.timeLeft > 0) SFX.tick();
     if (game.timeLeft <= 0) { game.timeLeft = 0; SFX.end(); startVote(); selected = -1; commit(); return; } // نفس «نصوّت الحين» (كان يدخل التصويت بدون تجهيزه فتنهار اللعبة)
-    var el = document.getElementById("t"), ring = document.getElementById("ring");
+    var el = document.getElementById("t"), ring = document.getElementById("ring"), hudT = document.getElementById("hud-t");
     if (el) el.textContent = fmt(game.timeLeft);
+    if (hudT) { hudT.textContent = fmt(game.timeLeft);
+      var slot = hudT.closest ? hudT.closest(".al-hud__time") : null;
+      if (slot) slot.classList.toggle("is-urgent", game.timeLeft <= 15); }
     if (ring) { ring.style.setProperty("--p", game.timeLeft / (game.talkTotal || settings.talk)); ring.classList.toggle("warn", game.timeLeft <= 15); }
     saveGame();
   }, 1000);
@@ -386,7 +390,7 @@
         { t: "صوّتوا بالسر 🗳️", p: "تمرّرون الشاشة وكل واحد يضغط اللي <b>يشك فيه</b>. الأكثر أصوات ينكشف — ولو تعادلت الأصوات نعيد التصويت بين المتعادلين مرة وحدة.",
           art: h.r(h.v(h.e("📱", "xl bob", 0) + h.p("يمرّ على الكل", "", 0.4)) + h.x("←", "arrow", 1) + h.v(h.c("🤫 سعد · 3 أصوات", "rd pop", 1.6) + h.c("فهد · 1", "w", 1.9)), "nw") },
         { t: "النقاط 🏆", p: "<b>نقطة</b> لكل واحد صوّت صح. وبعدها اللي برا السالفة يخمّن الموضوع من 8 خيارات:",
-          tip: "واثق من شكك؟ فعّل «🔥 متأكد» قبل التصويت: صح نقطتين وغلط ناقص نقطة. ودور «برا السالفة» يتوزع على الكل بالتساوي.",
+          tip: "واثق من شكك؟ فعّل «🔥 متأكد» قبل التصويت: صح نقطتين وغلط ناقص نقطة — تنخصم حتى لو نقاطك صفر. ودور «برا السالفة» يتوزع على الكل بالتساوي.",
           art: h.pts([["1", "لكل واحد صوّت صح"], ["1", "برا السالفة وما انكشف"], ["3", "ما انكشف وعرف الموضوع"], ["2", "انكشف بس عرف الموضوع"]], 0) }
       ];
     }
@@ -413,7 +417,36 @@
       '<div class="row br-go"><button class="btn go huge" data-a="play">ابدأ ▶</button></div></section>';
   }
 
-  function topbar() { return '<div class="head"><span class="row mj-navat"><span class="badge">الجولة ' + game.round + " من " + game.total + '</span></span><span class="row"><button class="btn small" data-a="sound">' + (settings.sound ? "🔊" : "🔇") + '</button><button class="btn small" data-a="askquit">إنهاء</button></span></div>'; }
+  /* شريط اللعب الموحّد (.al-hud/.al-next): المطلوب/الدور/الوقت/الصدارة/الجولة/التالي.
+     لا يكشف الموضوع ولا مين برا السالفة قبل مرحلة الحكم. الصوت/الإنهاء يبقيان تحته. */
+  function hud() {
+    var ph = game.phase, task = "", turn = "", extra = "", next = "";
+    var lead = game.players.slice().sort(function (a, b) { return b.score - a.score; })[0];
+    var score = lead && lead.score > 0 ? '<span class="al-hud__slot"><small>الصدارة</small><b>' +
+      esc(lead.name) + " " + lead.score + "</b></span>" : "";
+    if (ph === "pass") { task = game.shown ? "احفظ سرّك ومرّر الجهاز" : "مرّروا الشاشة واكشفوا السر";
+      turn = game.players[game.idx].name; }
+    else if (ph === "ask") { var cur = game.pairs[game.ai]; task = "سؤال واحد عن الموضوع";
+      turn = game.players[cur[0]].name + " ← " + game.players[cur[1]].name;
+      score = '<span class="al-hud__slot"><small>الأسئلة</small><b>' + (game.ai + 1) + "/" + game.pairs.length + "</b></span>"; }
+    else if (ph === "talk") { task = game.asked ? "ناقشوا بحرية ثم صوّتوا" : "كل واحد يعطي تلميحة بالترتيب";
+      turn = game.players[game.starter || 0].name;
+      extra = '<span class="al-hud__slot al-hud__time' + (game.timeLeft <= 15 ? " is-urgent" : "") +
+        '"><small>الوقت</small><b id="hud-t" role="timer" aria-label="الوقت المتبقي">' + fmt(game.timeLeft) + "</b></span>"; }
+    else if (ph === "vote") { task = game.vshow ? "صوّت سرًّا: مين برا السالفة؟" : "مرّروا الشاشة للتصويت السري";
+      turn = game.players[game.vorder[game.vi]].name;
+      score = '<span class="al-hud__slot"><small>الأصوات</small><b>' + (game.vi + 1) + "/" + game.vorder.length + "</b></span>"; }
+    else if (ph === "verdict") { task = "خمّن الموضوع من الخيارات"; turn = game.players[game.out].name; }
+    else if (ph === "scores") { task = "نتيجة الجولة";
+      next = '<button type="button" class="al-next" data-a="next">' +
+        (game.round >= game.total ? "النتيجة النهائية ←" : "الجولة التالية ←") + "</button>"; }
+    return '<div class="al-hud" role="status"><span class="al-hud__task"><small>المطلوب</small><b>' + esc(task) +
+      '</b></span><span class="al-hud__slot"><small>الدور</small><b>' + esc(turn) + "</b></span>" + extra + score +
+      '<span class="al-hud__slot"><small>الجولة</small><b>' + game.round + "/" + game.total + "</b></span>" + next + "</div>" +
+      '<div class="head"><span class="row mj-navat"></span><span class="row"><button class="btn small" data-a="sound">' +
+      (settings.sound ? "🔊" : "🔇") + '</button><button class="btn small" data-a="askquit">إنهاء</button></span></div>';
+  }
+  function topbar() { return hud(); }
 
   function vPass() {
     var p = game.players[game.idx], w = wordOf(game.word) || { w: "؟", cat: "" }, c = catOf(w.cat), isOut = game.idx === game.out;
@@ -494,7 +527,7 @@
     var rightTxt = right ? "، ونقطة لكل من صوّت صح (" + right + ")" : "، وما أحد صوّت صح";
     var msg = game.guess === "free" ? "ما انكشف وعرف الموضوع! 😎 +3 لـ" + esc(out.name) + rightTxt : game.guess === "free-miss" ? "ما انكشف بس ما عرف الموضوع! +1 لـ" + esc(out.name) + rightTxt : game.guess === "ok" ? "انكشف وخمّن الموضوع! 🧠 +2 لـ" + esc(out.name) + rightTxt : "انكشف وما عرف! 🎉" + rightTxt;
     return '<section class="screen">' + topbar() + '<h2 class="verdict">' + msg + '</h2><p class="sub">الموضوع: <b>' + esc(w.w) + "</b> · اللي برا السالفة: <b>" + esc(out.name) + "</b>" + (game.pick && wordOf(game.pick) ? " · اختار: <b>" + esc(wordOf(game.pick).w) + "</b>" : "") + "</p>" + board(true) +
-      '<button class="btn go huge" data-a="next">' + (game.round >= game.total ? "النتيجة النهائية 🏆" : "الجولة التالية ▶") + "</button></section>";
+"</section>";
   }
 
   function statsOf() { return game.players.map(function (p, i) { var o = game.history.filter(function (h) { return h.out === i; }); return { name: p.name, esc: o.filter(function (h) { return h.accused !== i; }).length, gotTopic: o.filter(function (h) { return h.guess === "ok" || h.guess === "free"; }).length, outs: o.length }; }); }

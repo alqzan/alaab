@@ -219,6 +219,7 @@
         '<button type="button" class="ng-btn ghost small" data-a="brush" data-v="4" aria-pressed="' + String(game.brush === 4) + '"><span class="dc-dot s"></span>رفيع</button>' +
         '<button type="button" class="ng-btn ghost small" data-a="brush" data-v="9" aria-pressed="' + String(game.brush === 9) + '"><span class="dc-dot m"></span>وسط</button>' +
         '<button type="button" class="ng-btn ghost small" data-a="brush" data-v="18" aria-pressed="' + String(game.brush === 18) + '"><span class="dc-dot l"></span>عريض</button>' +
+        '<button type="button" class="ng-btn ghost small" data-a="color" data-v="#fffdf6" aria-pressed="' + String(game.color === "#fffdf6") + '">🧽 ممحاة</button>' +
         '<button type="button" class="ng-btn ghost small" data-a="undo" disabled>↩ تراجع</button>' +
         '<button type="button" class="ng-btn ghost small" data-a="clear" disabled>🧹 مسح</button></div></div>' +
         '<p class="ng-err" id="err" role="alert">' + NG.esc(err) + "</p>" +
@@ -575,6 +576,9 @@
   /* تغيير اللون/الفرشاة لا يمسح الرسمة: نحدّث الأزرار فقط */
   function renderKeepCanvas() {
     [].forEach.call(app.querySelectorAll(".ng-swatch"), function (s) {
+      s.setAttribute("aria-pressed", String(s.getAttribute("data-v") === game.color));
+    });
+    [].forEach.call(app.querySelectorAll('[data-a="color"]:not(.ng-swatch)'), function (s) {
       s.setAttribute("aria-pressed", String(s.getAttribute("data-v") === game.color));
     });
     [].forEach.call(app.querySelectorAll('[data-a="brush"]'), function (s) {

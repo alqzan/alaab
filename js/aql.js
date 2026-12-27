@@ -161,7 +161,8 @@
       h += NG.passHTML("🤫", game.players[curPlayer()].name, "سؤال الجولة سرّي لين تجاوب — خذ الجهاز", "أنا " + game.players[curPlayer()].name + " — ورّني السؤال");
     } else if (game.phase === "answer") {
       h += '<section class="ng-screen">' + scorebar() +
-        '<p class="ng-kicker">دور ' + NG.esc(game.players[curPlayer()].name) + " — وش بيجاوب الأغلب؟</p>" +
+        '<p class="ng-kicker">دور ' + NG.esc(game.players[curPlayer()].name) + " — وش بيجاوب الأغلب؟ · إجابة " +
+        NG.arNum(game.at + 1) + " من " + NG.arNum(game.players.length) + "</p>" +
         '<p class="ng-question">' + NG.esc(game.q.q) + "</p>" +
         (matchTimer() ? '<span class="ng-timer" id="timer" role="timer">' + NG.arNum(Math.max(0, Math.ceil(((game.deadlineAt || Date.now()) - Date.now()) / 1000))) + "</span>" : "") +
         '<div class="ng-card"><input class="ng-input" id="ans" maxlength="40" autocomplete="off" placeholder="إجابتك السرية…" aria-label="إجابتك السرية">' +

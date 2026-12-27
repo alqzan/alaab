@@ -1099,6 +1099,14 @@
  *   ٥) سلسلة Enter/مسافة (ريموت) بلا تنقّل مقصود (سهم/Tab) بينهما،
  *      وتكرار مفتاح مضغوط؛
  * وفوقها أرضية ٣٠٠ms انتقال→انتقال لأي موضع.
+ * (2.11/01) تصنيف حسب الإجراء/الشاشة: التنقّل الآمن (how/home/close/
+ * data-remote-safe) لا يُرفض ولا يحجب ما بعده — كان «كيف نلعب؟» يُسجَّل
+ * حاجبًا فتُبتلع «فهمت — يلا» الواقعة تحت الإصبع نفسه حتى ١١٠٠ms في
+ * تعليمات متضاربة/المخرج. ونقرة لمس/ماوس مقصودة بموضع مختلف بوضوح
+ * (>٧٢px وخارج مستطيل السابق) وإجراء مختلف تمرّ من ٤٠ms: الارتداد
+ * الحقيقي يقع بنفس الموضع/الإجراء فيبقى محجوبًا (خصوصية/نقاط)،
+ * والأرضية تبقى لسلاسل المفاتيح/الريموت بلا موضع. الرفض مرئي:
+ * وميض إطار على الزر + dataset بسبب وسياق شاشة/جولة، لا صمت.
  * النقرة المرفوضة لا تُسجَّل فلا تمدّد النافذة: نقرة مقصودة بموضع
  * مختلف بعد ٣٠٠ms تعمل، وبعد النافذة يعمل كل شيء. إجراءات الاختيار
  * والإعدادات وأدوات التكرار المشروع (عدّادات، تنقّل، تبويبات، فحص
@@ -1119,7 +1127,7 @@
      تُرفض كالمعتاد، وleave لا يصلها الارتداد أصلًا لأن التركيز
      الابتدائي بنافذة الخروج على «نكمل اللعب» الآمن. */
   var EXEMPT = {};
-  ("how howto settings setup menu gmenu qr report share copy sound music sfx mute fs fullscreen " +
+  ("how howto home back settings setup menu gmenu qr report share copy sound music sfx mute fs fullscreen " +
    "close modal-close ov-close close-back backdrop sec cat look setcol setface team mode sm tab view follow " +
    "map map-show map-hide name-add name-del tadd tdel local-add local-del host-add-local host-add-ai " +
    "price-preset merge chain tile sel-player nudge yr-step per+ per- rounds+ rounds- pl+ pl- pg " +
@@ -1132,7 +1140,7 @@
   var NORECORD = {};
   ("nudge yr-step per+ per- rounds+ rounds- pl+ pl- pg brush color pin-undo tile sel-player " +
    "tab view follow map map-show map-hide fav sound music sfx mute fs fullscreen " +
-   "chip rounds talk ask pickname len target playmode").split(" ")
+   "how howto home back chip rounds talk ask pickname len target playmode").split(" ")
     .forEach(function (n) { NORECORD[n] = 1; });
   var page = (location.pathname.split("/").pop() || "");
   function ident(el) {
@@ -1195,12 +1203,43 @@
     if (name === "add" && page !== "mzad.html") return true; /* إضافة لاعب لا إجابة مزاد */
     if (name === "undo" && page === "drawchain.html") return true; /* تراجع رسم */
     if (el.getAttribute("role") === "tab" || el.hasAttribute("aria-expanded")) return true;
+    /* زر موسوم آمنًا للريموت (فهمت/تراجع) آمن للمس أيضًا، إلا المدمّر
+       (leave/حذف) فيبقى بفحص الارتداد الموسّع أدناه */
+    if (el.hasAttribute("data-remote-safe") &&
+        !/^(leave|name-del|local-del|tdel)$/.test(name)) return true;
     if (el.closest && el.closest("#alaab-audio-ui,.majlis-pager,.fav-btn,.mjh-next,.mjh-prev")) return true;
     /* رقائق إعدادات تحمل صفة اختيار صريحة */
     var chip = ["data-format", "data-level", "data-timer", "data-cat", "data-tab",
                 "data-dice", "data-set", "data-filter", "data-mode"];
     for (var i = 0; i < chip.length; i++) if (el.hasAttribute(chip[i])) return true;
     return false;
+  }
+  /* سياق الشاشة/الجولة: عنوان الشاشة + شارة الجولة إن وجدت — هوية
+     الرفض تشمل أين حدث، فـ«التالي» بجولة غير «التالي» بجولة أخرى
+     بالسجل، وإن بقي حجب الارتداد بنفس الموضع حمايةً للنقاط */
+  function screenCtx(el) {
+    var scope = (el.closest && el.closest("#app,main,section")) || document;
+    var h = scope.querySelector && scope.querySelector("h1,h2,.ng-title,.title");
+    var badge = document.querySelector(".badge,.ng-kicker,[data-round]");
+    var s = ((h && h.textContent) || "") + "|" + ((badge && badge.textContent) || "");
+    return s.replace(/\s+/g, " ").trim().slice(0, 60);
+  }
+  /* رفض مرئي لا صامت: وميض إطار ذهبي على الزر المرفوض (يحترم تقليل
+     الحركة بوميض ثابت قصير) حتى يفهم اللاعب أن ضغطته وصلت وتُركت */
+  var flashCss = false;
+  function flash(el) {
+    try {
+      if (!flashCss) {
+        flashCss = true;
+        var st = document.createElement("style"); st.id = "mj-gate-css";
+        st.textContent = ".mj-gate-flash{outline:4px solid #d4a22a!important;outline-offset:3px!important}" +
+          "@media (prefers-reduced-motion:no-preference){.mj-gate-flash{animation:mjGateFlash .45s ease}" +
+          "@keyframes mjGateFlash{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:none}}}";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      el.classList.add("mj-gate-flash");
+      setTimeout(function () { el.classList.remove("mj-gate-flash"); }, 480);
+    } catch (err) {}
   }
   document.addEventListener("keydown", function (e) {
     if (/^Arrow/.test(e.key) || e.key === "Tab") nav = true;
@@ -1254,25 +1293,37 @@
         var rebound = destructive && bothPos && dt <= 650 && (dist2 <= 72 * 72 ||
           (last.x >= r.left - 24 && last.x <= r.right + 24 &&
            last.y >= r.top - 24 && last.y <= r.bottom + 24));
+        /* قصد واضح باللمس/الماوس: موضع مختلف بوضوح وإجراء مختلف
+           وضغطة بدأت بعد التفعيل السابق — تمرّ من ٤٠ms بلا أرضية.
+           الارتداد لا ينطبق عليه أيٌّ منها (نفس الموضع/الإجراء، أو
+           ضغطة بدأت قبل) فيبقى محجوبًا حمايةً للخصوصية والنقاط. */
+        var clearIntent = bothPos && dist2 > 72 * 72 && !nearPos &&
+          idn.id !== last.id && !(lastDown && lastDown.t < last.t);
         if (e.detail > 1) reason = "detail";
-        else if (el === last.el) reason = "same-el";
+        else if (el === last.el && !clearIntent) reason = "same-el";
         /* (P2-12) مجهول الهوية ولو تطابقت هويته النصية/السياقية: نقرة
            لمس بعيدة عن موضع الأولى قصدٌ لا ارتداد (الارتداد يقع بنفس
            الموضع فيُحجب بـsame-pos)، فلا يسبق same-action فحصَ الموضع.
-           بالمفاتيح (ريموت) يبقى same-action/key-chain حارساً. */
-        else if (idn.id === last.id && !(idn.anon && bothPos && !nearPos)) reason = "same-action";
+           بالمفاتيح (ريموت) يبقى same-action/key-chain حارساً.
+           (2.11) ونفس الإجراء المعروف بموضع بعيد بعد الأرضية قصدٌ
+           أيضًا (التالي بجولة جديدة بموضع آخر)، لا ارتداد. */
+        else if (idn.id === last.id && !(bothPos && !nearPos && (idn.anon || dt >= FLOOR)))
+          reason = "same-action";
         else if (rebound) reason = "rebound-destructive";
-        else if (nearPos) reason = "same-pos";
-        else if (bothPos && lastDown && lastDown.t < last.t && e.timeStamp - lastDown.t <= WIN)
+        /* موضع الإصبع نفسه يحجب فقط بعد إجراء حساس؛ بعد تنقّل آمن
+           مسجَّل (إعدادات/إغلاق) النقرة التالية قصد لا ارتداد سر */
+        else if (nearPos && last.sensitive) reason = "same-pos";
+        else if (bothPos && last.sensitive && lastDown && lastDown.t < last.t && e.timeStamp - lastDown.t <= WIN)
           reason = "down-before";
         else if (keySrc && last.key && !nav && dt <= KEYWIN) reason = "key-chain";
         else if (keySrc && lastKey.repeat && dt <= KEYWIN) reason = "key-repeat";
-        else if (dt < FLOOR && last.sensitive) reason = "floor";
+        else if (dt < FLOOR && last.sensitive && !clearIntent) reason = "floor";
       }
       if (reason) {
         e.preventDefault(); e.stopImmediatePropagation();
+        flash(el);
         try { document.documentElement.dataset.mjGateReject =
-          idn.name + ":" + reason + ":" + Math.round(dt); } catch (err) {}
+          idn.name + ":" + reason + ":" + Math.round(dt) + ":" + screenCtx(el); } catch (err) {}
         return; /* لا تسجيل: النافذة لا تتمدد */
       }
     }
@@ -1281,7 +1332,7 @@
       return;
     last = { t: e.timeStamp, x: e.clientX, y: e.clientY, hasPos: hasPos,
              el: el, id: idn.id, name: idn.name, anon: !!idn.anon,
-             sensitive: !ex, key: !!keySrc };
+             sensitive: !ex, key: !!keySrc, ctx: screenCtx(el) };
     nav = false;
   }, true);
 })();

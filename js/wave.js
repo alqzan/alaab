@@ -230,7 +230,8 @@
         '<i class="wv-team-dot" aria-hidden="true"></i><span class="wv-score-name">' + NG.esc(t.name) + "</span>" +
         (game.turn === i ? '<em class="wv-turn-tag">دوره</em>' : "") +
         "<b>" + NG.arNum(t.score) + "</b></span>";
-    }).join("") + '<span class="ng-score-pill wv-goal">الأول لـ' + NG.arNum(matchGoal()) + "</span></div>";
+    }).join("") + '<span class="ng-score-pill wv-goal">الأول لـ' + NG.arNum(matchGoal()) +
+      " · باقي للصدارة " + NG.arNum(Math.max(0, matchGoal() - Math.max(game.teams[0].score, game.teams[1].score))) + "</span></div>";
   }
   /* أيقونات SVG أصلية بدل الإيموجي المهيمن (DESIGN.md) */
   var IC = {

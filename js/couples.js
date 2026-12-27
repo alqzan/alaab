@@ -341,8 +341,9 @@
   }
   function progressBar() {
     var pct = Math.round((S.idx / S.rounds.length) * 100);
-    return '<div class="cp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + S.rounds.length +
-      '" aria-valuenow="' + S.idx + '" aria-label="تقدم الجلسة"><i style="width:' + pct + '%"></i></div>' +
+    return '<div class="cp-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + S.rounds.length +
+      '" aria-valuenow="' + (S.idx + 1) + '" aria-valuetext="الجولة ' + (S.idx + 1) + " من " + S.rounds.length +
+      '" aria-label="تقدم الجلسة"><i style="width:' + pct + '%"></i></div>' +
       '<div class="cp-meta"><span>' + MODES[S.mode].ic + " " + MODES[S.mode].name + " · " + LEVELS[S.level] + "</span>" +
       "<span>الجولة " + (S.idx + 1) + " من " + S.rounds.length + "</span></div>";
   }

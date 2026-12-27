@@ -168,7 +168,7 @@
         /* سؤال انفتح وانقفل (رجوع) ثم انفتح: انشاف خلاص — الوسائل تنقفل عليه
            حتى ما يصير الرجوع وسيلة اطلاع قبل الدبل (6.2 منع استغلال رجوع) */
         var reopen = !!c.seen; c.seen = 1;
-        S.phase = "q"; S.cur = { i: i, two: false, dbl: false, attempt: 1, sw: 0, reopen: reopen }; return { ok: true, id: c.id };
+        S.phase = "q"; S.cur = { i: i, two: false, dbl: false, attempt: 1, sw: 0, reopen: reopen }; return { ok: true, id: c.id, reopen: reopen };
       },
       /* رجوع للّوحة لو انفتح السؤال بالغلط (قبل الكشف وبدون وسيلة ولا تبديل):
          مرة وحدة لكل فريق وبكلفة معلنة — السؤال انشاف، فالرجوع غير المحدود استكشاف للوحة كلها */

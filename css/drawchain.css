@@ -135,3 +135,17 @@ body[data-game="dc"] .ng-btn:active{transform:scale(.97)}
 @media (max-width:760px){body[data-game="dc"] .ng-card{padding-bottom:96px}}
 body[data-game="dc"] .ng-canvas-box{background:#fffdf6;border:3px dashed rgba(242,179,61,.75);border-radius:20px;padding:8px;box-shadow:0 16px 38px rgba(0,0,0,.32)}
 body[data-game="dc"] .ng-chain-img{border:3px dashed rgba(242,179,61,.6);border-radius:16px}
+
+/* 2.11 مجموعة ب تحقق بصري: أدوات الرسم داخل .ng-canvas-box الكريمي لا
+   .ng-card، فبقيت ghost كريمية على كريمي (فرشاة/ممحاة/تراجع/مسح شبه
+   مختفية على 390 وTV) وحالة aria-pressed بلا أثر مرئي. حبر داكن على
+   أبيض كأزرار البطاقة، وذهبي للمختار. وصف الألوان: ٧×٤٤+فجوات ٤
+   =٣٣٢ يدخل ٣٩٠ بصف واحد بدل بنيّ يتيم بصف ثانٍ يدفع «تخطي» للأسفل. */
+body[data-game="dc"] .dc-tools .ng-btn.ghost{background:#fff;color:#17323a;border-color:#9db8ba}
+body[data-game="dc"] .dc-tools .ng-btn.ghost[aria-pressed="true"]{
+  background:#f2b33d;color:#17323a;border-color:#17323a;box-shadow:0 0 0 2px #17323a inset}
+body[data-game="dc"] .dc-tools .ng-btn.ghost:disabled{opacity:.45}
+body[data-game="dc"] .dc-tools .ng-tools{gap:4px}
+@media (max-width:760px){
+  body[data-game="dc"] .ng-canvas-box{padding:6px}
+}

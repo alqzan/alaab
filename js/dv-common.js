@@ -46,7 +46,9 @@
     function tick() {
       var left = Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000));
       var el = document.getElementById("timer");
-      if (el) { el.textContent = "⏱️ " + NG.arNum(left); el.classList.toggle("low", left <= 10); }
+      if (el) { el.textContent = "⏱️ " + NG.arNum(left); el.classList.toggle("low", left <= 10);
+        var slot = el.closest ? el.closest(".al-hud__time") : null;
+        if (slot) slot.classList.toggle("is-urgent", left <= 10); }
       if (left <= 5 && left > 0 && tick._s !== left) { tick._s = left; NG.SFX.tick(); }
       if (left <= 0 && !fired) { fired = true; clearInterval(iv); if (onEnd) onEnd(); }
     }
@@ -57,24 +59,41 @@
   function timerHTML() {
     return '<span class="ng-timer" id="timer" role="timer" aria-label="الوقت المتبقي">⏱️</span>';
   }
-  /* معالج نقر موحد: يقرأ data-a/data-v ويحمي من النقر المزدوج على أزرار
-     التقدم (نفس درع ng-common). handler(a, v, el, ev) */
+  /* معالج نقر موحد: يقرأ data-a/data-v ويحمي حسب الإجراء/الشاشة/الجولة
+     (درع ng-common الموضعي). handler(a, v, el, ev).
+     تنقّل آمن (how/home) لا يُدرَّع بعده فلا تُبتلع «فهمت» بعد «كيف
+     نلعب؟»؛ ونفس الإجراء بجولة/شاشة جديدة ليس مكررًا؛ والرفض مرئي. */
   function bind(app, advanceActions, handler) {
     var guard = NG.transitionGuard(app);
-    var lastKey = "", lastAt = 0;
+    var lastKey = "", lastAt = 0, lastScreen = "";
+    function screenSig() {
+      var h = app.querySelector("h1,h2,.ng-title,.ng-verdict,.ng-pass-name");
+      var round = app.querySelector(".badge,.ng-kicker,[data-round]");
+      return ((h && h.textContent) || "") + "|" + ((round && round.textContent) || "") +
+        "|" + app.querySelectorAll("[data-a]").length;
+    }
     app.addEventListener("click", function (e) {
       var el = e.target.closest ? e.target.closest("[data-a]") : null;
       if (!el || el.disabled) return;
       var a = el.getAttribute("data-a"), v = el.getAttribute("data-v");
-      /* نقرة مزدوجة على نفس الزر خلال ٤٠٠ms (لمس+اصطناعية) لا تكرر الأثر:
-         تلميح يُخصم مرتين أو بلاطة تُدفع مرتين. الشرائح والأسماء مستثناة. */
-      var key = a + "|" + v, now = Date.now();
-      if (a !== "chip" && a !== "name-add" && a !== "name-del" &&
-          key === lastKey && now - lastAt < 400) return;
-      lastKey = key; lastAt = now;
-      if (advanceActions.indexOf(a) >= 0 && !guard.tryAdvance(e)) return;
+      var safe = a === "how" || a === "home" || el.hasAttribute("data-remote-safe");
+      /* نقرة مزدوجة على نفس الزر بنفس الشاشة خلال ٤٠٠ms لا تكرر الأثر:
+         تلميح يُخصم مرتين أو بلاطة تُدفع مرتين. شاشة/جولة جديدة بنفس
+         الإجراء قصدٌ جديد. الشرائح والأسماء والتنقّل الآمن مستثناة. */
+      var key = a + "|" + v, now = Date.now(), scr = screenSig();
+      if (!safe && a !== "chip" && a !== "name-add" && a !== "name-del" &&
+          key === lastKey && scr === lastScreen && now - lastAt < 400) {
+        guard.flash(el);
+        try { document.documentElement.dataset.ngGuardReject = a + ":same-screen:" + (now - lastAt); } catch (err) {}
+        return;
+      }
+      lastKey = key; lastAt = now; lastScreen = scr;
+      if (!safe && advanceActions.indexOf(a) >= 0 && !guard.tryAdvance(e, key)) {
+        guard.flash(el); return;
+      }
       handler(a, v, el, e);
-      if (advanceActions.indexOf(a) >= 0) guard.shield();
+      if (!safe && advanceActions.indexOf(a) >= 0)
+        guard.shield({ action: a, x: e.clientX, y: e.clientY, timer: e.detail === 0 });
     });
     return guard;
   }
@@ -87,7 +106,41 @@
     NG.saveNames(names);
     return names;
   }
+  /* سرية بالضغط المطوّل: المحتوى السري مخفي حتى يضغط صاحب السر مطوّلًا
+     (أو يمسك Enter/مسافة وهو مركّز)، ويختفي عند الإفلات أو بعد ٨ ثوانٍ.
+     فلا يبقى السر مكشوفًا على الشاشة أثناء تمرير الجهاز أو الكلام. */
+  function holdHTML(secretHTML) {
+    return '<div class="dv-hold"><button type="button" class="ng-btn ghost dv-hold-btn" ' +
+      'aria-expanded="false">👁️ اضغط مطوّلًا لكشف سرك</button>' +
+      '<div class="dv-secret" hidden>' + secretHTML + "</div></div>";
+  }
+  function bindHold(app) {
+    var btn = app.querySelector(".dv-hold-btn");
+    if (!btn) return;
+    var box = app.querySelector(".dv-secret"), timer = null;
+    function show() {
+      box.hidden = false; btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "🙈 أفلت للإخفاء";
+      clearTimeout(timer); timer = setTimeout(hide, 8000);
+    }
+    function hide() {
+      box.hidden = true; btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "👁️ اضغط مطوّلًا لكشف سرك"; clearTimeout(timer);
+    }
+    btn.addEventListener("pointerdown", function (e) { e.preventDefault(); show(); });
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(function (ev) {
+      btn.addEventListener(ev, hide);
+    });
+    btn.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); show(); }
+    });
+    btn.addEventListener("keyup", function (e) {
+      if (e.key === "Enter" || e.key === " ") hide();
+    });
+    btn.addEventListener("click", function (e) { e.preventDefault(); });
+  }
   window.DV = { DEFAULTS: DEFAULTS, homeHTML: homeHTML, howHTML: howHTML,
     endHTML: endHTML, countdown: countdown, timerHTML: timerHTML,
-    bind: bind, readValidNames: readValidNames };
+    bind: bind, readValidNames: readValidNames,
+    holdHTML: holdHTML, bindHold: bindHold };
 })();

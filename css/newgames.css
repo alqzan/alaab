@@ -9,6 +9,7 @@ body.g-ng{background:
   padding:clamp(64px,9vh,96px) clamp(14px,3vw,36px) calc(40px + env(safe-area-inset-bottom));
   display:grid;gap:clamp(12px,2.2vh,22px);justify-items:center;text-align:center}
 .ng-screen{display:grid;gap:clamp(10px,2vh,20px);justify-items:center;width:100%}
+.ng-screen>.al-hud{width:100%;box-sizing:border-box;text-align:start}
 .ng-hero-ic{font-size:clamp(52px,10vh,96px);line-height:1}
 .ng-title{font-size:clamp(36px,min(7vw,9vh),76px);margin:0;line-height:1.15;color:#fff6e9}
 .ng-title .acc{color:#f2b33d}

@@ -472,15 +472,31 @@
       var st = document.createElement("style");
       st.id = "alaab-audio-css";
       st.textContent =
-        "#alaab-audio-ui{position:fixed;inset-inline-end:calc(12px + env(safe-area-inset-right,0px));" +
-        "bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9990;font-family:inherit;direction:rtl}" +
+        /* (2.11/01) رصيف عائم متجنّب: الحاوية لا تحجب (pointer-events
+           none) والأزرار فقط تلتقط؛ وموضعه ينتقل تلقائيًا لأقرب ركن/
+           حافة خالية من عناصر تفاعلية (avoidDock) بدل حجب زر اللعبة
+           تحتها — كان يغطي رقائق إعداد برا السالفة عند 390 قصيرًا. */
+        "#alaab-audio-ui{position:fixed;z-index:9990;font-family:inherit;direction:rtl;pointer-events:none}" +
         "#alaab-audio-ui{display:flex;gap:8px;align-items:flex-end}" +
-        "#alaab-audio-ui.inline{position:static}" +
+        "#alaab-audio-ui>*{pointer-events:auto}" +
+        "#alaab-audio-ui.aa-col{flex-direction:column;align-items:flex-start}" +
+        "#alaab-audio-ui.aa-lb{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}" +
+        "#alaab-audio-ui.aa-rb{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}" +
+        "#alaab-audio-ui.aa-lt{left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px))}" +
+        "#alaab-audio-ui.aa-rt{right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px))}" +
+        "#alaab-audio-ui.aa-lm{left:calc(12px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}" +
+        "#alaab-audio-ui.aa-rm{right:calc(12px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%)}" +
+        "#alaab-audio-ui.aa-kb-hide{display:none}" +
+        "#alaab-audio-ui.inline{position:static;pointer-events:auto}" +
         "#alaab-audio-btn,#alaab-audio-quick-mute{width:44px;height:44px;border-radius:50%;border:3px solid #2a1d14;background:#fff8e6;" +
         "font-size:20px;line-height:1;cursor:pointer;box-shadow:2px 2px 0 #2a1d14;padding:0}" +
         "#alaab-audio-btn:focus-visible,#alaab-audio-quick-mute:focus-visible,#alaab-audio-panel button:focus-visible,#alaab-audio-panel input:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}" +
-        "#alaab-audio-panel{position:absolute;inset-inline-end:0;bottom:54px;width:min(260px,calc(100vw - 24px));background:#fff8e6;color:#2a1d14;" +
+        "#alaab-audio-panel{position:absolute;left:0;bottom:54px;width:min(260px,calc(100vw - 24px));background:#fff8e6;color:#2a1d14;" +
         "border:3px solid #2a1d14;border-radius:16px;box-shadow:3px 3px 0 #2a1d14;padding:12px;display:grid;gap:10px}" +
+        "#alaab-audio-ui.aa-rb #alaab-audio-panel,#alaab-audio-ui.aa-rt #alaab-audio-panel,#alaab-audio-ui.aa-rm #alaab-audio-panel{left:auto;right:0}" +
+        "#alaab-audio-ui.aa-lt #alaab-audio-panel,#alaab-audio-ui.aa-rt #alaab-audio-panel{bottom:auto;top:54px}" +
+        "#alaab-audio-ui.aa-lm #alaab-audio-panel,#alaab-audio-ui.aa-rm #alaab-audio-panel{bottom:auto;top:0}" +
+        "#alaab-audio-ui.aa-col.aa-lb #alaab-audio-panel,#alaab-audio-ui.aa-col.aa-rb #alaab-audio-panel{bottom:106px}" +
         "#alaab-audio-ui.inline #alaab-audio-panel{position:static;margin-top:8px}" +
         "#alaab-audio-panel[hidden]{display:none}" +
         "#alaab-audio-panel .aa-title{font-weight:900;font-size:16px}" +
@@ -494,19 +510,20 @@
         /* تلفزيون: زر ولوحة يُقرآن ويُضغطان بالريموت من مسافة مجلس */
         "html[data-tv='1'] #alaab-audio-btn,html[data-tv='1'] #alaab-audio-quick-mute{width:60px;height:60px;font-size:26px}" +
         "html[data-tv='1'] #alaab-audio-panel{bottom:70px;width:min(340px,calc(100vw - 24px));font-size:19px}" +
+        "html[data-tv='1'] #alaab-audio-ui.aa-lt #alaab-audio-panel,html[data-tv='1'] #alaab-audio-ui.aa-rt #alaab-audio-panel{bottom:auto;top:70px}" +
         "html[data-tv='1'] #alaab-audio-panel button{min-height:56px;font-size:19px}" +
         /* v209 visual-fixes ٣: تمرير التركيز/المرساة يقف فوق الزرين
            العائمين لا تحتهما؛ وحجز نهاية الصفحة نفسه في حاويات الصفحات
            (كتالوج main 96px، عقارات #app 96px، Couples 76px) حتى لا
            تنتفخ شاشة واحدة مضغوطة بحشوة جسم عامة. */
-        "@media (max-width:760px){html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}}" +
+        "@media (max-width:760px){html{scroll-padding:calc(68px + env(safe-area-inset-top,0px)) 68px calc(68px + env(safe-area-inset-bottom,0px))}}" +
         "@media print{#alaab-audio-ui{display:none}}";
       (document.head || document.documentElement).appendChild(st);
     }
     ui = document.createElement("div");
     ui.id = "alaab-audio-ui";
     ui.setAttribute("data-no-sfx", "");
-    if (container) ui.className = "inline";
+    ui.className = container ? "inline" : "aa-lb";
     ui.innerHTML =
       '<button type="button" id="alaab-audio-quick-mute" aria-pressed="false">🔊</button>' +
       '<button type="button" id="alaab-audio-btn" aria-haspopup="true" aria-expanded="false" aria-label="إعدادات الصوت">⚙️</button>' +
@@ -552,7 +569,104 @@
       play("correct", { source: "ui", force: prefs.quiet });
     });
     paintUI();
+    if (!container) watchDock();
     return ui;
+  }
+
+  /* ---------- تجنّب حجب عناصر اللعبة (2.11/01) ----------
+     يقيس تقاطع مستطيل الرصيف مع كل عنصر تفاعلي مرئي، وينتقل لأول
+     موضع (ركن/حافة × صف/عمود) بلا تقاطع، أو الأقل تقاطعًا إن ضاقت
+     الشاشة كلها. يعيد القياس عند تغيّر الشاشة/التمرير/الحجم/التركيز،
+     ويختفي أثناء لوحة مفاتيح افتراضية تغطي أسفل الشاشة. لا يتحرك
+     واللوحة مفتوحة، ولا يترك موضعًا خاليًا (هستيريسيس ضد القفز). */
+  var dockPos = "aa-lb", dockOverlap = 0, dockTimer = null;
+  function dockRects() {
+    var out = [], els = document.querySelectorAll(
+      "button,a[href],input,select,textarea,[data-a],[role='button'],summary");
+    for (var i = 0; i < els.length && out.length < 400; i++) {
+      var el = els[i];
+      if (ui.contains(el) || el.disabled) continue;
+      if (el.checkVisibility && !el.checkVisibility()) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight ||
+          r.right < 0 || r.left > innerWidth) continue;
+      out.push({ r: r, focus: el === document.activeElement });
+    }
+    return out;
+  }
+  function overlapArea(cand, rects) {
+    var total = 0;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i].r;
+      var ix = Math.min(r.right, cand.right) - Math.max(r.left, cand.left);
+      var iy = Math.min(r.bottom, cand.bottom) - Math.max(r.top, cand.top);
+      if (ix > 0 && iy > 0) total += ix * iy * (rects[i].focus ? 10 : 1);
+      /* حجب مركز العنصر = حجب نقرته (elementFromPoint) ولو صغُر
+         التقاطع: عقوبة قاطعة تجعل أي موضع بمراكز حرة يفوز دائمًا */
+      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      if (cx >= cand.left && cx <= cand.right && cy >= cand.top && cy <= cand.bottom)
+        total += 1000000;
+    }
+    return total;
+  }
+  function avoidDock() {
+    if (!ui || ui.className.indexOf("inline") >= 0) return;
+    if (uiPanel && !uiPanel.hidden) return;
+    var s = document.documentElement.getAttribute("data-tv") === "1" ? 60 : 44;
+    var m = 12, W = innerWidth, H = innerHeight;
+    var vv = root.visualViewport;
+    var vh = vv ? Math.min(H, vv.height + (vv.offsetTop || 0)) : H;
+    var shapes = [
+      ["aa-lb", 2 * s + 8, s, m, vh - m - s], ["aa-rb", 2 * s + 8, s, W - m - 2 * s - 8, vh - m - s],
+      ["aa-lt", 2 * s + 8, s, m, m], ["aa-rt", 2 * s + 8, s, W - m - 2 * s - 8, m],
+      ["aa-lm aa-col", s, 2 * s + 8, m, vh / 2 - s - 4], ["aa-rm aa-col", s, 2 * s + 8, W - m - s, vh / 2 - s - 4],
+      ["aa-lb aa-col", s, 2 * s + 8, m, vh - m - 2 * s - 8], ["aa-rb aa-col", s, 2 * s + 8, W - m - s, vh - m - 2 * s - 8],
+      ["aa-lt aa-col", s, 2 * s + 8, m, m], ["aa-rt aa-col", s, 2 * s + 8, W - m - s, m]
+    ];
+    var rects = dockRects(), best = null, bestScore = Infinity, curScore = Infinity;
+    shapes.forEach(function (sh, i) {
+      var cand = { left: sh[3], top: sh[4], right: sh[3] + sh[1], bottom: sh[4] + sh[2] };
+      var score = overlapArea(cand, rects) + i; /* تفضيل بسيط للترتيب */
+      if (sh[0] === dockPos) curScore = score;
+      if (score < bestScore) { bestScore = score; best = sh[0]; }
+    });
+    dockOverlap = Math.round(bestScore);
+    if (curScore <= 10) return; /* موضعنا خالٍ: لا قفز */
+    if (best && best !== dockPos) {
+      dockPos = best;
+      ui.className = best + (ui.className.indexOf("aa-kb-hide") >= 0 ? " aa-kb-hide" : "");
+    }
+  }
+  function queueDock() {
+    if (dockTimer) return;
+    dockTimer = setTimeout(function () { dockTimer = null; avoidDock(); }, 120);
+  }
+  function kbCheck() {
+    if (!ui) return;
+    var ae = document.activeElement;
+    var typing = ae && !ui.contains(ae) &&
+      (ae.tagName === "TEXTAREA" || ae.isContentEditable ||
+       (ae.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range)$/.test(ae.type || "")));
+    var vv = root.visualViewport;
+    var kbOpen = vv && vv.height < innerHeight * 0.72;
+    var hide = typing && (kbOpen || innerHeight < 500);
+    ui.classList.toggle("aa-kb-hide", !!hide);
+    if (!hide) queueDock();
+  }
+  function watchDock() {
+    queueDock();
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++)
+          if (!ui.contains(muts[i].target)) { queueDock(); return; }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    root.addEventListener("resize", queueDock);
+    root.addEventListener("orientationchange", queueDock);
+    document.addEventListener("scroll", queueDock, { capture: true, passive: true });
+    document.addEventListener("focusin", function () { kbCheck(); queueDock(); });
+    document.addEventListener("focusout", function () { setTimeout(kbCheck, 60); });
+    if (root.visualViewport) root.visualViewport.addEventListener("resize", kbCheck);
   }
   function mountUI() {
     if (typeof document === "undefined") return;
@@ -588,6 +702,7 @@
     names: Object.keys(SFX),
     onChange: function (fn) { if (typeof fn === "function") listeners.push(fn); },
     mountControl: function (el) { return buildUI(el || null); },
+    _dock: function () { return { pos: dockPos, overlap: dockOverlap }; },
     _log: function () { return log.slice(); }
   };
   root.ALAAB_AUDIO = api;

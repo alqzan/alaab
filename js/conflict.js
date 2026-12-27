@@ -33,12 +33,18 @@
       tieRound: !!game.tieRound, sc: game.sc, cons: game.cons,
       chosen: game.chosen, at: game.at, recheck: !!game.recheck,
       deadlineAt: game.deadlineAt || 0, gained: game.gained || null,
+      pitched: game.pitched || [], pitchAt: game.pitchAt || 0,
+      skipPitch: !!game.skipPitch,
       allOk: !!game.allOk, phase: game.phase === "clue" ? "pass" : game.phase
     });
     saved = NG.loadState(STATE_KEY, validSaved);
   }
 
-  /* — منطق التعليمات النقي (مصدّر للاختبار) — */
+  /* — منطق التعليمات النقي (مصدّر للاختبار) —
+     عدالة الاحتمال (اختيار ٤ من ٨ = ٧٠ اختيارًا): لازم/ممنوع ٣٥/٧٠،
+     مع بعض ٣٠/٧٠، واحد فقط ٤٠/٧٠، الاثنان/لا واحد ١٥/٧٠. فالنقاط
+     على قدر الصعوبة: العادية نقطتان والصعبة ٤، فيتقارب المتوقع
+     (٠٫٨٦–١٫١٤) بدل تعليمات سهلة ٧٩٪ بنفس نقاط الصعبة ٥٠٪ سابقًا. */
   function constraintText(c, items) {
     var nm = function (i) { return items[i][0] + " " + items[i][1]; };
     if (c.t === "in") return "لازم يدخل الاختيار: " + nm(c.a) + ".";
@@ -46,6 +52,9 @@
     if (c.t === "together") return nm(c.a) + " و" + nm(c.b) + " يا يدخلون مع بعض يا يطلعون مع بعض.";
     if (c.t === "apart") return nm(c.a) + " و" + nm(c.b) + " ما يجتمعون في الاختيار أبدًا.";
     if (c.t === "oneof") return "على الأقل واحد من " + nm(c.a) + " و" + nm(c.b) + " لازم يدخل.";
+    if (c.t === "xor") return "واحد فقط من " + nm(c.a) + " و" + nm(c.b) + " يدخل، مو الاثنين ولا ولا واحد.";
+    if (c.t === "both") return nm(c.a) + " و" + nm(c.b) + " الاثنان لازم يدخلون معًا.";
+    if (c.t === "neither") return "لا " + nm(c.a) + " ولا " + nm(c.b) + " يدخل الاختيار.";
     return "";
   }
   function constraintOk(c, chosen) {
@@ -55,13 +64,55 @@
     if (c.t === "together") return has(c.a) === has(c.b);
     if (c.t === "apart") return !(has(c.a) && has(c.b));
     if (c.t === "oneof") return has(c.a) || has(c.b);
+    if (c.t === "xor") return has(c.a) !== has(c.b);
+    if (c.t === "both") return has(c.a) && has(c.b);
+    if (c.t === "neither") return !has(c.a) && !has(c.b);
     return false;
   }
-  /* توليد تعليمة لكل لاعب مع تعارض مقصود بين لاعبين على الأقل في أغلب
-     الجولات (واحد يفرض عنصرًا وآخر يمنعه) ودون تكرار تعليمة حرفيًا. */
-  function makeConstraints(nItems, nPlayers, rnd) {
+  function constraintPoints(c) {
+    return (c.t === "both" || c.t === "neither") ? 4 : 2;
+  }
+  /* احتمال التحقق باختيار عشوائي ٤ من ٨ (للعرض والاختبار) */
+  function constraintChance(c) {
+    return { "in": 35, out: 35, together: 30, xor: 40, both: 15, neither: 15,
+      apart: 55, oneof: 55 }[c.t] / 70;
+  }
+  /* كشف مفسَّر: لماذا تحققت/خابت، وأقرب تبديل واحد كان سيحقّقها */
+  function constraintExplain(c, chosen, items) {
+    var nm = function (i) { return items[i][1]; };
+    var has = function (i) { return chosen.indexOf(i) >= 0; };
+    var ok = constraintOk(c, chosen), why = "";
+    if (c.t === "in") why = ok ? "دخل " + nm(c.a) + " كما طلبت" : "ما دخل " + nm(c.a);
+    else if (c.t === "out") why = ok ? "بقي " + nm(c.a) + " برّا كما طلبت" : "دخل " + nm(c.a) + " وهو ممنوع عندك";
+    else if (c.t === "both") why = ok ? "دخل الاثنان معًا" :
+      "دخل " + (has(c.a) ? nm(c.a) : has(c.b) ? nm(c.b) : "لا واحد منهما") + " فقط";
+    else if (c.t === "neither") why = ok ? "بقي الاثنان برّا" :
+      "دخل " + (has(c.a) && has(c.b) ? "الاثنان" : has(c.a) ? nm(c.a) : nm(c.b));
+    else if (c.t === "xor") why = ok ? "دخل واحد منهما فقط" :
+      (has(c.a) ? "دخل الاثنان معًا" : "ما دخل ولا واحد منهما");
+    else if (c.t === "together") why = ok ? (has(c.a) ? "دخلا معًا" : "طلعا معًا") :
+      "دخل " + (has(c.a) ? nm(c.a) : nm(c.b)) + " وحده";
+    else why = ok ? "تحققت كما طلبت" : "ما تحققت";
+    var swap = "";
+    if (!ok) {
+      outer:
+      for (var i = 0; i < items.length; i++) for (var j = 0; j < items.length; j++) {
+        if (has(i) || !has(j)) continue;
+        var alt = chosen.filter(function (x) { return x !== j; }).concat([i]);
+        if (constraintOk(c, alt)) {
+          swap = "لو دخل " + nm(i) + " بدل " + nm(j) + " لتحققت.";
+          break outer;
+        }
+      }
+    }
+    return { ok: ok, why: why, swap: swap };
+  }
+  /* توليد تعليمة لكل لاعب مع تعارض مقصود (فرض/منع نفس العنصر) في أغلب
+     الجولات، وبلا تكرار، وتوزيع القيم على الأقل حصولًا عليها تراكميًا
+     (offered) فلا يحصل لاعب على الصعبة ذات الأربع دائمًا. */
+  function makeConstraints(nItems, nPlayers, rnd, offered) {
     rnd = rnd || Math.random;
-    var types = ["in", "out", "together", "apart", "oneof"];
+    var types = ["in", "out", "together", "xor", "both", "neither"];
     var out = [], seen = {};
     function key(c) { return [c.t, Math.min(c.a, c.b == null ? c.a : c.b),
       Math.max(c.a, c.b == null ? c.a : c.b)].join(":"); }
@@ -82,10 +133,22 @@
       if (seen[key(c)]) continue;
       seen[key(c)] = 1; out.push(c);
     }
+    if (offered && offered.length === nPlayers) {
+      var order = out.map(function (_, i) { return i; })
+        .sort(function (a, b) { return offered[a] - offered[b]; });
+      var sorted = out.slice().sort(function (a, b) {
+        return constraintPoints(b) - constraintPoints(a);
+      });
+      var assigned = new Array(nPlayers);
+      order.forEach(function (playerIdx, rank) { assigned[playerIdx] = sorted[rank]; });
+      return assigned;
+    }
     return NG.shuf(out);
   }
   window.CONFLICT_LOGIC = { makeConstraints: makeConstraints,
-    constraintOk: constraintOk, constraintText: constraintText };
+    constraintOk: constraintOk, constraintText: constraintText,
+    constraintPoints: constraintPoints, constraintChance: constraintChance,
+    constraintExplain: constraintExplain };
 
   function saveSettings() { NG.Store.set(SKEY, settings); }
   function renderHome() {
@@ -106,13 +169,14 @@
     app.innerHTML = DV.howHTML([
       "كل جولة سيناريو فيه <b>٨ خيارات</b>، والمجلس يختار منها <b>٤ فقط</b> معًا.",
       "قبل الاختيار يمر الجهاز سرًا: كل لاعب عنده <b>تعليمة سرية</b> (لازم يدخل كذا، ممنوع كذا، هذول مع بعض…).",
-      "بعض التعليمات <b>تتعارض قصدًا</b> — ما يقدر الكل يكسب. تفاوضوا واقنعوا بعض، بس <b>ممنوع تورّون الشاشة</b> لأحد.",
-      "إذا تحققت تعليمتك في الاختيار النهائي تاخذ <b>نقطتين</b>، وإذا تحققت تعليمات الكل (نادر!) كل واحد ياخذ نقطة إضافية.",
+      "بعض التعليمات <b>تتعارض قصدًا</b> — ما يقدر الكل يكسب. تفاوضوا واقنعوا بعض، بس <b>ممنوع تورّون الشاشة</b> لأحد: تعليمتك مخفية حتى تضغط مطوّلًا، وتختفي عند الإفلات.",
+      "التعليمة العادية بـ<b>نقطتين</b> والصعبة (الاثنان معًا/لا واحد) بـ<b>٤ نقاط</b> لأن احتمالها أقل — وتدور الصعبة بينكم بعدالة. وإذا تحققت تعليمات الكل (نادر!) كل واحد ياخذ نقطة إضافية.",
+      "قبل الاعتماد <b>لكل واحد كلمة</b>: دور كلام يدور على الجميع ليقنع أو يتنازل، ولا يُعتمد الاختيار حتى يتكلم الكل (أو تتخطون الكلمات باتفاقكم).",
       "الأعلى نقاطًا بعد الجولات يفوز. التعادل ينحسم بجولة فاصلة أو يبقى فوزًا مشتركًا."
     ]);
   }
   function startGame() {
-    game = { players: names.map(function (n) { return { name: n, score: 0, wins: 0 }; }),
+    game = { players: names.map(function (n) { return { name: n, score: 0, wins: 0, offered: 0 }; }),
       round: 0, total: +settings.rounds, deck: NG.deck("ct_used_v1", BANK, function (x) { return x.id; }),
       uid: NG.uid("ct"), tieRound: false };
     nextRound();
@@ -120,16 +184,32 @@
   function nextRound() {
     game.round++;
     game.sc = game.deck.next();
-    game.cons = makeConstraints(game.sc.items.length, game.players.length);
+    game.cons = makeConstraints(game.sc.items.length, game.players.length, null,
+      game.players.map(function (p) { return p.offered || 0; }));
+    game.cons.forEach(function (c, i) {
+      game.players[i].offered = (game.players[i].offered || 0) + constraintPoints(c);
+    });
     game.chosen = []; game.at = 0; game.phase = "pass"; game.deadlineAt = 0;
+    game.pitched = []; game.skipPitch = false;
+    game.pitchAt = (game.round - 1) % game.players.length;
     render();
   }
+  /* نقاط اللاعبين فقط — الباقي في شريط .al-hud */
   function scorebar() {
-    return '<div class="ng-scorebar"><span class="ng-score-pill">جولة <b>' +
-      NG.arNum(game.round) + "/" + NG.arNum(game.total) + (game.tieRound ? " ⚡ فاصلة" : "") +
-      "</b></span>" + game.players.map(function (p) {
+    return '<div class="ng-scorebar">' + game.players.map(function (p) {
         return '<span class="ng-score-pill">' + NG.esc(p.name) + " <b>" + NG.arNum(p.score) + "</b></span>";
-      }).join("") + (game.phase === "choose" && game.deadlineAt ? DV.timerHTML() : "") + "</div>";
+      }).join("") + "</div>";
+  }
+  function hud() {
+    var o = { round: NG.arNum(game.round) + "/" + NG.arNum(game.total) + (game.tieRound ? " ⚡" : "") };
+    if (game.phase === "clue") { o.task = "اقرأ تعليمتك السرية"; o.turn = game.players[game.at].name; }
+    else if (game.phase === "choose") { o.task = "تفاوضوا واختاروا " + NG.arNum(game.sc.pick);
+      o.scoreLabel = "اخترتم"; o.score = NG.arNum(game.chosen.length) + "/" + NG.arNum(game.sc.pick);
+      if (game.deadlineAt) { var l = Math.max(0, Math.ceil((game.deadlineAt - Date.now()) / 1000));
+        o.timeId = "timer"; o.timeVal = "⏱️ " + NG.arNum(l); o.timeUrgent = l <= 10; } }
+    else if (game.phase === "reveal") { o.task = game.allOk ? "تحققت تعليمات الكل" : "انكشفت التعليمات";
+      o.nextA = "next"; o.nextLabel = game.round >= game.total ? "النتيجة النهائية ←" : "الجولة اللي بعدها ←"; }
+    return NG.hud(o);
   }
   function render() {
     if (stopTimer) { stopTimer(); stopTimer = null; }
@@ -142,11 +222,13 @@
         "</div>";
       NG.focusFirst(app); return;
     }
-    var h = '<div class="ng-wrap"><section class="ng-screen">' + scorebar();
+    var h = '<div class="ng-wrap"><section class="ng-screen">' + hud() + scorebar();
     if (game.phase === "clue") {
       h += '<p class="ng-sub">' + game.sc.icon + " " + NG.esc(game.sc.q) + "</p>" +
         '<div class="dv-clue"><p class="who">🤫 تعليمة ' + NG.esc(game.players[game.at].name) + " السرية</p>" +
-        '<p class="big">' + NG.esc(constraintText(game.cons[game.at], game.sc.items)) + "</p>" +
+        DV.holdHTML('<p class="big">' + NG.esc(constraintText(game.cons[game.at], game.sc.items)) + "</p>" +
+          '<p class="ng-hint">قيمتها ' + NG.arNum(constraintPoints(game.cons[game.at])) +
+          " نقاط" + (constraintPoints(game.cons[game.at]) > 2 ? " لأنها صعبة" : "") + "</p>") +
         '<p class="ng-hint">اقنع المجلس بدون ما تورّيهم الشاشة — تقدر تلمّح وتتفاوض وتساوم!</p></div>' +
         '<button type="button" class="ng-btn big" data-a="clue-ok" data-remote-first data-nav-first>فهمتها — مرّروا الجهاز</button>';
     } else if (game.phase === "choose") {
@@ -159,8 +241,23 @@
           return '<button type="button" class="dv-item" data-a="item" data-v="' + i +
             '" aria-pressed="' + on + '"><span class="ic">' + it[0] + "</span>" + NG.esc(it[1]) + "</button>";
         }).join("") + "</div>" +
+        '<p class="ng-kicker">🗣️ كلمات التفاوض — دور الكلام: ' +
+        NG.esc(game.players[game.pitchAt].name) + "</p>" +
+        '<div class="dv-pitch">' + game.players.map(function (p, i) {
+          var done = game.pitched.indexOf(i) >= 0;
+          return '<span class="' + (done ? "done" : i === game.pitchAt ? "now" : "") + '">' +
+            (done ? "✓ " : i === game.pitchAt ? "🎤 " : "") + NG.esc(p.name) + "</span>";
+        }).join("") + "</div>" +
+        '<div class="ng-row"><button type="button" class="ng-btn ghost" data-a="pitch-done" ' +
+        (game.pitched.length >= game.players.length ? "disabled" : "") + ">خلّصت كلمتي — اللي بعده</button>" +
+        '<button type="button" class="ng-btn ghost" data-a="pitch-skip">تخطي الكلمات باتفاق الكل</button></div>' +
         '<button type="button" class="ng-btn big" data-a="submit" ' +
-        (game.chosen.length === game.sc.pick ? "" : "disabled") + ">✅ هذا اختيارنا النهائي</button>" +
+        (game.chosen.length === game.sc.pick &&
+         (game.skipPitch || game.pitched.length >= game.players.length) ? "" : "disabled") +
+        ">✅ هذا اختيارنا النهائي</button>" +
+        (game.chosen.length === game.sc.pick && !game.skipPitch &&
+         game.pitched.length < game.players.length
+          ? '<p class="ng-hint">الاعتماد مقفل حتى يتكلم الجميع أو تتخطون باتفاقكم.</p>' : "") +
         '<div class="ng-row"><span class="ng-hint">نسيت تعليمتك؟</span>' +
         game.players.map(function (p, i) {
           return '<button type="button" class="ng-btn ghost small" data-a="recheck" data-v="' + i + '">🤫 ' + NG.esc(p.name) + "</button>";
@@ -169,17 +266,18 @@
       h += '<p class="ng-verdict" style="font-size:clamp(24px,4vh,38px)">اخترتم: ' +
         game.chosen.map(function (i) { return game.sc.items[i][0] + " " + NG.esc(game.sc.items[i][1]); }).join("، ") + "</p>" +
         '<ul class="dv-result-list">' + game.players.map(function (p, i) {
-          var ok = constraintOk(game.cons[i], game.chosen);
+          var ex = constraintExplain(game.cons[i], game.chosen, game.sc.items);
           return "<li><span><b>" + NG.esc(p.name) + ":</b> " +
-            NG.esc(constraintText(game.cons[i], game.sc.items)) + '</span><b class="' +
-            (ok ? "ok" : "no") + '">' + (ok ? "✅ +" + NG.arNum(game.gained[i]) : "❌ ٠") + "</b></li>";
+            NG.esc(constraintText(game.cons[i], game.sc.items)) +
+            "<br>" + (ex.ok ? "✓ " : "✕ ") + NG.esc(ex.why) + "." +
+            (ex.swap ? " " + NG.esc(ex.swap) : "") + '</span><b class="' +
+            (ex.ok ? "ok" : "no") + '">' + (ex.ok ? "✅ +" + NG.arNum(game.gained[i]) : "❌ ٠") + "</b></li>";
         }).join("") + "</ul>" +
-        (game.allOk ? '<p class="ng-sub">🎉 تحققت تعليمات الكل! نقطة إضافية لكل واحد.</p>' : "") +
-        '<button type="button" class="ng-btn big" data-a="next" data-remote-first data-nav-first>' +
-        (game.round >= game.total ? "🏁 النتيجة النهائية" : "➡️ الجولة اللي بعدها") + "</button>";
+        (game.allOk ? '<p class="ng-sub">🎉 تحققت تعليمات الكل! نقطة إضافية لكل واحد.</p>' : "");
     }
     h += "</section></div>";
     app.innerHTML = h;
+    DV.bindHold(app);
     NG.focusFirst(app);
     if (game.phase === "choose" && game.deadlineAt)
       stopTimer = DV.countdown(game.deadlineAt, function () {
@@ -192,7 +290,8 @@
       });
   }
   function submit() {
-    game.gained = game.cons.map(function (c) { return constraintOk(c, game.chosen) ? 2 : 0; });
+    game.gained = game.cons.map(function (c) {
+      return constraintOk(c, game.chosen) ? constraintPoints(c) : 0; });
     game.allOk = game.gained.every(function (g) { return g > 0; });
     game.players.forEach(function (p, i) {
       var g = game.gained[i] + (game.allOk ? 1 : 0);
@@ -234,7 +333,7 @@
         names = ns; NG.SFX.tap(); startGame();
       } else if (a === "again") startGame();
       else if (a === "resume" && saved) {
-        game = Object.assign({ chosen: [], at: 0, deadlineAt: 0 }, saved);
+        game = Object.assign({ chosen: [], at: 0, deadlineAt: 0, pitched: [], pitchAt: 0, skipPitch: false }, saved);
         game.deck = NG.deck("ct_used_v1", BANK, function (x) { return x.id; });
         names = game.players.map(function (pl) { return pl.name; });
         render();
@@ -249,6 +348,14 @@
         }
         render();
       } else if (a === "recheck") { game.at = +v; game.recheck = true; game.phase = "pass"; render(); }
+      else if (a === "pitch-done") {
+        if (game.pitched.indexOf(game.pitchAt) < 0) game.pitched.push(game.pitchAt);
+        var guard2 = 0;
+        do { game.pitchAt = (game.pitchAt + 1) % game.players.length; }
+        while (game.pitched.indexOf(game.pitchAt) >= 0 &&
+               game.pitched.length < game.players.length && guard2++ < 20);
+        NG.SFX.tap(); render();
+      } else if (a === "pitch-skip") { game.skipPitch = true; render(); }
       else if (a === "item") {
         var i = +v, at = game.chosen.indexOf(i);
         if (at >= 0) game.chosen.splice(at, 1);
